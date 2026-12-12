@@ -2,10 +2,15 @@ import { afterEach, describe, expect, it } from 'vitest';
 import * as scrollArea from '@zag-js/scroll-area';
 import { defineComponent, getInstance, mountAll } from '../src';
 import { Accordion } from '../src/accordion';
+import * as slider from '@zag-js/slider';
+import { NumberInput } from '../src/number-input';
 import { Popover } from '../src/popover';
+import { Progress } from '../src/progress';
+import { Select } from '../src/select';
+import { Slider } from '../src/slider';
 import { Tabs } from '../src/tabs';
 import { createCollector } from '../src/ssr';
-import { resetPage } from './helpers';
+import { resetPage, toAttributes } from './helpers';
 
 afterEach(resetPage);
 
@@ -71,4 +76,65 @@ it('declared keys are typed by the arguments of the getter', () => {
     expect(
         defineComponent('scrollArea', scrollArea, { keys: { scrollbar: ['orientation'] } }).keys
     ).toEqual({ scrollbar: ['orientation'] });
+});
+
+describe('a declared text', () => {
+    const cases = [
+        {
+            Ctor: Slider,
+            props: { defaultValue: [20, 60] },
+            change: (s: Slider) => s.api.setValue([30, 60]),
+            after: '30, 60',
+        },
+        {
+            Ctor: Progress,
+            props: { defaultValue: 40 },
+            change: (p: Progress) => p.api.setValue(60),
+            after: '60%',
+        },
+        {
+            Ctor: NumberInput,
+            props: { defaultValue: '5' },
+            change: (n: NumberInput) => n.api.setValue(7),
+            after: '7',
+        },
+        {
+            Ctor: Select,
+            props: { collection: { items: [{ value: 'a', label: 'Apple' }] }, defaultValue: ['a'] },
+            change: (s: Select) => s.api.clearValue(),
+            after: 'Choose',
+        },
+    ] as const;
+
+    it.each(cases.map(c => [c.Ctor.componentName, c] as const))(
+        'of %s is what the server writes, and follows the value',
+        async (name, { Ctor, props, change, after }) => {
+            const collector = createCollector();
+            const ssr = (Ctor as any).ssr(collector, { id: 'x', ...props });
+            const text = ssr.text('valueText', 'Choose');
+            document.body.innerHTML =
+                collector.toScript() +
+                `<span${toAttributes(ssr.valueText())} data-placeholder="Choose">${text}</span>`;
+            const el = document.querySelector('span')!;
+            const before = el.textContent;
+            mountAll(name, ({ props: mounted }) => new (Ctor as any)(mounted).init());
+            expect(before).not.toBe('');
+            expect(el.textContent).toBe(before);
+
+            (change as (instance: unknown) => void)(getInstance(name, 'x'));
+            await tick();
+            expect(el.textContent).toBe(after);
+        }
+    );
+
+    it('is typed by the api', () => {
+        // @ts-expect-error: the api has no part `valueTxt`
+        defineComponent('slider', slider, { texts: { valueTxt: api => String(api.value) } });
+        // @ts-expect-error: a text is a string
+        defineComponent('slider', slider, { texts: { valueText: api => api.value } });
+        expect(
+            defineComponent('slider', slider, { texts: { valueText: api => api.value.join() } })
+                .texts
+        ).toHaveProperty('valueText');
+    });
 });

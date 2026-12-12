@@ -24,6 +24,7 @@ export type SelectProps<T extends CollectionItem = CollectionItem> = Partial<
 export class Select extends ZagComponent<SelectProps, zag.Api> {
     static componentName = 'select';
     static zag = zag;
+    static texts = { valueText: (api: zag.Api) => api.valueAsString };
 
     transformProps(props: SelectProps): SelectProps {
         return { ...props, collection: toListCollection(props.collection ?? { items: [] }) };

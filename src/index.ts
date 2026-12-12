@@ -18,6 +18,8 @@ export { defineComponent, ZagComponent } from './core/zag-component';
 export type {
     DefineComponentOptions,
     PartKeys,
+    PartName,
+    PartTexts,
     ZagApi,
     ZagModule,
     ZagProps,

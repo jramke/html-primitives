@@ -26,15 +26,27 @@ export type ZagApi<Z extends ZagModule> = ReturnType<Z['connect']>;
 
 type ArgsOf<F> = F extends (args: infer A, ...rest: any[]) => any ? NonNullable<A> : never;
 
+/** The names of the parts of an api, one per `get<Part>Props` getter. */
+export type PartName<Api> = {
+    [K in keyof Api]: K extends `get${infer P}Props` ? Uncapitalize<P> : never;
+}[keyof Api];
+
+type GetterOf<P extends string> = `get${Capitalize<P>}Props`;
+
 /**
  * The keys of the parts of an api, beyond `value` and `index`: the getter arguments that tell two
  * elements of one part apart, e.g. `{ scrollbar: ['orientation'] }`. Typed by the getters.
  */
 export type PartKeys<Api> = {
-    [K in keyof Api as K extends `get${infer P}Props` ? Uncapitalize<P> : never]?: Array<
-        Extract<keyof ArgsOf<Api[K]>, string>
-    >;
+    [P in PartName<Api>]?: Array<Extract<keyof ArgsOf<Api[GetterOf<P> & keyof Api]>, string>>;
 };
+
+/**
+ * The texts of the parts of an api that show one, such as a value text: a function of the api,
+ * e.g. `{ valueText: api => api.valueAsString }`. Typed by the api.
+ */
+// not a mapped type with `as`: TypeScript gives the functions in one no contextual type
+export type PartTexts<Api> = { [P in PartName<Api>]?: (api: Api) => string };
 
 /** What `defineComponent()` takes besides the Zag package. */
 export interface DefineComponentOptions<Api> {
@@ -43,6 +55,11 @@ export interface DefineComponentOptions<Api> {
      * `PartKeys`. Each is read from its `data-<key>` attribute, which Zag writes itself for most.
      */
     keys?: PartKeys<Api>;
+    /**
+     * The texts of parts that show one, see `PartTexts`. Every render writes it into the part,
+     * or its `data-placeholder` while it is empty, and `ssr()` returns it as `text(part)`.
+     */
+    texts?: PartTexts<Api>;
 }
 
 /** The keys every part has. */
@@ -84,6 +101,8 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
     static zag: ZagModule;
     /** The keys of its parts beyond `value` and `index`, see `PartKeys`. */
     static keys: Record<string, string[] | undefined> = {};
+    /** The texts of its parts, see `PartTexts`. */
+    static texts: Record<string, ((api: any) => string) | undefined> = {};
 
     /** The Zag package of the class. */
     get zag(): ZagModule {
@@ -101,11 +120,25 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
 
     render(): void {
         for (const part of partsOf(this.api as object)) {
+            const text = this.textOf(part);
             for (const el of this.hydrator.queryAll(part)) {
                 const props = this.getPartProps(part, this.getPartArgs(part, el));
                 if (props) this.spreadProps(el, props);
+                if (text === undefined) continue;
+                // text, never `children`: Zag would write that with innerHTML
+                const next = text || el.getAttribute('data-placeholder') || '';
+                if (el.textContent !== next) el.textContent = next;
             }
         }
+    }
+
+    /**
+     * The text of `part`, for a part that declares one, see `PartTexts`.
+     *
+     * @param part - The name of the part, e.g. `valueText`.
+     */
+    textOf(part: string): string | undefined {
+        return (this.constructor as typeof ZagComponent).texts[part]?.(this.api);
     }
 
     /**
@@ -202,7 +235,8 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
  *
  * @param name - The name of the Zag anatomy in camelCase, e.g. `tabs` or `toggleGroup`.
  * @param zag - The Zag package.
- * @param options - The keys of parts told apart by more than `value` and `index`.
+ * @param options - The keys of parts told apart by more than `value` and `index`, and the texts
+ * of parts that show one.
  *
  * @example
  * ```ts
@@ -221,5 +255,6 @@ export function defineComponent<Z extends ZagModule>(
         static componentName = name;
         static zag = zag;
         static keys = (options.keys ?? {}) as Record<string, string[] | undefined>;
+        static texts = (options.texts ?? {}) as Record<string, ((api: any) => string) | undefined>;
     };
 }

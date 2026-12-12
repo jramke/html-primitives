@@ -195,6 +195,34 @@ A fragment rendered for a `fetch()` gets a collector of its own and puts its blo
 fragment: `collector.toScript() + markup`. The ids a collector makes carry a random segment of
 their own, so they never collide with those of the page.
 
+## Texts
+
+Zag renders no text into a part, a framework does it in its template. Here a component declares
+the text of a part that shows one, as a function of its api, and every render writes it:
+
+| Component   | Part        | Text                   |
+| ----------- | ----------- | ---------------------- |
+| Select      | `valueText` | `api.valueAsString`    |
+| Slider      | `valueText` | `api.value.join(', ')` |
+| Progress    | `valueText` | `api.valueAsString`    |
+| NumberInput | `valueText` | `api.formattedValue`   |
+
+While the text is empty, the part shows its `data-placeholder`. On the server, `text(part)` returns
+the same text for the content of the part, with the placeholder as its second argument:
+
+```astro
+<span {...select.valueText()} data-placeholder="Choose">{select.text('valueText', 'Choose')}</span>
+```
+
+The text replaces the content of the part, so give it only text. A component of your own declares
+texts like keys, typed by the api; a subclass changes one by declaring `static texts`:
+
+```ts
+export class Slider extends defineComponent('slider', zag, {
+    texts: { valueText: api => api.value.join(' – ') },
+}) {}
+```
+
 ## Collections: Select and Combobox
 
 Their items come from a `collection`. The hydration data is JSON and a `ListCollection` has
@@ -228,8 +256,7 @@ For a form:
 - **Combobox:** the input shows the label, so the root gets one hidden input per value with the
   `name` of the combobox. Free text counts as the value with `allowCustomValue`.
 
-Zag renders no text into a value text: write it in `onValueChange`, as
-[`examples/astro`](examples/astro/src/components/Pickers.astro) does.
+The value text shows the selection, see [Texts](#texts).
 
 ## Items from client state: `Template`
 

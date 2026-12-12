@@ -28,7 +28,9 @@ const combobox = Combobox.ssr(Astro.locals.vanillaPrimitives, {
         <label {...select.label()}>Select</label>
         <div {...select.control()}>
             <button {...select.trigger()}>
-                <span {...select.valueText()}>{select.api.valueAsString || 'Choose'}</span>
+                <span {...select.valueText()} data-placeholder="Choose">
+                    {select.text('valueText', 'Choose')}
+                </span>
             </button>
         </div>
         <select {...select.hiddenSelect()}>
@@ -91,17 +93,7 @@ const combobox = Combobox.ssr(Astro.locals.vanillaPrimitives, {
     import { Combobox } from 'vanilla-primitives/combobox';
     import { Select } from 'vanilla-primitives/select';
 
-    // Zag renders no text into the value text, the page writes it
-    mountAll('select', ({ props, createHydrator }) => {
-        const parts = createHydrator();
-        return new Select({
-            ...props,
-            onValueChange: ({ items }) => {
-                parts.query('valueText')!.textContent =
-                    items.map(item => item.label).join(', ') || 'Choose';
-            },
-        }).init();
-    });
+    mountAll('select', ({ props }) => new Select(props).init());
 
     // filtering is a new collection: the items it no longer holds are hidden
     mountAll('combobox', ({ props }) => {

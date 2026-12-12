@@ -20,6 +20,12 @@ export type PartGetters<Api> = {
 
 /** What `ssr()` returns: the part getters, the `id` and the api of the instance. */
 export type SsrResult<Api> = PartGetters<Api> & {
+    /**
+     * The text of a part that declares one, such as a value text, for its content: what the
+     * browser writes into it. `placeholder` while the text is empty, give the part the same as
+     * `data-placeholder`.
+     */
+    text(part: Extract<keyof PartGetters<Api>, string>, placeholder?: string): string;
     /** The `id` of the instance. */
     readonly id: string;
     /** The api of the machine in its initial state, e.g. `api.valueAsString`. */
@@ -111,7 +117,11 @@ export function createSsr<C extends ZagComponent<any, any>>(
     const instance = new Ctor(entry.props).build();
     collector.add(Ctor.componentName, entry);
 
-    const result: Record<string, unknown> = { id, api: instance.api };
+    const result: Record<string, unknown> = {
+        id,
+        api: instance.api,
+        text: (part: string, placeholder = '') => instance.textOf(part) || placeholder,
+    };
     const ownMarker = `data-${toKebabCase(Ctor.componentName)}-`;
     for (const part of partsOf(instance.api)) {
         result[part] = (args: Record<string, unknown> = {}) => {
