@@ -11,6 +11,7 @@ import { Dialog } from '../src/dialog';
 import { Select } from '../src/select';
 import { Menu } from '../src/menu';
 import { NavigationMenu } from '../src/navigation-menu';
+import { Pagination } from '../src/pagination';
 import { NumberInput } from '../src/number-input';
 import { PasswordInput } from '../src/password-input';
 import { Popover } from '../src/popover';
@@ -21,12 +22,17 @@ import { ScrollArea } from '../src/scroll-area';
 import { Slider } from '../src/slider';
 import { Switch } from '../src/switch';
 import { Tabs } from '../src/tabs';
+import { Toc } from '../src/toc';
 import { Toggle } from '../src/toggle';
 import { ToggleGroup } from '../src/toggle-group';
 import { Tooltip } from '../src/tooltip';
 import { attributesOf, normalize, renderOnServer, resetPage, type PartArgs } from './helpers';
 
 const one: [undefined] = [undefined];
+const headings = [
+    { value: 'intro', depth: 2 },
+    { value: 'usage', depth: 3 },
+];
 const options = [
     { type: 'checkbox', value: 'bold', checked: true },
     { type: 'radio', value: 'left', name: 'align', checked: false },
@@ -277,6 +283,47 @@ const cases: Array<{ Ctor: any; props: Record<string, unknown>; parts: PartArgs 
             optionItem: options,
             itemText: options,
             itemIndicator: options,
+        },
+    },
+    {
+        Ctor: Toc,
+        props: { items: headings },
+        parts: {
+            root: one,
+            nav: one,
+            title: one,
+            list: one,
+            item: headings.map(item => ({ item })),
+            link: headings.map(item => ({ item })),
+            indicator: one,
+        },
+    },
+    {
+        Ctor: Pagination,
+        props: { count: 100, pageSize: 10, defaultPage: 1 },
+        parts: {
+            root: one,
+            firstTrigger: one,
+            previousTrigger: one,
+            nextTrigger: one,
+            lastTrigger: one,
+            item: [1, 2, 10].map(value => ({ type: 'page', value })),
+            ellipsis: items({ index: 5 }),
+        },
+    },
+    {
+        // links: the server writes the `href`s of `pageUrls` the browser writes
+        Ctor: Pagination,
+        props: {
+            count: 30,
+            pageSize: 10,
+            type: 'link',
+            pageUrls: { 1: '/news', 2: '/news?page=2', 3: '/news?page=3' },
+        },
+        parts: {
+            root: one,
+            nextTrigger: one,
+            item: [1, 2, 3].map(value => ({ type: 'page', value })),
         },
     },
     { Ctor: Avatar, props: {}, parts: { root: one, image: one, fallback: one } },

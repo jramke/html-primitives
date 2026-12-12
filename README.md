@@ -272,6 +272,30 @@ The value text shows the selection, see [Texts](#texts).
 
 See [`examples/astro`](examples/astro/src/components/Actions.astro).
 
+## Lists the browser builds
+
+Some components show what only exists in the browser: toasts, chosen files, the pages around the
+current one. Each clones a `<template>` it owns. On the server, `part(name, keys)` writes the
+marker of such a part, which is no Zag getter: `pagination.part('itemTemplate')`.
+
+- **Pagination:** with an `itemTemplate` and an `ellipsisTemplate` in its list, the list follows
+  the pages Zag shows. An item keeps its element while its page is shown, so a clicked item keeps
+  the focus. `pageUrls` (`{ 1: '/news', 2: '/news?page=2' }`) gives the links their `href`, on
+  the server too.
+- **Toaster:** `toaster.store.create({ title, type })`. A toast is a clone of the
+  `toastTemplate` whose `data-type` is its type, else the one without. The title, description
+  and action show the toast's text, or what the template put into them. Register its props with
+  `collector.add('toaster', { props: { id, placement } })`: it has no `ssr()`.
+- **FileUpload:** the files are clones of the `itemTemplate` in the item group of
+  `data-type="accepted"`, and of the `rejectedItemTemplate` in the one of `"rejected"`. Of the item
+  previews of a template, the first whose `data-match` fits the file stays. `fileValue(file)` is
+  the `data-value` of its item.
+- **Toc:** its `items` are plain data, so they travel. `scrollEl` is a function: pass it in the
+  browser.
+
+See [`examples/html`](examples/html) for the Toaster and the FileUpload, and
+[`examples/astro`](examples/astro/src/components/Pages.astro) for the Pagination and the Toc.
+
 ## Items from client state: `Template`
 
 For markup that does not exist when the server renders, such as the rows of a list built from

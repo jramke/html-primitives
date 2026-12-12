@@ -23,7 +23,13 @@
                     "switch": {
                         "row": { "props": { "id": "row", "name": "items[]" }, "stencil": true }
                     },
-                    "rowList": { "rows": { "props": { "id": "rows" } } }
+                    "rowList": { "rows": { "props": { "id": "rows" } } },
+                    "toaster": {
+                        "toasts": { "props": { "id": "toasts", "placement": "bottom-end" } }
+                    },
+                    "fileUpload": {
+                        "files": { "props": { "id": "files", "accept": "image/*", "maxFiles": 3 } }
+                    }
                 }
             }
         </script>
@@ -70,5 +76,50 @@
                 <span data-switch-label="row" data-row-list-label="rows"></span>
             </label>
         </template>
+
+        <h2>Toasts</h2>
+        <button id="notify" type="button">Notify</button>
+        <button id="fail" type="button">Fail</button>
+        <div data-toaster-root="toasts">
+            <template data-toaster-toast-template="toasts">
+                <div data-toast-root="toast">
+                    <div data-toast-title="toast"></div>
+                    <div data-toast-description="toast"></div>
+                    <button data-toast-close-trigger="toast">×</button>
+                </div>
+            </template>
+            <template data-toaster-toast-template="toasts" data-type="error">
+                <div data-toast-root="toast" class="toast-error">
+                    <strong>Error:</strong> <span data-toast-title="toast"></span>
+                    <button data-toast-close-trigger="toast">×</button>
+                </div>
+            </template>
+        </div>
+
+        <h2>Files</h2>
+        <div data-file-upload-root="files">
+            <input data-file-upload-hidden-input="files" type="file" hidden />
+            <div data-file-upload-dropzone="files">Drop images here</div>
+            <button data-file-upload-trigger="files" type="button">Choose files</button>
+            <ul data-file-upload-item-group="files" data-type="accepted">
+                <li data-file-upload-empty-state="files">No files yet</li>
+            </ul>
+            <ul data-file-upload-item-group="files" data-type="rejected"></ul>
+            <template data-file-upload-item-template="files">
+                <li data-file-upload-item="files">
+                    <span data-file-upload-item-name="files"></span>
+                    <span data-file-upload-item-size-text="files"></span>
+                    <button data-file-upload-item-delete-trigger="files" type="button">
+                        Remove
+                    </button>
+                </li>
+            </template>
+            <template data-file-upload-rejected-item-template="files">
+                <li data-file-upload-item="files">
+                    <span data-file-upload-item-name="files"></span>:
+                    <span data-file-upload-item-error="files"></span>
+                </li>
+            </template>
+        </div>
     </body>
 </html>

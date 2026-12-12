@@ -93,3 +93,39 @@ body {
 [data-combobox-empty]:not([data-empty]) {
     display: none;
 }
+
+/* Pagination, Toc */
+[data-pagination-item][aria-current='page'],
+[data-toc-link][data-active] {
+    font-weight: bold;
+}
+
+/* Toaster: Zag places the group and stacks the toasts by their CSS variables */
+[data-toast-root] {
+    background: white;
+    border: 1px solid #ccc;
+    padding: 0.5rem 1rem;
+    min-width: 16rem;
+    translate: var(--x) var(--y);
+    scale: var(--scale);
+    z-index: var(--z-index);
+    height: var(--height);
+    opacity: var(--opacity);
+    transition:
+        translate 300ms,
+        scale 300ms,
+        opacity 300ms,
+        height 300ms;
+}
+.toast-error {
+    border-color: #dc2626;
+}
+
+/* FileUpload */
+[data-file-upload-dropzone] {
+    border: 2px dashed #ccc;
+    padding: 1rem;
+}
+[data-file-upload-dropzone][data-dragging] {
+    border-color: #2563eb;
+}

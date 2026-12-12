@@ -38,6 +38,12 @@ importers:
       '@zag-js/dialog':
         specifier: 2.0.0-next.4
         version: 2.0.0-next.4
+      '@zag-js/file-upload':
+        specifier: 2.0.0-next.4
+        version: 2.0.0-next.4
+      '@zag-js/file-utils':
+        specifier: 2.0.0-next.4
+        version: 2.0.0-next.4
       '@zag-js/i18n-utils':
         specifier: 2.0.0-next.4
         version: 2.0.0-next.4
@@ -48,6 +54,9 @@ importers:
         specifier: 2.0.0-next.4
         version: 2.0.0-next.4
       '@zag-js/number-input':
+        specifier: 2.0.0-next.4
+        version: 2.0.0-next.4
+      '@zag-js/pagination':
         specifier: 2.0.0-next.4
         version: 2.0.0-next.4
       '@zag-js/password-input':
@@ -78,6 +87,9 @@ importers:
         specifier: 2.0.0-next.4
         version: 2.0.0-next.4
       '@zag-js/tabs':
+        specifier: 2.0.0-next.4
+        version: 2.0.0-next.4
+      '@zag-js/toast':
         specifier: 2.0.0-next.4
         version: 2.0.0-next.4
       '@zag-js/toc':
@@ -1236,6 +1248,12 @@ packages:
   '@zag-js/dom-query@2.0.0-next.4':
     resolution: {integrity: sha512-PS/RcCu+X2rdjsh7+BoHZRurZhJCsrpOPeKFw5knooP3yoQW4YegYINebe6r+lcTXdMh7GegjbgjTgZz60GPXg==}
 
+  '@zag-js/file-upload@2.0.0-next.4':
+    resolution: {integrity: sha512-XEqH7/I7RKGDJcOWaSwgCyZm/Y3eYqNn53x58Qi0zf5GEIr4r3U0DKyKMBEOFZf6HAZp7/4w+ihQKlIjJwqaZQ==}
+
+  '@zag-js/file-utils@2.0.0-next.4':
+    resolution: {integrity: sha512-mVK75yHE9yeNfS24Y2cthwrk60WRTXkXDZwtX4ybi3BcBeyoMmlnk5hCE4G3EidSSYXl90Yh2WLdzgeUhAh44w==}
+
   '@zag-js/focus-trap@2.0.0-next.4':
     resolution: {integrity: sha512-aWft6N+y/hWOCPoCLnSsJcUhxlm5//VOzx94qyeFVZcviF4lgQa/1ONNaILPrFT9AqnZXw0L+9WvJWCK5KTTdw==}
 
@@ -1259,6 +1277,9 @@ packages:
 
   '@zag-js/number-input@2.0.0-next.4':
     resolution: {integrity: sha512-aS2HEJ0XhE5isAYIPDUy8WfoHriOcmgJnJ30HhyUfJ22s4L97dq4CPNkw/x9jZ2hLQTNUBItsdbir041rfkCHA==}
+
+  '@zag-js/pagination@2.0.0-next.4':
+    resolution: {integrity: sha512-DYbHK0tyZr25qQSgrF/LNh4HvxAPSkEYTKiAvUFQPW9bnBlgrsXTHI/QJEnV1pH8SF5zylf6R7AbF1NDMlf2sw==}
 
   '@zag-js/password-input@2.0.0-next.4':
     resolution: {integrity: sha512-83xh+D7KIR2Q1CMjgAU8MQK0NBkCRmuZd0oWE2Pw1DCPMRoTDdVcZfvDuMGuE0rewWaLJNQ2QuVa8CNF/KkMew==}
@@ -1301,6 +1322,9 @@ packages:
 
   '@zag-js/tabs@2.0.0-next.4':
     resolution: {integrity: sha512-EU2blP11yb46XHHc1hgyz3tkAmxrBKYk6Ak/GHYVAfwCEs0ZPJOT+Osm6P9ND91/r18Uw0mqFCX83UKNWtLG9w==}
+
+  '@zag-js/toast@2.0.0-next.4':
+    resolution: {integrity: sha512-mIK+7iIvSIGsztDt+2W+a9EDPHRiJHATeZfusuXwpvfl2yQGXiSXrzEoqLFC+nEs5Pbk/N6bd4HwXD6JlomH+A==}
 
   '@zag-js/toc@2.0.0-next.4':
     resolution: {integrity: sha512-abGdhu/yRqG//SM0cJnfyF0rEwnSBuXbLrUkq1UAMkl1sgS6O0FSmFn6M9DqyJ+9B8PE/ckUXpG4K36FgY2ncA==}
@@ -3168,6 +3192,21 @@ snapshots:
     dependencies:
       '@zag-js/types': 2.0.0-next.4
 
+  '@zag-js/file-upload@2.0.0-next.4':
+    dependencies:
+      '@zag-js/anatomy': 2.0.0-next.4
+      '@zag-js/core': 2.0.0-next.4
+      '@zag-js/dom-query': 2.0.0-next.4
+      '@zag-js/file-utils': 2.0.0-next.4
+      '@zag-js/i18n-utils': 2.0.0-next.4
+      '@zag-js/live-region': 2.0.0-next.4
+      '@zag-js/types': 2.0.0-next.4
+      '@zag-js/utils': 2.0.0-next.4
+
+  '@zag-js/file-utils@2.0.0-next.4':
+    dependencies:
+      '@zag-js/i18n-utils': 2.0.0-next.4
+
   '@zag-js/focus-trap@2.0.0-next.4':
     dependencies:
       '@zag-js/dom-query': 2.0.0-next.4
@@ -3212,6 +3251,14 @@ snapshots:
   '@zag-js/number-input@2.0.0-next.4':
     dependencies:
       '@internationalized/number': 3.6.9
+      '@zag-js/anatomy': 2.0.0-next.4
+      '@zag-js/core': 2.0.0-next.4
+      '@zag-js/dom-query': 2.0.0-next.4
+      '@zag-js/types': 2.0.0-next.4
+      '@zag-js/utils': 2.0.0-next.4
+
+  '@zag-js/pagination@2.0.0-next.4':
+    dependencies:
       '@zag-js/anatomy': 2.0.0-next.4
       '@zag-js/core': 2.0.0-next.4
       '@zag-js/dom-query': 2.0.0-next.4
@@ -3322,6 +3369,15 @@ snapshots:
     dependencies:
       '@zag-js/anatomy': 2.0.0-next.4
       '@zag-js/core': 2.0.0-next.4
+      '@zag-js/dom-query': 2.0.0-next.4
+      '@zag-js/types': 2.0.0-next.4
+      '@zag-js/utils': 2.0.0-next.4
+
+  '@zag-js/toast@2.0.0-next.4':
+    dependencies:
+      '@zag-js/anatomy': 2.0.0-next.4
+      '@zag-js/core': 2.0.0-next.4
+      '@zag-js/dismissable': 2.0.0-next.4
       '@zag-js/dom-query': 2.0.0-next.4
       '@zag-js/types': 2.0.0-next.4
       '@zag-js/utils': 2.0.0-next.4

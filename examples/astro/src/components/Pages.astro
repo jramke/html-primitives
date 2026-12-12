@@ -1,0 +1,59 @@
+---
+import { Pagination } from 'vanilla-primitives/pagination';
+import { Toc } from 'vanilla-primitives/toc';
+
+const pagination = Pagination.ssr(Astro.locals.vanillaPrimitives, {
+    id: 'pages',
+    count: 100,
+    pageSize: 10,
+});
+const headings = [
+    { value: 'lifecycle', depth: 2, label: 'Lifecycle' },
+    { value: 'pages', depth: 2, label: 'Pages' },
+];
+const toc = Toc.ssr(Astro.locals.vanillaPrimitives, { id: 'toc', items: headings });
+---
+
+<nav {...toc.root()}>
+    <ul {...toc.list()}>
+        {
+            headings.map(item => (
+                <li {...toc.item({ item })}>
+                    <a {...toc.link({ item })} href={`#${item.value}`}>{item.label}</a>
+                </li>
+            ))
+        }
+    </ul>
+</nav>
+
+<h2 id="pages">Pages</h2>
+<nav {...pagination.root()}>
+    <button {...pagination.previousTrigger()}>‹</button>
+    <ul>
+        {
+            pagination.api.pages.map((page, index) =>
+                page.type === 'page' ? (
+                    <li><button {...pagination.item(page)}>{page.value}</button></li>
+                ) : (
+                    <li><span {...pagination.ellipsis({ index })}>…</span></li>
+                )
+            )
+        }
+        <template {...pagination.part('itemTemplate')}>
+            <li><button {...pagination.part('item')}></button></li>
+        </template>
+        <template {...pagination.part('ellipsisTemplate')}>
+            <li><span {...pagination.part('ellipsis')}>…</span></li>
+        </template>
+    </ul>
+    <button {...pagination.nextTrigger()}>›</button>
+</nav>
+
+<script>
+    import { mountAll } from 'vanilla-primitives';
+    import { Pagination } from 'vanilla-primitives/pagination';
+    import { Toc } from 'vanilla-primitives/toc';
+
+    mountAll('pagination', ({ props }) => new Pagination(props).init());
+    mountAll('toc', ({ props }) => new Toc(props).init());
+</script>

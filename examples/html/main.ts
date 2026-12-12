@@ -1,7 +1,9 @@
 import { debug, mountAll, Template } from 'vanilla-primitives';
 import { Accordion } from 'vanilla-primitives/accordion';
+import { FileUpload } from 'vanilla-primitives/file-upload';
 import { Switch } from 'vanilla-primitives/switch';
 import { Tabs } from 'vanilla-primitives/tabs';
+import { Toaster } from 'vanilla-primitives/toaster';
 
 // the hydration data and instances on window.vanillaPrimitives, for the console
 debug();
@@ -21,4 +23,24 @@ mountAll('rowList', ({ createHydrator }) => {
         parts.query('label', row)!.textContent = `Item ${++count}`;
         parts.query('list')!.append(row);
     });
+});
+
+mountAll('fileUpload', ({ props }) => new FileUpload(props).init());
+
+// a toaster has no toasts on the page: the store creates them
+mountAll('toaster', ({ props }) => {
+    const toaster = new Toaster(props).init();
+    document.querySelector('#notify')!.addEventListener('click', () =>
+        toaster.store.create({
+            title: 'Saved',
+            description: 'Your changes are live.',
+            type: 'success',
+        })
+    );
+    document
+        .querySelector('#fail')!
+        .addEventListener('click', () =>
+            toaster.store.create({ title: 'Upload failed', type: 'error' })
+        );
+    return toaster;
 });

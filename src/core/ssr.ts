@@ -26,6 +26,11 @@ export type SsrResult<Api> = PartGetters<Api> & {
      * `data-placeholder`.
      */
     text(part: Extract<keyof PartGetters<Api>, string>, placeholder?: string): string;
+    /**
+     * The marker of a part that is no Zag getter, such as a `<template>` the component clones,
+     * with its keys as `data-<key>`: `part('toastTemplate', { type: 'error' })`.
+     */
+    part(name: string, keys?: Record<string, string | number | boolean>): HtmlAttrs;
     /** The `id` of the instance. */
     readonly id: string;
     /** The api of the machine in its initial state, e.g. `api.valueAsString`. */
@@ -122,6 +127,13 @@ export function createSsr<C extends ZagComponent<any, any>>(
         id,
         api: instance.api,
         text: (part: string, placeholder = '') => instance.textOf(part) || placeholder,
+        part: (name: string, keys: Record<string, unknown> = {}) => {
+            const html: HtmlAttrs = { [instance.hydrator.attr(name)]: id };
+            for (const [key, value] of Object.entries(keys)) {
+                html[`data-${toKebabCase(key)}`] = String(value);
+            }
+            return html;
+        },
     };
     const ownMarker = `data-${toKebabCase(Ctor.componentName)}-`;
     for (const part of partsOf(instance.api)) {

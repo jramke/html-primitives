@@ -32,7 +32,13 @@ export interface TemplateOptions {
  * list.append(row);
  * ```
  */
-export class Template extends DocumentFragment {
+// A server imports this module too, Pagination does: there is no DocumentFragment to extend there,
+// and no Template is ever built.
+const Fragment = (
+    typeof DocumentFragment === 'undefined' ? Object : DocumentFragment
+) as typeof DocumentFragment;
+
+export class Template extends Fragment {
     /** The one root element of the clone. */
     readonly root: HTMLElement;
 

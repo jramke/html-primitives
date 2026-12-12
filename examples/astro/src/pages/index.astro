@@ -2,6 +2,7 @@
 import Actions from '../components/Actions.astro';
 import Faq from '../components/Faq.astro';
 import Footer from '../components/Footer.astro';
+import Pages from '../components/Pages.astro';
 import Pickers from '../components/Pickers.astro';
 import Layout from '../layouts/Layout.astro';
 import { Tabs } from 'vanilla-primitives/tabs';
@@ -15,6 +16,7 @@ const sections = [
 
 <Layout title="vanilla-primitives">
     <h1>vanilla-primitives</h1>
+    <h2 id="lifecycle">Lifecycle</h2>
     <div {...tabs.root()}>
         <div {...tabs.list()}>
             {sections.map(({ value, label }) => <button {...tabs.trigger({ value })}>{label}</button>)}
@@ -24,6 +26,7 @@ const sections = [
     <Faq />
     <Pickers />
     <Actions />
+    <Pages />
     <Footer />
 </Layout>
 
