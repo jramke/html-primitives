@@ -67,7 +67,7 @@ function part(string $component, string $part, string $id, ?string $value = null
     @foreach ($items as $item)
         <div {!! part('accordion', 'item', $id, $item['value']) !!}>
             <button {!! part('accordion', 'itemTrigger', $id) !!}>{{ $item['title'] }}</button>
-            <div {!! part('accordion', 'itemContent', $id) !!} @unless($item['open']) hidden @endunless>
+            <div {!! part('accordion', 'itemContent', $id) !!}>
                 {{ $item['body'] }}
             </div>
         </div>
@@ -75,21 +75,25 @@ function part(string $component, string $part, string $id, ?string $value = null
 </div>
 ```
 
-The trigger and the content take their value from the item around them. The browser writes every
-other attribute when it mounts.
+The trigger and the content take their value from the item around them. There is no state in the
+template: the paint script writes the initial state, the components every other attribute.
 
 ## Paint before the components mount
 
-Load the paint script of the library in the head, after the hydration data. It writes the initial
+Put the paint script of the library into the head, after the hydration data. It writes the initial
 state of each component from its props as the parser reaches it, so your templates write markers and
 keys only, and no helper of yours computes state:
 
-```html
-<script src="/build/paint.iife.js"></script>
+```blade
+<head>
+    {!! $collector->toScript() !!}
+    <script>{!! file_get_contents(base_path('node_modules/vanilla-primitives/dist/paint.iife.js')) !!}</script>
+    @vite('resources/js/components.ts')
+</head>
 ```
 
-Copy `node_modules/vanilla-primitives/dist/paint.iife.js` into your public folder, or serve it from
-your bundler's output.
+Recommended: inline it, as above. It is 2.7 kB, and as a file it costs a round trip before the first
+paint until it is cached. See [Render, paint, hydrate](/lifecycle#paint) for what it covers.
 
 ## Mount in the browser
 

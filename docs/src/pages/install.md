@@ -1,7 +1,7 @@
 ---
 layout: ../layouts/Docs.astro
 title: Install
-description: Add vanilla-primitives to an Astro project in three files.
+description: 'One package, two ways to render: with state in Node, without state anywhere else.'
 ---
 
 ## Install the package
@@ -12,10 +12,10 @@ npm install vanilla-primitives
 
 The `@zag-js` packages come with it, at one exact version.
 
-## Write the hydration data last
+## With Astro: render with state
 
-Astro renders the head of a layout before the components in its slot, so a middleware writes the
-hydration data once the page rendered. It is a few lines you own:
+A middleware gives every page a collector and writes the hydration data once the page rendered,
+since Astro renders the head of a layout before the components in its slot:
 
 ```ts
 // src/middleware.ts
@@ -47,9 +47,7 @@ declare namespace App {
 }
 ```
 
-Astro runs the middleware for prerendered pages too.
-
-## Render a component
+Render a component and mount it:
 
 ```astro
 ---
@@ -75,10 +73,8 @@ const tabs = Tabs.ssr(Astro.locals.vanillaPrimitives, { defaultValue: 'one' });
 </script>
 ```
 
-Every getter takes the arguments of Zag's `get<Part>Props()`, typed from Zag. Style a part with the
-attributes Zag renders: `[data-tabs-trigger][aria-selected='true']`.
-
-Callbacks only exist in the browser, so you add them in the callback of `mountAll()`:
+Every getter takes the arguments of Zag's `get<Part>Props()`, typed from Zag. Callbacks only exist
+in the browser, so you add them in the callback of `mountAll()`:
 
 ```ts
 mountAll('tabs', ({ props }) =>
@@ -86,8 +82,33 @@ mountAll('tabs', ({ props }) =>
 );
 ```
 
-## Without Astro
+## With any other server: render without state
 
-Any renderer works the same way: a collector per request, the block into the page once the page
-rendered. In HTML you write yourself, the markers and the block are yours to write, see
-[Write a connector](/connectors).
+Your templates write the markers and the props, and the paint script in the head writes the initial
+state. The head of a page:
+
+```html
+<script type="application/json" data-vanilla-primitives>
+    { "components": { "tabs": { "t": { "props": { "id": "t", "defaultValue": "one" } } } } }
+</script>
+<script>
+    /* inlined: node_modules/vanilla-primitives/dist/paint.iife.js */
+</script>
+<script type="module" src="/build/components.js"></script>
+```
+
+And its body, with no state in it:
+
+```html
+<div data-tabs-root="t">
+    <div data-tabs-list="t">
+        <button data-tabs-trigger="t" data-value="one">One</button>
+        <button data-tabs-trigger="t" data-value="two">Two</button>
+    </div>
+    <div data-tabs-content="t" data-value="one">First</div>
+    <div data-tabs-content="t" data-value="two">Second</div>
+</div>
+```
+
+`components.js` holds the same `mountAll()` calls as above. To write the markers and the block from
+your server language, see [Write a connector](/connectors).

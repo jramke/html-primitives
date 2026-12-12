@@ -49,6 +49,21 @@ What `ssr()` returns:
 `options` takes `autoMount: false` (mount it with `mount()`) and `stencil: true` (inside a
 `<template>`). Props must be JSON: functions and class instances are passed in the browser.
 
+## Paint
+
+`import { … } from 'vanilla-primitives/paint'`, or `dist/paint.iife.js` with every paint function.
+
+| Name                    | What it does                                                                  |
+| ----------------------- | ----------------------------------------------------------------------------- |
+| `startPainting(paints)` | Paints each component as the parser adds its markup, until the page is parsed |
+| `paintPage(paints)`     | Paints every component in the page at once                                    |
+| `accordion`, `tabs`, …  | The paint functions, by component; `paints` holds all of them                 |
+
+A paint function of your own is `{ attributes, styles, texts, paint(context) }`: `paint` gets the
+props, the items, the parts of the instance and the key of an element, and writes the initial state.
+The other fields name what it writes, to test it against Zag. An instance with `ssr: true` in the
+block is left alone.
+
 ## Define a component
 
 ```ts

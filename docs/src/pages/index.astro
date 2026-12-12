@@ -22,16 +22,23 @@ import Docs from '../layouts/Docs.astro';
     </Example>
 
     <h2>How it works</h2>
-    <ol>
-        <li><strong>Render</strong> the component on the server, with its parts as plain HTML attributes</li>
-        <li><strong>Collect</strong> the props of every instance while the page renders</li>
-        <li><strong>Send</strong> them to the browser as one JSON block in the head</li>
-        <li><strong>Hydrate</strong>: the browser finds each part by its marker and starts the machine</li>
-    </ol>
+    <p>Every page ends the same way: the browser finds each component by its markers and hydrates it. What comes before depends on your server:</p>
+    <ul>
+        <li>
+            <strong>JavaScript on the server</strong> - Astro, any JSX, Node: render with state, Zag
+            writes the initial attributes, then hydrate.
+        </li>
+        <li>
+            <strong>Any other server</strong> - PHP, Rails, Fluid, plain HTML: render the markers and
+            the props, a 2.7 kB script in the head paints the initial state before the page shows, then
+            hydrate. No server language computes state.
+        </li>
+    </ul>
     <blockquote>
         <p>
             That is the whole model. It pairs with partials, deferred content and page swaps, and the
-            core stays these four steps. See <a href="/lifecycle">Lifecycle</a>.
+            core stays these steps. See{' '}
+            <a href="/lifecycle">Render, paint, hydrate</a>.
         </p>
     </blockquote>
 

@@ -4,10 +4,12 @@
 
 ### Core
 
-- `vanilla-primitives/paint` writes the initial state of a component from its props before the
-  browser paints it, so a server writes markers and props only. `dist/paint.iife.js` (1.6 kB) is
-  the prebuilt script for the head. Accordion, Collapsible, Tabs, Switch, Checkbox, Toggle,
-  ToggleGroup, RadioGroup, and closed Dialog, Popover, Tooltip and Menu.
+- Two ways to render: with state, where the server getters run Zag in Node, and without state,
+  where any server writes markers, keys and props, and `vanilla-primitives/paint` writes the
+  initial state of each component in the browser before the page shows. `dist/paint.iife.js`
+  (2.7 kB) is the prebuilt script for the head. It paints Accordion, Collapsible, Tabs, Select,
+  Combobox, Slider, Switch, Checkbox, Toggle, ToggleGroup, RadioGroup, and closed Dialog, Popover,
+  Tooltip and Menu; the tests hold what it writes against Zag.
 - An instance rendered with `ssr()` carries `ssr: true` in the hydration data, which the paint
   script leaves alone.
 - Parts that arrive after their instance mounted render when they arrive.

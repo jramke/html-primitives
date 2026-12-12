@@ -30,7 +30,8 @@ anywhere: the content of a dialog at the end of the body, a trigger far from its
 ## The first paint is the final markup
 
 An element waits for its definition to run, and until then it renders as an unknown element. Here the
-server already wrote the attributes of the initial state, so hydration changes nothing you can see.
+server or the paint script in the head wrote the attributes of the initial state before the page
+showed, so hydration changes nothing you can see.
 
 ## Forms just work
 
