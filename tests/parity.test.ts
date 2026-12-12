@@ -4,8 +4,10 @@ import { toKebabCase } from '../src/core/kebab';
 import { Accordion } from '../src/accordion';
 import { Avatar } from '../src/avatar';
 import { Checkbox } from '../src/checkbox';
+import { Clipboard } from '../src/clipboard';
 import { Collapsible } from '../src/collapsible';
 import { Dialog } from '../src/dialog';
+import { NavigationMenu } from '../src/navigation-menu';
 import { NumberInput } from '../src/number-input';
 import { PasswordInput } from '../src/password-input';
 import { Popover } from '../src/popover';
@@ -26,7 +28,13 @@ const items = (...values: Array<Record<string, unknown>>) => values;
 
 // Every component, with every part the way a page renders it: what the server writes must be what
 // the client renders on hydration, attribute for attribute.
-const cases: Array<{ Ctor: any; props: Record<string, unknown>; parts: PartArgs }> = [
+// `keep`: the attributes Zag writes that the client also reads a part's arguments from
+const cases: Array<{
+    Ctor: any;
+    props: Record<string, unknown>;
+    parts: PartArgs;
+    keep?: string[];
+}> = [
     {
         Ctor: Accordion,
         props: { defaultValue: ['one'] },
@@ -160,10 +168,37 @@ const cases: Array<{ Ctor: any; props: Record<string, unknown>; parts: PartArgs 
             root: one,
             viewport: one,
             content: one,
-            scrollbar: items({ orientation: 'vertical' }),
-            thumb: items({ orientation: 'vertical' }),
+            scrollbar: items({ orientation: 'vertical' }, { orientation: 'horizontal' }),
+            thumb: items({ orientation: 'vertical' }, { orientation: 'horizontal' }),
             corner: one,
         },
+        keep: ['data-orientation'],
+    },
+    {
+        Ctor: Clipboard,
+        props: { value: 'text' },
+        parts: {
+            root: one,
+            label: one,
+            control: one,
+            input: one,
+            trigger: one,
+            indicator: items({ copied: true }, { copied: false }),
+        },
+    },
+    {
+        Ctor: NavigationMenu,
+        props: {},
+        parts: {
+            root: one,
+            list: one,
+            item: items({ value: 'a' }),
+            trigger: items({ value: 'a' }),
+            content: items({ value: 'a' }),
+            viewportPositioner: items({ align: 'end' }),
+            viewport: items({ align: 'end' }),
+        },
+        keep: ['data-align'],
     },
     { Ctor: Avatar, props: {}, parts: { root: one, image: one, fallback: one } },
     {
@@ -183,7 +218,7 @@ describe('the attributes the server writes are the ones the client renders', () 
 
     it.each(cases.map(c => [c.Ctor.componentName, c] as const))(
         '%s',
-        (_name, { Ctor, props, parts }) => {
+        (_name, { Ctor, props, parts, keep = [] }) => {
             const rendered = renderOnServer(Ctor, props, parts);
             // Down to what the client finds an element and its item by, so every other attribute has to
             // come from the client's own render: an instance that never mounted fails here.
@@ -196,7 +231,8 @@ describe('the attributes the server writes are the ones the client renders', () 
                     if (
                         el.getAttribute(name) !== id &&
                         name !== 'data-value' &&
-                        name !== 'data-index'
+                        name !== 'data-index' &&
+                        !keep.includes(name)
                     ) {
                         el.removeAttribute(name);
                     }
