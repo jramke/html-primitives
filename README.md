@@ -10,6 +10,16 @@ vanilla-primitives   writes the attributes on the server, finds the parts and mo
 your HTML            Astro, any JSX renderer, a template engine, or plain HTML
 ```
 
+## Install
+
+```sh
+npm install vanilla-primitives@next
+```
+
+The `@zag-js` packages come with it, at one exact version. The package is ESM, with a file per
+component: `vanilla-primitives/tabs`, `vanilla-primitives/select`, and `vanilla-primitives/ssr`
+for the server.
+
 ## Examples
 
 - [`examples/astro`](examples/astro): Astro with the server getters and its own middleware.

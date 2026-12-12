@@ -2,6 +2,20 @@
     "name": "vanilla-primitives",
     "version": "0.0.0",
     "description": "Zag.js components for server-rendered HTML, without a UI framework.",
+    "keywords": [
+        "accessibility",
+        "astro",
+        "components",
+        "headless",
+        "ssr",
+        "vanilla",
+        "zag",
+        "zagjs"
+    ],
+    "homepage": "https://github.com/jramke/vanilla-primitives#readme",
+    "bugs": {
+        "url": "https://github.com/jramke/vanilla-primitives/issues"
+    },
     "license": "MIT",
     "author": "Joost Ramke <hey@joostramke.com>",
     "repository": {
@@ -34,7 +48,9 @@
         "types": "tsc --noEmit",
         "lint": "oxlint",
         "format": "oxfmt",
-        "format:check": "oxfmt --check"
+        "format:check": "oxfmt --check",
+        "version": "node scripts/version.js",
+        "bump-zag": "node scripts/bump-zag.js"
     },
     "dependencies": {
         "@zag-js/accordion": "2.0.0-next.4",
