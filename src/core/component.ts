@@ -1,0 +1,257 @@
+import type { Attrs } from '@zag-js/vanilla';
+import { trackRenderedElement, untrackRenderedElement } from './observe';
+import { toKebabCase } from './kebab';
+import type { Machine } from './machine';
+import { forgetInstance } from './mount';
+import { spreadProps, spreadTextControlProps } from './spread-props';
+import { own, store, type HydrationEntry } from './store';
+
+/** The props every component takes: an `id` that is unique within the page. */
+export interface BaseProps {
+    /** Unique within the page. It is the value of every part attribute of the instance. */
+    id?: string;
+}
+
+/** What a component gets besides its props. */
+export interface ComponentOptions {
+    /** The document the component renders into. The global `document` by default. */
+    document?: Document;
+}
+
+/**
+ * Base class of every component. A subclass builds its machine in `initMachine()`, connects it in
+ * `initApi()` and spreads the props of its parts onto the DOM in `render()`. Call `init()` once to
+ * start it. For a Zag machine, `defineComponent()` writes all three for you.
+ *
+ * @example
+ * ```ts
+ * class Counter extends Component<CounterProps, CounterApi> {
+ *     static componentName = 'counter';
+ *
+ *     initMachine(props: CounterProps) {
+ *         return new Machine(counter.machine, props);
+ *     }
+ *
+ *     initApi() {
+ *         return counter.connect(this.machine.service, normalizeProps);
+ *     }
+ *
+ *     render() {
+ *         const rootEl = this.query('root');
+ *         if (rootEl) this.spreadProps(rootEl, this.api.getRootProps());
+ *     }
+ * }
+ * ```
+ */
+export abstract class Component<Props extends BaseProps = any, Api = any> {
+    /**
+     * The name of the component in camelCase (`toggleGroup`). Its kebab form starts every part
+     * attribute: `data-toggle-group-item`. Not `name`: every class has its own `Function.prototype.name`, which
+     * would shadow an inherited `static name`.
+     */
+    static componentName: string;
+
+    #machine?: Machine<any>;
+    #api?: Api;
+    #userProps?: Props & { id: string };
+    readonly #initialProps: Props;
+    readonly #options: ComponentOptions;
+
+    constructor(props: Props, options: ComponentOptions = {}) {
+        this.#initialProps = props;
+        this.#options = options;
+    }
+
+    /** The document the component renders into. */
+    get document(): Document {
+        return this.#options.document ?? document;
+    }
+
+    /**
+     * The getter arguments of the items other than their value, by value, as the server recorded
+     * them in the hydration data of this instance.
+     */
+    get items(): NonNullable<HydrationEntry['items']> {
+        return own(own(store().entries, this.getName()), this.id)?.items ?? {};
+    }
+
+    /** Created by `init()`: reading it earlier throws. */
+    get machine(): Machine<any> {
+        return this.#requireInit(this.#machine, 'machine');
+    }
+
+    /** Created by `init()`: reading it earlier throws. */
+    get api(): Api {
+        return this.#requireInit(this.#api, 'api');
+    }
+
+    /** What `transformProps()` made of the props. Created by `init()`: reading it earlier throws. */
+    get userProps(): Props & { id: string } {
+        return this.#requireInit(this.#userProps, 'userProps');
+    }
+
+    /** The `id` of the instance. */
+    get id(): string {
+        return this.userProps.id;
+    }
+
+    #requireInit<T>(value: T | undefined, member: string): T {
+        if (value === undefined) {
+            throw new Error(
+                `${this.getName()}: \`${member}\` was accessed before init(). Call init() first.`
+            );
+        }
+        return value;
+    }
+
+    /** Creates the machine from the props. Called once by `init()`. */
+    abstract initMachine(props: Props & { id: string }): Machine<any>;
+    /** Connects the machine to its api. Called by `init()` and again after every state change. */
+    abstract initApi(): Api;
+    /** Spreads the props of every part onto its element. Called after every state change. */
+    abstract render(): void;
+
+    /**
+     * Override to adjust the props before anything else sees them, e.g. to wrap a callback prop.
+     * Runs once, first in `init()`.
+     */
+    transformProps(props: Props): Props {
+        return props;
+    }
+
+    /**
+     * @internal
+     *
+     * Builds the props, machine and api without touching the DOM, for `init()` and for rendering on
+     * the server.
+     */
+    build(): this {
+        const props = this.transformProps(this.#initialProps);
+        if (!props.id) throw new Error(`${this.getName()}: the \`id\` prop is required.`);
+        this.#userProps = props as Props & { id: string };
+        this.#machine = this.initMachine(this.#userProps);
+        this.#api = this.initApi();
+        return this;
+    }
+
+    /**
+     * Builds the machine and api, renders once and starts the machine. Call it once after
+     * constructing.
+     *
+     * @returns The instance itself.
+     */
+    // Not in the constructor on purpose: the hooks are overridden by subclasses, whose own field
+    // initializers only run after `super()` returns.
+    init(): this {
+        this.build();
+        this.render();
+        this.machine.subscribe(() => {
+            this.#api = this.initApi();
+            this.#forgetDetachedElements();
+            this.render();
+        });
+        this.machine.start();
+        return this;
+    }
+
+    /** Renders again with no prop change behind it, e.g. after you changed the DOM yourself. */
+    refresh(): void {
+        this.machine.notify();
+    }
+
+    /** Changes props at runtime. Only the ones you pass change, the others stay. */
+    updateProps(newProps: Partial<Props>): void {
+        this.machine.updateProps(newProps);
+    }
+
+    /** Stops the machine and forgets the instance: `mount()` mounts its id again. */
+    destroy(): void {
+        this.machine.stop();
+        this.#renderedElements.forEach(el => this.#forgetRenderedElement(el));
+        forgetInstance(this);
+    }
+
+    /** The `componentName` of the class. */
+    getName(): string {
+        return (this.constructor as typeof Component).componentName;
+    }
+
+    /** The attribute that marks `part`, e.g. `data-accordion-item-trigger`. */
+    attr(part: string): string {
+        return `data-${toKebabCase(this.getName())}-${toKebabCase(part)}`;
+    }
+
+    /** The CSS selector of every element of `part` that belongs to this instance. */
+    selector(part: string): string {
+        return `[${this.attr(part)}="${CSS.escape(this.id)}"]`;
+    }
+
+    /**
+     * The first element of `part`, searched in the whole document by default, which also finds
+     * content that was moved away from the root.
+     */
+    query<T extends Element = HTMLElement>(
+        part: string,
+        parent: ParentNode = this.document
+    ): T | null {
+        return parent.querySelector<T>(this.selector(part));
+    }
+
+    /** Every element of `part`, see `query()`. */
+    queryAll<T extends Element = HTMLElement>(
+        part: string,
+        parent: ParentNode = this.document
+    ): T[] {
+        return Array.from(parent.querySelectorAll<T>(this.selector(part)));
+    }
+
+    /** Applies the attributes and event handlers of a part's props to its element. */
+    spreadProps(node: HTMLElement, attrs: Attrs): void {
+        this.#rendersOnto(node);
+        spreadProps(node, attrs, this.machine.scope.id);
+    }
+
+    /** `spreadTextControlProps()`: for a text control that mirrors what the user typed. */
+    spreadTextControlProps(node: HTMLInputElement | HTMLTextAreaElement, attrs: Attrs): void {
+        this.#rendersOnto(node);
+        spreadTextControlProps(node, attrs, this.machine.scope.id);
+    }
+
+    // Every element the instance rendered onto, so it can be destroyed once all of them left the
+    // page. That covers a component without a root element (Dialog) like any other.
+    #renderedElements = new Set<Element>();
+
+    #rendersOnto(el: Element) {
+        if (this.#renderedElements.has(el)) return;
+        this.#renderedElements.add(el);
+        trackRenderedElement(el, this);
+    }
+
+    #forgetRenderedElement(el: Element) {
+        this.#renderedElements.delete(el);
+        untrackRenderedElement(el, this);
+    }
+
+    // A removed item of a list, so the set does not grow for the life of the instance. Not while
+    // every part is detached: that instance is about to be destroyed.
+    #forgetDetachedElements() {
+        const detached = [...this.#renderedElements].filter(el => !el.isConnected);
+        if (detached.length < this.#renderedElements.size) {
+            detached.forEach(el => this.#forgetRenderedElement(el));
+        }
+    }
+
+    /**
+     * @internal
+     *
+     * Without `root`: whether every element the instance rendered onto has left the page. With
+     * `root`: whether the ones still in the page are all inside `root`. False for an instance that
+     * has no element to tell.
+     */
+    isRenderedOnlyInside(root?: Node): boolean {
+        for (const el of this.#renderedElements) {
+            if (el.isConnected && !root?.contains(el)) return false;
+        }
+        return this.#renderedElements.size > 0;
+    }
+}

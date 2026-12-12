@@ -1,0 +1,217 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { mountAll } from '../src';
+import { toKebabCase } from '../src/core/kebab';
+import { Accordion } from '../src/accordion';
+import { Avatar } from '../src/avatar';
+import { Checkbox } from '../src/checkbox';
+import { Collapsible } from '../src/collapsible';
+import { Dialog } from '../src/dialog';
+import { NumberInput } from '../src/number-input';
+import { PasswordInput } from '../src/password-input';
+import { Popover } from '../src/popover';
+import { Progress } from '../src/progress';
+import { RadioGroup } from '../src/radio-group';
+import { RatingGroup } from '../src/rating-group';
+import { ScrollArea } from '../src/scroll-area';
+import { Slider } from '../src/slider';
+import { Switch } from '../src/switch';
+import { Tabs } from '../src/tabs';
+import { Toggle } from '../src/toggle';
+import { ToggleGroup } from '../src/toggle-group';
+import { Tooltip } from '../src/tooltip';
+import { attributesOf, normalize, renderOnServer, resetPage, type PartArgs } from './helpers';
+
+const one: [undefined] = [undefined];
+const items = (...values: Array<Record<string, unknown>>) => values;
+
+// Every component, with every part the way a page renders it: what the server writes must be what
+// the client renders on hydration, attribute for attribute.
+const cases: Array<{ Ctor: any; props: Record<string, unknown>; parts: PartArgs }> = [
+    {
+        Ctor: Accordion,
+        props: { defaultValue: ['one'] },
+        parts: {
+            root: one,
+            ...Object.fromEntries(
+                ['item', 'itemHeader', 'itemTrigger', 'itemContent', 'itemIndicator'].map(part => [
+                    part,
+                    items({ value: 'one' }, { value: 'two', disabled: true }),
+                ])
+            ),
+        },
+    },
+    {
+        Ctor: Tabs,
+        props: { defaultValue: 'a' },
+        parts: {
+            root: one,
+            list: one,
+            trigger: items({ value: 'a' }, { value: 'b', disabled: true }),
+            content: items({ value: 'a' }, { value: 'b' }),
+        },
+    },
+    {
+        Ctor: Collapsible,
+        props: { defaultOpen: true },
+        parts: { root: one, trigger: one, content: one, indicator: one },
+    },
+    {
+        Ctor: Dialog,
+        props: {},
+        parts: {
+            trigger: one,
+            backdrop: one,
+            positioner: one,
+            content: one,
+            title: one,
+            description: one,
+            closeTrigger: one,
+        },
+    },
+    {
+        Ctor: Popover,
+        props: {},
+        parts: {
+            trigger: one,
+            positioner: one,
+            content: one,
+            title: one,
+            description: one,
+            closeTrigger: one,
+            arrow: one,
+            arrowTip: one,
+            indicator: one,
+        },
+    },
+    {
+        Ctor: Tooltip,
+        props: {},
+        parts: { trigger: one, positioner: one, content: one, arrow: one, arrowTip: one },
+    },
+    { Ctor: Toggle, props: { defaultPressed: true }, parts: { root: one, indicator: one } },
+    {
+        Ctor: ToggleGroup,
+        props: { defaultValue: ['a'] },
+        parts: { root: one, item: items({ value: 'a' }, { value: 'b', disabled: true }) },
+    },
+    {
+        Ctor: Switch,
+        props: { defaultChecked: true, name: 'on' },
+        parts: { root: one, label: one, control: one, thumb: one, hiddenInput: one },
+    },
+    {
+        Ctor: Checkbox,
+        props: { defaultChecked: true },
+        parts: { root: one, label: one, control: one, indicator: one, hiddenInput: one },
+    },
+    {
+        Ctor: RadioGroup,
+        props: { defaultValue: 'a' },
+        parts: {
+            root: one,
+            label: one,
+            indicator: one,
+            ...Object.fromEntries(
+                ['item', 'itemText', 'itemControl', 'itemHiddenInput'].map(part => [
+                    part,
+                    items({ value: 'a' }, { value: 'b', disabled: true }),
+                ])
+            ),
+        },
+    },
+    {
+        Ctor: Slider,
+        props: { defaultValue: [20, 60] },
+        parts: {
+            root: one,
+            label: one,
+            valueText: one,
+            control: one,
+            track: one,
+            range: one,
+            thumb: items({ index: 0 }, { index: 1 }),
+            hiddenInput: items({ index: 0 }, { index: 1 }),
+            markerGroup: one,
+            marker: items({ value: 0 }, { value: 50 }),
+        },
+    },
+    {
+        Ctor: NumberInput,
+        props: { defaultValue: '5' },
+        parts: {
+            root: one,
+            label: one,
+            control: one,
+            input: one,
+            incrementTrigger: one,
+            decrementTrigger: one,
+            valueText: one,
+        },
+    },
+    {
+        Ctor: PasswordInput,
+        props: {},
+        parts: { root: one, label: one, control: one, input: one, visibilityTrigger: one },
+    },
+    {
+        Ctor: ScrollArea,
+        props: {},
+        parts: {
+            root: one,
+            viewport: one,
+            content: one,
+            scrollbar: items({ orientation: 'vertical' }),
+            thumb: items({ orientation: 'vertical' }),
+            corner: one,
+        },
+    },
+    { Ctor: Avatar, props: {}, parts: { root: one, image: one, fallback: one } },
+    {
+        Ctor: Progress,
+        props: { defaultValue: 50 },
+        parts: { root: one, label: one, track: one, range: one, valueText: one },
+    },
+    {
+        Ctor: RatingGroup,
+        props: { defaultValue: 3, count: 5 },
+        parts: { root: one, label: one, control: one, item: items({ index: 1 }, { index: 4 }) },
+    },
+];
+
+describe('the attributes the server writes are the ones the client renders', () => {
+    afterEach(resetPage);
+
+    it.each(cases.map(c => [c.Ctor.componentName, c] as const))(
+        '%s',
+        (_name, { Ctor, props, parts }) => {
+            const rendered = renderOnServer(Ctor, props, parts);
+            // Down to what the client finds an element and its item by, so every other attribute has to
+            // come from the client's own render: an instance that never mounted fails here.
+            const id =
+                rendered[0].ssr[
+                    `data-${toKebabCase(Ctor.componentName)}-${toKebabCase(rendered[0].part)}`
+                ];
+            for (const { el } of rendered) {
+                for (const name of el.getAttributeNames()) {
+                    if (
+                        el.getAttribute(name) !== id &&
+                        name !== 'data-value' &&
+                        name !== 'data-index'
+                    ) {
+                        el.removeAttribute(name);
+                    }
+                }
+            }
+            mountAll(Ctor.componentName, data => new Ctor(data.props).init());
+            for (const { part, args, el, ssr } of rendered) {
+                const actual = attributesOf(el);
+                // the client assigns these as properties, the server writes them as attributes
+                if (el instanceof HTMLInputElement) {
+                    if ('value' in ssr) actual.value = el.value;
+                    if (el.checked) actual.checked = '';
+                }
+                expect(actual, `${part} ${JSON.stringify(args ?? {})}`).toEqual(normalize(ssr));
+            }
+        }
+    );
+});

@@ -1,0 +1,97 @@
+import type { Attrs } from '@zag-js/vanilla';
+import { toStyleString } from '@zag-js/vanilla';
+import type { Collector } from './collector';
+import { toKebabCase } from './kebab';
+import type { ComponentClass } from './mount';
+import type { HydrationEntry } from './store';
+import { partsOf, type ZagComponent } from './zag-component';
+
+/** Attributes as HTML has them: every value a string. */
+export type HtmlAttrs = Record<string, string>;
+
+/** One function per part of a Zag api: `getItemTriggerProps` becomes `itemTrigger`. */
+export type PartGetters<Api> = {
+    [K in keyof Api as K extends `get${infer P}Props` ? Uncapitalize<P> : never]: Api[K] extends (
+        ...args: infer A
+    ) => any
+        ? (...args: A) => HtmlAttrs
+        : never;
+};
+
+/** What `ssr()` returns: the part getters, the `id` and the api of the instance. */
+export type SsrResult<Api> = PartGetters<Api> & {
+    /** The `id` of the instance. */
+    readonly id: string;
+    /** The api of the machine in its initial state, e.g. `api.valueAsString`. */
+    readonly api: Api;
+};
+
+/**
+ * Turns the props of a part into HTML attributes, with the rules of Zag's `spreadProps()`, so the
+ * server writes what the client would: event handlers and `children` are dropped, a boolean is
+ * the presence of the attribute (`disabled="disabled"`) except for `aria-*`, a style object becomes
+ * a string.
+ *
+ * @param attrs - The props of a part, as a machine's `connect()` returns them.
+ */
+export function toHtmlAttrs(attrs: Attrs): HtmlAttrs {
+    const result: HtmlAttrs = {};
+    for (const [name, value] of Object.entries(attrs)) {
+        if (value == null || name === 'children' || typeof value === 'function') continue;
+        if (name === 'style' && typeof value === 'object') {
+            const style = toStyleString(value);
+            if (style) result.style = style;
+        } else if (typeof value === 'boolean' && !name.includes('aria-')) {
+            // its own name, not '': Astro drops `disabled=""` and other boolean attributes it knows
+            if (value) result[name] = name;
+        } else {
+            result[name] = String(value);
+        }
+    }
+    return result;
+}
+
+/**
+ * Records the getter arguments of an item other than a string value, so the client calls the
+ * getter with the same ones. A value that is no string is kept too: the attribute makes it one.
+ */
+function recordItem(entry: HydrationEntry, args: Record<string, unknown>) {
+    if (args.value == null) return;
+    const { value, ...rest } = args;
+    const recorded = typeof value === 'string' ? rest : args;
+    if (Object.keys(recorded).length === 0) return;
+    const key = String(value);
+    entry.items ??= {};
+    entry.items[key] = { ...entry.items[key], ...recorded };
+}
+
+/** @internal */
+export function createSsr<C extends ZagComponent<any, any>>(
+    Ctor: ComponentClass<C>,
+    collector: Collector,
+    props: Record<string, unknown>
+): SsrResult<any> {
+    const id = typeof props.id === 'string' ? props.id : collector.nextId(Ctor.componentName);
+    const entry: HydrationEntry = { props: { ...props, id } };
+    const instance = new Ctor(entry.props).build();
+    collector.add(Ctor.componentName, entry);
+
+    const result: Record<string, unknown> = { id, api: instance.api };
+    const ownMarker = `data-${toKebabCase(Ctor.componentName)}-`;
+    for (const part of partsOf(instance.api)) {
+        result[part] = (args: Record<string, unknown> = {}) => {
+            recordItem(entry, args);
+            const html = toHtmlAttrs(instance.ssrPartProps(part, args) ?? {});
+            // the client reads them back, see ZagComponent.getPartArgs()
+            if (args.value != null) html['data-value'] ??= String(args.value);
+            if (args.index != null) html['data-index'] ??= String(args.index);
+            // a part outside Zag's anatomy (a hidden input) has none, Zag finds it by its id
+            const marked = Object.keys(html).some(
+                name => name.startsWith(ownMarker) && html[name] === id
+            );
+            if (!marked) html[instance.attr(part)] = id;
+            return html;
+        };
+    }
+    return result as SsrResult<any>;
+}

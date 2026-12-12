@@ -1,0 +1,22 @@
+---
+import { Dialog } from 'vanilla-primitives/dialog';
+
+const dialog = Dialog.ssr(Astro.locals.vanillaPrimitives, {});
+---
+
+<button {...dialog.trigger()}>Contact</button>
+<div {...dialog.backdrop()}></div>
+<div {...dialog.positioner()}>
+    <div {...dialog.content()}>
+        <h2 {...dialog.title()}>Contact</h2>
+        <p {...dialog.description()}>Rendered two components deep, after the layout's head.</p>
+        <button {...dialog.closeTrigger()}>Close</button>
+    </div>
+</div>
+
+<script>
+    import { mountAll } from 'vanilla-primitives';
+    import { Dialog } from 'vanilla-primitives/dialog';
+
+    mountAll('dialog', ({ props }) => new Dialog(props).init());
+</script>

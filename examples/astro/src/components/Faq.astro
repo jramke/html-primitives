@@ -1,0 +1,32 @@
+---
+import { Accordion } from 'vanilla-primitives/accordion';
+
+const items = [
+    { value: 'what', title: 'What is this?', body: 'Zag machines on server-rendered HTML.' },
+    { value: 'how', title: 'How does it hydrate?', body: 'One JSON block in the head.' },
+    { value: 'soon', title: 'Disabled item', body: 'Not yet.', disabled: true },
+];
+const accordion = Accordion.ssr(Astro.locals.vanillaPrimitives, { id: 'faq', defaultValue: ['what'] });
+---
+
+<div {...accordion.root()}>
+    {
+        items.map(({ value, title, body, disabled }) => (
+            <div {...accordion.item({ value, disabled })}>
+                <h3 {...accordion.itemHeader({ value, disabled })}>
+                    <button {...accordion.itemTrigger({ value, disabled })}>{title}</button>
+                </h3>
+                <div {...accordion.itemContent({ value, disabled })}>
+                    <p>{body}</p>
+                </div>
+            </div>
+        ))
+    }
+</div>
+
+<script>
+    import { mountAll } from 'vanilla-primitives';
+    import { Accordion } from 'vanilla-primitives/accordion';
+
+    mountAll('accordion', ({ props }) => new Accordion(props).init());
+</script>

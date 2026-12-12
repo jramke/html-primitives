@@ -1,0 +1,185 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { getInstance, mountAll, mountWithin } from '../src';
+import { Accordion } from '../src/accordion';
+import { Avatar } from '../src/avatar';
+import { Checkbox } from '../src/checkbox';
+import { Clipboard } from '../src/clipboard';
+import { Collapsible } from '../src/collapsible';
+import { Dialog } from '../src/dialog';
+import { NavigationMenu } from '../src/navigation-menu';
+import { NumberInput } from '../src/number-input';
+import { PasswordInput } from '../src/password-input';
+import { Popover } from '../src/popover';
+import { Progress } from '../src/progress';
+import { RadioGroup } from '../src/radio-group';
+import { RatingGroup } from '../src/rating-group';
+import { ScrollArea } from '../src/scroll-area';
+import { Slider } from '../src/slider';
+import { Switch } from '../src/switch';
+import { Tabs } from '../src/tabs';
+import { Toggle } from '../src/toggle';
+import { ToggleGroup } from '../src/toggle-group';
+import { Tooltip } from '../src/tooltip';
+import { createCollector } from '../src/ssr';
+import { resetPage } from './helpers';
+
+afterEach(resetPage);
+
+const attrs = (record: Record<string, string>) =>
+    Object.entries(record)
+        .map(([name, value]) => ` ${name}="${value.replaceAll('"', '&quot;')}"`)
+        .join('');
+
+/** The markup of two tabs as a page would render it, with the hydration data block in front. */
+function tabsMarkup(id: string) {
+    const collector = createCollector();
+    const tabs = Tabs.ssr(collector, { id, defaultValue: 'a' });
+    return (
+        collector.toScript() +
+        `<div${attrs(tabs.root())}><div${attrs(tabs.list())}>` +
+        `<button${attrs(tabs.trigger({ value: 'a' }))}>A</button>` +
+        `<button${attrs(tabs.trigger({ value: 'b' }))}>B</button></div>` +
+        `<div${attrs(tabs.content({ value: 'a' }))}>A</div>` +
+        `<div${attrs(tabs.content({ value: 'b' }))}>B</div></div>`
+    );
+}
+
+const tick = () => new Promise(resolve => setTimeout(resolve));
+
+describe('the hydration data block', () => {
+    it('cannot be closed or commented out by a prop', () => {
+        const collector = createCollector();
+        const label = '</script><img src=x onerror=alert(1)><!--';
+        Tabs.ssr(collector, { id: 'x', translations: { label } } as any);
+        document.body.innerHTML = collector.toScript();
+
+        const scripts = document.body.querySelectorAll('script');
+        expect(scripts).toHaveLength(1);
+        expect(document.body.querySelector('img')).toBeNull();
+        expect(JSON.parse(scripts[0].textContent!).components.tabs.x.props.translations.label).toBe(
+            label
+        );
+    });
+});
+
+describe('mountAll', () => {
+    it('mounts what the server rendered once, and the tabs then switch on click', async () => {
+        document.body.innerHTML = tabsMarkup('t');
+        mountAll('tabs', ({ props }) => new Tabs(props).init());
+        const instance = getInstance<Tabs>('tabs', 't');
+        mountAll('tabs', ({ props }) => new Tabs(props).init());
+        expect(getInstance('tabs', 't')).toBe(instance);
+
+        document.querySelector<HTMLElement>('[data-value="b"][role="tab"]')!.click();
+        // Zag handles an event a microtask later
+        await tick();
+        expect(instance!.api.value).toBe('b');
+        expect(
+            document.querySelector('[role="tabpanel"][data-value="a"]')!.hasAttribute('hidden')
+        ).toBe(true);
+        expect(
+            document.querySelector('[role="tabpanel"][data-value="b"]')!.hasAttribute('hidden')
+        ).toBe(false);
+    });
+
+    it('mounts a fragment that arrives later with its own block, and destroys it when it leaves', async () => {
+        mountAll('tabs', ({ props }) => new Tabs(props).init());
+        const fragment = document.createElement('div');
+        fragment.innerHTML = tabsMarkup('later');
+        document.body.append(fragment);
+
+        expect(getInstance('tabs', 'later')).toBeUndefined();
+        await tick();
+        const instance = getInstance('tabs', 'later');
+        expect(instance).toBeDefined();
+        expect(document.querySelector('script[data-vanilla-primitives]')).toBeNull();
+
+        fragment.remove();
+        await tick();
+        await tick();
+        expect(getInstance('tabs', 'later')).toBeUndefined();
+
+        // the hydration data stays, so the same markup mounts again when it comes back
+        document.body.append(fragment);
+        mountWithin(fragment);
+        expect(getInstance('tabs', 'later')).not.toBe(instance);
+        expect(getInstance('tabs', 'later')).toBeDefined();
+    });
+
+    it('adds the props of the client to those of the server', async () => {
+        document.body.innerHTML = tabsMarkup('cb');
+        const changes: Array<string | null> = [];
+        mountAll('tabs', ({ props }) =>
+            new Tabs({ ...props, onValueChange: ({ value }) => changes.push(value) }).init()
+        );
+
+        document.querySelector<HTMLElement>('[data-value="b"][role="tab"]')!.click();
+        await tick();
+        expect(changes).toEqual(['b']);
+    });
+});
+
+/** Tabs rendered with a collector of their own, as a fragment loaded later would be. */
+function renderTabs() {
+    const collector = createCollector();
+    const tabs = Tabs.ssr(collector, { defaultValue: 'a' });
+    return { id: tabs.id, html: collector.toScript() + `<div${attrs(tabs.root())}></div>` };
+}
+
+describe('blocks of several collectors', () => {
+    it('merge without one overwriting an instance of another', async () => {
+        const page = renderTabs();
+        const fragment = renderTabs();
+        expect(fragment.id).not.toBe(page.id);
+
+        document.body.innerHTML = page.html;
+        mountAll('tabs', ({ props }) => new Tabs(props).init());
+        document.body.insertAdjacentHTML('beforeend', fragment.html);
+        await tick();
+        expect(getInstance('tabs', page.id)).toBeDefined();
+        expect(getInstance('tabs', fragment.id)).toBeDefined();
+    });
+});
+
+describe('component names', () => {
+    it('are camelCase only, one spelling for the hydration data and the instances', () => {
+        expect(() => mountAll('toggle-group', () => {})).toThrow('toggleGroup');
+        expect(() => getInstance('toggle-group', 'x')).toThrow('toggleGroup');
+        // a positive control: the same call with the camelCase name passes
+        expect(() => mountAll('toggleGroup', () => {})).not.toThrow();
+    });
+});
+
+describe('every component', () => {
+    const modules = {
+        accordion: Accordion,
+        avatar: Avatar,
+        checkbox: Checkbox,
+        clipboard: Clipboard,
+        collapsible: Collapsible,
+        dialog: Dialog,
+        navigationMenu: NavigationMenu,
+        numberInput: NumberInput,
+        passwordInput: PasswordInput,
+        popover: Popover,
+        progress: Progress,
+        radioGroup: RadioGroup,
+        ratingGroup: RatingGroup,
+        scrollArea: ScrollArea,
+        slider: Slider,
+        switch: Switch,
+        tabs: Tabs,
+        toggle: Toggle,
+        toggleGroup: ToggleGroup,
+        tooltip: Tooltip,
+    };
+
+    // else the server writes attributes Zag's own DOM lookups do not find
+    it.each(Object.entries(modules))('%s is named like its Zag anatomy', (_name, Ctor) => {
+        const anatomy = (Ctor.zag as any).anatomy.build() as Record<string, { attr: string }>;
+        const instance = new (Ctor as any)({ id: 'x' }).build();
+        for (const [part, { attr }] of Object.entries(anatomy)) {
+            expect(instance.attr(part)).toBe(attr);
+        }
+    });
+});

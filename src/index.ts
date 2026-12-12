@@ -1,0 +1,11 @@
+export { mergeProps, normalizeProps } from '@zag-js/vanilla';
+export { Component } from './core/component';
+export type { BaseProps, ComponentOptions } from './core/component';
+export { Machine } from './core/machine';
+export { destroyWithin, getInstance, mount, mountAll, mountWithin } from './core/mount';
+export type { ComponentClass, MountCallback, MountData } from './core/mount';
+export { spreadProps, spreadTextControlProps } from './core/spread-props';
+export type { HydrationData, HydrationEntry } from './core/store';
+export { uid } from './core/uid';
+export { defineComponent, ZagComponent } from './core/zag-component';
+export type { ZagApi, ZagModule, ZagProps } from './core/zag-component';

@@ -1,0 +1,81 @@
+{
+    "name": "vanilla-primitives",
+    "version": "0.0.0",
+    "description": "Zag.js components for server-rendered HTML, without a UI framework.",
+    "license": "MIT",
+    "author": "Joost Ramke <hey@joostramke.com>",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/jramke/vanilla-primitives.git"
+    },
+    "files": [
+        "./dist"
+    ],
+    "type": "module",
+    "sideEffects": false,
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "import": "./dist/index.js"
+        },
+        "./ssr": {
+            "types": "./dist/ssr.d.ts",
+            "import": "./dist/ssr.js"
+        },
+        "./astro": {
+            "types": "./dist/astro.d.ts",
+            "import": "./dist/astro.js"
+        },
+        "./*": {
+            "types": "./dist/*.d.ts",
+            "import": "./dist/*.js"
+        }
+    },
+    "scripts": {
+        "build": "tsdown",
+        "dev": "tsdown --watch",
+        "test": "vitest run",
+        "types": "tsc --noEmit",
+        "lint": "oxlint",
+        "format": "oxfmt",
+        "format:check": "oxfmt --check"
+    },
+    "dependencies": {
+        "@zag-js/accordion": "2.0.0-next.4",
+        "@zag-js/anatomy": "2.0.0-next.4",
+        "@zag-js/avatar": "2.0.0-next.4",
+        "@zag-js/checkbox": "2.0.0-next.4",
+        "@zag-js/clipboard": "2.0.0-next.4",
+        "@zag-js/collapsible": "2.0.0-next.4",
+        "@zag-js/core": "2.0.0-next.4",
+        "@zag-js/dialog": "2.0.0-next.4",
+        "@zag-js/navigation-menu": "2.0.0-next.4",
+        "@zag-js/number-input": "2.0.0-next.4",
+        "@zag-js/password-input": "2.0.0-next.4",
+        "@zag-js/popover": "2.0.0-next.4",
+        "@zag-js/progress": "2.0.0-next.4",
+        "@zag-js/radio-group": "2.0.0-next.4",
+        "@zag-js/rating-group": "2.0.0-next.4",
+        "@zag-js/scroll-area": "2.0.0-next.4",
+        "@zag-js/slider": "2.0.0-next.4",
+        "@zag-js/switch": "2.0.0-next.4",
+        "@zag-js/tabs": "2.0.0-next.4",
+        "@zag-js/toc": "2.0.0-next.4",
+        "@zag-js/toggle": "2.0.0-next.4",
+        "@zag-js/toggle-group": "2.0.0-next.4",
+        "@zag-js/tooltip": "2.0.0-next.4",
+        "@zag-js/types": "2.0.0-next.4",
+        "@zag-js/utils": "2.0.0-next.4",
+        "@zag-js/vanilla": "2.0.0-next.4"
+    },
+    "devDependencies": {
+        "@types/node": "^24.0.0",
+        "jsdom": "^31.2.0",
+        "oxfmt": "^0.82.0",
+        "oxlint": "^1.97.0",
+        "tsdown": "^0.23.10",
+        "typescript": "^7.0.2",
+        "vitest": "^5.1.2"
+    },
+    "packageManager": "pnpm@10.7.0"
+}
