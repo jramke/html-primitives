@@ -1,7 +1,10 @@
-import { mountAll, Template } from 'vanilla-primitives';
+import { debug, mountAll, Template } from 'vanilla-primitives';
 import { Accordion } from 'vanilla-primitives/accordion';
 import { Switch } from 'vanilla-primitives/switch';
 import { Tabs } from 'vanilla-primitives/tabs';
+
+// the hydration data and instances on window.vanillaPrimitives, for the console
+debug();
 
 mountAll('accordion', ({ props }) => new Accordion(props).init());
 mountAll('tabs', ({ props }) => new Tabs(props).init());

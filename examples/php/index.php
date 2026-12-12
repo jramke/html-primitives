@@ -60,15 +60,7 @@ ob_start();
         <meta name="viewport" content="width=device-width" />
         <title>vanilla-primitives: PHP</title>
         <?= $collector->toScript() ?>
-        <style>
-            body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; }
-            [role='tab'][aria-selected='true'] { font-weight: bold; }
-            [data-accordion-item-content] { overflow: hidden; }
-            [data-accordion-item-content][data-state='open'] { animation: expand 200ms ease-out; }
-            [data-accordion-item-content][data-state='closed'] { animation: collapse 200ms ease-out; }
-            @keyframes expand { from { height: 0; } to { height: var(--height); } }
-            @keyframes collapse { from { height: var(--height); } to { height: 0; } }
-        </style>
+        <link rel="stylesheet" href="./dist/styles.css" />
         <script type="module" src="./dist/main.js"></script>
     </head>
     <body>

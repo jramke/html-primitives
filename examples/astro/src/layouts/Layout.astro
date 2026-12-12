@@ -2,6 +2,8 @@
 interface Props {
     title: string;
 }
+import '../../../shared/styles.css';
+
 const { title } = Astro.props;
 ---
 
@@ -10,19 +12,14 @@ const { title } = Astro.props;
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width" />
         <title>{title}</title>
-        <style is:global>
-            body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; }
-            [data-accordion-item-content] { overflow: hidden; }
-            [data-accordion-item-content][data-state='open'] { animation: expand 200ms ease-out; }
-            [data-accordion-item-content][data-state='closed'] { animation: collapse 200ms ease-out; }
-            @keyframes expand { from { height: 0; } to { height: var(--height); } }
-            @keyframes collapse { from { height: var(--height); } to { height: 0; } }
-            [role='tab'][aria-selected='true'] { font-weight: bold; }
-            [data-dialog-backdrop] { position: fixed; inset: 0; background: rgb(0 0 0 / 0.4); }
-            [data-dialog-content] { background: white; padding: 1rem; }
-        </style>
     </head>
     <body>
         <slot />
+        <script>
+            import { debug } from 'vanilla-primitives';
+
+            // the hydration data and instances on window.vanillaPrimitives, for the console
+            debug();
+        </script>
     </body>
 </html>

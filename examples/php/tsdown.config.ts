@@ -8,4 +8,6 @@ export default defineConfig({
     dts: false,
     minify: true,
     deps: { alwaysBundle: [/.*/] },
+    // the styles all examples share, next to the script
+    copy: [{ from: '../shared/styles.css', to: 'dist' }],
 });

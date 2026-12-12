@@ -17,7 +17,7 @@ your HTML            Astro, any JSX renderer, a template engine, or plain HTML
   hand, and rows cloned from a `<template>`.
 - [`examples/php`](examples/php): a page rendered by PHP, with a collector of about 30 lines.
 
-Each builds its browser script with `pnpm --filter ./examples/<name> build`. Serve the HTML
+They share their styles, `examples/shared/styles.css`, and call `debug()`. Each builds its browser script with `pnpm --filter ./examples/<name> build`. Serve the HTML
 example with any static server, the PHP one with `pnpm --filter ./examples/php serve`.
 
 ## Lifecycle

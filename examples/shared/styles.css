@@ -1,0 +1,62 @@
+/* The styles of every example. They style the parts by the attributes Zag renders. */
+
+body {
+    font-family: system-ui, sans-serif;
+    max-width: 40rem;
+    margin: 2rem auto;
+}
+
+/* Tabs */
+[role='tab'][aria-selected='true'] {
+    font-weight: bold;
+}
+
+/* Accordion: Zag measures the content, keyframes animate its `data-state` */
+[data-accordion-item-content] {
+    overflow: hidden;
+}
+[data-accordion-item-content][data-state='open'] {
+    animation: expand 200ms ease-out;
+}
+[data-accordion-item-content][data-state='closed'] {
+    animation: collapse 200ms ease-out;
+}
+@keyframes expand {
+    from {
+        height: 0;
+    }
+    to {
+        height: var(--height);
+    }
+}
+@keyframes collapse {
+    from {
+        height: var(--height);
+    }
+    to {
+        height: 0;
+    }
+}
+
+/* Dialog */
+[data-dialog-backdrop] {
+    position: fixed;
+    inset: 0;
+    background: rgb(0 0 0 / 0.4);
+}
+[data-dialog-content] {
+    background: white;
+    padding: 1rem;
+}
+
+/* Switch */
+[data-switch-control] {
+    display: inline-block;
+    width: 2rem;
+    height: 1rem;
+    border-radius: 1rem;
+    background: #ccc;
+}
+[data-switch-control][data-state='checked'] {
+    background: #2563eb;
+}

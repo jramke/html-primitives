@@ -26,51 +26,7 @@
                 }
             }
         </script>
-        <style>
-            body {
-                font-family: system-ui, sans-serif;
-                max-width: 40rem;
-                margin: 2rem auto;
-            }
-            [role='tab'][aria-selected='true'] {
-                font-weight: bold;
-            }
-            [data-accordion-item-content] {
-                overflow: hidden;
-            }
-            [data-accordion-item-content][data-state='open'] {
-                animation: expand 200ms ease-out;
-            }
-            [data-accordion-item-content][data-state='closed'] {
-                animation: collapse 200ms ease-out;
-            }
-            @keyframes expand {
-                from {
-                    height: 0;
-                }
-                to {
-                    height: var(--height);
-                }
-            }
-            @keyframes collapse {
-                from {
-                    height: var(--height);
-                }
-                to {
-                    height: 0;
-                }
-            }
-            [data-switch-control] {
-                display: inline-block;
-                width: 2rem;
-                height: 1rem;
-                border-radius: 1rem;
-                background: #ccc;
-            }
-            [data-switch-control][data-state='checked'] {
-                background: #2563eb;
-            }
-        </style>
+        <link rel="stylesheet" href="./dist/styles.css" />
         <script type="module" src="./dist/main.js"></script>
     </head>
     <body>
