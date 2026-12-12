@@ -10,31 +10,32 @@ const tick = () => new Promise(resolve => setTimeout(resolve));
 const query = (selector: string) => document.querySelector<HTMLElement>(selector)!;
 const mountMenus = () => mountAll('menu', ({ props }) => new Menu(props).init());
 
-describe('the filter of a Menu', () => {
-    function renderFilterable(items = true) {
-        document.body.innerHTML =
-            '<script type="application/json" data-vanilla-primitives>' +
-            '{"components":{"menu":{"m":{"props":{"id":"m","popupType":"dialog"}}}}}</script>' +
-            '<div data-menu-content="m"><input data-menu-input="m"><div data-menu-list="m">' +
-            (items
-                ? '<div data-menu-item-group="m" data-value="edit">' +
-                  '<div data-menu-item="m" data-value="copy">Copy</div>' +
-                  '<div data-menu-item="m" data-value="cut">Cut</div></div>' +
-                  '<div data-menu-separator="m"></div>' +
-                  '<div data-menu-item="m" data-value="cafe" data-valuetext="Café au lait">Order a coffee</div>'
-                : '') +
-            '<div data-menu-empty="m">No results</div></div></div>';
-        mountMenus();
-    }
-    const values = () =>
-        [...document.querySelectorAll<HTMLElement>('[data-menu-item]')].map(el => el.dataset.value);
-    const type = (text: string) => {
-        const input = query('[data-menu-input]') as HTMLInputElement;
-        input.value = text;
-        input.dispatchEvent(new Event('input', { bubbles: true }));
-    };
-    const empty = () => query('[data-menu-list]').hasAttribute('data-empty');
+/** A filterable menu, hand-written, mounted. */
+function renderFilterable(items = true) {
+    document.body.innerHTML =
+        '<script type="application/json" data-vanilla-primitives>' +
+        '{"components":{"menu":{"m":{"props":{"id":"m","popupType":"dialog"}}}}}</script>' +
+        '<div data-menu-content="m"><input data-menu-input="m"><div data-menu-list="m">' +
+        (items
+            ? '<div data-menu-item-group="m" data-value="edit">' +
+              '<div data-menu-item="m" data-value="copy">Copy</div>' +
+              '<div data-menu-item="m" data-value="cut">Cut</div></div>' +
+              '<div data-menu-separator="m"></div>' +
+              '<div data-menu-item="m" data-value="cafe" data-valuetext="Café au lait">Order a coffee</div>'
+            : '') +
+        '<div data-menu-empty="m">No results</div></div></div>';
+    mountMenus();
+}
+const values = () =>
+    [...document.querySelectorAll<HTMLElement>('[data-menu-item]')].map(el => el.dataset.value);
+const type = (text: string) => {
+    const input = query('[data-menu-input]') as HTMLInputElement;
+    input.value = text;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+};
+const empty = () => query('[data-menu-list]').hasAttribute('data-empty');
 
+describe('the filter of a Menu', () => {
     it('takes out the items while you type and brings them back in order', () => {
         renderFilterable();
         expect([values(), empty()]).toEqual([['copy', 'cut', 'cafe'], false]);
