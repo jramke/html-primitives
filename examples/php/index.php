@@ -36,7 +36,7 @@ ob_start();
         <?php endforeach ?>
     </div>
     <?php foreach ($sections as $value => $text): ?>
-        <div data-tabs-content="<?= e($tabs) ?>" data-value="<?= e($value) ?>"<?= $value === $selected ? '' : ' hidden' ?>><?= e($text) ?></div>
+        <div data-tabs-content="<?= e($tabs) ?>" data-value="<?= e($value) ?>"><?= e($text) ?></div>
     <?php endforeach ?>
 </div>
 
@@ -46,7 +46,7 @@ ob_start();
             <h3 data-accordion-item-header="<?= e($accordion) ?>">
                 <button data-accordion-item-trigger="<?= e($accordion) ?>"><?= e($item['title']) ?></button>
             </h3>
-            <div data-accordion-item-content="<?= e($accordion) ?>"<?= in_array($item['value'], $open, true) ? '' : ' hidden' ?>>
+            <div data-accordion-item-content="<?= e($accordion) ?>">
                 <p><?= e($item['body']) ?></p>
             </div>
         </div>
@@ -61,6 +61,8 @@ ob_start();
         <title>vanilla-primitives: PHP</title>
         <?= $collector->toScript() ?>
         <link rel="stylesheet" href="./dist/styles.css" />
+        <!-- writes the initial state of each component from the data above, before it shows -->
+        <script src="./dist/paint.iife.js"></script>
         <script type="module" src="./dist/main.js"></script>
     </head>
     <body>

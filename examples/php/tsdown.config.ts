@@ -9,5 +9,9 @@ export default defineConfig({
     minify: true,
     deps: { alwaysBundle: [/.*/] },
     // the styles all examples share, next to the script
-    copy: [{ from: '../shared/styles.css', to: 'dist' }],
+    copy: [
+        { from: '../shared/styles.css', to: 'dist' },
+        // the paint script of the library, prebuilt: no build step needed for it
+        { from: 'node_modules/vanilla-primitives/dist/paint.iife.js', to: 'dist' },
+    ],
 });

@@ -82,6 +82,32 @@ of production.
 its id, also one rendered with `{ autoMount: false }`. Component names are camelCase, as in Fluid:
 `mountAll('toggleGroup', …)`. The attributes stay kebab-case: `data-toggle-group-item`.
 
+## The first paint without server logic
+
+The components mount once the page is parsed, so until then the page shows the markup as the server
+wrote it. A server that writes only markers and props would show every closed panel for that moment.
+The paint script closes that gap, so no server computes the initial state of a component:
+
+```html
+<head>
+    <script type="application/json" data-vanilla-primitives>{"components":{…}}</script>
+    <!-- 1.6 kB, classic, before the body -->
+    <script src="/node_modules/vanilla-primitives/dist/paint.iife.js"></script>
+    <script type="module" src="/your-components.js"></script>
+</head>
+```
+
+As the parser adds the markup of a component, the script writes its initial state from the props in
+the hydration data - `hidden`, `data-state`, `aria-expanded` and the like - before the browser paints
+it. The components mount later, as usual, and write the same attributes. It paints Accordion,
+Collapsible, Tabs, Switch, Checkbox, Toggle, ToggleGroup, RadioGroup, and Dialog, Popover, Tooltip
+and Menu while closed. The tests hold every attribute it writes against the ones Zag writes.
+
+An instance rendered with the server getters (`ssr()`) carries `ssr: true` in the hydration data:
+its attributes are Zag's already, so the paint script leaves it alone. For your own selection, import
+the paint functions and start it yourself: `startPainting({ accordion, tabs })` from
+`vanilla-primitives/paint`.
+
 ## Parts, keys and items
 
 The browser finds every element of a part by its marker, `data-<component>-<part>="<id>"`, and

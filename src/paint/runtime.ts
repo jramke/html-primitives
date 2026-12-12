@@ -85,7 +85,7 @@ export function paintPage(paints: Record<string, Paint>, doc: Document = documen
         const paint = paints[name];
         if (!paint) continue;
         for (const [id, entry] of Object.entries(instances)) {
-            if (!entry.stencil) paint.paint(context(doc, name, id, entry));
+            if (!entry.stencil && !entry.ssr) paint.paint(context(doc, name, id, entry));
         }
     }
 }
@@ -108,7 +108,9 @@ export function startPainting(paints: Record<string, Paint>): void {
         for (const attr of el.getAttributeNames()) {
             for (const [name, prefix] of prefixes) {
                 const id = el.getAttribute(attr)!;
-                if (attr.startsWith(prefix) && data[name]?.[id]) found.add(`${name}\n${id}`);
+                const entry = data[name]?.[id];
+                // the server getters wrote its state already
+                if (attr.startsWith(prefix) && entry && !entry.ssr) found.add(`${name}\n${id}`);
             }
         }
     };

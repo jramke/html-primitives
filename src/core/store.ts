@@ -17,6 +17,11 @@ export interface HydrationEntry {
      * every clone.
      */
     stencil?: boolean;
+    /**
+     * Rendered with the server getters (`ssr()`): its parts carry Zag's initial attributes
+     * already, so painting leaves it alone.
+     */
+    ssr?: boolean;
 }
 
 /** The JSON of a hydration data block. */

@@ -15,6 +15,13 @@ description: Render on the server, collect the props, send them, hydrate.
    `<script type="application/json" data-vanilla-primitives>` with every instance. The getters add
    to it while they run, so write it once the page rendered.
 
+## Before the first paint
+
+A server that writes only markers and props loads the paint script in the head: it writes the
+initial state of each component from its props as the parser reaches it, before the browser paints
+it. An instance rendered with the server getters carries `ssr: true` and is left alone, its attributes
+are Zag's already.
+
 ## In the browser
 
 1. `mountAll('tabs', callback)` reads every block of the page, merges them and removes them.

@@ -34,20 +34,23 @@
             }
         </script>
         <link rel="stylesheet" href="./dist/styles.css" />
+        <!-- 1.6 kB: writes the initial state of each component as the parser reaches it, from the
+             data above. The components mount later and write the same. -->
+        <script src="./dist/paint.iife.js"></script>
         <script type="module" src="./dist/main.js"></script>
     </head>
     <body>
         <h1>Plain HTML</h1>
 
-        <!-- The part markers and the item keys are all the browser needs. `hidden` is only here
-             for the first paint: the browser writes every other attribute on mount. -->
+        <!-- The part markers and the item keys are all the browser needs: the paint script and the
+             components write every other attribute. -->
         <div data-tabs-root="sections">
             <div data-tabs-list="sections">
                 <button data-tabs-trigger="sections" data-value="work">Work</button>
                 <button data-tabs-trigger="sections" data-value="about">About</button>
             </div>
             <div data-tabs-content="sections" data-value="work">Things I made.</div>
-            <div data-tabs-content="sections" data-value="about" hidden>Who I am.</div>
+            <div data-tabs-content="sections" data-value="about">Who I am.</div>
         </div>
 
         <!-- Only the items carry their value: the header, trigger and content inside take it from them. -->
@@ -62,7 +65,7 @@
                 <h3 data-accordion-item-header="faq">
                     <button data-accordion-item-trigger="faq">Disabled item</button>
                 </h3>
-                <div data-accordion-item-content="faq" hidden><p>Not yet.</p></div>
+                <div data-accordion-item-content="faq"><p>Not yet.</p></div>
             </div>
         </div>
 

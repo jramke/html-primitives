@@ -8,16 +8,17 @@ description: The functions and classes of vanilla-primitives.
 
 `import { … } from 'vanilla-primitives'`
 
-| Name                                   | What it does                                                                            |
-| -------------------------------------- | --------------------------------------------------------------------------------------- |
-| `mountAll(name, callback)`             | Mounts every instance of a component, and follows the page as markup arrives and leaves |
-| `mount(name, id, callback)`            | Mounts one instance, also one rendered with `{ autoMount: false }`                      |
-| `getInstance(name, id)`                | The mounted instance                                                                    |
-| `mountWithin(el)`, `destroyWithin(el)` | Mounts or destroys what is inside an element right away                                 |
-| `new Template(templateEl, { value })`  | Clones a `<template>` for an item from client state                                     |
-| `new ComponentHydrator(name, id)`      | Finds the parts of an instance: `query()`, `queryAll()`, `selector()`                   |
-| `toListCollection(wire)`               | Turns the wire shape of a collection into Zag's `ListCollection`                        |
-| `debug()`                              | Puts the hydration data and the instances on `window.vanillaPrimitives`                 |
+| Name                                         | What it does                                                                                               |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `mountAll(name, callback)`                   | Mounts every instance of a component, and follows the page as markup arrives and leaves                    |
+| `mount(name, id, callback)`                  | Mounts one instance, also one rendered with `{ autoMount: false }`                                         |
+| `getInstance(name, id)`                      | The mounted instance                                                                                       |
+| `mountWithin(el)`, `destroyWithin(el)`       | Mounts or destroys what is inside an element right away                                                    |
+| `new Template(templateEl, { value })`        | Clones a `<template>` for an item from client state                                                        |
+| `new ComponentHydrator(name, id)`            | Finds the parts of an instance: `query()`, `queryAll()`, `selector()`                                      |
+| `toListCollection(wire)`                     | Turns the wire shape of a collection into Zag's `ListCollection`                                           |
+| `startPainting(paints)`, `paintPage(paints)` | From `vanilla-primitives/paint`: write the initial state before mounting, while the page parses or at once |
+| `debug()`                                    | Puts the hydration data and the instances on `window.vanillaPrimitives`                                    |
 
 The callback of `mountAll()` gets `{ id, props, autoMount, createHydrator }` and returns the
 instance. One that returns nothing runs once per instance, for a piece of the page without a class.

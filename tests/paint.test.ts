@@ -177,6 +177,10 @@ describe('a paint function writes what Zag writes', () => {
                 if (el instanceof HTMLInputElement) el.checked = false;
             }
 
+            // and its hydration data has no `ssr` flag: no server getter rendered it
+            const block = document.querySelector('script[data-vanilla-primitives]')!;
+            block.textContent = block.textContent!.replaceAll('"ssr":true', '"ssr":false');
+
             paintPage({ [Ctor.componentName]: paint });
             rendered.forEach(({ el, part, args }, index) => {
                 const actual = Object.fromEntries(
@@ -194,4 +198,23 @@ it('a paint function leaves an open overlay to the component', () => {
     paintPage(paints);
     expect(rendered[0].el.hasAttribute('hidden')).toBe(false);
     expect(rendered[0].el.hasAttribute('data-state')).toBe(false);
+});
+
+it("leaves an instance the server getters rendered: its attributes are Zag's already", () => {
+    const block = (ssr: boolean) =>
+        '<script type="application/json" data-vanilla-primitives>' +
+        JSON.stringify({
+            components: { tabs: { t: { props: { id: 't', defaultValue: 'a' }, ssr } } },
+        }) +
+        '</script>';
+    const markup = '<div data-tabs-content="t" data-value="b">B</div>';
+
+    // a positive control: without the flag, the content of the other tab is hidden
+    document.body.innerHTML = block(false) + markup;
+    paintPage(paints);
+    expect(document.querySelector<HTMLElement>('[data-tabs-content]')!.hidden).toBe(true);
+
+    document.body.innerHTML = block(true) + markup;
+    paintPage(paints);
+    expect(document.querySelector<HTMLElement>('[data-tabs-content]')!.hidden).toBe(false);
 });

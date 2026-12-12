@@ -78,11 +78,18 @@ function part(string $component, string $part, string $id, ?string $value = null
 The trigger and the content take their value from the item around them. The browser writes every
 other attribute when it mounts.
 
-## Write the first paint
+## Paint before the components mount
 
-Before the script runs, the page shows what your template wrote. Write what the reader sees: `hidden`
-on closed content, the selected tab, the value of a select. Recommended: derive it from the same props
-you pass to `add()`. fluid-primitives keeps that logic in a context class per component.
+Load the paint script of the library in the head, after the hydration data. It writes the initial
+state of each component from its props as the parser reaches it, so your templates write markers and
+keys only, and no helper of yours computes state:
+
+```html
+<script src="/build/paint.iife.js"></script>
+```
+
+Copy `node_modules/vanilla-primitives/dist/paint.iife.js` into your public folder, or serve it from
+your bundler's output.
 
 ## Mount in the browser
 
