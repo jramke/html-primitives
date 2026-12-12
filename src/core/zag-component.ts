@@ -48,11 +48,14 @@ export interface DefineComponentOptions<Api> {
 /** The keys every part has. */
 const DEFAULT_KEYS = ['value', 'index'];
 
-// `index` is a number, `value` a string (a value of another type comes from the items), and a
-// boolean key is written as "true" or "false": the presence of a bare `data-copied` is Zag's state.
+// `index` is a number, `value` a string (a value of another type comes from the items). A boolean
+// key is "true" or "false" where the server getter wrote it, and a bare attribute where Zag did
+// (`data-focusable`).
 function decodeKey(key: string, raw: string): unknown {
     if (key === 'index') return Number(raw);
-    if (key !== 'value' && (raw === 'true' || raw === 'false')) return raw === 'true';
+    if (key === 'value') return raw;
+    if (raw === '' || raw === 'true') return true;
+    if (raw === 'false') return false;
     return raw;
 }
 

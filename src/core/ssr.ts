@@ -76,6 +76,26 @@ export interface SsrOptions {
     stencil?: boolean;
 }
 
+/**
+ * Throws for a prop that would not arrive in the browser as it was passed: the hydration data is
+ * JSON, so a function is dropped and a class instance (a `ListCollection`, a `Date`) is not itself.
+ */
+function assertJson(value: unknown, path: string): void {
+    if (typeof value === 'function') {
+        throw new Error(
+            `[vanilla-primitives] The prop \`${path}\` is a function, which the hydration data cannot carry. Pass it in the browser, in the mountAll() callback.`
+        );
+    }
+    if (value === null || typeof value !== 'object') return;
+    const proto = Object.getPrototypeOf(value);
+    if (proto !== Object.prototype && proto !== Array.prototype && proto !== null) {
+        throw new Error(
+            `[vanilla-primitives] The prop \`${path}\` is a ${proto.constructor?.name ?? 'class instance'}, which the hydration data cannot carry. Pass plain data, e.g. the wire shape of a collection.`
+        );
+    }
+    for (const [key, item] of Object.entries(value)) assertJson(item, `${path}.${key}`);
+}
+
 /** @internal */
 export function createSsr<C extends ZagComponent<any, any>>(
     Ctor: ComponentClass<C>,
@@ -83,6 +103,7 @@ export function createSsr<C extends ZagComponent<any, any>>(
     props: Record<string, unknown>,
     { autoMount, stencil }: SsrOptions = {}
 ): SsrResult<any> {
+    for (const [key, value] of Object.entries(props)) assertJson(value, key);
     const id = typeof props.id === 'string' ? props.id : collector.nextId(Ctor.componentName);
     const entry: HydrationEntry = { props: { ...props, id } };
     if (autoMount === false) entry.autoMount = false;

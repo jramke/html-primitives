@@ -35,7 +35,9 @@ export function renderOnServer(
     for (const [part, argsList] of Object.entries(parts)) {
         for (const args of argsList) {
             const attrs: HtmlAttrs = ssr[part](args);
-            const el = document.createElement(/input$/i.test(part) ? 'input' : 'div');
+            const el = document.createElement(
+                /input$/i.test(part) ? 'input' : /select$/i.test(part) ? 'select' : 'div'
+            );
             for (const [name, value] of Object.entries(attrs)) el.setAttribute(name, value);
             document.body.append(el);
             rendered.push({ part, args, el, ssr: attrs });

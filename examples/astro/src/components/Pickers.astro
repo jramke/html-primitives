@@ -1,0 +1,124 @@
+---
+import { Combobox } from 'vanilla-primitives/combobox';
+import { Select } from 'vanilla-primitives/select';
+
+const food = [
+    { value: 'apple', label: 'Apple', group: 'Fruit' },
+    { value: 'banana', label: 'Banana', group: 'Fruit' },
+    { value: 'carrot', label: 'Carrot', group: 'Vegetables' },
+    { value: 'leek', label: 'Leek', group: 'Vegetables', disabled: true },
+];
+const groups = [...new Set(food.map(item => item.group))];
+
+const select = Select.ssr(Astro.locals.vanillaPrimitives, {
+    id: 'food-select',
+    name: 'select',
+    collection: { items: food, groupByKey: 'group' },
+    defaultValue: ['apple'],
+});
+const combobox = Combobox.ssr(Astro.locals.vanillaPrimitives, {
+    id: 'food-combobox',
+    name: 'combobox',
+    collection: { items: food },
+});
+---
+
+<form id="pickers">
+    <div {...select.root()}>
+        <label {...select.label()}>Select</label>
+        <div {...select.control()}>
+            <button {...select.trigger()}>
+                <span {...select.valueText()}>{select.api.valueAsString || 'Choose'}</span>
+            </button>
+        </div>
+        <select {...select.hiddenSelect()}>
+            <option value=""></option>
+            {
+                food.map(item => (
+                    <option value={item.value} selected={select.api.value.includes(item.value)}>
+                        {item.label}
+                    </option>
+                ))
+            }
+        </select>
+        <div {...select.positioner()}>
+            <div {...select.content()}>
+                <div {...select.list()}>
+                    {
+                        groups.map(id => (
+                            <div {...select.itemGroup({ id })}>
+                                <div {...select.itemGroupLabel({ htmlFor: id })}>{id}</div>
+                                {food
+                                    .filter(item => item.group === id)
+                                    .map(item => (
+                                        <div {...select.item({ item })}>
+                                            <span {...select.itemText({ item })}>{item.label}</span>
+                                        </div>
+                                    ))}
+                            </div>
+                        ))
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div {...combobox.root()}>
+        <label {...combobox.label()}>Combobox</label>
+        <div {...combobox.control()}>
+            <input {...combobox.input()} />
+            <button {...combobox.trigger()}>▾</button>
+        </div>
+        <div {...combobox.positioner()}>
+            <div {...combobox.content()}>
+                <div {...combobox.list()}>
+                    {
+                        food.map(item => (
+                            <div {...combobox.item({ item })}>
+                                <span {...combobox.itemText({ item })}>{item.label}</span>
+                            </div>
+                        ))
+                    }
+                </div>
+                <div {...combobox.empty()}>Nothing found</div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<script>
+    import { mountAll } from 'vanilla-primitives';
+    import { Combobox } from 'vanilla-primitives/combobox';
+    import { Select } from 'vanilla-primitives/select';
+
+    // Zag renders no text into the value text, the page writes it
+    mountAll('select', ({ props, createHydrator }) => {
+        const parts = createHydrator();
+        return new Select({
+            ...props,
+            onValueChange: ({ items }) => {
+                parts.query('valueText')!.textContent =
+                    items.map(item => item.label).join(', ') || 'Choose';
+            },
+        }).init();
+    });
+
+    // filtering is a new collection: the items it no longer holds are hidden
+    mountAll('combobox', ({ props }) => {
+        const { items } = props.collection;
+        const combobox: Combobox = new Combobox({
+            ...props,
+            onInputValueChange: ({ inputValue }) => {
+                const query = inputValue.toLowerCase();
+                combobox.updateProps({
+                    collection: {
+                        items: items.filter((item: { label: string }) =>
+                            item.label.toLowerCase().includes(query)
+                        ),
+                    },
+                });
+            },
+        }).init();
+        return combobox;
+    });
+</script>

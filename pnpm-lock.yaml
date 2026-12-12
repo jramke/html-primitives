@@ -26,6 +26,12 @@ importers:
       '@zag-js/collapsible':
         specifier: 2.0.0-next.4
         version: 2.0.0-next.4
+      '@zag-js/collection':
+        specifier: 2.0.0-next.4
+        version: 2.0.0-next.4
+      '@zag-js/combobox':
+        specifier: 2.0.0-next.4
+        version: 2.0.0-next.4
       '@zag-js/core':
         specifier: 2.0.0-next.4
         version: 2.0.0-next.4
@@ -54,6 +60,9 @@ importers:
         specifier: 2.0.0-next.4
         version: 2.0.0-next.4
       '@zag-js/scroll-area':
+        specifier: 2.0.0-next.4
+        version: 2.0.0-next.4
+      '@zag-js/select':
         specifier: 2.0.0-next.4
         version: 2.0.0-next.4
       '@zag-js/slider':
@@ -1203,6 +1212,12 @@ packages:
   '@zag-js/collapsible@2.0.0-next.4':
     resolution: {integrity: sha512-N65l/dFbWbirmLs+hZd+kZAU8D9IUFLuZKnaHp3Ym1m7ByxvxVr1LiTGtNkdJq6xDOhob0ngHrpbs0VFMuyThg==}
 
+  '@zag-js/collection@2.0.0-next.4':
+    resolution: {integrity: sha512-RuXNwK9m9sHBYXF++mtmYIlsjIJlCbz6gSLKkUXzATLVI7aXlzeRH5RmXFfjYW+fUfFmUWrLkh+Y3qA1mY5F+w==}
+
+  '@zag-js/combobox@2.0.0-next.4':
+    resolution: {integrity: sha512-CJ5cueeXJv1LAB64E+CumX0g/6ENBMmpSkasvAvrEcn5foycXVSA+DlAt886NLnsEvcK7KAM5XgpYBUTkygg7Q==}
+
   '@zag-js/core@2.0.0-next.4':
     resolution: {integrity: sha512-h8AHt6pFc8M6V9ErE+6bqy9yTylr20U+2r46qHmuvZF3hCyCdb1p8pGUvGIVmbAA0YwEtQGVU4xr65Tyl+Xikg==}
 
@@ -1223,6 +1238,9 @@ packages:
 
   '@zag-js/interact-outside@2.0.0-next.4':
     resolution: {integrity: sha512-NeP5iRMta58NIS97fcDxUxdTorJiJVaIX+osislsZiWzsibiKIABrnNbvmDavYiNYmRGzWqNrrloLoCM7lA4IQ==}
+
+  '@zag-js/live-region@2.0.0-next.4':
+    resolution: {integrity: sha512-zqcoi8xWILjVJFc+jsQc18Ye1PsYDDMGOTkyQIsz0Cm8Bn8DBVbfpz220nLmSjl2A4whIHBR/YbEZUDZ1ZK9Yw==}
 
   '@zag-js/navigation-menu@2.0.0-next.4':
     resolution: {integrity: sha512-BrM/J2oyF2kjEZ9KderQifvqzp/6/EnY1kmFRkkCi7CzFa8fW/mvAVe3KAO0tfhRGvjQC9dkhFo3DFZX8JcfNQ==}
@@ -1256,6 +1274,9 @@ packages:
 
   '@zag-js/scroll-area@2.0.0-next.4':
     resolution: {integrity: sha512-q0yLsNuXys1UmaKWTgjdMTeOd3neQ/Q94xj+0Japs7Z671t2ZZz3xNUGOblzuz81usPyYTUztAMpuYlrErJPCA==}
+
+  '@zag-js/select@2.0.0-next.4':
+    resolution: {integrity: sha512-Bn8FqPS7Hyt5N37GkwFw+5JZ2ZQXF2cpaEN2TwSQyD9CJGA3rwGLMTzBBMWmMvPSGIpe/AHGP3ESBJmwex5iWg==}
 
   '@zag-js/slider@2.0.0-next.4':
     resolution: {integrity: sha512-gMj5TolIdIIl2yqLJqhoSzXOh+BvonCwwaAuWSIfETViErQRk92LLPxLPbOLolIylJ3h8rh6bG+FIfrnAAwd9A==}
@@ -3088,6 +3109,23 @@ snapshots:
       '@zag-js/types': 2.0.0-next.4
       '@zag-js/utils': 2.0.0-next.4
 
+  '@zag-js/collection@2.0.0-next.4':
+    dependencies:
+      '@zag-js/utils': 2.0.0-next.4
+
+  '@zag-js/combobox@2.0.0-next.4':
+    dependencies:
+      '@zag-js/anatomy': 2.0.0-next.4
+      '@zag-js/collection': 2.0.0-next.4
+      '@zag-js/core': 2.0.0-next.4
+      '@zag-js/dismissable': 2.0.0-next.4
+      '@zag-js/dom-query': 2.0.0-next.4
+      '@zag-js/focus-visible': 2.0.0-next.4
+      '@zag-js/live-region': 2.0.0-next.4
+      '@zag-js/popper': 2.0.0-next.4
+      '@zag-js/types': 2.0.0-next.4
+      '@zag-js/utils': 2.0.0-next.4
+
   '@zag-js/core@2.0.0-next.4':
     dependencies:
       '@zag-js/dom-query': 2.0.0-next.4
@@ -3127,6 +3165,8 @@ snapshots:
     dependencies:
       '@zag-js/dom-query': 2.0.0-next.4
       '@zag-js/utils': 2.0.0-next.4
+
+  '@zag-js/live-region@2.0.0-next.4': {}
 
   '@zag-js/navigation-menu@2.0.0-next.4':
     dependencies:
@@ -3211,6 +3251,19 @@ snapshots:
       '@zag-js/anatomy': 2.0.0-next.4
       '@zag-js/core': 2.0.0-next.4
       '@zag-js/dom-query': 2.0.0-next.4
+      '@zag-js/types': 2.0.0-next.4
+      '@zag-js/utils': 2.0.0-next.4
+
+  '@zag-js/select@2.0.0-next.4':
+    dependencies:
+      '@zag-js/anatomy': 2.0.0-next.4
+      '@zag-js/collection': 2.0.0-next.4
+      '@zag-js/core': 2.0.0-next.4
+      '@zag-js/dismissable': 2.0.0-next.4
+      '@zag-js/dom-query': 2.0.0-next.4
+      '@zag-js/focus-visible': 2.0.0-next.4
+      '@zag-js/live-region': 2.0.0-next.4
+      '@zag-js/popper': 2.0.0-next.4
       '@zag-js/types': 2.0.0-next.4
       '@zag-js/utils': 2.0.0-next.4
 

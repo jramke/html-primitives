@@ -195,6 +195,42 @@ A fragment rendered for a `fetch()` gets a collector of its own and puts its blo
 fragment: `collector.toScript() + markup`. The ids a collector makes carry a random segment of
 their own, so they never collide with those of the page.
 
+## Collections: Select and Combobox
+
+Their items come from a `collection`. The hydration data is JSON and a `ListCollection` has
+functions, so the server passes its wire shape: the items and the names of the properties to
+read. The PHP `ListCollection` of fluid-primitives renders the same shape.
+
+```ts
+const select = Select.ssr(collector, {
+    name: 'food',
+    collection: { items: food, groupByKey: 'group' }, // also itemToValueKey, itemToStringKey, …
+});
+```
+
+`ssr()` throws for a prop that would not arrive in the browser as it was passed, such as a
+`ListCollection` or a function. In the browser, a `collection` can be either, and
+`toListCollection()` turns the wire shape into one.
+
+The page renders every item. An item element is found by its `data-value`, which its getter
+writes. What a framework would leave out is hidden instead, computed from the current collection,
+so the server writes the same:
+
+- an item the collection no longer holds gets `hidden`, a group without items too,
+- the content, the list and the empty part get `data-empty` when the collection has no item.
+
+So filtering is a new collection: `combobox.updateProps({ collection: { items: matches } })`.
+Show the empty part with CSS: `[data-combobox-empty]:not([data-empty]) { display: none }`.
+
+For a form:
+
+- **Select:** render the `<option>`s of the hidden `<select>` yourself, Zag selects them.
+- **Combobox:** the input shows the label, so the root gets one hidden input per value with the
+  `name` of the combobox. Free text counts as the value with `allowCustomValue`.
+
+Zag renders no text into a value text: write it in `onValueChange`, as
+[`examples/astro`](examples/astro/src/components/Pickers.astro) does.
+
 ## Items from client state: `Template`
 
 For markup that does not exist when the server renders, such as the rows of a list built from

@@ -6,7 +6,9 @@ import { Avatar } from '../src/avatar';
 import { Checkbox } from '../src/checkbox';
 import { Clipboard } from '../src/clipboard';
 import { Collapsible } from '../src/collapsible';
+import { Combobox } from '../src/combobox';
 import { Dialog } from '../src/dialog';
+import { Select } from '../src/select';
 import { NavigationMenu } from '../src/navigation-menu';
 import { NumberInput } from '../src/number-input';
 import { PasswordInput } from '../src/password-input';
@@ -24,6 +26,11 @@ import { Tooltip } from '../src/tooltip';
 import { attributesOf, normalize, renderOnServer, resetPage, type PartArgs } from './helpers';
 
 const one: [undefined] = [undefined];
+const food = [
+    { value: 'a', label: 'Apple', group: 'fruit' },
+    { value: 'b', label: 'Banana', group: 'fruit', disabled: true },
+    { value: 'c', label: 'Carrot', group: 'veg' },
+];
 const items = (...values: Array<Record<string, unknown>>) => values;
 
 // Every component, with every part the way a page renders it: what the server writes must be what
@@ -191,6 +198,64 @@ const cases: Array<{ Ctor: any; props: Record<string, unknown>; parts: PartArgs 
             viewportPositioner: items({ align: 'end' }),
             viewport: items({ align: 'end' }),
         },
+    },
+    {
+        Ctor: Select,
+        props: {
+            collection: { items: food, groupByKey: 'group' },
+            defaultValue: ['a'],
+            name: 'food',
+        },
+        parts: {
+            root: one,
+            label: one,
+            control: one,
+            trigger: one,
+            indicator: one,
+            clearTrigger: one,
+            valueText: one,
+            positioner: one,
+            content: one,
+            list: one,
+            empty: one,
+            hiddenSelect: one,
+            itemGroup: items({ id: 'fruit' }, { id: 'veg' }),
+            itemGroupLabel: items({ htmlFor: 'fruit' }),
+            ...Object.fromEntries(
+                ['item', 'itemText', 'itemIndicator'].map(part => [
+                    part,
+                    food.map(item => ({ item })),
+                ])
+            ),
+        },
+    },
+    {
+        Ctor: Combobox,
+        props: { collection: { items: food }, defaultValue: ['a'], name: 'food' },
+        parts: {
+            root: one,
+            label: one,
+            control: one,
+            input: one,
+            trigger: one,
+            clearTrigger: one,
+            positioner: one,
+            content: one,
+            list: one,
+            empty: one,
+            ...Object.fromEntries(
+                ['item', 'itemText', 'itemIndicator'].map(part => [
+                    part,
+                    food.map(item => ({ item })),
+                ])
+            ),
+        },
+    },
+    {
+        // a dialog popup makes the trigger focusable: Zag writes a bare `data-focusable`
+        Ctor: Combobox,
+        props: { collection: { items: food }, popupType: 'dialog' },
+        parts: { root: one, input: one, trigger: one, content: one },
     },
     { Ctor: Avatar, props: {}, parts: { root: one, image: one, fallback: one } },
     {

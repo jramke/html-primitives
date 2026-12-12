@@ -4,6 +4,8 @@ export { debug } from './core/debug';
 export { ComponentHydrator } from './core/hydrator';
 export type { DebugView } from './core/debug';
 export type { BaseProps, ComponentOptions } from './core/component';
+export { toListCollection } from './core/list-collection';
+export type { CollectionWire } from './core/list-collection';
 export { Machine } from './core/machine';
 export { destroyWithin, getInstance, mount, mountAll, mountWithin } from './core/mount';
 export type { ComponentClass, MountCallback, MountData } from './core/mount';
