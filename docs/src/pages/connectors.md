@@ -80,12 +80,11 @@ template: the paint script writes the initial state, the components every other 
 
 ## Paint before the components mount
 
-Put the paint script of the library into the head, after the hydration data. It writes the initial
-state of each component from its props as the parser reaches it, so your templates write markers and
-keys only, and no helper of yours computes state:
-
-`node_modules/vanilla-primitives/dist/paint/` holds the runtime and one snippet per component. Inline
-the runtime and the snippets of the components the page rendered, which your collector knows:
+The paint script of the library writes the initial state of each component from its props as the
+parser reaches it, so your templates write markers and keys only, and no helper of yours computes
+state. `node_modules/vanilla-primitives/dist/paint/` holds a runtime and one snippet per component,
+named after it. Add a method to the collector that inlines the runtime and the snippets of the
+components the page rendered:
 
 ```php
 public function paintScript(string $dir): string
@@ -105,6 +104,8 @@ public function paintScript(string $dir): string
     return '<script>' . str_replace('</script', '<\\/script', $code) . '</script>';
 }
 ```
+
+Put it into the head, after the hydration data:
 
 ```blade
 <head>
@@ -129,9 +130,3 @@ mountAll('accordion', ({ props }) => new Accordion(props).init());
 
 Bundle it with any tool, or load it as a module. The same entry works for every page, the hydration
 data says what is on it.
-
-## Check it against the server getters
-
-The server getters in Node give the exact attributes of every part in its initial state. Rendering
-both and comparing them tells you whether your templates write what Zag would: fluid-primitives runs
-such fixtures in its tests.

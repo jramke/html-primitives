@@ -11,8 +11,10 @@ your HTML            Astro, any JSX, PHP, Rails, Fluid, a template engine, plain
 
 ## Two ways to render
 
-Every page ends the same way: the browser finds each component by its markers and hydrates it with
-Zag. What happens before depends on whether your server runs JavaScript:
+The browser shows HTML as it arrives, long before a module script runs. So the HTML of a component
+has to be in its initial state already - closed content hidden, the selected tab marked - or the
+page flashes until the components mount. How it gets there depends on whether your server runs
+JavaScript:
 
 ```
 Astro, JSX, Node      render with state ─────────────► hydrate
@@ -200,11 +202,12 @@ no build step:
 | `select.js`, `combobox.js`, `slider.js`          | 0.75–0.9 kB  |
 | `dist/paint.iife.js`: everything in one file     | 2.7 kB       |
 
-Inline the runtime and the snippets of the components your page renders. The collector knows them:
-in Node, `paintScript(collector)` from `vanilla-primitives/paint-script` returns the `<script>`
-element, after `collector.toScript()`. A component without a paint function and one rendered with
-`ssr()` add nothing, so a page rendered with state gets an empty string. In another language, read
-the names from your collector, as `paintScript()` in `examples/php/Collector.php` does.
+Inline the runtime and the snippets of the components your page renders; your collector knows
+their names. In PHP, see `paintScript()` in `examples/php/Collector.php`. In Node, for a template
+engine that writes markers instead of calling the server getters, `paintScript(collector)` from
+`vanilla-primitives/paint-script` returns the `<script>` element, after `collector.toScript()`. A
+component without a paint function and one rendered with `ssr()` add nothing, so a page rendered
+with state gets an empty string.
 
 The order is free, as long as the runtime comes first: a snippet that runs after the parser reached
 its component paints it right away.

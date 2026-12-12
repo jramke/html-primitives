@@ -1,60 +1,94 @@
 ---
 layout: ../layouts/Docs.astro
 title: Render, paint, hydrate
-description: The way a component goes from the server to the browser, with or without state on the server.
+description: How a component gets from the server to a working element in the browser, with or without state on the server.
 ---
+
+The browser shows HTML as it arrives, long before a module script runs. So the HTML of a component
+has to be in its initial state already - closed content hidden, the selected tab marked - or the
+page flashes until the components mount. There are two ways to get it there:
 
 ```
 Astro, JSX, Node      render with state ─────────────► hydrate
 PHP, Rails, Fluid     render markers + props ─► paint ─► hydrate
 ```
 
+| Your server                       | Initial state written by                | Cost in the browser |
+| --------------------------------- | --------------------------------------- | ------------------- |
+| runs JavaScript                   | Zag, on the server                      | none                |
+| any other language, or plain HTML | the paint script, while the page parses | 1–2 kB, a few ms    |
+
+Both send the props of every component as one JSON block, and both end the same way: the
+components mount and take over.
+
 ## Render with state
 
-A server that runs JavaScript runs Zag: the server getters return the attributes of every part in
-its initial state.
+A server that runs JavaScript runs Zag itself, so the HTML is final before any script runs.
 
 1. **Create a collector** per request: `createCollector()`.
 2. **Render a component**: `Tabs.ssr(collector, props)` builds the machine without starting it and
-   registers the props of the instance, marked `ssr: true`.
+   records the props of the instance in the collector.
 3. **Spread the parts**: `tabs.trigger({ value })` returns `id`, `aria-*`, `data-state`, `hidden`
    and the marker `data-tabs-trigger="<id>"`.
-4. **Write the block last**: `collector.toScript()` once the page rendered, the getters add to it
-   while they run.
-
-The page is final before any script runs.
+4. **Write the block last**: `collector.toScript()` once the page rendered, since the getters add to
+   it while they run.
 
 ## Render without state
 
-Any other server writes what a template engine can:
+A template engine can write what does not change: which element is which part, and the props.
 
-1. **The markers** of the parts, `data-tabs-trigger="<id>"`, and the key of a part that exists once
+1. **The marker** of every part, `data-tabs-trigger="<id>"`, and the key of a part that exists once
    per item, `data-value`.
 2. **The props** of every instance, in one block in the head.
-3. **The paint script** after the block: the runtime and the snippets of the components on the
-   page.
+3. **The paint script** after the block.
 
-The server computes no state. See [Write a connector](/connectors) for the three helpers.
+The server computes no state: no `hidden`, no `aria-expanded`, no `data-state`. See
+[Write a connector](/connectors) for the helpers in your language.
 
 ## Paint
 
-The paint script runs while the page parses. As the parser adds the markup of a component, it reads
-the component's props from the block and writes its initial state - `hidden`, `data-state`,
-`aria-expanded`, the value text of a select, the range of a slider - before the browser paints it.
-It leaves an instance rendered with state alone.
+The paint script holds the initial state of each component as a small function of its props: which
+content shows for a `defaultValue`, which item is selected, where a slider's range starts. While the
+page parses, it watches the elements the parser adds. For each part of a component, it reads the
+component's props from the block and writes that state - before the browser shows the element.
 
-It covers Accordion, Collapsible, Tabs, Select, Combobox, Slider, Switch, Checkbox, Toggle,
-ToggleGroup, RadioGroup, and closed Dialog, Popover, Tooltip and Menu. The library's tests hold
-every attribute, style and text it writes against the ones Zag writes for the same props.
+It comes in pieces, in `dist/paint/` of the package:
 
-- An open Popover, Tooltip, Menu, Select or Combobox stays to its component: its position is only
+- **`runtime.js`**, 1.0 kB gzipped: reads the block, watches the parser, stops once the page is
+  parsed.
+- **One snippet per component**, 0.35–0.9 kB: `tabs.js`, `select.js`, …
+
+Inline the runtime and the snippets of the components on the page, which your collector knows:
+`paintScript()` in the [connector](/connectors#paint-before-the-components-mount) does it in PHP,
+`paintScript(collector)` from `vanilla-primitives/paint-script` in Node. Only the runtime has to come
+first: a snippet that runs after the parser reached its component paints it right away.
+`dist/paint.iife.js` holds everything in one file, 2.7 kB.
+
+### What it covers
+
+Accordion, Collapsible, Tabs, Select, Combobox, Slider, Switch, Checkbox, Toggle, ToggleGroup,
+RadioGroup, and closed Dialog, Popover, Tooltip and Menu. The library's tests render each of them
+with Zag and with the paint function, and compare every attribute, style and text.
+
+- An open Popover, Tooltip, Menu, Select or Combobox waits for its component: its position is only
   known once it mounts.
-- Indicators and Slider's thumbs show once their component measured them, as with the server getters.
+- Indicators and Slider's thumbs show once their component measured them, as with the server
+  getters.
 - Every other component shows the markup the server wrote until it mounts.
+- A component rendered with state carries `ssr: true` in the block, and the paint script leaves it
+  alone.
 
-A page with 200 components and about 3000 parts paints in 25 ms on a desktop and 55 ms on a slow
-phone. Inline the script: as a file it costs one round trip before the first paint until it is
-cached.
+### What it costs
+
+A page with 200 components and about 3000 parts, in Chrome:
+
+|                                   | Desktop | Slow phone (4x CPU, 150 ms round trip) |
+| --------------------------------- | ------- | -------------------------------------- |
+| Painting, while the page parses   | 25 ms   | 55 ms                                  |
+| First contentful paint, inlined   | +20 ms  | +56 ms                                 |
+| First contentful paint, as a file | +20 ms  | +276 ms until cached: one round trip   |
+
+That is about 0.1 ms per component on a desktop. Inline the script.
 
 ## Hydrate
 
@@ -63,7 +97,7 @@ cached.
    in the browser, so you add them here.
 3. `init()` builds the machine, renders and starts it. Rendering finds every part by its marker,
    anywhere in the document, and spreads Zag's props onto it. The server or the paint script wrote
-   the same attributes, so nothing visible changes.
+   the same initial state, so nothing visible changes.
 4. Every state change renders again.
 
 ## While the page changes
