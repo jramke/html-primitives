@@ -114,15 +114,19 @@ export function paintPage(paints: Record<string, Paint>, doc: Document = documen
  * until the page is parsed and the components mount. Load it as a classic script in the head,
  * after the hydration data, or inline it there.
  *
- * @param paints - The paint functions, by component name.
+ * @param paints - The paint functions, by component name. One added to it later paints from then on.
  */
 export function startPainting(paints: Record<string, Paint>): void {
     const doc = document;
     const data: HydrationData['components'] = {};
     readBlocks(doc, data);
-    const prefixes = Object.keys(paints).map(name => [name, `data-${toKebabCase(name)}-`] as const);
+    // read again when a paint function was added, by a snippet that ran later
+    let prefixes: Array<readonly [string, string]> = [];
+    const syncPrefixes = () => {
+        if (prefixes.length === Object.keys(paints).length) return;
+        prefixes = Object.keys(paints).map(name => [name, `data-${toKebabCase(name)}-`] as const);
+    };
 
-    // the instances an element is a part of
     // files an element under every instance it is a part of
     const instancesOf = (el: Element, found: Map<string, Element[]>) => {
         for (const attr of el.getAttributeNames()) {
@@ -140,6 +144,7 @@ export function startPainting(paints: Record<string, Paint>): void {
     };
 
     const observer = new MutationObserver(records => {
+        syncPrefixes();
         const found = new Map<string, Element[]>();
         for (const record of records) {
             for (const node of record.addedNodes) {

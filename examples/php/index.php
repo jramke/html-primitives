@@ -61,8 +61,9 @@ ob_start();
         <title>vanilla-primitives: PHP</title>
         <?= $collector->toScript() ?>
         <link rel="stylesheet" href="./dist/styles.css" />
-        <!-- writes the initial state of each component from the data above, before it shows -->
-        <script src="./dist/paint.iife.js"></script>
+        <!-- writes the initial state of each component from the data above, before it shows: only
+             the snippets of the components on this page -->
+        <?= $collector->paintScript(__DIR__ . '/dist/paint') ?>
         <script type="module" src="./dist/main.js"></script>
     </head>
     <body>

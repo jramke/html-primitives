@@ -23,7 +23,7 @@ PHP, Rails, Fluid     render markers + props ─► paint ─► hydrate
   returns the exact attributes of every part in its initial state. The page is final before any
   script runs.
 - **Render without state.** The server writes only the markers of the parts, their keys and the
-  props. A 2.7 kB script in the head paints the initial state of each component from its props as
+  props. A script in the head, 1–2 kB for the components of the page, paints the initial state of each component from its props as
   the parser reaches it, before the browser shows it. No server language computes state.
 
 Both send the props as one JSON block, and both hydrate the same way.
@@ -130,8 +130,10 @@ The server writes three things, which any template engine can:
 ```html
 <head>
     <script type="application/json" data-vanilla-primitives>{"components":{…}}</script>
-    <!-- 2.7 kB, classic, inlined or copied from node_modules/vanilla-primitives/dist/paint.iife.js -->
-    <script src="/build/paint.iife.js"></script>
+    <!-- the paint runtime and the snippets of the components on the page, inlined -->
+    <script>
+        /* dist/paint/runtime.js + dist/paint/accordion.js */
+    </script>
     <script type="module" src="/build/components.js"></script>
 </head>
 <body>
@@ -185,7 +187,29 @@ A page with 200 components and about 3000 parts, measured in Chrome:
 
 Recommended: inline the script.
 
-For a selection of paint functions, or one of your own, start it yourself:
+### Only what the page uses
+
+`dist/paint/` holds the runtime and one snippet per component, minified classic scripts that need
+no build step:
+
+| File                                             | Gzipped      |
+| ------------------------------------------------ | ------------ |
+| `runtime.js`: reads the data, follows the parser | 1.0 kB       |
+| `accordion.js`                                   | 0.5 kB       |
+| `tabs.js`, `switch.js`, `dialog.js`, …           | 0.35–0.45 kB |
+| `select.js`, `combobox.js`, `slider.js`          | 0.75–0.9 kB  |
+| `dist/paint.iife.js`: everything in one file     | 2.7 kB       |
+
+Inline the runtime and the snippets of the components your page renders. The collector knows them:
+in Node, `paintScript(collector)` from `vanilla-primitives/paint-script` returns the `<script>`
+element, after `collector.toScript()`. A component without a paint function and one rendered with
+`ssr()` add nothing, so a page rendered with state gets an empty string. In another language, read
+the names from your collector, as `paintScript()` in `examples/php/Collector.php` does.
+
+The order is free, as long as the runtime comes first: a snippet that runs after the parser reached
+its component paints it right away.
+
+With a bundler, import only what you need instead, and build it as a classic script:
 
 ```ts
 import { accordion, startPainting, tabs } from 'vanilla-primitives/paint';

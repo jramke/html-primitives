@@ -92,7 +92,7 @@ state. The head of a page:
     { "components": { "tabs": { "t": { "props": { "id": "t", "defaultValue": "one" } } } } }
 </script>
 <script>
-    /* inlined: node_modules/vanilla-primitives/dist/paint.iife.js */
+    /* inlined: dist/paint/runtime.js and dist/paint/tabs.js of the package */
 </script>
 <script type="module" src="/build/components.js"></script>
 ```

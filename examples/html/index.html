@@ -34,9 +34,12 @@
             }
         </script>
         <link rel="stylesheet" href="./dist/styles.css" />
-        <!-- 2.7 kB: writes the initial state of each component as the parser reaches it, from the
-             data above. The components mount later and write the same. -->
-        <script src="./dist/paint.iife.js"></script>
+        <!-- Writes the initial state of each component as the parser reaches it, from the data above:
+             the runtime and the snippets of the components on this page. The components mount later
+             and write the same. Inline them in production, a file costs a round trip. -->
+        <script src="./dist/paint/runtime.js"></script>
+        <script src="./dist/paint/accordion.js"></script>
+        <script src="./dist/paint/tabs.js"></script>
         <script type="module" src="./dist/main.js"></script>
     </head>
     <body>

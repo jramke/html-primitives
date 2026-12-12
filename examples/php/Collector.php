@@ -30,6 +30,28 @@ final class Collector
         return $id;
     }
 
+    /**
+     * The paint step of the page: the runtime and the snippet of every component it renders, inlined.
+     * A component without a paint function has no snippet and adds nothing.
+     *
+     * @param string $dir The folder of the snippets, `node_modules/vanilla-primitives/dist/paint`.
+     */
+    public function paintScript(string $dir): string
+    {
+        $snippets = [];
+        foreach (array_keys($this->components) as $component) {
+            if (is_file("$dir/$component.js")) {
+                $snippets[] = file_get_contents("$dir/$component.js");
+            }
+        }
+        if ($snippets === []) {
+            return '';
+        }
+        $code = implode("\n", [file_get_contents("$dir/runtime.js"), ...$snippets]);
+
+        return '<script>' . str_replace('</script', '<\\/script', $code) . '</script>';
+    }
+
     /** The hydration data block, or '' when nothing was collected. Call it after the page rendered. */
     public function toScript(): string
     {

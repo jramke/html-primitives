@@ -31,7 +31,8 @@ Any other server writes what a template engine can:
 1. **The markers** of the parts, `data-tabs-trigger="<id>"`, and the key of a part that exists once
    per item, `data-value`.
 2. **The props** of every instance, in one block in the head.
-3. **The paint script** after the block.
+3. **The paint script** after the block: the runtime and the snippets of the components on the
+   page.
 
 The server computes no state. See [Write a connector](/connectors) for the three helpers.
 

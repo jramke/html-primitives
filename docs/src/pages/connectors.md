@@ -84,16 +84,39 @@ Put the paint script of the library into the head, after the hydration data. It 
 state of each component from its props as the parser reaches it, so your templates write markers and
 keys only, and no helper of yours computes state:
 
+`node_modules/vanilla-primitives/dist/paint/` holds the runtime and one snippet per component. Inline
+the runtime and the snippets of the components the page rendered, which your collector knows:
+
+```php
+public function paintScript(string $dir): string
+{
+    $snippets = [];
+    foreach (array_keys($this->components) as $component) {
+        // a component without a paint function has no snippet
+        if (is_file("$dir/$component.js")) {
+            $snippets[] = file_get_contents("$dir/$component.js");
+        }
+    }
+    if ($snippets === []) {
+        return '';
+    }
+    $code = implode("\n", [file_get_contents("$dir/runtime.js"), ...$snippets]);
+
+    return '<script>' . str_replace('</script', '<\\/script', $code) . '</script>';
+}
+```
+
 ```blade
 <head>
     {!! $collector->toScript() !!}
-    <script>{!! file_get_contents(base_path('node_modules/vanilla-primitives/dist/paint.iife.js')) !!}</script>
+    {!! $collector->paintScript(base_path('node_modules/vanilla-primitives/dist/paint')) !!}
     @vite('resources/js/components.ts')
 </head>
 ```
 
-Recommended: inline it, as above. It is 2.7 kB, and as a file it costs a round trip before the first
-paint until it is cached. See [Render, paint, hydrate](/lifecycle#paint) for what it covers.
+A page with Accordion and Tabs inlines about 1.9 kB. Inline it rather than linking the files: a file
+costs a round trip before the first paint until it is cached. See
+[Render, paint, hydrate](/lifecycle#paint) for what it covers.
 
 ## Mount in the browser
 
