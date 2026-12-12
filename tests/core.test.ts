@@ -126,6 +126,24 @@ describe('mountAll', () => {
         expect(getInstance('tabs', 'later')).toBeDefined();
     });
 
+    it('renders parts that arrive after their instance mounted, as while the page is parsed', async () => {
+        document.head.innerHTML =
+            '<script type="application/json" data-vanilla-primitives>' +
+            '{"components":{"accordion":{"faq":{"props":{"id":"faq","defaultValue":["one"]}}}}}</script>';
+        // a script in the head: the data is there, the markup is not yet
+        mountAll('accordion', ({ props }) => new Accordion(props).init());
+        expect(getInstance('accordion', 'faq')).toBeDefined();
+
+        document.body.innerHTML =
+            '<div data-accordion-item="faq" data-value="one"><div data-accordion-item-content="faq">One</div></div>' +
+            '<div data-accordion-item="faq" data-value="two"><div data-accordion-item-content="faq">Two</div></div>';
+        await tick();
+        const content = [
+            ...document.querySelectorAll<HTMLElement>('[data-accordion-item-content]'),
+        ];
+        expect(content.map(el => el.hidden)).toEqual([false, true]);
+    });
+
     it('adds the props of the client to those of the server', async () => {
         document.body.innerHTML = tabsMarkup('cb');
         const changes: Array<string | null> = [];

@@ -175,7 +175,12 @@ function mountEntries(name: string, callback: MountCallback, parts?: PartAttribu
                 // The next page with the id of an instance whose markup already left: the old
                 // instance goes now, not a task later.
                 const record = records.get(existing);
-                if (!record || !existing.isRenderedOnlyInside()) continue;
+                if (!record || !existing.isRenderedOnlyInside()) {
+                    // more parts of a mounted instance, such as markup the parser reaches after
+                    // the instance mounted: they render now, not with its next state change
+                    existing.refresh();
+                    continue;
+                }
                 destroyRecords([record], { forgetHydrationData: false });
             } else if (states.get(entry) === 'mounted') {
                 continue;
