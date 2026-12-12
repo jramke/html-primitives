@@ -10,4 +10,10 @@ export { Template } from './core/template';
 export type { TemplateOptions } from './core/template';
 export { uid } from './core/uid';
 export { defineComponent, ZagComponent } from './core/zag-component';
-export type { ZagApi, ZagModule, ZagProps } from './core/zag-component';
+export type {
+    DefineComponentOptions,
+    PartKeys,
+    ZagApi,
+    ZagModule,
+    ZagProps,
+} from './core/zag-component';

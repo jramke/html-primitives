@@ -96,9 +96,10 @@ export function createSsr<C extends ZagComponent<any, any>>(
         result[part] = (args: Record<string, unknown> = {}) => {
             recordItem(entry, args);
             const html = toHtmlAttrs(instance.ssrPartProps(part, args) ?? {});
-            // the client reads them back, see ZagComponent.getPartArgs()
-            if (args.value != null) html['data-value'] ??= String(args.value);
-            if (args.index != null) html['data-index'] ??= String(args.index);
+            // the keys the client reads back, see ZagComponent.getPartArgs(): Zag writes most itself
+            for (const key of instance.keysOf(part)) {
+                if (args[key] != null) html[`data-${toKebabCase(key)}`] ??= String(args[key]);
+            }
             // a part outside Zag's anatomy (a hidden input) has none, Zag finds it by its id
             const marked = Object.keys(html).some(
                 name => name.startsWith(ownMarker) && html[name] === id

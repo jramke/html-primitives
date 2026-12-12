@@ -28,13 +28,7 @@ const items = (...values: Array<Record<string, unknown>>) => values;
 
 // Every component, with every part the way a page renders it: what the server writes must be what
 // the client renders on hydration, attribute for attribute.
-// `keep`: the attributes Zag writes that the client also reads a part's arguments from
-const cases: Array<{
-    Ctor: any;
-    props: Record<string, unknown>;
-    parts: PartArgs;
-    keep?: string[];
-}> = [
+const cases: Array<{ Ctor: any; props: Record<string, unknown>; parts: PartArgs }> = [
     {
         Ctor: Accordion,
         props: { defaultValue: ['one'] },
@@ -172,7 +166,6 @@ const cases: Array<{
             thumb: items({ orientation: 'vertical' }, { orientation: 'horizontal' }),
             corner: one,
         },
-        keep: ['data-orientation'],
     },
     {
         Ctor: Clipboard,
@@ -198,7 +191,6 @@ const cases: Array<{
             viewportPositioner: items({ align: 'end' }),
             viewport: items({ align: 'end' }),
         },
-        keep: ['data-align'],
     },
     { Ctor: Avatar, props: {}, parts: { root: one, image: one, fallback: one } },
     {
@@ -218,10 +210,16 @@ describe('the attributes the server writes are the ones the client renders', () 
 
     it.each(cases.map(c => [c.Ctor.componentName, c] as const))(
         '%s',
-        (_name, { Ctor, props, parts, keep = [] }) => {
+        (_name, { Ctor, props, parts }) => {
             const rendered = renderOnServer(Ctor, props, parts);
             // Down to what the client finds an element and its item by, so every other attribute has to
             // come from the client's own render: an instance that never mounted fails here.
+            // the declared keys stay too: the client reads the arguments of a part from them
+            const keys = new Set(
+                Object.values<string[]>(Ctor.keys)
+                    .flat()
+                    .map(key => `data-${toKebabCase(key)}`)
+            );
             const id =
                 rendered[0].ssr[
                     `data-${toKebabCase(Ctor.componentName)}-${toKebabCase(rendered[0].part)}`
@@ -232,7 +230,7 @@ describe('the attributes the server writes are the ones the client renders', () 
                         el.getAttribute(name) !== id &&
                         name !== 'data-value' &&
                         name !== 'data-index' &&
-                        !keep.includes(name)
+                        !keys.has(name)
                     ) {
                         el.removeAttribute(name);
                     }

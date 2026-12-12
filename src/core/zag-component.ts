@@ -2,7 +2,7 @@ import type { Machine as MachineDefinition } from '@zag-js/core';
 import { normalizeProps, type Attrs } from '@zag-js/vanilla';
 import type { Collector } from './collector';
 import { Component, type BaseProps } from './component';
-import { assertComponentName } from './kebab';
+import { assertComponentName, toKebabCase } from './kebab';
 import { Machine } from './machine';
 import type { ComponentClass } from './mount';
 import { createSsr, type SsrOptions, type SsrResult } from './ssr';
@@ -24,6 +24,38 @@ export type ZagProps<Z extends ZagModule> =
 /** The api of a Zag package. */
 export type ZagApi<Z extends ZagModule> = ReturnType<Z['connect']>;
 
+type ArgsOf<F> = F extends (args: infer A, ...rest: any[]) => any ? NonNullable<A> : never;
+
+/**
+ * The keys of the parts of an api, beyond `value` and `index`: the getter arguments that tell two
+ * elements of one part apart, e.g. `{ scrollbar: ['orientation'] }`. Typed by the getters.
+ */
+export type PartKeys<Api> = {
+    [K in keyof Api as K extends `get${infer P}Props` ? Uncapitalize<P> : never]?: Array<
+        Extract<keyof ArgsOf<Api[K]>, string>
+    >;
+};
+
+/** What `defineComponent()` takes besides the Zag package. */
+export interface DefineComponentOptions<Api> {
+    /**
+     * The keys of the parts that are told apart by more than `value` and `index`, see
+     * `PartKeys`. Each is read from its `data-<key>` attribute, which Zag writes itself for most.
+     */
+    keys?: PartKeys<Api>;
+}
+
+/** The keys every part has. */
+const DEFAULT_KEYS = ['value', 'index'];
+
+// `index` is a number, `value` a string (a value of another type comes from the items), and a
+// boolean key is written as "true" or "false": the presence of a bare `data-copied` is Zag's state.
+function decodeKey(key: string, raw: string): unknown {
+    if (key === 'index') return Number(raw);
+    if (key !== 'value' && (raw === 'true' || raw === 'false')) return raw === 'true';
+    return raw;
+}
+
 type PropsOf<C> = C extends Component<infer P, any> ? P : never;
 type ApiOf<C> = C extends Component<any, infer A> ? A : never;
 
@@ -41,12 +73,14 @@ export function partsOf(api: object): string[] {
 
 /**
  * A component that runs a Zag machine. Its `render()` spreads the props of every part, one per
- * `get<Part>Props` getter of the api, onto the elements of that part. Create one with `defineComponent()`, and subclass it to
- * change what a part gets.
+ * `get<Part>Props` getter of the api, onto the elements of that part. Create one with
+ * `defineComponent()`, and subclass it to change what a part gets.
  */
 export class ZagComponent<Props extends BaseProps = any, Api = any> extends Component<Props, Api> {
     /** The Zag package the component runs. */
     static zag: ZagModule;
+    /** The keys of its parts beyond `value` and `index`, see `PartKeys`. */
+    static keys: Record<string, string[] | undefined> = {};
 
     /** The Zag package of the class. */
     get zag(): ZagModule {
@@ -72,20 +106,49 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
     }
 
     /**
-     * The arguments the getter of `part` gets for `el`: its `data-value` with the other arguments
-     * the server recorded for that value, and its `data-index` as a number. Override it for a part
-     * whose arguments come from somewhere else.
+     * @internal
+     *
+     * The keys of `part`: `value`, `index` and the ones declared for it.
+     */
+    keysOf(part: string): string[] {
+        const declared = (this.constructor as typeof ZagComponent).keys[part] ?? [];
+        return [...DEFAULT_KEYS, ...declared];
+    }
+
+    /**
+     * The arguments the getter of `part` gets for `el`: each of its keys from the `data-<key>` of
+     * the element, or of the closest part of this instance around it, which is how an item passes
+     * its value to its trigger. With a value come the other arguments the server recorded for it.
+     * Override it only for a part whose arguments come from somewhere else.
      *
      * @param part - The name of the part, e.g. `itemTrigger`.
      * @param el - The element of the part.
      */
-    getPartArgs(_part: string, el: HTMLElement): Record<string, unknown> {
+    getPartArgs(part: string, el: HTMLElement): Record<string, unknown> {
         const args: Record<string, unknown> = {};
-        const value = el.getAttribute('data-value');
-        if (value !== null) Object.assign(args, { value }, this.items[value]);
-        const index = el.getAttribute('data-index');
-        if (index !== null) args.index = Number(index);
+        for (const key of this.keysOf(part)) {
+            const raw = this.#readKey(el, `data-${toKebabCase(key)}`);
+            if (raw !== null) args[key] = decodeKey(key, raw);
+        }
+        if (typeof args.value === 'string') Object.assign(args, this.items[args.value]);
         return args;
+    }
+
+    #readKey(el: Element, attr: string): string | null {
+        for (let node: Element | null = el; node; node = node.parentElement) {
+            if (node.hasAttribute(attr) && (node === el || this.#isOwnPart(node))) {
+                return node.getAttribute(attr);
+            }
+        }
+        return null;
+    }
+
+    // a part of this instance, not of another component the element sits in
+    #isOwnPart(el: Element): boolean {
+        const prefix = `data-${toKebabCase(this.getName())}-`;
+        return el
+            .getAttributeNames()
+            .some(name => name.startsWith(prefix) && el.getAttribute(name) === this.id);
     }
 
     /**
@@ -144,6 +207,7 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
  *
  * @param name - The name of the Zag anatomy in camelCase, e.g. `tabs` or `toggleGroup`.
  * @param zag - The Zag package.
+ * @param options - The keys of parts told apart by more than `value` and `index`.
  *
  * @example
  * ```ts
@@ -154,11 +218,13 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
  */
 export function defineComponent<Z extends ZagModule>(
     name: string,
-    zag: Z
+    zag: Z,
+    options: DefineComponentOptions<ZagApi<Z>> = {}
 ): typeof ZagComponent<Partial<ZagProps<Z>> & BaseProps, ZagApi<Z>> {
     assertComponentName(name);
     return class extends ZagComponent<Partial<ZagProps<Z>> & BaseProps, ZagApi<Z>> {
         static componentName = name;
         static zag = zag;
+        static keys = (options.keys ?? {}) as Record<string, string[] | undefined>;
     };
 }

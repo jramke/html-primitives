@@ -58,6 +58,32 @@ your HTML            Astro, any JSX renderer, a template engine, or plain HTML
 its id, also one rendered with `{ autoMount: false }`. Component names are camelCase, as in Fluid:
 `mountAll('toggleGroup', …)`. The attributes stay kebab-case: `data-toggle-group-item`.
 
+## Parts, keys and items
+
+The browser finds every element of a part by its marker, `data-<component>-<part>="<id>"`, and
+calls the part's Zag getter for it. Three things tell it the arguments of that call:
+
+- **Keys** tell two elements of one part apart: `value` and `index` for every part, and per part
+  what a component declares, such as the `orientation` of a ScrollArea's scrollbars or `copied`
+  for the two indicators of a Clipboard. A key is read from its `data-<key>` attribute, which Zag
+  writes itself for most: `data-value`, `data-index`, `data-orientation`.
+- **Inheritance:** a part without a key of its own takes it from the closest part of the same
+  instance around it, the way an item passes its value to its trigger. A part of another
+  component in between passes nothing on.
+- **Items:** the other arguments of an item, such as `disabled`, come from the hydration data, by
+  its value. The browser never reads them from the DOM, where Zag writes its own `data-disabled`.
+
+The server getters write all of it. In HTML you write yourself, the keys are what the parts need:
+
+```html
+<div data-accordion-root="faq">
+    <div data-accordion-item="faq" data-value="one">
+        <button data-accordion-item-trigger="faq">One</button>
+        <div data-accordion-item-content="faq" hidden>…</div>
+    </div>
+</div>
+```
+
 ## Astro
 
 Astro renders the head of a layout before the components in its slot, so the hydration data block
@@ -197,9 +223,19 @@ import { defineComponent } from 'vanilla-primitives';
 export class Carousel extends defineComponent('carousel', carousel) {}
 ```
 
+Declare the keys of parts that are told apart by more than `value` and `index`, typed by the
+arguments of their getters:
+
+```ts
+export class ScrollArea extends defineComponent('scrollArea', scrollArea, {
+    keys: { scrollbar: ['orientation'], thumb: ['orientation'] },
+}) {}
+```
+
 Override a method to change what a part gets:
 
-- `getPartArgs(part, el)`: the arguments the getter of `part` gets for an element.
+- `getPartArgs(part, el)`: the arguments the getter of `part` gets for an element, for a part
+  whose arguments neither keys nor items describe.
 - `getPartProps(part, args)`: the props of `part`, on the server and in the browser.
 - `ssrPartProps(part, args)`: what only the server writes, when the browser renders a part with
   more than its own machine.
