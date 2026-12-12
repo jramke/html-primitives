@@ -1,0 +1,134 @@
+import { toKebabCase } from '../core/kebab';
+import type { HydrationData, HydrationEntry } from '../core/store';
+
+/** What a paint function gets for one instance. */
+export interface PaintContext {
+    /** The props the server rendered the instance with. */
+    props: Record<string, any>;
+    /** The other getter arguments of its items, by value. */
+    items: Record<string, Record<string, any>>;
+    /** Every element of `part` that belongs to the instance. */
+    parts(part: string): HTMLElement[];
+    /** The `data-value` of an element, its own or the one of the closest part of the instance around it. */
+    key(el: Element): string | null;
+}
+
+/**
+ * Writes the initial state of a component before it is painted: what shows and what does not.
+ * `attributes` are the attributes it writes, which the tests hold against the ones Zag writes.
+ */
+export interface Paint {
+    attributes: string[];
+    paint(context: PaintContext): void;
+}
+
+/** Sets an attribute to a value, to the bare attribute (`true`), or removes it (`false`). */
+export function set(el: Element, name: string, value: string | boolean): void {
+    if (value === false) el.removeAttribute(name);
+    else el.setAttribute(name, value === true ? '' : value);
+}
+
+const BLOCKS = 'script[type="application/json"][data-vanilla-primitives]';
+
+// the blocks stay: the components read and remove them when they mount
+function readBlocks(doc: Document, data: HydrationData['components']) {
+    for (const block of doc.querySelectorAll(BLOCKS)) {
+        try {
+            const { components = {} } = JSON.parse(
+                block.textContent || '{}'
+            ) as Partial<HydrationData>;
+            for (const [name, instances] of Object.entries(components)) {
+                data[name] = { ...data[name], ...instances };
+            }
+        } catch {
+            // the components report a block that does not parse
+        }
+    }
+}
+
+function context(doc: Document, name: string, id: string, entry: HydrationEntry): PaintContext {
+    const prefix = `data-${toKebabCase(name)}-`;
+    const isPart = (el: Element) =>
+        el
+            .getAttributeNames()
+            .some(attr => attr.startsWith(prefix) && el.getAttribute(attr) === id);
+    return {
+        props: entry.props,
+        items: entry.items ?? {},
+        parts: part =>
+            Array.from(
+                doc.querySelectorAll<HTMLElement>(
+                    `[${prefix}${toKebabCase(part)}="${CSS.escape(id)}"]`
+                )
+            ),
+        key: el => {
+            for (let node: Element | null = el; node; node = node.parentElement) {
+                if (node.hasAttribute('data-value') && (node === el || isPart(node))) {
+                    return node.getAttribute('data-value');
+                }
+            }
+            return null;
+        },
+    };
+}
+
+/**
+ * Paints every instance in the page that has a paint function and hydration data, once.
+ *
+ * @param paints - The paint functions, by component name.
+ * @param doc - The document.
+ */
+export function paintPage(paints: Record<string, Paint>, doc: Document = document): void {
+    const data: HydrationData['components'] = {};
+    readBlocks(doc, data);
+    for (const [name, instances] of Object.entries(data)) {
+        const paint = paints[name];
+        if (!paint) continue;
+        for (const [id, entry] of Object.entries(instances)) {
+            if (!entry.stencil) paint.paint(context(doc, name, id, entry));
+        }
+    }
+}
+
+/**
+ * Paints each component the moment the parser adds its markup, before the browser paints it,
+ * until the page is parsed and the components mount. Load it as a classic script in the head,
+ * after the hydration data, or inline it there.
+ *
+ * @param paints - The paint functions, by component name.
+ */
+export function startPainting(paints: Record<string, Paint>): void {
+    const doc = document;
+    const data: HydrationData['components'] = {};
+    readBlocks(doc, data);
+    const prefixes = Object.keys(paints).map(name => [name, `data-${toKebabCase(name)}-`] as const);
+
+    // the instances an element is a part of
+    const instancesOf = (el: Element, found: Set<string>) => {
+        for (const attr of el.getAttributeNames()) {
+            for (const [name, prefix] of prefixes) {
+                const id = el.getAttribute(attr)!;
+                if (attr.startsWith(prefix) && data[name]?.[id]) found.add(`${name}\n${id}`);
+            }
+        }
+    };
+
+    const observer = new MutationObserver(records => {
+        const found = new Set<string>();
+        for (const record of records) {
+            for (const node of record.addedNodes) {
+                if (!(node instanceof Element)) continue;
+                if (node.matches(BLOCKS)) readBlocks(doc, data);
+                instancesOf(node, found);
+                node.querySelectorAll('*').forEach(el => instancesOf(el, found));
+            }
+        }
+        for (const key of found) {
+            const [name, id] = key.split('\n');
+            paints[name].paint(context(doc, name, id, data[name][id]));
+        }
+    });
+    observer.observe(doc.documentElement, { childList: true, subtree: true });
+    // parsed: the components mount now and own their attributes
+    doc.addEventListener('DOMContentLoaded', () => observer.disconnect(), { once: true });
+}
