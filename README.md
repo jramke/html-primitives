@@ -13,7 +13,7 @@ your HTML            Astro, any JSX renderer, a template engine, or plain HTML
 ## Install
 
 ```sh
-npm install vanilla-primitives@next
+npm install vanilla-primitives
 ```
 
 The `@zag-js` packages come with it, at one exact version. The package is ESM, with a file per

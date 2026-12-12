@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.0.1
+
+_2026-12-12_
 
 The first release: Zag.js components for HTML that a server renders, without a UI framework.
 

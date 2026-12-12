@@ -1,6 +1,6 @@
 {
     "name": "vanilla-primitives",
-    "version": "0.0.0",
+    "version": "0.0.1",
     "description": "Zag.js components for server-rendered HTML, without a UI framework.",
     "keywords": [
         "accessibility",
