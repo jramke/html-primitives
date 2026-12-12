@@ -57,7 +57,14 @@ function readBlocks(doc: Document, data: HydrationData['components']) {
     }
 }
 
-function context(doc: Document, name: string, id: string, entry: HydrationEntry): PaintContext {
+// `arrived`: the elements of the instance that just arrived; without, every part in the document
+function context(
+    doc: Document,
+    name: string,
+    id: string,
+    entry: HydrationEntry,
+    arrived?: Element[]
+): PaintContext {
     const prefix = `data-${toKebabCase(name)}-`;
     const isPart = (el: Element) =>
         el
@@ -66,12 +73,13 @@ function context(doc: Document, name: string, id: string, entry: HydrationEntry)
     return {
         props: entry.props,
         items: entry.items ?? {},
-        parts: part =>
-            Array.from(
-                doc.querySelectorAll<HTMLElement>(
-                    `[${prefix}${toKebabCase(part)}="${CSS.escape(id)}"]`
-                )
-            ),
+        parts: part => {
+            const attr = `${prefix}${toKebabCase(part)}`;
+            if (arrived) {
+                return arrived.filter(el => el.getAttribute(attr) === id) as HTMLElement[];
+            }
+            return Array.from(doc.querySelectorAll<HTMLElement>(`[${attr}="${CSS.escape(id)}"]`));
+        },
         key: el => {
             for (let node: Element | null = el; node; node = node.parentElement) {
                 if (node.hasAttribute('data-value') && (node === el || isPart(node))) {
@@ -115,19 +123,24 @@ export function startPainting(paints: Record<string, Paint>): void {
     const prefixes = Object.keys(paints).map(name => [name, `data-${toKebabCase(name)}-`] as const);
 
     // the instances an element is a part of
-    const instancesOf = (el: Element, found: Set<string>) => {
+    // files an element under every instance it is a part of
+    const instancesOf = (el: Element, found: Map<string, Element[]>) => {
         for (const attr of el.getAttributeNames()) {
             for (const [name, prefix] of prefixes) {
                 const id = el.getAttribute(attr)!;
                 const entry = data[name]?.[id];
                 // the server getters wrote its state already
-                if (attr.startsWith(prefix) && entry && !entry.ssr) found.add(`${name}\n${id}`);
+                if (!attr.startsWith(prefix) || !entry || entry.ssr) continue;
+                const key = `${name}\n${id}`;
+                const elements = found.get(key);
+                if (!elements) found.set(key, [el]);
+                else if (elements.at(-1) !== el) elements.push(el);
             }
         }
     };
 
     const observer = new MutationObserver(records => {
-        const found = new Set<string>();
+        const found = new Map<string, Element[]>();
         for (const record of records) {
             for (const node of record.addedNodes) {
                 if (!(node instanceof Element)) continue;
@@ -136,9 +149,11 @@ export function startPainting(paints: Record<string, Paint>): void {
                 node.querySelectorAll('*').forEach(el => instancesOf(el, found));
             }
         }
-        for (const key of found) {
+        // only what arrived: a paint function sets each element from the props alone, so the
+        // parts painted with an earlier batch stay as they are
+        for (const [key, elements] of found) {
             const [name, id] = key.split('\n');
-            paints[name].paint(context(doc, name, id, data[name][id]));
+            paints[name].paint(context(doc, name, id, data[name][id], elements));
         }
     });
     observer.observe(doc.documentElement, { childList: true, subtree: true });
