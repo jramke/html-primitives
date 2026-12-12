@@ -1,0 +1,103 @@
+---
+layout: ../layouts/Docs.astro
+title: Write a connector
+description: Three helpers bring vanilla-primitives to Laravel, Symfony, Rails or any template engine.
+---
+
+The browser needs three things from the HTML, so a connector is three helpers in your server
+language. fluid-primitives is the full version for TYPO3 Fluid. This guide uses PHP, the same
+helpers work in Ruby, Python or Go.
+
+## Collect the hydration data
+
+One collector per request. A component registers its props, and the page writes the block last:
+
+```php
+final class Collector
+{
+    private array $components = [];
+
+    public function add(string $component, string $id, array $props = [], array $items = []): string
+    {
+        $entry = ['props' => (object) ['id' => $id, ...$props]];
+        if ($items !== []) {
+            $entry['items'] = (object) array_map(fn (array $args) => (object) $args, $items);
+        }
+        $this->components[$component][$id] = (object) $entry;
+
+        return $id;
+    }
+
+    public function toScript(): string
+    {
+        if ($this->components === []) {
+            return '';
+        }
+        // JSON_HEX_TAG: no prop can close the script element
+        $json = json_encode(['components' => $this->components], JSON_HEX_TAG | JSON_HEX_AMP | JSON_THROW_ON_ERROR);
+
+        return '<script type="application/json" data-vanilla-primitives>' . $json . '</script>';
+    }
+}
+```
+
+- Component names are camelCase: `toggleGroup`.
+- `items` carries the arguments of an item other than its value, by value:
+  `['two' => ['disabled' => true]]`.
+- Render the body first and the layout last, so the block is complete:
+  `ob_start()` in plain PHP, a section or a stack in Blade, a `content_for` in Rails.
+
+## Mark the parts
+
+The part helper writes the marker of a part and its key. In fluid-primitives, this is the
+`ui:ref` ViewHelper:
+
+```php
+function part(string $component, string $part, string $id, ?string $value = null): string
+{
+    $kebab = fn (string $name) => strtolower(preg_replace('/([a-z])([A-Z])/', '$1-$2', $name));
+    $attributes = sprintf('data-%s-%s="%s"', $kebab($component), $kebab($part), e($id));
+
+    return $value === null ? $attributes : $attributes . sprintf(' data-value="%s"', e($value));
+}
+```
+
+```blade
+<div {!! part('accordion', 'root', $id) !!}>
+    @foreach ($items as $item)
+        <div {!! part('accordion', 'item', $id, $item['value']) !!}>
+            <button {!! part('accordion', 'itemTrigger', $id) !!}>{{ $item['title'] }}</button>
+            <div {!! part('accordion', 'itemContent', $id) !!} @unless($item['open']) hidden @endunless>
+                {{ $item['body'] }}
+            </div>
+        </div>
+    @endforeach
+</div>
+```
+
+The trigger and the content take their value from the item around them. The browser writes every
+other attribute when it mounts.
+
+## Write the first paint
+
+Before the script runs, the page shows what your template wrote. Write what the reader sees: `hidden`
+on closed content, the selected tab, the value of a select. Recommended: derive it from the same props
+you pass to `add()`. fluid-primitives keeps that logic in a context class per component.
+
+## Mount in the browser
+
+```ts
+import { mountAll } from 'vanilla-primitives';
+import { Accordion } from 'vanilla-primitives/accordion';
+
+mountAll('accordion', ({ props }) => new Accordion(props).init());
+```
+
+Bundle it with any tool, or load it as a module. The same entry works for every page, the hydration
+data says what is on it.
+
+## Check it against the server getters
+
+The server getters in Node give the exact attributes of every part in its initial state. Rendering
+both and comparing them tells you whether your templates write what Zag would: fluid-primitives runs
+such fixtures in its tests.

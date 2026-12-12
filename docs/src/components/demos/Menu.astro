@@ -1,0 +1,25 @@
+---
+import { Menu } from 'vanilla-primitives/menu';
+
+const menu = Menu.ssr(Astro.locals.vanillaPrimitives, {});
+const wrap = { type: 'checkbox', value: 'wrap', checked: true } as const;
+---
+
+<button {...menu.trigger()} class="button">Actions</button>
+<div {...menu.positioner()}>
+    <div {...menu.content()} class="surface">
+        <div {...menu.item({ value: 'copy' })} class="option">Copy</div>
+        <div {...menu.item({ value: 'rename' })} class="option">Rename</div>
+        <div {...menu.item({ value: 'delete', disabled: true })} class="option">Delete</div>
+        <div {...menu.optionItem(wrap)} class="option">
+            Wrap lines <span {...menu.itemIndicator(wrap)}>✓</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    import { mountAll } from 'vanilla-primitives';
+    import { Menu } from 'vanilla-primitives/menu';
+
+    mountAll('menu', ({ props }) => new Menu(props).init());
+</script>

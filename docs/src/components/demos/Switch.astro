@@ -1,0 +1,18 @@
+---
+import { Switch } from 'vanilla-primitives/switch';
+
+const toggle = Switch.ssr(Astro.locals.vanillaPrimitives, { name: 'notify', defaultChecked: true });
+---
+
+<label {...toggle.root()} class="switch">
+    <input {...toggle.hiddenInput()} />
+    <span {...toggle.control()}><span {...toggle.thumb()}></span></span>
+    <span {...toggle.label()}>Email me about releases</span>
+</label>
+
+<script>
+    import { mountAll } from 'vanilla-primitives';
+    import { Switch } from 'vanilla-primitives/switch';
+
+    mountAll('switch', ({ props }) => new Switch(props).init());
+</script>

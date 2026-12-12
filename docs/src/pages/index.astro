@@ -1,0 +1,69 @@
+---
+import Example from '../components/Example.astro';
+import AccordionDemo from '../components/demos/Accordion.astro';
+import accordionSource from '../components/demos/Accordion.astro?raw';
+import Docs from '../layouts/Docs.astro';
+---
+
+<Docs
+    title="One UI layer for every framework"
+    description="Zag.js components for HTML a server renders. Pick the framework last."
+>
+    <p>
+        vanilla-primitives gives you accessible components - dialogs, menus, selects, tabs - for any
+        HTML: an Astro page, a PHP template, a Rails view, a static file. The behaviour comes from{' '}
+        <a href="https://zagjs.com">Zag.js</a> state machines, the markup and the styles are yours. So
+        one design system holds across every stack you build with, and the framework becomes the
+        last decision of a project, not the first.
+    </p>
+
+    <Example source={accordionSource}>
+        <AccordionDemo />
+    </Example>
+
+    <h2>How it works</h2>
+    <ol>
+        <li><strong>Render</strong> the component on the server, with its parts as plain HTML attributes</li>
+        <li><strong>Collect</strong> the props of every instance while the page renders</li>
+        <li><strong>Send</strong> them to the browser as one JSON block in the head</li>
+        <li><strong>Hydrate</strong>: the browser finds each part by its marker and starts the machine</li>
+    </ol>
+    <blockquote>
+        <p>
+            That is the whole model. It pairs with partials, deferred content and page swaps, and the
+            core stays these four steps. See <a href="/lifecycle">Lifecycle</a>.
+        </p>
+    </blockquote>
+
+    <h2>Where it sits</h2>
+    <p>
+        Zag.js is the behaviour of a component as a state machine, the same in every framework. Ark UI
+        wraps those machines for React, Vue, Solid and Svelte. vanilla-primitives sits one level lower,
+        for everything else: plain HTML, a server language, JSX rendered on the server.
+    </p>
+    <ul>
+        <li><strong>A React app</strong> - use Ark UI, it builds on the same machines</li>
+        <li><strong>Astro, or any JSX on the server</strong> - use vanilla-primitives directly</li>
+        <li><strong>TYPO3</strong> - use <a href="https://fluid-primitives.com">fluid-primitives</a>, built on this layer</li>
+        <li><strong>Laravel, Symfony, Rails, …</strong> - <a href="/connectors">write a small connector</a>, as fluid-primitives does for Fluid</li>
+    </ul>
+
+    <h2>Why vanilla, why now</h2>
+    <p>
+        With agents writing much of the code, plain HTML with a little JavaScript is easy to generate,
+        read and review again, and a framework is often more than a page needs. Sprinkle the components
+        where they are needed and keep the rest as it is.
+    </p>
+    <p>
+        Building your own framework on top of that is tempting. vanilla-primitives keeps the part that
+        is hard to get right - focus, keyboard, ARIA, positioning - in Zag's machines, and adds only
+        the glue between the server and the browser.
+    </p>
+
+    <h2>Next</h2>
+    <ul>
+        <li><a href="/install">Install</a> it in an Astro project</li>
+        <li><a href="/components">See the components</a></li>
+        <li><a href="/connectors">Write a connector</a> for your server framework</li>
+    </ul>
+</Docs>

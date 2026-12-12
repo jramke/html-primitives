@@ -1,0 +1,24 @@
+---
+import { Tabs } from 'vanilla-primitives/tabs';
+
+const tabs = Tabs.ssr(Astro.locals.vanillaPrimitives, { defaultValue: 'astro' });
+const panels = [
+    { value: 'astro', label: 'Astro', text: 'Spread the getters in a component.' },
+    { value: 'php', label: 'PHP', text: 'Write the markers in a template.' },
+    { value: 'html', label: 'HTML', text: 'Write them by hand.' },
+];
+---
+
+<div {...tabs.root()} class="tabs">
+    <div {...tabs.list()}>
+        {panels.map(({ value, label }) => <button {...tabs.trigger({ value })}>{label}</button>)}
+    </div>
+    {panels.map(({ value, text }) => <div {...tabs.content({ value })}>{text}</div>)}
+</div>
+
+<script>
+    import { mountAll } from 'vanilla-primitives';
+    import { Tabs } from 'vanilla-primitives/tabs';
+
+    mountAll('tabs', ({ props }) => new Tabs(props).init());
+</script>

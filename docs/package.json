@@ -1,0 +1,15 @@
+{
+    "name": "vanilla-primitives-docs",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "astro dev",
+        "build": "astro build",
+        "preview": "astro preview"
+    },
+    "dependencies": {
+        "@fontsource-variable/inter": "^5.2.8",
+        "astro": "^7.5.1",
+        "vanilla-primitives": "workspace:*"
+    }
+}

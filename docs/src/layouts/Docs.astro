@@ -1,0 +1,94 @@
+---
+import '../styles/docs.css';
+import { Clipboard } from 'vanilla-primitives/clipboard';
+import pkg from '../../../package.json';
+
+interface Props {
+    title?: string;
+    description?: string;
+    frontmatter?: { title: string; description?: string };
+}
+
+const title = Astro.props.title ?? Astro.props.frontmatter?.title ?? 'vanilla-primitives';
+const description = Astro.props.description ?? Astro.props.frontmatter?.description;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+
+const nav = [
+    { links: [
+        { href: '/', label: 'Overview' },
+        { href: '/install', label: 'Install' },
+        { href: '/lifecycle', label: 'Lifecycle' },
+    ] },
+    { label: 'Guides', links: [
+        { href: '/components', label: 'Components' },
+        { href: '/connectors', label: 'Write a connector' },
+        { href: '/web-components', label: 'Why not web components' },
+    ] },
+    { label: 'Reference', links: [{ href: '/api', label: 'API' }] },
+];
+
+const install = Clipboard.ssr(Astro.locals.vanillaPrimitives, {
+    id: 'install',
+    value: 'npm install vanilla-primitives',
+});
+---
+
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>{path === '/' ? 'vanilla-primitives' : `${title} · vanilla-primitives`}</title>
+        {description && <meta name="description" content={description} />}
+    </head>
+    <body>
+        <div class="page">
+            <nav class="nav" aria-label="Docs">
+                <a class="brand" href="/">vanilla-primitives</a>
+                {
+                    nav.map(group => (
+                        <>
+                            {group.label && <div class="nav-group">{group.label}</div>}
+                            <ul>
+                                {group.links.map(link => (
+                                    <li>
+                                        <a href={link.href} aria-current={link.href === path ? 'page' : undefined}>
+                                            {link.label}
+                                        </a>
+                                    </li>
+                                ))}
+                            </ul>
+                        </>
+                    ))
+                }
+                <div class="nav-meta">
+                    <a href="https://www.npmjs.com/package/vanilla-primitives">v{pkg.version}</a> ·
+                    <a href="https://github.com/jramke/vanilla-primitives">GitHub</a>
+                </div>
+            </nav>
+
+            <main class="content">
+                <div class="topbar">
+                    <span>Zag.js for any HTML</span>
+                    <div {...install.root()} class="install">
+                        <input {...install.input()} aria-label="Install command" />
+                        <button {...install.trigger()}>
+                            <span {...install.indicator({ copied: false })}>copy</span>
+                            <span {...install.indicator({ copied: true })}>copied</span>
+                        </button>
+                    </div>
+                </div>
+                <h1>{title}</h1>
+                {description && <p class="lead">{description}</p>}
+                <slot />
+            </main>
+        </div>
+
+        <script>
+            import { mountAll } from 'vanilla-primitives';
+            import { Clipboard } from 'vanilla-primitives/clipboard';
+
+            mountAll('clipboard', ({ props }) => new Clipboard(props).init());
+        </script>
+    </body>
+</html>

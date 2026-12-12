@@ -9,6 +9,7 @@ pnpm lint          # oxlint
 pnpm format        # oxfmt
 pnpm build         # tsdown into dist/
 pnpm --filter "./examples/*" build
+pnpm --filter ./docs dev    # the docs site, Astro
 ```
 
 Every change that users see gets a line under `## Unreleased` in `CHANGELOG.md`.

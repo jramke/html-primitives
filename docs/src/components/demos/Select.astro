@@ -1,0 +1,45 @@
+---
+import { Select } from 'vanilla-primitives/select';
+
+const frameworks = [
+    { value: 'astro', label: 'Astro' },
+    { value: 'laravel', label: 'Laravel' },
+    { value: 'rails', label: 'Rails' },
+    { value: 'typo3', label: 'TYPO3' },
+];
+const select = Select.ssr(Astro.locals.vanillaPrimitives, {
+    name: 'framework',
+    collection: { items: frameworks },
+});
+---
+
+<div {...select.root()}>
+    <button {...select.trigger()} class="button">
+        <span {...select.valueText()} data-placeholder="Pick a framework">
+            {select.text('valueText', 'Pick a framework')}
+        </span>
+    </button>
+    <select {...select.hiddenSelect()}>
+        <option value=""></option>
+        {frameworks.map(item => <option value={item.value}>{item.label}</option>)}
+    </select>
+    <div {...select.positioner()}>
+        <div {...select.content()} class="surface">
+            {
+                frameworks.map(item => (
+                    <div {...select.item({ item })} class="option">
+                        <span {...select.itemText({ item })}>{item.label}</span>
+                        <span {...select.itemIndicator({ item })}>✓</span>
+                    </div>
+                ))
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+    import { mountAll } from 'vanilla-primitives';
+    import { Select } from 'vanilla-primitives/select';
+
+    mountAll('select', ({ props }) => new Select(props).init());
+</script>

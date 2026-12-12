@@ -1,0 +1,654 @@
+@import '@fontsource-variable/inter';
+
+/* One size for almost everything, weight and colour tell things apart. The dashed lines are the
+   working plan: the guides of the column, the rule of a section, the box of an example. */
+:root {
+    --bg: rgb(253 253 252);
+    --text: rgb(51 51 51);
+    --strong: rgb(0 0 0 / 0.85);
+    --muted: rgb(115 115 115);
+    --faint: rgb(0 0 0 / 0.35);
+    --line: rgb(0 0 0 / 0.12);
+    --tint: rgb(0 0 0 / 0.024);
+    --link: rgb(37 99 235);
+    --mono: 'SF Mono', SFMono-Regular, ui-monospace, Consolas, monospace;
+    --column: 528px;
+    --gutter: 24px;
+    --corner: 20px;
+
+    color-scheme: light;
+    background: var(--bg);
+    color: var(--text);
+    font:
+        450 14px/22px 'Inter Variable',
+        Inter,
+        system-ui,
+        sans-serif;
+    letter-spacing: -0.08px;
+    -webkit-font-smoothing: antialiased;
+    text-wrap: pretty;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+}
+
+a {
+    color: var(--link);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* Layout: the navigation, the column, and the empty right side that keeps the column centred */
+
+.page {
+    display: grid;
+    grid-template-columns: 1fr 218px var(--column) 218px 1fr;
+    grid-template-rows: 1fr;
+    min-height: 100vh;
+}
+
+/* the guides: dashed lines along the column, from the top of the page to its end */
+.page::before {
+    content: '';
+    grid-area: 1 / 3;
+    margin-inline: calc(-1 * var(--gutter));
+    border-inline: 1px dashed var(--line);
+    pointer-events: none;
+    mask-image: linear-gradient(
+        to bottom,
+        transparent,
+        #000 120px,
+        #000 calc(100% - 120px),
+        transparent
+    );
+}
+
+.nav {
+    grid-area: 1 / 2;
+    align-self: start;
+    position: sticky;
+    top: 0;
+    padding: 60px 24px 60px 0;
+    font-size: 13px;
+}
+
+.content {
+    grid-area: 1 / 3;
+    min-width: 0;
+    padding: 60px 0 120px;
+}
+
+@media (max-width: 1040px) {
+    .page {
+        grid-template-columns: var(--gutter) minmax(0, var(--column)) var(--gutter);
+        justify-content: center;
+    }
+    .page::before {
+        grid-area: 1 / 2;
+    }
+    /* one wrapped row of links, without the groups */
+    .nav {
+        grid-area: auto;
+        grid-column: 2;
+        position: static;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 2px 16px;
+        padding: 32px 0 0;
+    }
+    .brand {
+        width: 100%;
+        margin-bottom: 8px;
+    }
+    .nav ul {
+        display: contents;
+    }
+    .nav-group,
+    .nav-meta {
+        display: none;
+    }
+    .content {
+        grid-area: auto;
+        grid-column: 2;
+        padding-top: 24px;
+    }
+}
+
+@media (max-width: 600px) {
+    .topbar > span {
+        display: none;
+    }
+    .topbar {
+        justify-content: flex-end;
+    }
+}
+
+/* Navigation */
+
+.brand {
+    display: block;
+    color: var(--strong);
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: -0.2px;
+    margin-bottom: 28px;
+}
+
+.brand:hover {
+    text-decoration: none;
+}
+
+.nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.nav li a {
+    display: block;
+    padding: 2px 0;
+    color: var(--muted);
+}
+
+.nav li a[aria-current='page'] {
+    color: var(--strong);
+    font-weight: 500;
+}
+
+.nav li a:hover {
+    color: var(--strong);
+    text-decoration: none;
+}
+
+.nav-group {
+    margin: 20px 0 4px;
+    font-size: 11px;
+    color: var(--faint);
+}
+
+.nav-meta {
+    margin-top: 24px;
+    font-size: 11px;
+    color: var(--faint);
+}
+
+.nav-meta a {
+    color: inherit;
+    text-decoration: underline dotted;
+}
+
+/* The bar above a page: the install command, copied with the Clipboard of this library */
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 40px;
+    color: var(--muted);
+}
+
+.install {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font: 13px var(--mono);
+}
+
+.install input {
+    all: unset;
+    width: min(31ch, 70vw);
+    text-align: right;
+    color: var(--muted);
+}
+
+.install button {
+    all: unset;
+    cursor: pointer;
+    color: var(--faint);
+    font: 12px var(--mono);
+}
+
+.install button:hover {
+    color: var(--strong);
+}
+
+/* Prose */
+
+h1 {
+    margin: 0;
+    color: var(--strong);
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 500;
+    letter-spacing: -0.4px;
+}
+
+.lead {
+    margin-top: 4px;
+    color: var(--muted);
+}
+
+h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 48px 0 16px;
+    color: rgb(0 0 0 / 0.78);
+    font-size: 13px;
+    line-height: 20px;
+    font-weight: 550;
+}
+
+/* the rule of a section runs to the edge of the column */
+h2::after {
+    content: '';
+    flex: 1;
+    border-top: 1px dashed var(--line);
+}
+
+h3 {
+    margin: 32px 0 8px;
+    color: rgb(0 0 0 / 0.78);
+    font-size: 13px;
+    line-height: 20px;
+    font-weight: 550;
+}
+
+p,
+ul,
+ol {
+    margin: 12px 0;
+}
+
+ul,
+ol {
+    padding-left: 20px;
+}
+
+li {
+    margin: 4px 0;
+}
+
+li::marker {
+    color: var(--faint);
+}
+
+strong {
+    color: var(--strong);
+    font-weight: 550;
+}
+
+blockquote {
+    margin: 16px 0;
+    padding: 2px 0 2px 16px;
+    border-left: 2px solid var(--line);
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 20px;
+}
+
+blockquote p {
+    margin: 0;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    line-height: 20px;
+}
+
+th {
+    text-align: left;
+    font-weight: 550;
+    color: rgb(0 0 0 / 0.78);
+}
+
+th,
+td {
+    padding: 6px 12px 6px 0;
+    border-bottom: 1px dashed var(--line);
+    vertical-align: top;
+}
+
+:not(pre) > code {
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: rgb(0 0 0 / 0.045);
+    font: 12px var(--mono);
+    color: var(--strong);
+}
+
+pre {
+    margin: 16px 0;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: var(--tint) !important;
+    font: 12px/20px var(--mono);
+    overflow-x: auto;
+}
+
+/* Examples: a dashed box whose corners run out into the page */
+
+.example {
+    position: relative;
+    margin: 24px 0;
+    border: 1px dashed var(--line);
+}
+
+.example::before,
+.example::after,
+.example-frame::before,
+.example-frame::after {
+    content: '';
+    position: absolute;
+    width: var(--corner);
+    height: var(--corner);
+    pointer-events: none;
+    mask-composite: intersect;
+}
+
+.example::before {
+    top: calc(-1 * var(--corner) - 1px);
+    left: calc(-1 * var(--corner) - 1px);
+    border-right: 1px dashed var(--line);
+    border-bottom: 1px dashed var(--line);
+    mask-image:
+        linear-gradient(to left, #000 20%, transparent),
+        linear-gradient(to top, #000 20%, transparent);
+}
+
+.example::after {
+    top: calc(-1 * var(--corner) - 1px);
+    right: calc(-1 * var(--corner) - 1px);
+    border-left: 1px dashed var(--line);
+    border-bottom: 1px dashed var(--line);
+    mask-image:
+        linear-gradient(to right, #000 20%, transparent),
+        linear-gradient(to top, #000 20%, transparent);
+}
+
+.example-frame::before {
+    bottom: calc(-1 * var(--corner) - 1px);
+    left: calc(-1 * var(--corner) - 1px);
+    border-right: 1px dashed var(--line);
+    border-top: 1px dashed var(--line);
+    mask-image:
+        linear-gradient(to left, #000 20%, transparent),
+        linear-gradient(to bottom, #000 20%, transparent);
+}
+
+.example-frame::after {
+    bottom: calc(-1 * var(--corner) - 1px);
+    right: calc(-1 * var(--corner) - 1px);
+    border-left: 1px dashed var(--line);
+    border-top: 1px dashed var(--line);
+    mask-image:
+        linear-gradient(to right, #000 20%, transparent),
+        linear-gradient(to bottom, #000 20%, transparent);
+}
+
+.example-preview {
+    display: grid;
+    place-items: center;
+    min-height: 200px;
+    padding: 40px 24px;
+}
+
+.example-code {
+    border-top: 1px dashed var(--line);
+}
+
+.example-code pre {
+    margin: 0;
+    border-radius: 0;
+    max-height: 320px;
+}
+
+/* The demos: as plain as the page */
+
+.button {
+    all: unset;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border: 1px solid rgb(0 0 0 / 0.1);
+    border-radius: 8px;
+    background: white;
+    box-shadow: 0 1px 1px rgb(0 0 0 / 0.04);
+    color: var(--strong);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.button:hover {
+    background: rgb(0 0 0 / 0.02);
+}
+
+.button:focus-visible,
+[role='tab']:focus-visible,
+[data-accordion-item-trigger]:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+}
+
+.surface {
+    min-width: 200px;
+    padding: 6px;
+    border: 1px solid rgb(0 0 0 / 0.08);
+    border-radius: 10px;
+    background: white;
+    box-shadow:
+        0 4px 16px rgb(0 0 0 / 0.06),
+        0 1px 2px rgb(0 0 0 / 0.04);
+}
+
+.option {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: default;
+}
+
+.option[data-highlighted] {
+    background: rgb(0 0 0 / 0.05);
+}
+
+.option[data-disabled] {
+    color: var(--faint);
+}
+
+.option [data-state='unchecked'] {
+    visibility: hidden;
+}
+
+/* Accordion: Zag measures the content, keyframes animate its data-state */
+.accordion {
+    width: 100%;
+    max-width: 360px;
+}
+
+.accordion [data-accordion-item] {
+    border-bottom: 1px dashed var(--line);
+}
+
+.accordion [data-accordion-item-trigger] {
+    all: unset;
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    padding: 10px 0;
+    color: var(--strong);
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.accordion [data-accordion-item-trigger][disabled] {
+    color: var(--faint);
+    cursor: default;
+}
+
+.accordion [data-accordion-item-indicator] {
+    color: var(--faint);
+    transition: rotate 200ms;
+}
+
+.accordion [data-accordion-item-indicator][data-state='open'] {
+    rotate: 45deg;
+}
+
+.accordion [data-accordion-item-content] {
+    overflow: hidden;
+    color: var(--muted);
+}
+
+.accordion [data-accordion-item-content][data-state='open'] {
+    animation: expand 200ms ease-out;
+}
+
+.accordion [data-accordion-item-content][data-state='closed'] {
+    animation: collapse 200ms ease-out;
+}
+
+.accordion [data-accordion-item-content] p {
+    margin: 0 0 12px;
+}
+
+@keyframes expand {
+    from {
+        height: 0;
+    }
+    to {
+        height: var(--height);
+    }
+}
+
+@keyframes collapse {
+    from {
+        height: var(--height);
+    }
+    to {
+        height: 0;
+    }
+}
+
+/* Tabs */
+.tabs {
+    width: 100%;
+    max-width: 360px;
+}
+
+.tabs [data-tabs-list] {
+    display: flex;
+    gap: 16px;
+    border-bottom: 1px dashed var(--line);
+}
+
+.tabs [role='tab'] {
+    all: unset;
+    padding: 6px 0;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.tabs [role='tab'][aria-selected='true'] {
+    color: var(--strong);
+    font-weight: 500;
+    box-shadow: inset 0 -1px var(--strong);
+}
+
+.tabs [role='tabpanel'] {
+    padding-top: 12px;
+    color: var(--muted);
+}
+
+/* Dialog */
+[data-dialog-backdrop] {
+    position: fixed;
+    inset: 0;
+    background: rgb(253 253 252 / 0.7);
+    backdrop-filter: blur(2px);
+}
+
+[data-dialog-positioner] {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+}
+
+[data-dialog-content] {
+    width: min(360px, calc(100vw - 32px));
+    padding: 20px;
+}
+
+[data-dialog-title] {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 550;
+    color: var(--strong);
+}
+
+[data-dialog-description] {
+    margin: 4px 0 16px;
+    color: var(--muted);
+}
+
+/* Switch */
+.switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.switch [data-switch-control] {
+    display: inline-flex;
+    width: 28px;
+    height: 16px;
+    padding: 2px;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 0.15);
+    transition: background 150ms;
+}
+
+.switch [data-switch-control][data-state='checked'] {
+    background: var(--strong);
+}
+
+.switch [data-switch-thumb] {
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    background: white;
+    transition: translate 150ms;
+}
+
+.switch [data-switch-thumb][data-state='checked'] {
+    translate: 12px;
+}
+
+/* Tooltip */
+[data-tooltip-content] {
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--strong);
+    color: white;
+    font-size: 12px;
+}

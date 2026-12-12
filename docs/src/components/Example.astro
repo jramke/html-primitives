@@ -1,0 +1,23 @@
+---
+import { Code } from 'astro:components';
+
+interface Props {
+    /** The source of the demo, shown below it: import it with `?raw`. */
+    source?: string;
+}
+
+const { source } = Astro.props;
+---
+
+<div class="example">
+    <div class="example-frame">
+        <div class="example-preview"><slot /></div>
+        {
+            source && (
+                <div class="example-code">
+                    <Code code={source.trim()} lang="astro" theme="github-light" />
+                </div>
+            )
+        }
+    </div>
+</div>
