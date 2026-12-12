@@ -39,6 +39,8 @@ export function renderOnServer(
                 /input$/i.test(part) ? 'input' : /select$/i.test(part) ? 'select' : 'div'
             );
             for (const [name, value] of Object.entries(attrs)) el.setAttribute(name, value);
+            const text = ssr.text?.(part);
+            if (text) el.textContent = text;
             document.body.append(el);
             rendered.push({ part, args, el, ssr: attrs });
         }

@@ -2,12 +2,15 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { Accordion } from '../src/accordion';
 import { Checkbox } from '../src/checkbox';
 import { Collapsible } from '../src/collapsible';
+import { Combobox } from '../src/combobox';
 import { toKebabCase } from '../src/core/kebab';
 import { Dialog } from '../src/dialog';
 import { Menu } from '../src/menu';
 import { paintPage, paints, type Paint } from '../src/paint';
 import { Popover } from '../src/popover';
 import { RadioGroup } from '../src/radio-group';
+import { Select } from '../src/select';
+import { Slider } from '../src/slider';
 import { Switch } from '../src/switch';
 import { Tabs } from '../src/tabs';
 import { Toggle } from '../src/toggle';
@@ -19,6 +22,23 @@ afterEach(resetPage);
 
 const one: [undefined] = [undefined];
 const values = (...list: Array<Record<string, unknown>>) => list;
+
+const food = [
+    { value: 'a', label: 'Apple' },
+    { value: 'b', label: 'Banana', disabled: true },
+    { value: 'c', label: 'Carrot' },
+];
+const foodParts = (extra: Record<string, unknown> = {}) => ({
+    trigger: one,
+    content: one,
+    list: one,
+    empty: one,
+    indicator: one,
+    ...Object.fromEntries(
+        ['item', 'itemText', 'itemIndicator'].map(part => [part, food.map(item => ({ item }))])
+    ),
+    ...extra,
+});
 
 const accordionItems = values(
     { value: 'a' },
@@ -131,6 +151,7 @@ const cases: Array<{ Ctor: any; props: Record<string, unknown>; parts: PartArgs 
         parts: {
             root: one,
             label: one,
+            indicator: one,
             ...Object.fromEntries(
                 ['item', 'itemControl', 'itemText', 'itemHiddenInput'].map(part => [
                     part,
@@ -139,6 +160,48 @@ const cases: Array<{ Ctor: any; props: Record<string, unknown>; parts: PartArgs 
             ),
         },
     },
+    ...[{ defaultValue: ['c', 'a'] }, {}].map(props => ({
+        Ctor: Select,
+        props: { collection: { items: food }, ...props },
+        parts: foodParts({ valueText: one }),
+    })),
+    {
+        // an item the collection does not hold: hidden
+        Ctor: Select,
+        props: { collection: { items: food.slice(0, 1) } },
+        parts: { item: [{ item: food[0] }, { item: food[2] }] },
+    },
+    {
+        Ctor: Select,
+        props: { collection: { items: [] } },
+        parts: { content: one, list: one, empty: one },
+    },
+    ...[{ defaultValue: ['a'] }, { defaultValue: ['a', 'c'], multiple: true }].map(props => ({
+        Ctor: Combobox,
+        props: { collection: { items: food }, ...props },
+        parts: { ...foodParts({ input: one }), indicator: [] },
+    })),
+    {
+        Ctor: Combobox,
+        props: { collection: { items: [] } },
+        parts: { content: one, list: one, empty: one },
+    },
+    ...[
+        { defaultValue: [20, 60] },
+        { defaultValue: [30], min: 10, max: 60 },
+        { defaultValue: [20, 60], orientation: 'vertical' },
+    ].map(props => ({
+        Ctor: Slider,
+        props,
+        parts: {
+            root: one,
+            control: one,
+            track: one,
+            range: one,
+            thumb: props.defaultValue.map((_, index) => ({ index })),
+            valueText: one,
+        },
+    })),
 ];
 
 // a boolean attribute is `disabled="disabled"` from the server getters, `disabled=""` when painted
@@ -153,9 +216,17 @@ describe('a paint function writes what Zag writes', () => {
         (_name, { Ctor, props, parts }) => {
             const paint: Paint = paints[Ctor.componentName];
             const rendered = renderOnServer(Ctor, props, parts);
-            const expected = rendered.map(({ el }) =>
-                Object.fromEntries(paint.attributes.map(name => [name, read(el, name)]))
-            );
+            const snapshot = (el: HTMLElement, part: string) => ({
+                ...Object.fromEntries(paint.attributes.map(name => [name, read(el, name)])),
+                ...Object.fromEntries(
+                    (paint.styles?.[part] ?? []).map(name => [
+                        name,
+                        el.style.getPropertyValue(name),
+                    ])
+                ),
+                ...(paint.texts?.includes(part) ? { text: el.textContent } : {}),
+            });
+            const expected = rendered.map(({ el, part }) => snapshot(el, part));
 
             // down to what a server without state writes: markers and keys
             const id =
@@ -169,12 +240,17 @@ describe('a paint function writes what Zag writes', () => {
             );
             for (const { el } of rendered) {
                 for (const name of el.getAttributeNames()) {
-                    if (el.getAttribute(name) !== id && name !== 'data-value' && !keys.has(name)) {
+                    if (
+                        el.getAttribute(name) !== id &&
+                        !['data-value', 'data-index'].includes(name) &&
+                        !keys.has(name)
+                    ) {
                         el.removeAttribute(name);
                     }
                 }
-                // a property the server getter set on an input
+                // a property the server getter set on an input, and the text it wrote
                 if (el instanceof HTMLInputElement) el.checked = false;
+                if (paint.texts?.length) el.textContent = '';
             }
 
             // and its hydration data has no `ssr` flag: no server getter rendered it
@@ -183,10 +259,9 @@ describe('a paint function writes what Zag writes', () => {
 
             paintPage({ [Ctor.componentName]: paint });
             rendered.forEach(({ el, part, args }, index) => {
-                const actual = Object.fromEntries(
-                    paint.attributes.map(name => [name, read(el, name)])
+                expect(snapshot(el, part), `${part} ${JSON.stringify(args ?? {})}`).toEqual(
+                    expected[index]
                 );
-                expect(actual, `${part} ${JSON.stringify(args ?? {})}`).toEqual(expected[index]);
             });
         }
     );

@@ -18,8 +18,19 @@ export interface PaintContext {
  * `attributes` are the attributes it writes, which the tests hold against the ones Zag writes.
  */
 export interface Paint {
+    /** The attributes it writes, on any part. */
     attributes: string[];
+    /** The style properties it writes, by part. */
+    styles?: Record<string, string[]>;
+    /** The parts whose text it writes. */
+    texts?: string[];
     paint(context: PaintContext): void;
+}
+
+/** Sets the text of an element, its `data-placeholder` while the text is empty. */
+export function text(el: Element, value: string): void {
+    const next = value || el.getAttribute('data-placeholder') || '';
+    if (el.textContent !== next) el.textContent = next;
 }
 
 /** Sets an attribute to a value, to the bare attribute (`true`), or removes it (`false`). */
