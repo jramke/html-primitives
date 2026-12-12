@@ -65,14 +65,28 @@ function recordItem(entry: HydrationEntry, args: Record<string, unknown>) {
     entry.items[key] = { ...entry.items[key], ...recorded };
 }
 
+/** How the client treats an instance rendered on the server. */
+export interface SsrOptions {
+    /** `false` keeps `mountAll()` from mounting it, mount it with `mount()`. */
+    autoMount?: boolean;
+    /**
+     * Rendered inside a `<template>`: the instance itself is never mounted, every `Template` clone
+     * of it gets a copy with an id of its own.
+     */
+    stencil?: boolean;
+}
+
 /** @internal */
 export function createSsr<C extends ZagComponent<any, any>>(
     Ctor: ComponentClass<C>,
     collector: Collector,
-    props: Record<string, unknown>
+    props: Record<string, unknown>,
+    { autoMount, stencil }: SsrOptions = {}
 ): SsrResult<any> {
     const id = typeof props.id === 'string' ? props.id : collector.nextId(Ctor.componentName);
     const entry: HydrationEntry = { props: { ...props, id } };
+    if (autoMount === false) entry.autoMount = false;
+    if (stencil) entry.stencil = true;
     const instance = new Ctor(entry.props).build();
     collector.add(Ctor.componentName, entry);
 

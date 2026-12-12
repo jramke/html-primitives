@@ -93,6 +93,12 @@ export function mount<C extends Component<any, any>>(
         console.warn(`[vanilla-primitives] mount(): no hydration data for ${name} "${id}".`);
         return undefined;
     }
+    if (entry.stencil) {
+        console.warn(
+            `[vanilla-primitives] mount(): ${name} "${id}" is a stencil, mount a Template clone of it.`
+        );
+        return undefined;
+    }
     return (mountEntry(name, id, entry, callback) as C | void) ?? undefined;
 }
 
@@ -155,7 +161,7 @@ function mountEntries(name: string, callback: MountCallback, parts?: PartAttribu
 
     for (const id of ids) {
         const entry = named[id];
-        if (entry.autoMount === false) continue;
+        if (entry.autoMount === false || entry.stencil) continue;
 
         if (parts) {
             // ponytail: a prefix match, so a part of `toggle-group` counts for a `toggle` of the

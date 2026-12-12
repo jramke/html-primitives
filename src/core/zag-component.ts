@@ -5,7 +5,7 @@ import { Component, type BaseProps } from './component';
 import { assertComponentName } from './kebab';
 import { Machine } from './machine';
 import type { ComponentClass } from './mount';
-import { createSsr, type SsrResult } from './ssr';
+import { createSsr, type SsrOptions, type SsrResult } from './ssr';
 
 /** What `defineComponent()` needs from a Zag package: `import * as tabs from '@zag-js/tabs'`. */
 export interface ZagModule {
@@ -115,6 +115,8 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
      *
      * @param collector - Collects the hydration data of the page, see `createCollector()`.
      * @param props - The props of the machine. Without `id`, the collector makes one.
+     * @param options - How the client treats the instance, e.g. `{ stencil: true }` inside a
+     * `<template>`.
      *
      * @example
      * ```astro
@@ -129,9 +131,10 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
     static ssr<C extends ZagComponent<any, any>>(
         this: ComponentClass<C>,
         collector: Collector,
-        props: Partial<PropsOf<C>>
+        props: Partial<PropsOf<C>>,
+        options?: SsrOptions
     ): SsrResult<ApiOf<C>> {
-        return createSsr(this, collector, props);
+        return createSsr(this, collector, props, options);
     }
 }
 

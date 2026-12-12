@@ -6,19 +6,96 @@ every part, and in the browser it finds those parts again and hydrates them.
 
 ```
 @zag-js/*            behaviour: state machines, connect, anatomy
-vanilla-primitives   finds parts, mounts instances, writes the attributes on the server
+vanilla-primitives   writes the attributes on the server, finds the parts and mounts in the browser
 your HTML            Astro, any JSX renderer, a template engine, or plain HTML
 ```
 
+## Lifecycle
+
+### On the server, once per request
+
+1. **Create a collector.** `createCollector()` holds the hydration data of one page, or one
+   fragment. Create a new one for every request: an instance id is unique within the page it
+   is rendered into.
+2. **Render the components.** `Tabs.ssr(collector, props)` builds the Zag machine without
+   starting it and registers the props of the instance with the collector. It returns one
+   getter per part.
+3. **Spread the parts.** `tabs.trigger({ value: 'one' })` returns the attributes Zag gives that
+   part in its initial state: `id`, `aria-*`, `data-state`, `hidden`, the part marker
+   `data-tabs-trigger="<id>"`. Getter arguments other than the value, such as `disabled`, go into
+   the collector.
+4. **Write the hydration data last.** `collector.toScript()` returns one
+   `<script type="application/json" data-vanilla-primitives>` with the props of every instance
+   and the arguments of its items. Call it only once everything is rendered, because the getters
+   add to it while they run. The head is the usual place for the block.
+
+### In the browser
+
+1. **`mountAll('tabs', callback)`** reads every hydration data block in the page, merges them by
+   component and id, and removes them from the DOM.
+2. **The callback runs once per instance** that is not mounted yet, with its `id` and `props`.
+   It is skipped for an instance rendered with `{ autoMount: false }` or `{ stencil: true }`.
+   Return the instance: `({ props }) => new Tabs(props).init()`.
+3. **`init()`** builds the machine, renders once and starts the machine. Rendering finds every
+   part by its marker in the whole document and spreads Zag's props onto it, event handlers
+   included. Since the server wrote the same attributes, nothing visible changes on hydration.
+4. **On every state change** the machine connects again and every part renders again.
+
+### While the page changes
+
+`mountAll()` keeps watching the document:
+
+- **Markup that arrives**, swapped in by a view transition, HTMX, Turbo or a `fetch()`, brings
+  its own hydration data block. The block is read and the instances whose parts arrived mount.
+- **Markup that leaves** is destroyed a task later, once every element an instance rendered
+  onto is gone. An element that is put back in that time, as some page swaps do, keeps its
+  instance and its state. The hydration data stays, so the same markup mounts again when it
+  comes back.
+- **Right away:** `mountWithin(element)` mounts what is inside an element now,
+  `destroyWithin(element)` destroys what is inside it now and forgets its hydration data.
+
+`getInstance('tabs', id)` finds a mounted instance. `mount('dialog', id, callback)` mounts one by
+its id, also one rendered with `{ autoMount: false }`. Component names are camelCase, as in Fluid:
+`mountAll('toggleGroup', …)`. The attributes stay kebab-case: `data-toggle-group-item`.
+
 ## Astro
 
-Add the middleware once. It gives every page a collector and writes the hydration data into the
-head after the page rendered:
+Astro renders the head of a layout before the components in its slot, so the hydration data block
+is written after the page rendered, in a middleware. It is a few lines you own:
 
 ```ts
 // src/middleware.ts
-export { onRequest } from 'vanilla-primitives/astro';
+import { defineMiddleware } from 'astro:middleware';
+import { createCollector } from 'vanilla-primitives/ssr';
+
+export const onRequest = defineMiddleware(async (context, next) => {
+    const collector = createCollector();
+    context.locals.vanillaPrimitives = collector;
+    const response = await next();
+    if (!response.headers.get('content-type')?.includes('text/html')) return response;
+
+    // the body renders while it is read: only now is the collector complete
+    const html = await response.text();
+    const headers = new Headers(response.headers);
+    headers.delete('content-length');
+    return new Response(html.replace('</head>', `${collector.toScript()}</head>`), {
+        status: response.status,
+        headers,
+    });
+});
 ```
+
+```ts
+// src/env.d.ts
+declare namespace App {
+    interface Locals {
+        vanillaPrimitives: import('vanilla-primitives/ssr').Collector;
+    }
+}
+```
+
+Astro runs the middleware for prerendered pages too. It reads the whole page before it answers,
+so a page rendered on demand no longer streams.
 
 Then render a component with its parts:
 
@@ -52,8 +129,7 @@ Every getter takes the arguments of Zag's `get<Part>Props()`, typed from Zag. Th
 api are Zag's, so [Zag's docs](https://zagjs.com) are the reference for each component. Style a
 part with the attributes Zag renders: `[data-accordion-item-trigger][data-state='open']`.
 
-`mountAll()` calls its callback once per instance the server rendered, with the props of that
-instance. Callbacks only exist in the browser, so you add them there:
+Callbacks only exist in the browser, so you add them there:
 
 ```ts
 mountAll('accordion', ({ props }) =>
@@ -61,39 +137,54 @@ mountAll('accordion', ({ props }) =>
 );
 ```
 
-`getInstance('accordion', id)` finds a mounted instance, `mount('dialog', id, callback)` mounts one
-by its id. Component names are camelCase, as in Fluid: `mountAll('toggleGroup', …)`. The
-attributes stay kebab-case: `data-toggle-group-item`.
-
-## How the HTML and the browser meet
-
-1. **Part:** every part carries Zag's own attribute, `data-<component>-<part>="<id>"`. The browser
-   looks it up in the whole document, so a part can sit anywhere, for example at the end of
-   `<body>` for a dialog.
-2. **Item:** a part that exists once per item carries its `data-value` (or `data-index`). Zag
-   writes most of them itself.
-3. **Hydration data:** one `<script type="application/json" data-vanilla-primitives>` holds the
-   props of every instance and the other getter arguments of its items, such as `disabled`. The
-   browser reads every block in the page, merges them by component and id, and removes them. A
-   fragment loaded later brings its own block from its own collector. The ids a collector makes
-   carry a random segment of their own, so they never collide with those of the page.
-
-`mountAll()` keeps watching the page: markup that arrives later (a view transition, HTMX, a
-`fetch()`) mounts, and an instance whose markup left is destroyed.
-
 ## Without Astro
 
-Create a collector per page, render with it, and put its block anywhere in the page:
+The same steps with any renderer: a collector per request, then its block into the page once the
+page is rendered.
 
 ```ts
 import { createCollector } from 'vanilla-primitives/ssr';
 import { Tabs } from 'vanilla-primitives/tabs';
 
 const collector = createCollector();
-const tabs = Tabs.ssr(collector, { defaultValue: 'one' });
-// spread tabs.root(), tabs.trigger({ value: 'one' }), … onto your elements, then:
-const head = collector.toScript();
+const body = renderPage(collector); // every ssr() and getter call happens in here
+const html = layout.replace('</head>', `${collector.toScript()}</head>`);
 ```
+
+A fragment rendered for a `fetch()` gets a collector of its own and puts its block into the
+fragment: `collector.toScript() + markup`. The ids a collector makes carry a random segment of
+their own, so they never collide with those of the page.
+
+## Items from client state: `Template`
+
+For markup that does not exist when the server renders, such as the rows of a list built from
+client state, render one item into a `<template>`, its components with `{ stencil: true }`:
+
+```astro
+---
+const row = Tabs.ssr(Astro.locals.vanillaPrimitives, { id: 'row' }, { stencil: true });
+---
+<template id="row">
+    <div {...row.root()}>…</div>
+</template>
+```
+
+Then clone it in the browser:
+
+```ts
+import { Template } from 'vanilla-primitives';
+
+const clone = new Template(document.querySelector<HTMLTemplateElement>('#row')!, {
+    value: String(index),
+});
+list.append(clone);
+```
+
+Every clone gives the components inside it ids of their own (`row:1`, `row:2`, …) and a copy of
+their hydration data, so `mountAll()` mounts them once the clone is in the page. The `value` is
+set as `data-value` on the parts in the clone of a component outside it, such as the item of a
+list, which renders them after its `refresh()`. A `[]` in the `name` prop of the components
+inside becomes `[value]`, so `items[]` becomes `items[3]`.
 
 ## Your own components
 

@@ -69,3 +69,10 @@ export function normalize(record: HtmlAttrs): HtmlAttrs {
     );
     return { ...attrs, style: declarations.toSorted().join('; ') };
 }
+
+/** `attrs` as they appear in an HTML opening tag, with a leading space. */
+export function toAttributes(attrs: HtmlAttrs): string {
+    return Object.entries(attrs)
+        .map(([name, value]) => ` ${name}="${value.replaceAll('"', '&quot;')}"`)
+        .join('');
+}

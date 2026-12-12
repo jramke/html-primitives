@@ -22,10 +22,6 @@
             "types": "./dist/ssr.d.ts",
             "import": "./dist/ssr.js"
         },
-        "./astro": {
-            "types": "./dist/astro.d.ts",
-            "import": "./dist/astro.js"
-        },
         "./*": {
             "types": "./dist/*.d.ts",
             "import": "./dist/*.js"

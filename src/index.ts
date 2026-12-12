@@ -6,6 +6,8 @@ export { destroyWithin, getInstance, mount, mountAll, mountWithin } from './core
 export type { ComponentClass, MountCallback, MountData } from './core/mount';
 export { spreadProps, spreadTextControlProps } from './core/spread-props';
 export type { HydrationData, HydrationEntry } from './core/store';
+export { Template } from './core/template';
+export type { TemplateOptions } from './core/template';
 export { uid } from './core/uid';
 export { defineComponent, ZagComponent } from './core/zag-component';
 export type { ZagApi, ZagModule, ZagProps } from './core/zag-component';

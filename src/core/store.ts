@@ -12,6 +12,11 @@ export interface HydrationEntry {
     items?: Record<string, Record<string, unknown>>;
     /** `false` keeps `mountAll()` from mounting the instance, `mount()` still does. */
     autoMount?: boolean;
+    /**
+     * Rendered inside a `<template>`: never mounted itself. `Template` copies it to a new id for
+     * every clone.
+     */
+    stencil?: boolean;
 }
 
 /** The JSON of a hydration data block. */

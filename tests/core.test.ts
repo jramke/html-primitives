@@ -21,14 +21,11 @@ import { Toggle } from '../src/toggle';
 import { ToggleGroup } from '../src/toggle-group';
 import { Tooltip } from '../src/tooltip';
 import { createCollector } from '../src/ssr';
-import { resetPage } from './helpers';
+import { resetPage, toAttributes } from './helpers';
 
 afterEach(resetPage);
 
-const attrs = (record: Record<string, string>) =>
-    Object.entries(record)
-        .map(([name, value]) => ` ${name}="${value.replaceAll('"', '&quot;')}"`)
-        .join('');
+const attrs = toAttributes;
 
 /** The markup of two tabs as a page would render it, with the hydration data block in front. */
 function tabsMarkup(id: string) {
