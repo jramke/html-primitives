@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { getInstance, mountAll, mountWithin } from '../src';
+import { debug, getInstance, mountAll, mountWithin } from '../src';
 import { Accordion } from '../src/accordion';
 import { Avatar } from '../src/avatar';
 import { Checkbox } from '../src/checkbox';
@@ -135,6 +135,23 @@ describe('blocks of several collectors', () => {
         await tick();
         expect(getInstance('tabs', page.id)).toBeDefined();
         expect(getInstance('tabs', fragment.id)).toBeDefined();
+    });
+});
+
+describe('debug()', () => {
+    it('puts the hydration data and the instances on window, live', async () => {
+        document.body.innerHTML = tabsMarkup('t');
+        mountAll('tabs', ({ props }) => new Tabs(props).init());
+        expect(window.vanillaPrimitives).toBeUndefined();
+
+        debug();
+        expect(window.vanillaPrimitives!.hydrationData.tabs.t.props.defaultValue).toBe('a');
+        expect(window.vanillaPrimitives!.instances.tabs.t).toBe(getInstance('tabs', 't'));
+
+        // a fragment read after debug() shows up as well
+        document.body.insertAdjacentHTML('beforeend', tabsMarkup('later'));
+        await tick();
+        expect(window.vanillaPrimitives!.instances.tabs.later).toBeDefined();
     });
 });
 

@@ -1,5 +1,7 @@
 export { mergeProps, normalizeProps } from '@zag-js/vanilla';
 export { Component } from './core/component';
+export { debug } from './core/debug';
+export type { DebugView } from './core/debug';
 export type { BaseProps, ComponentOptions } from './core/component';
 export { Machine } from './core/machine';
 export { destroyWithin, getInstance, mount, mountAll, mountWithin } from './core/mount';

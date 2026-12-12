@@ -8,6 +8,7 @@ export function resetPage(): void {
     document.head.innerHTML = '';
     document.body.innerHTML = '';
     delete (globalThis as Record<symbol, unknown>)[Symbol.for('vanilla-primitives')];
+    delete window.vanillaPrimitives;
 }
 
 export type PartArgs = Record<string, Array<Record<string, unknown> | undefined>>;

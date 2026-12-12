@@ -21,4 +21,4 @@ jobs:
             - run: pnpm types
             - run: pnpm test
             - run: pnpm build
-            - run: pnpm --filter ./examples/astro build
+            - run: pnpm --filter "./examples/*" build

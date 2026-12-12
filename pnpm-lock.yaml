@@ -118,6 +118,26 @@ importers:
         specifier: workspace:*
         version: link:../..
 
+  examples/html:
+    dependencies:
+      vanilla-primitives:
+        specifier: workspace:*
+        version: link:../..
+    devDependencies:
+      tsdown:
+        specifier: ^0.23.10
+        version: 0.23.10(typescript@7.0.2)
+
+  examples/php:
+    dependencies:
+      vanilla-primitives:
+        specifier: workspace:*
+        version: link:../..
+    devDependencies:
+      tsdown:
+        specifier: ^0.23.10
+        version: 0.23.10(typescript@7.0.2)
+
 packages:
 
   '@astrojs/compiler-binding-android-arm64@0.6.0':

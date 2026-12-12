@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width" />
+        <title>vanilla-primitives: plain HTML</title>
+        <!--
+            The hydration data: the props of every instance, the other arguments of its items, and
+            the stencil of the row template. In a page rendered by a server, its collector writes it.
+        -->
+        <script type="application/json" data-vanilla-primitives>
+            {
+                "components": {
+                    "tabs": {
+                        "sections": { "props": { "id": "sections", "defaultValue": "work" } }
+                    },
+                    "accordion": {
+                        "faq": {
+                            "props": { "id": "faq", "defaultValue": ["what"] },
+                            "items": { "soon": { "disabled": true } }
+                        }
+                    },
+                    "switch": {
+                        "row": { "props": { "id": "row", "name": "items[]" }, "stencil": true }
+                    }
+                }
+            }
+        </script>
+        <style>
+            body {
+                font-family: system-ui, sans-serif;
+                max-width: 40rem;
+                margin: 2rem auto;
+            }
+            [role='tab'][aria-selected='true'] {
+                font-weight: bold;
+            }
+            [data-accordion-item-content] {
+                overflow: hidden;
+            }
+            [data-accordion-item-content][data-state='open'] {
+                animation: expand 200ms ease-out;
+            }
+            [data-accordion-item-content][data-state='closed'] {
+                animation: collapse 200ms ease-out;
+            }
+            @keyframes expand {
+                from {
+                    height: 0;
+                }
+                to {
+                    height: var(--height);
+                }
+            }
+            @keyframes collapse {
+                from {
+                    height: var(--height);
+                }
+                to {
+                    height: 0;
+                }
+            }
+            [data-switch-control] {
+                display: inline-block;
+                width: 2rem;
+                height: 1rem;
+                border-radius: 1rem;
+                background: #ccc;
+            }
+            [data-switch-control][data-state='checked'] {
+                background: #2563eb;
+            }
+        </style>
+        <script type="module" src="./dist/main.js"></script>
+    </head>
+    <body>
+        <h1>Plain HTML</h1>
+
+        <!-- The part markers and the item keys are all the browser needs. `hidden` is only here
+             for the first paint: the browser writes every other attribute on mount. -->
+        <div data-tabs-root="sections">
+            <div data-tabs-list="sections">
+                <button data-tabs-trigger="sections" data-value="work">Work</button>
+                <button data-tabs-trigger="sections" data-value="about">About</button>
+            </div>
+            <div data-tabs-content="sections" data-value="work">Things I made.</div>
+            <div data-tabs-content="sections" data-value="about" hidden>Who I am.</div>
+        </div>
+
+        <!-- Only the items carry their value: the header, trigger and content inside take it from them. -->
+        <div data-accordion-root="faq">
+            <div data-accordion-item="faq" data-value="what">
+                <h3 data-accordion-item-header="faq">
+                    <button data-accordion-item-trigger="faq">What is this?</button>
+                </h3>
+                <div data-accordion-item-content="faq"><p>Zag machines on plain HTML.</p></div>
+            </div>
+            <div data-accordion-item="faq" data-value="soon">
+                <h3 data-accordion-item-header="faq">
+                    <button data-accordion-item-trigger="faq">Disabled item</button>
+                </h3>
+                <div data-accordion-item-content="faq" hidden><p>Not yet.</p></div>
+            </div>
+        </div>
+
+        <h2>Rows from client state</h2>
+        <button id="add" type="button">Add a row</button>
+        <div id="rows"></div>
+        <template id="row">
+            <label data-switch-root="row">
+                <input data-switch-hidden-input="row" type="checkbox" hidden />
+                <span data-switch-control="row"><span data-switch-thumb="row"></span></span>
+                <span data-switch-label="row"></span>
+            </label>
+        </template>
+    </body>
+</html>

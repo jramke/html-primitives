@@ -10,6 +10,16 @@ vanilla-primitives   writes the attributes on the server, finds the parts and mo
 your HTML            Astro, any JSX renderer, a template engine, or plain HTML
 ```
 
+## Examples
+
+- [`examples/astro`](examples/astro): Astro with the server getters and its own middleware.
+- [`examples/html`](examples/html): hand-written HTML with the hydration data block written by
+  hand, and rows cloned from a `<template>`.
+- [`examples/php`](examples/php): a page rendered by PHP, with a collector of about 30 lines.
+
+Each builds its browser script with `pnpm --filter ./examples/<name> build`. Serve the HTML
+example with any static server, the PHP one with `pnpm --filter ./examples/php serve`.
+
 ## Lifecycle
 
 ### On the server, once per request
@@ -53,6 +63,10 @@ your HTML            Astro, any JSX renderer, a template engine, or plain HTML
   comes back.
 - **Right away:** `mountWithin(element)` mounts what is inside an element now,
   `destroyWithin(element)` destroys what is inside it now and forgets its hydration data.
+
+Call `debug()` to look at the hydration data and the instances in the console: it puts both on
+`window.vanillaPrimitives`, live, since the blocks are gone from the page once read. Leave it out
+of production.
 
 `getInstance('tabs', id)` finds a mounted instance. `mount('dialog', id, callback)` mounts one by
 its id, also one rendered with `{ autoMount: false }`. Component names are camelCase, as in Fluid:

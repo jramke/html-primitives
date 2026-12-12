@@ -1,0 +1,14 @@
+{
+    "name": "vanilla-primitives-example-html",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "build": "tsdown"
+    },
+    "dependencies": {
+        "vanilla-primitives": "workspace:*"
+    },
+    "devDependencies": {
+        "tsdown": "^0.23.10"
+    }
+}
