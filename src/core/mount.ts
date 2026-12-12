@@ -1,5 +1,6 @@
 import type { Component, ComponentOptions } from './component';
 import { readHydrationDataBlocks } from './hydration';
+import { ComponentHydrator } from './hydrator';
 import { assertComponentName, toKebabCase } from './kebab';
 import { instancesRenderedInside, observePage } from './observe';
 import { bucket, own, store, type HydrationEntry, type MountRecord } from './store';
@@ -18,6 +19,8 @@ export interface MountData {
     props: Record<string, any> & { id: string };
     /** `false` when the server rendered it with `autoMount: false`: only `mount()` mounts it. */
     autoMount: boolean;
+    /** Finds the parts of the instance, for a callback that creates no component class. */
+    createHydrator: () => ComponentHydrator;
 }
 
 /**
@@ -187,7 +190,12 @@ function mountEntries(name: string, callback: MountCallback, parts?: PartAttribu
 
 function mountEntry(name: string, id: string, entry: HydrationEntry, callback: MountCallback) {
     const { instances, states, records } = store();
-    const instance = callback({ id, props: entry.props, autoMount: entry.autoMount !== false });
+    const instance = callback({
+        id,
+        props: entry.props,
+        autoMount: entry.autoMount !== false,
+        createHydrator: () => new ComponentHydrator(name, id),
+    });
     states.set(entry, 'mounted');
     if (!instance) return;
     records.set(instance, { name, id, entry, instance });

@@ -22,7 +22,8 @@
                     },
                     "switch": {
                         "row": { "props": { "id": "row", "name": "items[]" }, "stencil": true }
-                    }
+                    },
+                    "rowList": { "rows": { "props": { "id": "rows" } } }
                 }
             }
         </script>
@@ -60,13 +61,13 @@
         </div>
 
         <h2>Rows from client state</h2>
-        <button id="add" type="button">Add a row</button>
-        <div id="rows"></div>
-        <template id="row">
+        <button data-row-list-trigger="rows" type="button">Add a row</button>
+        <div data-row-list-list="rows"></div>
+        <template data-row-list-template="rows">
             <label data-switch-root="row">
                 <input data-switch-hidden-input="row" type="checkbox" hidden />
                 <span data-switch-control="row"><span data-switch-thumb="row"></span></span>
-                <span data-switch-label="row"></span>
+                <span data-switch-label="row" data-row-list-label="rows"></span>
             </label>
         </template>
     </body>

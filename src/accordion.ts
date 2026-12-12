@@ -35,7 +35,7 @@ export class Accordion extends defineComponent('accordion', zag) {
 
     render(): void {
         super.render();
-        for (const el of this.queryAll('itemContent')) {
+        for (const el of this.hydrator.queryAll('itemContent')) {
             const item = this.getPartArgs('itemContent', el) as unknown as zag.ItemProps;
             if (item.value !== undefined) this.#syncCollapsible(el, item);
         }

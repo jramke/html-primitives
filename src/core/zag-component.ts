@@ -98,7 +98,7 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
 
     render(): void {
         for (const part of partsOf(this.api as object)) {
-            for (const el of this.queryAll(part)) {
+            for (const el of this.hydrator.queryAll(part)) {
                 const props = this.getPartProps(part, this.getPartArgs(part, el));
                 if (props) this.spreadProps(el, props);
             }
@@ -136,19 +136,11 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
 
     #readKey(el: Element, attr: string): string | null {
         for (let node: Element | null = el; node; node = node.parentElement) {
-            if (node.hasAttribute(attr) && (node === el || this.#isOwnPart(node))) {
+            if (node.hasAttribute(attr) && (node === el || this.hydrator.isPart(node))) {
                 return node.getAttribute(attr);
             }
         }
         return null;
-    }
-
-    // a part of this instance, not of another component the element sits in
-    #isOwnPart(el: Element): boolean {
-        const prefix = `data-${toKebabCase(this.getName())}-`;
-        return el
-            .getAttributeNames()
-            .some(name => name.startsWith(prefix) && el.getAttribute(name) === this.id);
     }
 
     /**

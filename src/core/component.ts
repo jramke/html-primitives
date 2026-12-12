@@ -1,6 +1,6 @@
 import type { Attrs } from '@zag-js/vanilla';
 import { trackRenderedElement, untrackRenderedElement } from './observe';
-import { toKebabCase } from './kebab';
+import { ComponentHydrator } from './hydrator';
 import type { Machine } from './machine';
 import { forgetInstance } from './mount';
 import { spreadProps, spreadTextControlProps } from './spread-props';
@@ -37,7 +37,7 @@ export interface ComponentOptions {
  *     }
  *
  *     render() {
- *         const rootEl = this.query('root');
+ *         const rootEl = this.hydrator.query('root');
  *         if (rootEl) this.spreadProps(rootEl, this.api.getRootProps());
  *     }
  * }
@@ -52,6 +52,7 @@ export abstract class Component<Props extends BaseProps = any, Api = any> {
     static componentName: string;
 
     #machine?: Machine<any>;
+    #hydrator?: ComponentHydrator;
     #api?: Api;
     #userProps?: Props & { id: string };
     readonly #initialProps: Props;
@@ -60,11 +61,6 @@ export abstract class Component<Props extends BaseProps = any, Api = any> {
     constructor(props: Props, options: ComponentOptions = {}) {
         this.#initialProps = props;
         this.#options = options;
-    }
-
-    /** The document the component renders into. */
-    get document(): Document {
-        return this.#options.document ?? document;
     }
 
     /**
@@ -83,6 +79,11 @@ export abstract class Component<Props extends BaseProps = any, Api = any> {
     /** Created by `init()`: reading it earlier throws. */
     get api(): Api {
         return this.#requireInit(this.#api, 'api');
+    }
+
+    /** Finds the parts of this instance. Created by `init()`: reading it earlier throws. */
+    get hydrator(): ComponentHydrator {
+        return this.#requireInit(this.#hydrator, 'hydrator');
     }
 
     /** What `transformProps()` made of the props. Created by `init()`: reading it earlier throws. */
@@ -129,6 +130,7 @@ export abstract class Component<Props extends BaseProps = any, Api = any> {
         const props = this.transformProps(this.#initialProps);
         if (!props.id) throw new Error(`${this.getName()}: the \`id\` prop is required.`);
         this.#userProps = props as Props & { id: string };
+        this.#hydrator = new ComponentHydrator(this.getName(), props.id, this.#options.document);
         this.#machine = this.initMachine(this.#userProps);
         this.#api = this.initApi();
         return this;
@@ -174,35 +176,6 @@ export abstract class Component<Props extends BaseProps = any, Api = any> {
     /** The `componentName` of the class. */
     getName(): string {
         return (this.constructor as typeof Component).componentName;
-    }
-
-    /** The attribute that marks `part`, e.g. `data-accordion-item-trigger`. */
-    attr(part: string): string {
-        return `data-${toKebabCase(this.getName())}-${toKebabCase(part)}`;
-    }
-
-    /** The CSS selector of every element of `part` that belongs to this instance. */
-    selector(part: string): string {
-        return `[${this.attr(part)}="${CSS.escape(this.id)}"]`;
-    }
-
-    /**
-     * The first element of `part`, searched in the whole document by default, which also finds
-     * content that was moved away from the root.
-     */
-    query<T extends Element = HTMLElement>(
-        part: string,
-        parent: ParentNode = this.document
-    ): T | null {
-        return parent.querySelector<T>(this.selector(part));
-    }
-
-    /** Every element of `part`, see `query()`. */
-    queryAll<T extends Element = HTMLElement>(
-        part: string,
-        parent: ParentNode = this.document
-    ): T[] {
-        return Array.from(parent.querySelectorAll<T>(this.selector(part)));
     }
 
     /** Applies the attributes and event handlers of a part's props to its element. */

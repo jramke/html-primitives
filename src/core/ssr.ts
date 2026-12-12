@@ -104,7 +104,7 @@ export function createSsr<C extends ZagComponent<any, any>>(
             const marked = Object.keys(html).some(
                 name => name.startsWith(ownMarker) && html[name] === id
             );
-            if (!marked) html[instance.attr(part)] = id;
+            if (!marked) html[instance.hydrator.attr(part)] = id;
             return html;
         };
     }

@@ -256,4 +256,18 @@ Override a method to change what a part gets:
 - `transformProps(props)`, `render()`, `destroy()`: as on `Component`.
 
 For a machine of your own, extend `Component` and write `initMachine()`, `initApi()` and
-`render()`.
+`render()`. A component finds its parts with `this.hydrator`, a `ComponentHydrator`:
+`this.hydrator.query('root')`, `queryAll('item')`, `selector('item')`.
+
+A piece of the page that only needs its parts and no machine can skip the class: a `mountAll()`
+callback that returns nothing runs once per instance, and `createHydrator()` finds its parts.
+Give it a hydration entry like any component (`"rowList": { "rows": { "props": { "id": "rows" } } }`):
+
+```ts
+mountAll('rowList', ({ createHydrator }) => {
+    const parts = createHydrator();
+    parts.query('trigger')?.addEventListener('click', () => {
+        parts.query('list')?.append(new Template(parts.query('template')!));
+    });
+});
+```

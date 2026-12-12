@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { debug, getInstance, mountAll, mountWithin } from '../src';
+import {
+    ComponentHydrator,
+    debug,
+    getInstance,
+    mountAll,
+    mountWithin,
+    type MountCallback,
+} from '../src';
 import { Accordion } from '../src/accordion';
 import { Avatar } from '../src/avatar';
 import { Checkbox } from '../src/checkbox';
@@ -138,6 +145,30 @@ describe('blocks of several collectors', () => {
     });
 });
 
+describe('ComponentHydrator', () => {
+    it('finds the parts of its own instance only, also by an id CSS has to escape', () => {
+        document.body.innerHTML = `<b data-row-list-item='a"1'></b><i data-row-list-item='a"1'></i><u data-row-list-item="a"></u>`;
+        const parts = new ComponentHydrator('rowList', 'a"1');
+        expect(parts.queryAll('item').map(el => el.tagName)).toEqual(['B', 'I']);
+        expect(parts.isPart(document.querySelector('b')!)).toBe(true);
+        expect(parts.isPart(document.querySelector('u')!)).toBe(false);
+    });
+
+    it('is what a callback without a class finds its parts with, once per entry', () => {
+        document.body.innerHTML =
+            '<script type="application/json" data-vanilla-primitives>' +
+            '{"components":{"rowList":{"rows":{"props":{"id":"rows"}}}}}</script>' +
+            '<button data-row-list-trigger="rows"></button>';
+        const found: Array<Element | null> = [];
+        const callback: MountCallback = ({ createHydrator }) => {
+            found.push(createHydrator().query('trigger'));
+        };
+        mountAll('rowList', callback);
+        mountAll('rowList', callback);
+        expect(found).toEqual([document.querySelector('button')]);
+    });
+});
+
 describe('debug()', () => {
     it('puts the hydration data and the instances on window, live', async () => {
         document.body.innerHTML = tabsMarkup('t');
@@ -193,7 +224,7 @@ describe('every component', () => {
         const anatomy = (Ctor.zag as any).anatomy.build() as Record<string, { attr: string }>;
         const instance = new (Ctor as any)({ id: 'x' }).build();
         for (const [part, { attr }] of Object.entries(anatomy)) {
-            expect(instance.attr(part)).toBe(attr);
+            expect(instance.hydrator.attr(part)).toBe(attr);
         }
     });
 });
