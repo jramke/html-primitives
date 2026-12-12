@@ -61,14 +61,15 @@ export function toHtmlAttrs(attrs: Attrs): HtmlAttrs {
  * Records the getter arguments of an item other than a string value, so the client calls the
  * getter with the same ones. A value that is no string is kept too: the attribute makes it one.
  */
-function recordItem(entry: HydrationEntry, args: Record<string, unknown>) {
-    if (args.value == null) return;
+function recordItem(entry: HydrationEntry, args: Record<string, unknown>): boolean {
+    if (args.value == null) return false;
     const { value, ...rest } = args;
     const recorded = typeof value === 'string' ? rest : args;
-    if (Object.keys(recorded).length === 0) return;
+    if (Object.keys(recorded).length === 0) return false;
     const key = String(value);
     entry.items ??= {};
     entry.items[key] = { ...entry.items[key], ...recorded };
+    return true;
 }
 
 /** How the client treats an instance rendered on the server. */
@@ -125,7 +126,11 @@ export function createSsr<C extends ZagComponent<any, any>>(
     const ownMarker = `data-${toKebabCase(Ctor.componentName)}-`;
     for (const part of partsOf(instance.api)) {
         result[part] = (args: Record<string, unknown> = {}) => {
-            recordItem(entry, args);
+            if (recordItem(entry, args) && collector.written) {
+                console.warn(
+                    `[vanilla-primitives] ${Ctor.componentName} "${id}": ${part}() recorded the item "${String(args.value)}" after toScript(), so the browser does not get it. Write the block after the page rendered.`
+                );
+            }
             const html = toHtmlAttrs(instance.ssrPartProps(part, args) ?? {});
             // the keys the client reads back, see ZagComponent.getPartArgs(): Zag writes most itself
             for (const key of instance.keysOf(part)) {

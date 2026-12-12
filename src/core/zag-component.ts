@@ -122,7 +122,9 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
         for (const part of partsOf(this.api as object)) {
             const text = this.textOf(part);
             for (const el of this.hydrator.queryAll(part)) {
-                const props = this.getPartProps(part, this.getPartArgs(part, el));
+                const args = this.getPartArgs(part, el);
+                if (!args) continue;
+                const props = this.getPartProps(part, args);
                 if (props) this.spreadProps(el, props);
                 if (text === undefined) continue;
                 // text, never `children`: Zag would write that with innerHTML
@@ -155,12 +157,13 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
      * The arguments the getter of `part` gets for `el`: each of its keys from the `data-<key>` of
      * the element, or of the closest part of this instance around it, which is how an item passes
      * its value to its trigger. With a value come the other arguments the server recorded for it.
-     * Override it only for a part whose arguments come from somewhere else.
+     * Override it only for a part whose arguments come from somewhere else, or to return `null`
+     * for an element this instance leaves alone.
      *
      * @param part - The name of the part, e.g. `itemTrigger`.
      * @param el - The element of the part.
      */
-    getPartArgs(part: string, el: HTMLElement): Record<string, unknown> {
+    getPartArgs(part: string, el: HTMLElement): Record<string, unknown> | null {
         const args: Record<string, unknown> = {};
         for (const key of this.keysOf(part)) {
             const raw = this.#readKey(el, `data-${toKebabCase(key)}`);

@@ -38,6 +38,12 @@ importers:
       '@zag-js/dialog':
         specifier: 2.0.0-next.4
         version: 2.0.0-next.4
+      '@zag-js/i18n-utils':
+        specifier: 2.0.0-next.4
+        version: 2.0.0-next.4
+      '@zag-js/menu':
+        specifier: 2.0.0-next.4
+        version: 2.0.0-next.4
       '@zag-js/navigation-menu':
         specifier: 2.0.0-next.4
         version: 2.0.0-next.4
@@ -1236,11 +1242,17 @@ packages:
   '@zag-js/focus-visible@2.0.0-next.4':
     resolution: {integrity: sha512-Mzgr9flka+PU4CWXsD5Zt8ETmtAGoKBr2nue2dz0aRT4fsIT2FgUjrZo86CdDxpzB4cv20zvFTN3+tnmhnQR3A==}
 
+  '@zag-js/i18n-utils@2.0.0-next.4':
+    resolution: {integrity: sha512-9Ey/l/BrgM8IvQdv8OQ59lDxTsoCThHMRzQ7vbFF9GYtqEGxifjRD6yOVYyy/rzQQDYsDK+sZQvJQjRhHAlL4Q==}
+
   '@zag-js/interact-outside@2.0.0-next.4':
     resolution: {integrity: sha512-NeP5iRMta58NIS97fcDxUxdTorJiJVaIX+osislsZiWzsibiKIABrnNbvmDavYiNYmRGzWqNrrloLoCM7lA4IQ==}
 
   '@zag-js/live-region@2.0.0-next.4':
     resolution: {integrity: sha512-zqcoi8xWILjVJFc+jsQc18Ye1PsYDDMGOTkyQIsz0Cm8Bn8DBVbfpz220nLmSjl2A4whIHBR/YbEZUDZ1ZK9Yw==}
+
+  '@zag-js/menu@2.0.0-next.4':
+    resolution: {integrity: sha512-QK88VJO8AN7ptopeSphmgUVa8Cu+SLKzM4hndTiMvtEK2BBVg188cGkidLUkqoZbigEODznsarbeaUz0aROwEg==}
 
   '@zag-js/navigation-menu@2.0.0-next.4':
     resolution: {integrity: sha512-BrM/J2oyF2kjEZ9KderQifvqzp/6/EnY1kmFRkkCi7CzFa8fW/mvAVe3KAO0tfhRGvjQC9dkhFo3DFZX8JcfNQ==}
@@ -1265,6 +1277,9 @@ packages:
 
   '@zag-js/rating-group@2.0.0-next.4':
     resolution: {integrity: sha512-WzYaciQR8QWYyKAAtJfFMx7DjSKoypHvtRmtOuBT/PTB281oj6Hs9AFbrq8Gu1xz/NgAcRJuA+fmtv/yWZsA3w==}
+
+  '@zag-js/rect-utils@2.0.0-next.4':
+    resolution: {integrity: sha512-+xYNUI55aB6IBgQHYb0uNQC6rKV1V8YSWPgcE37VPlMtb7Za9CprQcGRczjMw4Q5h/A7EElu+/2Pl7jSQ+SZpQ==}
 
   '@zag-js/remove-scroll@2.0.0-next.4':
     resolution: {integrity: sha512-5nCDNsCxzysUioWTNuNtdkPRDLfUwOGSyHyC4qe7/38kTFjWFuNF7/QBzYapL6D/Oad9fLD8GeEMPAQI+ZmisA==}
@@ -3161,12 +3176,29 @@ snapshots:
     dependencies:
       '@zag-js/dom-query': 2.0.0-next.4
 
+  '@zag-js/i18n-utils@2.0.0-next.4':
+    dependencies:
+      '@zag-js/dom-query': 2.0.0-next.4
+
   '@zag-js/interact-outside@2.0.0-next.4':
     dependencies:
       '@zag-js/dom-query': 2.0.0-next.4
       '@zag-js/utils': 2.0.0-next.4
 
   '@zag-js/live-region@2.0.0-next.4': {}
+
+  '@zag-js/menu@2.0.0-next.4':
+    dependencies:
+      '@zag-js/anatomy': 2.0.0-next.4
+      '@zag-js/collection': 2.0.0-next.4
+      '@zag-js/core': 2.0.0-next.4
+      '@zag-js/dismissable': 2.0.0-next.4
+      '@zag-js/dom-query': 2.0.0-next.4
+      '@zag-js/focus-visible': 2.0.0-next.4
+      '@zag-js/popper': 2.0.0-next.4
+      '@zag-js/rect-utils': 2.0.0-next.4
+      '@zag-js/types': 2.0.0-next.4
+      '@zag-js/utils': 2.0.0-next.4
 
   '@zag-js/navigation-menu@2.0.0-next.4':
     dependencies:
@@ -3237,6 +3269,8 @@ snapshots:
       '@zag-js/dom-query': 2.0.0-next.4
       '@zag-js/types': 2.0.0-next.4
       '@zag-js/utils': 2.0.0-next.4
+
+  '@zag-js/rect-utils@2.0.0-next.4': {}
 
   '@zag-js/remove-scroll@2.0.0-next.4':
     dependencies:

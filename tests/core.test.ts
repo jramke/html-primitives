@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
     ComponentHydrator,
     debug,
@@ -63,6 +63,22 @@ describe('the hydration data block', () => {
         expect(JSON.parse(scripts[0].textContent!).components.tabs.x.props.translations.label).toBe(
             label
         );
+    });
+});
+
+describe('a collector', () => {
+    it('warns about an item recorded after toScript(), which its block does not carry', () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        const collector = createCollector();
+        const accordion = Accordion.ssr(collector, { id: 'faq' });
+        accordion.item({ value: 'one', disabled: true });
+        // a positive control: recorded before, no warning
+        expect(warn).not.toHaveBeenCalled();
+
+        collector.toScript();
+        accordion.item({ value: 'two', disabled: true });
+        expect(warn).toHaveBeenCalledWith(expect.stringContaining('after toScript()'));
+        warn.mockRestore();
     });
 });
 

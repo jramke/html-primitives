@@ -8,6 +8,8 @@ import type { HydrationData, HydrationEntry } from './store';
 export interface Collector {
     /** What was collected so far. */
     readonly data: HydrationData;
+    /** @internal Whether `toScript()` ran: what is collected afterwards is not in its block. */
+    readonly written: boolean;
     /** An id for an instance rendered without one, unique within the page, e.g. `tabs-k3f91`. */
     nextId(name: string): string;
     /** Registers an instance. */
@@ -22,6 +24,7 @@ export interface Collector {
 /** Creates a collector, see `Collector`. */
 export function createCollector(): Collector {
     let count = 0;
+    let written = false;
     // its own segment in every id it makes, so the block of a fragment rendered by another collector
     // cannot overwrite an entry of the page when the client merges the blocks
     const seed = Math.random().toString(36).slice(2, 6);
@@ -29,6 +32,9 @@ export function createCollector(): Collector {
 
     return {
         data,
+        get written() {
+            return written;
+        },
         nextId: name => `${toKebabCase(name)}-${seed}${++count}`,
         add(name, entry) {
             assertComponentName(name);
@@ -41,6 +47,7 @@ export function createCollector(): Collector {
             instances[entry.props.id] = entry;
         },
         toScript() {
+            written = true;
             if (Object.keys(data.components).length === 0) return '';
             // `<` escaped, so a prop can never close the script element or open a comment
             const json = JSON.stringify(data).replaceAll('<', '\\u003c');

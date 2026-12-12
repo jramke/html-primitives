@@ -36,8 +36,8 @@ export class Accordion extends defineComponent('accordion', zag) {
     render(): void {
         super.render();
         for (const el of this.hydrator.queryAll('itemContent')) {
-            const item = this.getPartArgs('itemContent', el) as unknown as zag.ItemProps;
-            if (item.value !== undefined) this.#syncCollapsible(el, item);
+            const item = this.getPartArgs('itemContent', el) as unknown as zag.ItemProps | null;
+            if (item?.value !== undefined) this.#syncCollapsible(el, item);
         }
         // an item removed from the page takes its collapsible with it
         this.#collapsibles.forEach(({ machine }, el) => {

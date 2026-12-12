@@ -258,6 +258,20 @@ For a form:
 
 The value text shows the selection, see [Texts](#texts).
 
+## Menu
+
+- **Checkbox and radio items** render with `menu.optionItem({ type, value, checked, name })`. Zag
+  only reports a click, so the menu keeps their state: `isChecked(value)`, and an
+  `onCheckedChange` prop of its own. The radio items of one `name` keep one of them checked.
+- **A submenu** is a second Menu with `parentId`. Its trigger item sits in the parent's content,
+  marked with `share.triggerItem()`, and the parent renders it once both mounted.
+- **An input part** filters the items while you type, by their `valueText` or text, ignoring case
+  and accents, in the `locale` prop or the `lang` of the page. Items that do not match leave the
+  page, since Zag's keyboard navigation reads them from there. Groups without items hide, and the
+  content, list and empty parts get `data-empty`.
+
+See [`examples/astro`](examples/astro/src/components/Actions.astro).
+
 ## Items from client state: `Template`
 
 For markup that does not exist when the server renders, such as the rows of a list built from

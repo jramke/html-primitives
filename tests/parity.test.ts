@@ -9,6 +9,7 @@ import { Collapsible } from '../src/collapsible';
 import { Combobox } from '../src/combobox';
 import { Dialog } from '../src/dialog';
 import { Select } from '../src/select';
+import { Menu } from '../src/menu';
 import { NavigationMenu } from '../src/navigation-menu';
 import { NumberInput } from '../src/number-input';
 import { PasswordInput } from '../src/password-input';
@@ -26,6 +27,11 @@ import { Tooltip } from '../src/tooltip';
 import { attributesOf, normalize, renderOnServer, resetPage, type PartArgs } from './helpers';
 
 const one: [undefined] = [undefined];
+const options = [
+    { type: 'checkbox', value: 'bold', checked: true },
+    { type: 'radio', value: 'left', name: 'align', checked: false },
+    { type: 'radio', value: 'right', name: 'align', checked: true },
+];
 const food = [
     { value: 'a', label: 'Apple', group: 'fruit' },
     { value: 'b', label: 'Banana', group: 'fruit', disabled: true },
@@ -256,6 +262,22 @@ const cases: Array<{ Ctor: any; props: Record<string, unknown>; parts: PartArgs 
         Ctor: Combobox,
         props: { collection: { items: food }, popupType: 'dialog' },
         parts: { root: one, input: one, trigger: one, content: one },
+    },
+    {
+        Ctor: Menu,
+        props: {},
+        parts: {
+            trigger: one,
+            positioner: one,
+            content: one,
+            separator: one,
+            itemGroup: items({ id: 'edit' }),
+            itemGroupLabel: items({ htmlFor: 'edit' }),
+            item: items({ value: 'copy' }, { value: 'cut', disabled: true }),
+            optionItem: options,
+            itemText: options,
+            itemIndicator: options,
+        },
     },
     { Ctor: Avatar, props: {}, parts: { root: one, image: one, fallback: one } },
     {

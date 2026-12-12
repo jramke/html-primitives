@@ -1,0 +1,46 @@
+---
+import { Menu } from 'vanilla-primitives/menu';
+
+const actions = Menu.ssr(Astro.locals.vanillaPrimitives, { id: 'actions' });
+const share = Menu.ssr(Astro.locals.vanillaPrimitives, { id: 'share', parentId: 'actions' });
+const wrap = { type: 'checkbox', value: 'wrap', checked: true } as const;
+const alignments = ['left', 'right'].map(value => ({
+    type: 'radio' as const,
+    value,
+    name: 'align',
+    checked: value === 'left',
+}));
+---
+
+<button {...actions.trigger()}>Actions</button>
+<div {...actions.positioner()}>
+    <div {...actions.content()}>
+        <div {...actions.item({ value: 'copy' })}>Copy</div>
+        <div {...actions.item({ value: 'delete', disabled: true })}>Delete</div>
+        <div {...share.triggerItem()}>Share ›</div>
+        <hr {...actions.separator()} />
+        <div {...actions.optionItem(wrap)}>
+            <span {...actions.itemIndicator(wrap)}>✓</span> Wrap lines
+        </div>
+        {
+            alignments.map(option => (
+                <div {...actions.optionItem(option)}>
+                    <span {...actions.itemIndicator(option)}>●</span> Align {option.value}
+                </div>
+            ))
+        }
+    </div>
+</div>
+<div {...share.positioner()}>
+    <div {...share.content()}>
+        <div {...share.item({ value: 'mail' })}>Mail</div>
+        <div {...share.item({ value: 'link' })}>Copy link</div>
+    </div>
+</div>
+
+<script>
+    import { mountAll } from 'vanilla-primitives';
+    import { Menu } from 'vanilla-primitives/menu';
+
+    mountAll('menu', ({ props }) => new Menu(props).init());
+</script>

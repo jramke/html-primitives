@@ -63,23 +63,27 @@ body {
 
 /* Select, Combobox: the positioner places the content, Zag marks the highlighted item */
 [data-select-content],
-[data-combobox-content] {
+[data-combobox-content],
+[data-menu-content] {
     background: white;
     border: 1px solid #ccc;
     padding: 0.25rem;
     min-width: 10rem;
 }
 [data-select-item],
-[data-combobox-item] {
+[data-combobox-item],
+[data-menu-item] {
     padding: 0.25rem 0.5rem;
     cursor: default;
 }
 [data-select-item][data-highlighted],
-[data-combobox-item][data-highlighted] {
+[data-combobox-item][data-highlighted],
+[data-menu-item][data-highlighted] {
     background: #e0e7ff;
 }
 [data-select-item][data-disabled],
-[data-combobox-item][data-disabled] {
+[data-combobox-item][data-disabled],
+[data-menu-item][data-disabled] {
     opacity: 0.5;
 }
 [data-select-item-group-label] {
