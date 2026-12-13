@@ -100,3 +100,34 @@ export function warnAboutChangedParts(
 }
 
 const show = (value: string | null) => (value === null ? '(none)' : JSON.stringify(value));
+
+/**
+ * @internal
+ *
+ * Warns about a `<template>` of the instance that no entry can use: one without the element of
+ * its part, or one with the same part and conditions as an earlier one, which never wins.
+ */
+export function warnAboutTemplates(name: string, id: string): void {
+    const kebab = toKebabCase(name);
+    const seen = new Set<string>();
+    const problems: string[] = [];
+    for (const template of document.querySelectorAll<HTMLTemplateElement>(
+        `template[data-${kebab}-template="${CSS.escape(id)}"]`
+    )) {
+        const part = template.getAttribute('data-template-part') ?? '';
+        const when = template
+            .getAttributeNames()
+            .filter(attr => attr.startsWith('data-when-'))
+            .sort()
+            .map(attr => `${attr.slice(10)}=${template.getAttribute(attr)}`)
+            .join(', ');
+        const label = `template('${part}'${when ? `, { ${when} }` : ''})`;
+        if (!template.content.querySelector(`[data-${kebab}-${toKebabCase(part)}]`)) {
+            problems.push(`${label} has no element of the ${part} part in it`);
+        }
+        if (seen.has(label)) problems.push(`${label} comes twice: the second is never used`);
+        seen.add(label);
+    }
+    if (problems.length === 0) return;
+    console.warn(`[vanilla-primitives] ${name} "${id}":\n  ${problems.join('\n  ')}`);
+}

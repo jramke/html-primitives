@@ -66,3 +66,24 @@ it('reports any attribute the mount adds to an instance rendered with state', as
         `[data-tabs-trigger] aria-controls: (none) → "${controls}"`
     );
 });
+
+it('warns in debug mode about a template no entry can use, and not about a usable one', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    document.head.innerHTML =
+        '<script type="application/json" data-vanilla-primitives>' +
+        '{"components":{"pagination":{"p":{"props":{"id":"p","count":30}}}}}</script>';
+    const template = (when: string, inner: string) =>
+        `<template data-pagination-template="p" data-template-part="item"${when}>${inner}</template>`;
+    document.body.innerHTML =
+        template('', '<a data-pagination-item="p"></a>') +
+        template(' data-when-type="page"', '<a data-pagination-item="p"></a>') +
+        template(' data-when-type="page"', '<a data-pagination-item="p"></a>') +
+        template(' data-when-type="ellipsis"', '<span data-pagination-ellipsis="p"></span>');
+    debug();
+    mountAll('pagination', () => undefined);
+    expect(warn).toHaveBeenCalledOnce();
+    expect(String(warn.mock.calls[0][0]).split('\n').slice(1)).toEqual([
+        "  template('item', { type=page }) comes twice: the second is never used",
+        "  template('item', { type=ellipsis }) has no element of the item part in it",
+    ]);
+});

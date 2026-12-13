@@ -43,6 +43,7 @@
     },
     "scripts": {
         "build": "tsdown",
+        "size": "node scripts/paint-size.js",
         "dev": "tsdown --watch",
         "test": "vitest run",
         "types": "tsc --noEmit",

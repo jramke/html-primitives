@@ -4,6 +4,8 @@
 
 ### Core
 
+- `debug()` warns about a `<template>` no entry can use: one without the element of its part, or
+  one with the same part and conditions as an earlier one.
 - The paint step writes what a form reads from an input, `type`, `name`, `form` and `value`, as
   Zag does: a form sent before the page mounts sends what it would after. The parity test
   compares them on every input.
