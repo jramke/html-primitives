@@ -1,0 +1,13 @@
+---
+// A code block of the MDX pages: Shiki's <pre> in a ScrollArea, a little wider than the text, so
+// the code lines up with it.
+import ScrollArea from './ui/ScrollArea.astro';
+
+const { class: className, style: _style, ...attributes } = Astro.props;
+---
+
+<div class="my-4 -mx-4 rounded-[10px] bg-tint">
+    <ScrollArea orientation="horizontal">
+        <pre class:list={[className, 'px-4 py-3 font-mono text-[13.5px]/[22px]']} {...attributes}><slot /></pre>
+    </ScrollArea>
+</div>

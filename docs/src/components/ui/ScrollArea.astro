@@ -1,0 +1,40 @@
+---
+// A ScrollArea of the docs site: its own scrollbars, shown while you scroll or hover. The slot is
+// its content.
+import { ScrollArea } from 'vanilla-primitives/scroll-area';
+
+interface Props {
+    id?: string;
+    class?: string;
+    viewportClass?: string;
+    contentClass?: string;
+    orientation?: 'vertical' | 'horizontal';
+    /** `false` to mount it yourself, with `mount('scrollArea', id, ...)`. */
+    autoMount?: boolean;
+}
+
+const { id, class: className, viewportClass, contentClass, orientation = 'vertical', autoMount = true } = Astro.props;
+const area = ScrollArea.ssr(Astro.locals.vanillaPrimitives, { id }, { autoMount });
+---
+
+<div {...area.root()} class:list={['group/scroll', className]}>
+    <div
+        {...area.viewport()}
+        class:list={['h-full [scrollbar-width:none] data-overflow-y:overscroll-y-contain [&::-webkit-scrollbar]:hidden', viewportClass]}
+    >
+        <div {...area.content()} class={contentClass}><slot /></div>
+    </div>
+    <div
+        {...area.scrollbar({ orientation })}
+        class="flex p-0.5 opacity-0 transition-opacity duration-150 group-hover/scroll:opacity-100 data-dragging:opacity-100 data-scrolling:opacity-100 data-[orientation=horizontal]:h-2.5 data-[orientation=horizontal]:px-2 data-[orientation=horizontal]:not-data-overflow-x:hidden data-[orientation=vertical]:w-2.5 data-[orientation=vertical]:flex-col data-[orientation=vertical]:py-2 data-[orientation=vertical]:not-data-overflow-y:hidden"
+    >
+        <div {...area.thumb({ orientation })} class="rounded-full bg-black/25 hover:bg-black/40 data-[orientation=horizontal]:h-1.5 data-[orientation=vertical]:w-1.5"></div>
+    </div>
+</div>
+
+<script>
+    import { mountAll } from 'vanilla-primitives';
+    import { ScrollArea } from 'vanilla-primitives/scroll-area';
+
+    mountAll('scrollArea', ({ props }) => new ScrollArea(props).init());
+</script>

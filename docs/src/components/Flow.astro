@@ -170,7 +170,7 @@
         margin: 12px 0 0;
         padding: 0;
         list-style: none;
-        color: var(--faint);
+        color: var(--color-faint);
         font-size: 14px;
         counter-reset: step;
     }
@@ -183,7 +183,7 @@
     .flow-steps li::before {
         counter-increment: step;
         content: counter(step) '  ';
-        font: 12px var(--mono);
+        font: 12px var(--font-mono);
     }
 
     .flow-steps strong {
@@ -243,12 +243,12 @@
         94%, 100% { transform: translate(470px, 130px); opacity: 0; }
     }
 
-    @keyframes step1 { 0%, 15% { color: var(--strong); } 17%, 100% { color: var(--faint); } }
-    @keyframes step2 { 0%, 15% { color: var(--faint); } 17%, 34% { color: var(--strong); } 36%, 100% { color: var(--faint); } }
-    @keyframes step3 { 0%, 34% { color: var(--faint); } 36%, 92% { color: var(--strong); } 96%, 100% { color: var(--faint); } }
+    @keyframes step1 { 0%, 15% { color: var(--color-strong); } 17%, 100% { color: var(--color-faint); } }
+    @keyframes step2 { 0%, 15% { color: var(--color-faint); } 17%, 34% { color: var(--color-strong); } 36%, 100% { color: var(--color-faint); } }
+    @keyframes step3 { 0%, 34% { color: var(--color-faint); } 36%, 92% { color: var(--color-strong); } 96%, 100% { color: var(--color-faint); } }
 
     @media (prefers-reduced-motion: reduce) {
         .flow-pointer, .flow-packet { display: none; }
-        .flow-steps li { color: var(--strong); }
+        .flow-steps li { color: var(--color-strong); }
     }
 </style>

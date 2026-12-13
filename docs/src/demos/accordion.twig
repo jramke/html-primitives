@@ -5,19 +5,22 @@
 ] %}
 {% set accordion = component('accordion', { defaultValue: ['server'], multiple: true }) %}
 
-<div {{ accordion.root() }} class="accordion">
+<div {{ accordion.root() }} class="w-full max-w-95">
     {% for item in items %}
-        <div {{ accordion.item({ value: item.value, disabled: item.disabled ?? false }) }}>
+        <div {{ accordion.item({ value: item.value, disabled: item.disabled ?? false }) }} class="border-b border-black/10">
             <h3 {{ accordion.itemHeader() }}>
-                <button {{ accordion.itemTrigger() }}>
+                <button
+                    {{ accordion.itemTrigger() }}
+                    class="flex w-full cursor-pointer items-center justify-between py-3 text-left font-medium text-neutral-900 disabled:cursor-default disabled:text-neutral-400"
+                >
                     {{ item.title }}
-                    <svg {{ accordion.itemIndicator() }} viewBox="0 0 16 16" aria-hidden="true">
+                    <svg {{ accordion.itemIndicator() }} class="size-4 text-neutral-400 transition-transform duration-200 ease-out data-[state=open]:rotate-180" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="m4 6 4 4 4-4" />
                     </svg>
                 </button>
             </h3>
-            <div {{ accordion.itemContent() }}>
-                <p>{{ item.body }}</p>
+            <div {{ accordion.itemContent() }} class="overflow-hidden data-[state=closed]:animate-collapse data-[state=open]:animate-expand">
+                <p class="pb-3.5 text-neutral-500">{{ item.body }}</p>
             </div>
         </div>
     {% endfor %}

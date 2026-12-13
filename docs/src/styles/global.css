@@ -1,0 +1,168 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+
+/* One size for almost everything, weight and colour tell things apart, blue marks what is
+   selected or active. */
+@theme {
+    --font-sans: 'Inter Variable', Inter, system-ui, sans-serif;
+    --font-mono: 'SF Mono', SFMono-Regular, ui-monospace, Consolas, monospace;
+
+    --color-page: rgb(253 253 252);
+    --color-ink: rgb(51 51 51);
+    --color-strong: rgb(0 0 0 / 0.85);
+    --color-muted: rgb(115 115 115);
+    --color-faint: rgb(0 0 0 / 0.35);
+    --color-line: rgb(0 0 0 / 0.12);
+    --color-tint: rgb(0 0 0 / 0.024);
+    --color-link: var(--color-blue-600);
+
+    --breakpoint-lg: 72rem;
+    --spacing-column: 38rem;
+    --spacing-breakout: 3rem;
+
+    --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
+
+    /* Zag measures the content into --height, the keyframes animate its state */
+    --animate-expand: expand 250ms var(--ease-out-quint);
+    --animate-collapse: collapse 250ms var(--ease-out-quint);
+    --animate-row-in: row-in 250ms var(--ease-out-quint);
+
+    @keyframes expand {
+        from {
+            height: var(--collapsed-height, 0);
+        }
+        to {
+            height: var(--height);
+        }
+    }
+    @keyframes collapse {
+        from {
+            height: var(--height);
+        }
+        to {
+            height: var(--collapsed-height, 0);
+        }
+    }
+    @keyframes row-in {
+        from {
+            opacity: 0;
+            translate: 0 -4px;
+        }
+    }
+}
+
+@custom-variant aria-current-page (&[aria-current="page"]);
+
+@layer base {
+    :root {
+        color-scheme: light;
+        /* the scroll lock of a dialog keeps the gutter: nothing shifts when it opens or closes */
+        scrollbar-gutter: stable;
+        letter-spacing: -0.15px;
+        text-wrap: pretty;
+    }
+
+    body {
+        @apply bg-page text-ink font-sans text-base/[27px] antialiased;
+    }
+
+    a {
+        @apply text-link hover:underline hover:underline-offset-3;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-blue-600;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 1ms !important;
+            transition-duration: 1ms !important;
+        }
+    }
+}
+
+/* The text of a page: Markdown and the pages of the components. Only direct children, so a demo
+   inside an example keeps its own styles. */
+@layer components {
+    .prose > h2 {
+        @apply mt-14 mb-4 text-lg/7 font-semibold text-strong;
+        letter-spacing: -0.3px;
+    }
+
+    .prose > h3 {
+        @apply mt-9 mb-2 text-base/[26px] font-semibold text-strong;
+    }
+
+    .prose > :is(p, ul, ol) {
+        @apply my-3.5;
+    }
+
+    .prose > :is(ul, ol) {
+        @apply pl-5.5;
+    }
+
+    .prose > ul {
+        @apply list-disc;
+    }
+
+    .prose > ol {
+        @apply list-decimal;
+    }
+
+    .prose > :is(ul, ol) > li {
+        @apply my-1.5 marker:text-faint;
+    }
+
+    .prose :is(p, li, td, th) strong {
+        @apply font-semibold text-strong;
+    }
+
+    .prose > blockquote {
+        @apply my-4 border-l-2 border-line py-0.5 pl-4 text-[15px]/6 text-muted;
+    }
+
+    .prose table {
+        @apply w-full border-collapse text-sm/[22px];
+    }
+
+    .prose table :is(th, td) {
+        @apply border-b border-line py-1.5 pr-3 align-top;
+    }
+
+    .prose table th {
+        @apply text-left font-semibold text-strong;
+    }
+
+    .prose :is(p, li, td, th, blockquote) code {
+        @apply rounded-[5px] bg-black/4.5 px-1.25 py-px font-mono text-[13.5px] text-strong;
+    }
+
+    .prose > pre {
+        @apply my-4 overflow-x-auto rounded-[10px] px-4 py-3 font-mono text-[13.5px]/[22px];
+        background: var(--color-tint) !important;
+    }
+
+    /* the reference tables of a component: wrapped types, no sideways scrolling of the page */
+    .prose table.reference {
+        @apply table-fixed;
+    }
+
+    .prose table.reference th:nth-child(1) {
+        @apply w-[30%];
+    }
+
+    .prose table.reference th:nth-child(2) {
+        @apply w-[32%];
+    }
+
+    .prose table.reference code {
+        @apply whitespace-normal wrap-anywhere;
+    }
+
+    .prose table.reference kbd {
+        @apply mr-1 rounded border border-line px-1.25 py-px font-mono text-xs text-strong;
+    }
+}

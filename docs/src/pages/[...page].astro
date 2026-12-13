@@ -1,0 +1,22 @@
+---
+// The pages written in MDX, in src/content/: their code blocks and tables scroll in a ScrollArea.
+import CodeBlock from '../components/CodeBlock.astro';
+import TableBlock from '../components/TableBlock.astro';
+import Docs from '../layouts/Docs.astro';
+
+type Page = { Content: any; frontmatter: { title: string; description?: string } };
+
+export function getStaticPaths() {
+    const pages = import.meta.glob<Page>('../content/**/*.mdx', { eager: true });
+    return Object.entries(pages).map(([file, page]) => ({
+        params: { page: file.replace('../content/', '').replace(/\.mdx$/, '') },
+        props: { page },
+    }));
+}
+
+const { Content, frontmatter } = (Astro.props as { page: Page }).page;
+---
+
+<Docs title={frontmatter.title} description={frontmatter.description}>
+    <Content components={{ pre: CodeBlock, table: TableBlock }} />
+</Docs>

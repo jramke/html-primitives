@@ -2,20 +2,20 @@
 import { Tabs } from 'vanilla-primitives/tabs';
 
 const panels = [
-    { value: 'astro', label: 'Astro', text: 'Spread the server getters on your elements.' },
-    { value: 'twig', label: 'Twig', text: 'Write the markers with a small helper.' },
+    { value: 'node', label: 'Node', text: 'Spread the server getters on your elements.' },
+    { value: 'php', label: 'PHP', text: 'Write the markers with a small helper.' },
     { value: 'rails', label: 'Rails', text: 'Coming once someone writes the helper.', disabled: true },
     { value: 'html', label: 'HTML', text: 'Write the markers by hand.' },
 ];
-const tabs = Tabs.ssr(Astro.locals.vanillaPrimitives, { defaultValue: 'astro' });
+const tabs = Tabs.ssr(Astro.locals.vanillaPrimitives, { defaultValue: 'node' });
 ---
 
-<div {...tabs.root()} class="tabs">
-    <div {...tabs.list()}>
-        {panels.map(({ value, label, disabled }) => <button {...tabs.trigger({ value, disabled })}>{label}</button>)}
-        <span {...tabs.indicator()}></span>
+<div {...tabs.root()} class="w-full max-w-100">
+    <div {...tabs.list()} class="relative inline-flex gap-0.5 rounded-xl bg-black/5 p-0.75">
+        {panels.map(({ value, label, disabled }) => <button {...tabs.trigger({ value, disabled })} class="relative z-1 cursor-pointer rounded-lg px-3 py-1 text-sm font-medium text-neutral-500 transition-colors aria-selected:text-blue-600 data-disabled:cursor-default data-disabled:text-neutral-300">{label}</button>)}
+        <span {...tabs.indicator()} class="top-(--top) left-(--left) h-(--height) w-(--width) rounded-lg bg-white shadow-sm transition-[left,width] duration-250 ease-out"></span>
     </div>
-    {panels.map(({ value, text }) => <p {...tabs.content({ value })}>{text}</p>)}
+    {panels.map(({ value, text }) => <p {...tabs.content({ value })} class="mx-0.5 mt-3.5 text-neutral-500">{text}</p>)}
 </div>
 
 <script>

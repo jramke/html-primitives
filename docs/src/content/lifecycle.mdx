@@ -1,5 +1,4 @@
 ---
-layout: ../layouts/Docs.astro
 title: Render, paint, hydrate
 description: How a component gets from the server to a working element in the browser, with or without state on the server.
 ---
@@ -9,7 +8,7 @@ has to be in its initial state already - closed content hidden, the selected tab
 page flashes until the components mount. There are two ways to get it there:
 
 ```
-Astro, JSX, Node      render with state ─────────────► hydrate
+Node, Bun, Deno       render with state ─────────────► hydrate
 PHP, Rails, Fluid     render markers + props ─► paint ─► hydrate
 ```
 
@@ -134,4 +133,4 @@ That is about 0.1 ms per component on a desktop. Inline the script.
 
 Render one item into a `<template>`, its components with `{ stencil: true }`, and clone it in the
 browser with `new Template(templateElement, { value })`. Every clone gets ids of its own and mounts
-once it is in the page.
+once it is in the page. See [Template](/utilities/template).

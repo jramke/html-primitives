@@ -1,19 +1,19 @@
 {% set collapsible = component('collapsible', { collapsedHeight: '72px' }) %}
 
-<div {{ collapsible.root() }} class="collapsible">
-    <div {{ collapsible.content() }} class="collapsible-content">
-        <p>
+<div {{ collapsible.root() }} class="max-w-95">
+    <div {{ collapsible.content() }} class="overflow-hidden data-[state=closed]:animate-collapse data-[state=open]:animate-expand data-has-collapsed-size:data-[state=closed]:mask-b-from-40%">
+        <p class="mb-3 text-neutral-500">
             Zag.js describes a component as a state machine: its states, the events that move between
             them and what each state renders. The machine runs the same in every framework, and here
             it runs on HTML a server wrote.
         </p>
-        <p>
+        <p class="mb-3 text-neutral-500">
             Closed, the content keeps its first lines in view. Opened, it animates to the height Zag
             measured, and back.
         </p>
     </div>
-    <button {{ collapsible.trigger() }} class="link-button">
-        <span class="when-closed">Read more</span>
-        <span class="when-open">Read less</span>
+    <button {{ collapsible.trigger() }} class="group mt-2 cursor-pointer text-sm font-medium text-blue-600">
+        <span class="group-data-[state=open]:hidden">Read more</span>
+        <span class="group-data-[state=closed]:hidden">Read less</span>
     </button>
 </div>

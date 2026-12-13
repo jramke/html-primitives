@@ -1,0 +1,8 @@
+---
+// A table of the MDX pages: it scrolls sideways on a narrow screen instead of the page.
+import ScrollArea from './ui/ScrollArea.astro';
+---
+
+<ScrollArea orientation="horizontal" class="my-4">
+    <table {...Astro.props}><slot /></table>
+</ScrollArea>

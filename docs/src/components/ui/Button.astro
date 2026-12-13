@@ -1,0 +1,27 @@
+---
+// A button of the docs site. Spread a part on it: <Button {...dialog.trigger()}>Open</Button>.
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'button'> & {
+    variant?: 'outline' | 'ghost';
+    size?: 'sm' | 'icon';
+    [attribute: `data-${string}`]: unknown;
+};
+
+const { variant = 'outline', size = 'sm', class: className, ...attributes } = Astro.props;
+---
+
+<button
+    type="button"
+    class:list={[
+        'inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md font-mono text-[13px] text-muted transition-colors select-none hover:text-strong',
+        variant === 'outline' && 'border border-line bg-white hover:bg-neutral-50',
+        variant === 'ghost' && 'hover:bg-black/4',
+        size === 'sm' && 'h-7 px-2',
+        size === 'icon' && 'size-8',
+        className,
+    ]}
+    {...attributes}
+>
+    <slot />
+</button>

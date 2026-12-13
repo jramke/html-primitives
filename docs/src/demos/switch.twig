@@ -1,8 +1,7 @@
 {% set toggle = component('switch', { name: 'releases', defaultChecked: true }) %}
 
-<label {{ toggle.root() }} class="switch">
-    {# hidden until it mounts: a real checkbox that submits the switch #}
-    <input {{ toggle.hiddenInput() }} type="checkbox" name="releases" checked class="visually-hidden" />
-    <span {{ toggle.control() }}><span {{ toggle.thumb() }}></span></span>
+<label {{ toggle.root() }} class="inline-flex cursor-pointer items-center gap-2.5 text-sm text-neutral-900">
+    <input {{ toggle.hiddenInput() }} />
+    <span {{ toggle.control() }} class="inline-flex h-5 w-8.5 rounded-full bg-black/15 p-0.5 transition-colors duration-200 ease-out data-[state=checked]:bg-blue-600 data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-blue-600"><span {{ toggle.thumb() }} class="size-4 rounded-full bg-white shadow-sm transition-transform duration-200 ease-out data-[state=checked]:translate-x-3.5"></span></span>
     <span {{ toggle.label() }}>Email me about releases</span>
 </label>

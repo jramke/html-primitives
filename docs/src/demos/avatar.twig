@@ -3,12 +3,11 @@
     { name: 'Grace Hopper', src: '/missing.png' },
 ] %}
 
-<div class="avatars">
+<div class="flex gap-3">
     {% for person in people %}
         {% set avatar = component('avatar') %}
-        <span {{ avatar.root() }} class="avatar">
-            {# hidden until it loaded #}
-            <img {{ avatar.image() }} src="{{ person.src }}" alt="{{ person.name }}" hidden />
+        <span {{ avatar.root() }} class="grid size-12 place-items-center overflow-hidden rounded-full bg-black/5 font-semibold text-neutral-500">
+            <img {{ avatar.image() }} src="{{ person.src }}" alt="{{ person.name }}" class="size-full object-cover" />
             <span {{ avatar.fallback() }}>{{ person.name|split(' ')|map(part => part|first)|join }}</span>
         </span>
     {% endfor %}

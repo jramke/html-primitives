@@ -4,23 +4,23 @@
     { type: 'checkbox', value: 'minimap', checked: false, label: 'Show minimap' },
 ] %}
 
-<button {{ menu.trigger() }} class="button">
+<button {{ menu.trigger() }} class="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-black/10 bg-white px-3 text-sm font-medium text-neutral-900 shadow-xs transition hover:bg-neutral-50 active:scale-97">
     View
-    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+    <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
 </button>
-<div {{ menu.positioner() }}>
-    <div {{ menu.content() }} class="surface menu">
+<div {{ menu.positioner() }} class="[--z-index:40]">
+    <div {{ menu.content() }} class="min-w-50 origin-(--transform-origin) rounded-xl border border-black/10 bg-white p-1 shadow-lg outline-none transition-[opacity,scale,display] duration-150 ease-out transition-discrete data-[state=closed]:scale-96 data-[state=closed]:opacity-0 starting:data-[state=open]:scale-96 starting:data-[state=open]:opacity-0 min-w-55">
         <div {{ menu.itemGroup({ id: 'edit' }) }}>
-            <div {{ menu.itemGroupLabel({ htmlFor: 'edit' }) }} class="group-label">Edit</div>
-            <div {{ menu.item({ value: 'copy' }) }} class="option">Copy <kbd>⌘C</kbd></div>
-            <div {{ menu.item({ value: 'cut' }) }} class="option">Cut <kbd>⌘X</kbd></div>
-            <div {{ menu.item({ value: 'paste', disabled: true }) }} class="option">Paste <kbd>⌘V</kbd></div>
+            <div {{ menu.itemGroupLabel({ htmlFor: 'edit' }) }} class="px-2 pt-1.5 pb-0.5 text-xs text-neutral-400">Edit</div>
+            <div {{ menu.item({ value: 'copy' }) }} class="flex cursor-default items-center justify-between gap-4 rounded-md px-2 py-1.5 text-sm text-neutral-900 select-none data-disabled:text-neutral-400 data-highlighted:bg-blue-50 data-highlighted:text-blue-700">Copy <kbd class="font-mono text-xs text-neutral-400 in-data-highlighted:text-blue-500">⌘C</kbd></div>
+            <div {{ menu.item({ value: 'cut' }) }} class="flex cursor-default items-center justify-between gap-4 rounded-md px-2 py-1.5 text-sm text-neutral-900 select-none data-disabled:text-neutral-400 data-highlighted:bg-blue-50 data-highlighted:text-blue-700">Cut <kbd class="font-mono text-xs text-neutral-400 in-data-highlighted:text-blue-500">⌘X</kbd></div>
+            <div {{ menu.item({ value: 'paste', disabled: true }) }} class="flex cursor-default items-center justify-between gap-4 rounded-md px-2 py-1.5 text-sm text-neutral-900 select-none data-disabled:text-neutral-400 data-highlighted:bg-blue-50 data-highlighted:text-blue-700">Paste <kbd class="font-mono text-xs text-neutral-400 in-data-highlighted:text-blue-500">⌘V</kbd></div>
         </div>
-        <hr {{ menu.separator() }} />
+        <hr {{ menu.separator() }} class="-mx-1 my-1 border-black/10" />
         {% for option in options %}
-            <div {{ menu.optionItem({ value: option.value, type: option.type, checked: option.checked }) }} class="option">
+            <div {{ menu.optionItem({ value: option.value, type: option.type, checked: option.checked }) }} class="flex cursor-default items-center justify-between gap-4 rounded-md px-2 py-1.5 text-sm text-neutral-900 select-none data-disabled:text-neutral-400 data-highlighted:bg-blue-50 data-highlighted:text-blue-700">
                 <span {{ menu.itemText() }}>{{ option.label }}</span>
-                <svg {{ menu.itemIndicator() }} viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" /></svg>
+                <svg {{ menu.itemIndicator() }} class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" /></svg>
             </div>
         {% endfor %}
     </div>

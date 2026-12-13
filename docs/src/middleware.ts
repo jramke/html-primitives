@@ -1,17 +1,33 @@
 import { defineMiddleware } from 'astro:middleware';
+import avatar from 'vanilla-primitives/paint/avatar?raw';
+import radioGroup from 'vanilla-primitives/paint/radioGroup?raw';
+import runtime from 'vanilla-primitives/paint/runtime?raw';
+import tabs from 'vanilla-primitives/paint/tabs?raw';
 import { createCollector } from 'vanilla-primitives/ssr';
 
-// One collector per page, its block into the head once the page rendered.
+// what only the browser knows, for the components rendered with state: where an indicator sits,
+// whether an image loaded
+const browserSteps: Record<string, string> = { avatar, radioGroup, tabs };
+
+// One collector per page, its block into the head once the page rendered, with the paint
+// snippets the page needs after it.
 export const onRequest = defineMiddleware(async (context, next) => {
     const collector = createCollector();
     context.locals.vanillaPrimitives = collector;
     const response = await next();
     if (!response.headers.get('content-type')?.includes('text/html')) return response;
 
+    const snippets = Object.keys(collector.data.components)
+        .filter(name => name in browserSteps)
+        .map(name => browserSteps[name]);
+    const paint = snippets.length
+        ? [runtime, ...snippets].map(code => `<script>${code}</script>`).join('')
+        : '';
+
     const html = await response.text();
     const headers = new Headers(response.headers);
     headers.delete('content-length');
-    return new Response(html.replace('</head>', `${collector.toScript()}</head>`), {
+    return new Response(html.replace('</head>', `${collector.toScript()}${paint}</head>`), {
         status: response.status,
         headers,
     });

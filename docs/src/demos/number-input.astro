@@ -12,12 +12,12 @@ const input = NumberInput.ssr(Astro.locals.vanillaPrimitives, {
 });
 ---
 
-<div {...input.root()} class="number-input">
-    <label {...input.label()} class="label">Budget</label>
-    <div {...input.control()} class="number-control">
-        <button {...input.decrementTrigger()} aria-label="Less">−</button>
-        <input {...input.input()} class="input" />
-        <button {...input.incrementTrigger()} aria-label="More">+</button>
+<div {...input.root()} class="w-65">
+    <label {...input.label()} class="mb-1.5 block text-sm font-medium text-neutral-900">Budget</label>
+    <div {...input.control()} class="flex gap-1.5">
+        <button {...input.decrementTrigger()} class="grid size-9 flex-none cursor-pointer place-items-center rounded-lg border border-black/10 bg-white text-neutral-900 disabled:cursor-default disabled:text-neutral-300" aria-label="Less">−</button>
+        <input {...input.input()} class="h-9 w-full rounded-lg border border-black/10 bg-white px-2.5 text-sm text-neutral-900 outline-blue-600 focus:outline-2 focus:-outline-offset-1 text-center tabular-nums" />
+        <button {...input.incrementTrigger()} class="grid size-9 flex-none cursor-pointer place-items-center rounded-lg border border-black/10 bg-white text-neutral-900 disabled:cursor-default disabled:text-neutral-300" aria-label="More">+</button>
     </div>
 </div>
 

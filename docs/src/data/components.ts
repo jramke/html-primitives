@@ -1,4 +1,5 @@
-// The component pages: one demo each, its Astro source and a Twig template that renders the same.
+// The component pages: one demo each, rendered with state in Node (an Astro file) and the same as
+// a Twig template, rendered without state.
 // `zag` names the package of @zag-js/docs whose tables the page shows.
 
 export interface ComponentPage {
@@ -6,7 +7,7 @@ export interface ComponentPage {
     /** The class and the module the demo imports, when it is not the component's own. */
     imports?: { name: string; module: string };
     title: string;
-    zag?: string;
+    zag: string;
     /** One line under the title. */
     summary: string;
     /** What the demo shows that a hand-written script rarely gets right. */
@@ -203,12 +204,5 @@ export const components: ComponentPage[] = [
         zag: 'tooltip',
         summary: 'A label for a control, on hover and focus.',
         detail: 'Moving from one trigger to the next opens the next tooltip at once, without the delay.',
-    },
-    {
-        slug: 'template',
-        title: 'Template',
-        imports: { name: 'Template', module: 'vanilla-primitives' },
-        summary: 'Items the browser adds, with components inside.',
-        detail: 'Each row is a clone of a `<template>`. Its switch gets an id and hydration data of its own and mounts once the row is in the page.',
     },
 ];

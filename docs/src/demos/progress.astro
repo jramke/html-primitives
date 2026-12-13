@@ -4,15 +4,15 @@ import { Progress } from 'vanilla-primitives/progress';
 const progress = Progress.ssr(Astro.locals.vanillaPrimitives, { defaultValue: 0.62, max: 1, locale: 'de-DE' });
 ---
 
-<div {...progress.root()} class="progress">
-    <div class="slider-head">
-        <span {...progress.label()} class="label">Upload</span>
-        <span {...progress.valueText()} class="muted">{progress.text('valueText')}</span>
+<div {...progress.root()} class="grid w-75 justify-items-start gap-2.5">
+    <div class="flex w-full justify-between text-sm">
+        <span {...progress.label()} class="font-medium text-neutral-900">Upload</span>
+        <span {...progress.valueText()} class="text-neutral-500">{progress.text('valueText')}</span>
     </div>
-    <div {...progress.track()} class="progress-track">
-        <div {...progress.range()} class="progress-range"></div>
+    <div {...progress.track()} class="h-1 w-full overflow-hidden rounded-full bg-black/10">
+        <div {...progress.range()} class="h-full bg-blue-600 transition-[width] duration-400 ease-out"></div>
     </div>
-    <button class="button" data-progress-step>Add 10 %</button>
+    <button {...progress.part('step')} class="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-black/10 bg-white px-3 text-sm font-medium text-neutral-900 shadow-xs transition hover:bg-neutral-50 active:scale-97">Add 10 %</button>
 </div>
 
 <script>
@@ -21,7 +21,8 @@ const progress = Progress.ssr(Astro.locals.vanillaPrimitives, { defaultValue: 0.
 
     mountAll('progress', ({ props }) => {
         const progress = new Progress(props).init();
-        document.querySelector('[data-progress-step]')?.addEventListener('click', () => {
+        // a part of its own, found like Zag's parts
+        progress.hydrator.query('step')?.addEventListener('click', () => {
             const next = (progress.api.value ?? 0) + 0.1;
             progress.api.setValue(next > 1 ? 0 : next);
         });

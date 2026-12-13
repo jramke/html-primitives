@@ -11,14 +11,14 @@ const headings = [
 const toc = Toc.ssr(Astro.locals.vanillaPrimitives, { items: headings });
 ---
 
-<nav {...toc.root()} class="toc">
-    <div {...toc.title()} class="label">On this page</div>
-    <ul {...toc.list()}>
-        <span {...toc.indicator()} class="toc-indicator"></span>
+<nav {...toc.root()} class="w-55 text-sm">
+    <div {...toc.title()} class="mb-1.5 block text-sm font-medium text-neutral-900">On this page</div>
+    <ul {...toc.list()} class="relative border-l border-black/10 pl-3">
+        <span {...toc.indicator()} class="-left-px top-(--top) h-(--height) w-0.5 bg-blue-600 transition-[top,height] duration-250 ease-out"></span>
         {
             headings.map(item => (
                 <li {...toc.item({ item })}>
-                    <a {...toc.link({ item })} href={`#${item.value}`}>{item.label}</a>
+                    <a {...toc.link({ item })} href={`#${item.value}`} class="block py-0.75 text-neutral-500 transition-colors hover:no-underline data-active:text-blue-600">{item.label}</a>
                 </li>
             ))
         }

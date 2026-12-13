@@ -9,11 +9,11 @@ const alignments = [
 const group = ToggleGroup.ssr(Astro.locals.vanillaPrimitives, { defaultValue: ['left'], deselectable: false });
 ---
 
-<div {...group.root()} class="toggle-group">
+<div {...group.root()} class="inline-flex gap-0.5 rounded-xl border border-black/10 bg-white p-0.75">
     {
         alignments.map(({ value, label, icon }) => (
-            <button {...group.item({ value })} class="toggle" aria-label={label}>
-                <svg viewBox="0 0 16 16" aria-hidden="true"><path d={icon} /></svg>
+            <button {...group.item({ value })} class="inline-grid size-9 cursor-pointer place-items-center rounded-lg text-neutral-500 transition-colors hover:bg-black/5 aria-pressed:bg-blue-50 aria-pressed:text-blue-600" aria-label={label}>
+                <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icon} /></svg>
             </button>
         ))
     }

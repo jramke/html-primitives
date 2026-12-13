@@ -8,11 +8,11 @@ const people = [
 const avatars = people.map(() => Avatar.ssr(Astro.locals.vanillaPrimitives, {}));
 ---
 
-<div class="avatars">
+<div class="flex gap-3">
     {
         people.map(({ name, src }, index) => (
-            <span {...avatars[index].root()} class="avatar">
-                <img {...avatars[index].image()} src={src} alt={name} />
+            <span {...avatars[index].root()} class="grid size-12 place-items-center overflow-hidden rounded-full bg-black/5 font-semibold text-neutral-500">
+                <img {...avatars[index].image()} src={src} alt={name} class="size-full object-cover" />
                 <span {...avatars[index].fallback()}>{name.split(' ').map(part => part[0]).join('')}</span>
             </span>
         ))

@@ -6,25 +6,25 @@
     { title: 'Marketing', text: 'Grow your audience' },
 ] %}
 
-<nav {{ nav.root() }} class="nav-menu">
-    <ul {{ nav.list() }} class="nav-menu-list">
-        <li {{ nav.item({ value: 'products' }) }}><button {{ nav.trigger() }} class="nav-menu-trigger">Products</button></li>
-        <li {{ nav.item({ value: 'company' }) }}><button {{ nav.trigger() }} class="nav-menu-trigger">Company</button></li>
-        <li {{ nav.item({ value: 'docs' }) }}><a {{ nav.link() }} href="#" class="nav-menu-trigger">Docs</a></li>
+<nav {{ nav.root() }} class="relative">
+    <ul {{ nav.list() }} class="flex gap-1">
+        <li {{ nav.item({ value: 'products' }) }}><button {{ nav.trigger() }} class="inline-block cursor-pointer rounded-lg px-3 py-1.5 text-sm font-medium text-neutral-900 hover:bg-black/5 hover:no-underline data-[state=open]:bg-black/5">Products</button></li>
+        <li {{ nav.item({ value: 'company' }) }}><button {{ nav.trigger() }} class="inline-block cursor-pointer rounded-lg px-3 py-1.5 text-sm font-medium text-neutral-900 hover:bg-black/5 hover:no-underline data-[state=open]:bg-black/5">Company</button></li>
+        <li {{ nav.item({ value: 'docs' }) }}><a {{ nav.link() }} href="#" class="inline-block cursor-pointer rounded-lg px-3 py-1.5 text-sm font-medium text-neutral-900 hover:bg-black/5 hover:no-underline data-[state=open]:bg-black/5">Docs</a></li>
     </ul>
-    <div {{ nav.viewportPositioner() }} class="nav-menu-positioner">
-        <div {{ nav.viewport() }} class="nav-menu-viewport" hidden>
-            <div {{ nav.content({ value: 'products' }) }} class="nav-menu-content products" hidden>
+    <div {{ nav.viewportPositioner() }} class="absolute top-full left-0 z-20 pt-2">
+        <div {{ nav.viewport() }} class="relative h-(--viewport-height) w-(--viewport-width) origin-top-left translate-x-(--viewport-x) overflow-hidden rounded-xl border border-black/10 bg-white shadow-lg transition-[width,height,translate,opacity,scale,display] duration-200 ease-out transition-discrete data-[state=closed]:scale-96 data-[state=closed]:opacity-0 starting:data-[state=open]:scale-96 starting:data-[state=open]:opacity-0" hidden>
+            <div {{ nav.content({ value: 'products' }) }} class="absolute top-0 left-0 p-1.5 transition-[opacity,display] duration-200 transition-discrete data-[state=closed]:opacity-0 grid w-95 grid-cols-2" hidden>
                 {% for product in products %}
-                    <a {{ nav.link({ value: 'products' }) }} href="#" class="nav-menu-link">
-                        <strong>{{ product.title }}</strong>
-                        <span class="muted">{{ product.text }}</span>
+                    <a {{ nav.link({ value: 'products' }) }} href="#" class="grid gap-0.5 rounded-lg px-2.5 py-2 text-sm text-neutral-900 hover:bg-black/5 hover:no-underline">
+                        <span class="font-medium">{{ product.title }}</span>
+                        <span class="text-[13px] text-neutral-500">{{ product.text }}</span>
                     </a>
                 {% endfor %}
             </div>
-            <div {{ nav.content({ value: 'company' }) }} class="nav-menu-content company" hidden>
+            <div {{ nav.content({ value: 'company' }) }} class="absolute top-0 left-0 p-1.5 transition-[opacity,display] duration-200 transition-discrete data-[state=closed]:opacity-0 w-40" hidden>
                 {% for title in ['About', 'Blog', 'Careers'] %}
-                    <a {{ nav.link({ value: 'company' }) }} href="#" class="nav-menu-link">{{ title }}</a>
+                    <a {{ nav.link({ value: 'company' }) }} href="#" class="grid gap-0.5 rounded-lg px-2.5 py-2 text-sm text-neutral-900 hover:bg-black/5 hover:no-underline">{{ title }}</a>
                 {% endfor %}
             </div>
         </div>

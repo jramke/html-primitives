@@ -7,25 +7,29 @@
     openOnClick: true,
 }) %}
 
-<div {{ combobox.root() }} class="combobox">
-    <label {{ combobox.label() }} class="label">Country</label>
-    <div {{ combobox.control() }} class="combobox-control">
-        <input {{ combobox.input() }} class="input" placeholder="Type to filter" />
-        <button {{ combobox.trigger() }} class="combobox-trigger" aria-label="Show all">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+<div {{ combobox.root() }} class="w-65">
+    <label {{ combobox.label() }} class="mb-1.5 block text-sm font-medium text-neutral-900">Country</label>
+    <div {{ combobox.control() }} class="relative">
+        <input {{ combobox.input() }} class="h-9 w-full rounded-lg border border-black/10 bg-white px-2.5 text-sm text-neutral-900 outline-blue-600 focus:outline-2 focus:-outline-offset-1 pr-9" placeholder="Type to filter" />
+        <button
+            {{ combobox.trigger() }}
+            class="absolute top-px right-px grid size-8.5 cursor-pointer place-items-center text-neutral-400"
+            aria-label="Show all"
+        >
+            <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
         </button>
     </div>
-    <div {{ combobox.positioner() }}>
-        <div {{ combobox.content() }} class="surface combobox-content">
-            <div {{ combobox.list() }}>
+    <div {{ combobox.positioner() }} class="[--z-index:40]">
+        <div {{ combobox.content() }} class="min-w-50 origin-(--transform-origin) rounded-xl border border-black/10 bg-white p-1 shadow-lg outline-none transition-[opacity,scale,display] duration-150 ease-out transition-discrete data-[state=closed]:scale-96 data-[state=closed]:opacity-0 starting:data-[state=open]:scale-96 starting:data-[state=open]:opacity-0">
+            <div {{ combobox.list() }} class="max-h-60 overflow-y-auto">
                 {% for item in countries %}
-                    <div {{ combobox.item({ item: item }) }} class="option">
+                    <div {{ combobox.item({ item: item }) }} class="flex cursor-default items-center justify-between gap-4 rounded-md px-2 py-1.5 text-sm text-neutral-900 select-none data-disabled:text-neutral-400 data-highlighted:bg-blue-50 data-highlighted:text-blue-700">
                         <span {{ combobox.itemText() }}>{{ item.label }}</span>
-                        <svg {{ combobox.itemIndicator() }} viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" /></svg>
+                        <svg {{ combobox.itemIndicator() }} class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" /></svg>
                     </div>
                 {% endfor %}
             </div>
-            <div {{ combobox.empty() }} class="empty">No country matches</div>
+            <div {{ combobox.empty() }} class="p-2 text-sm text-neutral-400 not-data-empty:hidden">No country matches</div>
         </div>
     </div>
 </div>

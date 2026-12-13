@@ -1,5 +1,4 @@
 ---
-layout: ../layouts/Docs.astro
 title: Write a connector
 description: A few helpers bring vanilla-primitives to Twig, Blade, Rails or any template engine.
 ---
@@ -106,12 +105,12 @@ Inline it rather than linking the files: a file costs a round trip before the fi
 
 ## Inputs before they mount
 
-The paint script writes state, not the attributes Zag adds once: give the hidden inputs of a switch,
-a checkbox or a select their `type` and `name` and keep them out of sight, as the Twig examples on
-the component pages do.
+The paint script keeps the hidden inputs of a switch, a checkbox or a select out of sight with Zag's
+styles, and the component gives them their `type` and `name` once it mounts. A form that may be sent
+before then needs the `name` in the template:
 
 ```twig
-<input {{ toggle.hiddenInput() }} type="checkbox" name="releases" class="visually-hidden" />
+<input {{ toggle.hiddenInput() }} name="releases" />
 ```
 
 ## Mount in the browser

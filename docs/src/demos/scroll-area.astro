@@ -5,20 +5,27 @@ const area = ScrollArea.ssr(Astro.locals.vanillaPrimitives, {});
 const releases = Array.from({ length: 24 }, (_, index) => `0.${24 - index}.0`);
 ---
 
-<div {...area.root()} class="scroll-demo">
-    <div {...area.viewport()} class="scroll-demo-viewport">
+<div {...area.root()} class="group relative h-50 w-80 max-w-full rounded-xl border border-black/10 bg-white">
+    <div {...area.viewport()} class="h-full rounded-[inherit] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <div {...area.content()}>
-            <ul class="releases">
-                {releases.map(version => <li><code>{version}</code> Released on a Tuesday, with a changelog entry</li>)}
+            <ul class="px-3.5 py-2.5 text-sm whitespace-nowrap">
+                {
+                    releases.map(version => (
+                        <li class="py-1">
+                            <code class="rounded bg-black/5 px-1 font-mono text-[13px]">{version}</code> Released on a Tuesday, with a changelog entry
+                        </li>
+                    ))
+                }
             </ul>
         </div>
     </div>
-    <div {...area.scrollbar({ orientation: 'vertical' })}>
-        <div {...area.thumb({ orientation: 'vertical' })}></div>
-    </div>
-    <div {...area.scrollbar({ orientation: 'horizontal' })}>
-        <div {...area.thumb({ orientation: 'horizontal' })}></div>
-    </div>
+    {
+        (['vertical', 'horizontal'] as const).map(orientation => (
+            <div {...area.scrollbar({ orientation })} class="flex p-0.5 opacity-0 transition-opacity duration-150 group-hover:opacity-100 data-scrolling:opacity-100 data-[orientation=horizontal]:h-2.5 data-[orientation=horizontal]:px-1 data-[orientation=horizontal]:not-data-overflow-x:hidden data-[orientation=vertical]:w-2.5 data-[orientation=vertical]:flex-col data-[orientation=vertical]:py-1 data-[orientation=vertical]:not-data-overflow-y:hidden">
+                <div {...area.thumb({ orientation })} class="rounded-full bg-black/25 data-[orientation=horizontal]:h-1.5 data-[orientation=vertical]:w-1.5"></div>
+            </div>
+        ))
+    }
     <div {...area.corner()}></div>
 </div>
 

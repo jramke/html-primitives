@@ -4,19 +4,21 @@ import { Dialog } from 'vanilla-primitives/dialog';
 const dialog = Dialog.ssr(Astro.locals.vanillaPrimitives, {});
 ---
 
-<button {...dialog.trigger()} class="button">Rename project</button>
-<div {...dialog.backdrop()} class="backdrop"></div>
-<div {...dialog.positioner()} class="dialog-positioner">
-    <div {...dialog.content()} class="dialog">
-        <h2 {...dialog.title()}>Rename project</h2>
-        <p {...dialog.description()}>Tab stays inside, Escape closes it, and the focus goes back to the button.</p>
-        <label class="field">
+<button {...dialog.trigger()} class="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-black/10 bg-white px-3 text-sm font-medium text-neutral-900 shadow-xs transition hover:bg-neutral-50 active:scale-97">Rename project</button>
+<div {...dialog.backdrop()} class="fixed inset-0 z-50 bg-black/30 backdrop-blur-[2px] transition-[opacity,backdrop-filter,display] duration-150 ease-out transition-discrete data-[state=closed]:opacity-0 data-[state=closed]:backdrop-blur-none starting:data-[state=open]:opacity-0 starting:data-[state=open]:backdrop-blur-none"></div>
+<div {...dialog.positioner()} class="fixed inset-0 z-50 grid place-items-center p-6">
+    <div {...dialog.content()} class="relative grid w-full max-w-100 gap-4 rounded-2xl border border-black/10 bg-white p-6 shadow-2xl outline-none transition-[opacity,scale,filter,display] duration-200 ease-out transition-discrete data-[state=closed]:scale-92 data-[state=closed]:opacity-0 data-[state=closed]:blur-xs starting:data-[state=open]:scale-92 starting:data-[state=open]:opacity-0 starting:data-[state=open]:blur-xs">
+        <h2 {...dialog.title()} class="text-[17px] font-semibold text-neutral-900">Rename project</h2>
+        <p {...dialog.description()} class="-mt-2.5 text-sm text-neutral-500">
+            Tab stays inside, Escape closes it, and the focus goes back to the button.
+        </p>
+        <label class="grid gap-1.5 text-sm font-medium text-neutral-900">
             Name
-            <input class="input" value="vanilla-primitives" />
+            <input class="h-9 w-full rounded-lg border border-black/10 bg-white px-2.5 text-sm text-neutral-900 outline-blue-600 focus:outline-2 focus:-outline-offset-1" value="vanilla-primitives" />
         </label>
-        <div class="dialog-actions">
-            <button {...dialog.closeTrigger()} class="button">Cancel</button>
-            <button class="button primary">Save</button>
+        <div class="flex justify-end gap-2">
+            <button {...dialog.closeTrigger()} class="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-black/10 bg-white px-3 text-sm font-medium text-neutral-900 shadow-xs transition hover:bg-neutral-50 active:scale-97">Cancel</button>
+            <button class="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg bg-blue-600 px-3 text-sm font-medium text-white shadow-xs transition hover:bg-blue-700 active:scale-97">Save</button>
         </div>
     </div>
 </div>

@@ -1,7 +1,6 @@
 ---
-layout: ../layouts/Docs.astro
 title: Install
-description: 'One package, two ways to render: with state in Node, without state anywhere else.'
+description: 'One package, two ways to render: with state where JavaScript runs on the server, without state anywhere else.'
 ---
 
 ## Install the package
@@ -12,9 +11,11 @@ npm install vanilla-primitives
 
 The `@zag-js` packages come with it, at one exact version.
 
-## With Astro: render with state
+## JavaScript on the server: render with state
 
-A middleware gives every page a collector and writes its data into the head once the page rendered:
+A server that runs JavaScript - Node, Bun, Deno - runs Zag itself. It needs a collector per request
+and writes its block into the head once the page rendered. Here with an Astro middleware, the same
+fits any JSX or template renderer:
 
 ```ts
 // src/middleware.ts

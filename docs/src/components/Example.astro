@@ -1,111 +1,118 @@
 ---
+// A demo and its source: a frame of four components. The code collapses, its tabs switch, each
+// file scrolls sideways and has its own copy button.
 import { Code } from 'astro:components';
-import { Clipboard } from 'vanilla-primitives/clipboard';
 import { Collapsible } from 'vanilla-primitives/collapsible';
-import { ScrollArea } from 'vanilla-primitives/scroll-area';
 import { Tabs } from 'vanilla-primitives/tabs';
+import Button from './ui/Button.astro';
+import CopyButton from './ui/CopyButton.astro';
+import ScrollArea from './ui/ScrollArea.astro';
 
 interface Props {
     /** Unique on the page: the ids of the components in the frame start with it. */
     id: string;
+    /** The file name of the demo, without its extension. */
+    name?: string;
     /** The Astro source of the demo, imported with `?raw`. */
     astro?: string;
     /** The same demo as a Twig template. */
     twig?: string;
 }
 
-const { id, astro, twig } = Astro.props;
+const { id, name = id, astro, twig } = Astro.props;
 const collector = Astro.locals.vanillaPrimitives;
 const files = [
-    { value: 'astro', label: 'Astro', lang: 'astro', code: astro?.trim() },
-    { value: 'twig', label: 'Twig', lang: 'twig', code: twig?.trim() },
-].filter(file => file.code) as Array<{ value: string; label: string; lang: string; code: string }>;
+    { value: 'astro', lang: 'astro', code: astro?.trim() },
+    { value: 'twig', lang: 'twig', code: twig?.trim() },
+]
+    .filter((file): file is { value: string; lang: string; code: string } => Boolean(file.code))
+    .map(file => ({ ...file, label: `${name}.${file.value}` }));
 
-// a frame of four components: the code collapses, its tabs switch, each panel scrolls sideways
 collector.add('example', { props: { id } });
-const long = files.some(file => file.code.split('\n').length > 14);
 // long code shows its start, the rest behind a button
+const long = files.some(file => file.code.split('\n').length > 14);
 const collapsible = long
     ? Collapsible.ssr(collector, { id: `${id}-collapsible`, collapsedHeight: '220px' }, { autoMount: false })
     : undefined;
 const tabs = Tabs.ssr(collector, { id: `${id}-tabs`, defaultValue: files[0]?.value }, { autoMount: false });
-const scrollAreas = files.map(file => ScrollArea.ssr(collector, { id: `${id}-${file.value}-scroll` }));
-const copy = files.map(file => Clipboard.ssr(collector, { id: `${id}-${file.value}-copy`, value: file.code }));
+
 ---
 
-<div class="example" data-example-root={id}>
-    <div class="example-frame">
-        <div class="example-preview"><slot /></div>
-        {
-            files.length > 0 && (
-                <div class="example-code" {...collapsible?.root()}>
-                    <div {...tabs.root()}>
-                        <div class="example-bar">
-                            <div {...tabs.list()} class="example-tabs">
-                                {files.map(file => (
-                                    <button {...tabs.trigger({ value: file.value })}>{file.label}</button>
-                                ))}
-                                <span {...tabs.indicator()} class="example-tabs-indicator" />
-                            </div>
-                            <div class="example-actions">
-                                {collapsible && (
-                                    <button {...collapsible.trigger()} class="example-action example-toggle">
-                                        <span class="when-closed">Show code</span>
-                                        <span class="when-open">Hide code</span>
-                                    </button>
-                                )}
-                                {files.map((file, index) => (
-                                    <div data-example-copy={id} data-value={file.value} hidden={index > 0}>
-                                        <div {...copy[index].root()}>
-                                            <button
-                                                {...copy[index].trigger()}
-                                                class="example-action"
-                                                aria-label={`Copy the ${file.label} code`}
-                                            >
-                                                <span {...copy[index].indicator({ copied: false })}>Copy</span>
-                                                <span {...copy[index].indicator({ copied: true })}>Copied</span>
-                                            </button>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
+<div class="not-prose my-10 rounded-xl border border-line bg-white lg:-mx-breakout" data-example-root={id}>
+    <div class="grid min-h-70 place-items-center px-4 py-14 text-[15px]/6 sm:px-8"><slot /></div>
+
+    {
+        files.length > 0 && (
+            <div
+                {...collapsible?.root()}
+                class="rounded-b-xl border-t border-line bg-page"
+                data-example-collapsible={collapsible ? id : undefined}
+            >
+                <div {...tabs.root()}>
+                    <div class="flex items-center justify-between gap-3 pr-2 pl-4">
+                        <div {...tabs.list()} class="relative flex min-w-0 gap-4 overflow-x-auto [scrollbar-width:none]">
+                            {files.map(file => (
+                                <button
+                                    {...tabs.trigger({ value: file.value })}
+                                    class="shrink-0 cursor-pointer py-2.5 font-mono text-[13px] font-medium text-muted hover:text-strong aria-selected:text-strong"
+                                >
+                                    {file.label}
+                                </button>
+                            ))}
+                            <span
+                                {...tabs.indicator()}
+                                class="bottom-0 h-0.5 w-(--width) rounded-full bg-blue-600 transition-[left,width] duration-200 ease-out-quint"
+                            />
                         </div>
-                        <div {...collapsible?.content()} class="example-panels">
+                        <div class="flex shrink-0 items-center gap-1">
+                            {collapsible && (
+                                <Button {...collapsible.trigger()} variant="ghost" class="group/toggle">
+                                    <span class="group-data-[state=open]/toggle:hidden max-sm:sr-only">Show code</span>
+                                    <span class="group-data-[state=closed]/toggle:hidden max-sm:sr-only">Hide code</span>
+                                    <svg class="size-4 sm:hidden" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4 1.5 8l4 4M10.5 4l4 4-4 4" /></svg>
+                                </Button>
+                            )}
                             {files.map((file, index) => (
-                                <div {...tabs.content({ value: file.value })}>
-                                    <div {...scrollAreas[index].root()} class="scroll-area">
-                                        <div {...scrollAreas[index].viewport()}>
-                                            <div {...scrollAreas[index].content()}>
-                                                <Code code={file.code} lang={file.lang as any} theme="github-light" />
-                                            </div>
-                                        </div>
-                                        <div {...scrollAreas[index].scrollbar({ orientation: 'horizontal' })}>
-                                            <div {...scrollAreas[index].thumb({ orientation: 'horizontal' })} />
-                                        </div>
-                                    </div>
+                                <div data-example-copy={id} data-value={file.value} hidden={index > 0}>
+                                    <CopyButton id={`${id}-${file.value}-copy`} value={file.code} />
                                 </div>
                             ))}
                         </div>
                     </div>
+                    <div
+                        {...collapsible?.content()}
+                        class="relative overflow-hidden data-[state=closed]:animate-collapse data-[state=open]:animate-expand after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-0 after:bg-linear-to-b after:from-transparent after:to-page after:transition-[height] after:duration-200 data-has-collapsed-size:data-[state=closed]:after:h-24"
+                    >
+                        {files.map(file => (
+                            <div {...tabs.content({ value: file.value })}>
+                                <ScrollArea id={`${id}-${file.value}-scroll`} orientation="horizontal">
+                                    <Code
+                                        code={file.code}
+                                        lang={file.lang as any}
+                                        theme="github-light"
+                                        class="m-0! bg-transparent! px-4 pt-1 pb-4 font-mono text-[13.5px]/[22px]"
+                                    />
+                                </ScrollArea>
+                            </div>
+                        ))}
+                    </div>
                 </div>
-            )
-        }
-    </div>
+            </div>
+        )
+    }
 </div>
 
 <script>
     import { mount, mountAll } from 'vanilla-primitives';
     import { Collapsible } from 'vanilla-primitives/collapsible';
-    import { ScrollArea } from 'vanilla-primitives/scroll-area';
     import { Tabs } from 'vanilla-primitives/tabs';
-
-    mountAll('scrollArea', ({ props }) => new ScrollArea(props).init());
 
     // The frame mounts its collapsible and its tabs itself: switching tabs opens the code and
     // shows the copy button of the visible file.
     mountAll('example', ({ id, createHydrator }) => {
-        const copyButtons = createHydrator().queryAll<HTMLElement>('copy');
-        const collapsible = document.querySelector(`[data-collapsible-root="${id}-collapsible"]`)
+        const hydrator = createHydrator();
+        const copyButtons = hydrator.queryAll('copy');
+        const collapsible = hydrator.query('collapsible')
             ? mount('collapsible', `${id}-collapsible`, ({ props }) => new Collapsible(props).init())
             : undefined;
 

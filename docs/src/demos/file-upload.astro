@@ -4,29 +4,32 @@ import { FileUpload } from 'vanilla-primitives/file-upload';
 const upload = FileUpload.ssr(Astro.locals.vanillaPrimitives, { name: 'images', accept: 'image/*', maxFiles: 3 });
 ---
 
-<div {...upload.root()} class="file-upload">
-    <label {...upload.label()} class="label">Images, up to three</label>
-    <div {...upload.dropzone()} class="dropzone">
+<div {...upload.root()} class="w-85 max-w-full">
+    <label {...upload.label()} class="mb-1.5 block text-sm font-medium text-neutral-900">Images, up to three</label>
+    <div
+        {...upload.dropzone()}
+        class="grid justify-items-center gap-2.5 rounded-xl border border-dashed border-black/20 p-6 text-sm text-neutral-500 transition-colors data-dragging:border-blue-600 data-dragging:bg-blue-50"
+    >
         <span>Drop images here or</span>
-        <button {...upload.trigger()} class="button">Choose</button>
+        <button {...upload.trigger()} class="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-black/10 bg-white px-3 text-sm font-medium text-neutral-900 shadow-xs transition hover:bg-neutral-50 active:scale-97">Choose</button>
     </div>
     <input {...upload.hiddenInput()} />
-    <ul {...upload.itemGroup({ type: 'accepted' })} class="files">
-        <li {...upload.part('emptyState')} class="muted">No images yet</li>
+    <ul {...upload.itemGroup({ type: 'accepted' })} class="mt-2.5 grid gap-1.5 text-sm">
+        <li {...upload.part('emptyState')} class="text-neutral-500">No images yet</li>
     </ul>
-    <ul {...upload.itemGroup({ type: 'rejected' })} class="files rejected"></ul>
+    <ul {...upload.itemGroup({ type: 'rejected' })} class="mt-1.5 grid gap-1.5 text-sm"></ul>
     <template {...upload.part('itemTemplate')}>
-        <li {...upload.part('item')} class="file">
-            <div {...upload.part('itemPreview')} data-match="image/*"><img {...upload.part('itemPreviewImage')} alt="" /></div>
+        <li {...upload.part('item')} class="relative flex items-center gap-2.5 rounded-lg border border-black/10 py-1.5 pr-9 pl-1.5">
+            <div {...upload.part('itemPreview')} data-match="image/*"><img {...upload.part('itemPreviewImage')} class="size-8 rounded object-cover" alt="" /></div>
             <span {...upload.part('itemName')}></span>
-            <span {...upload.part('itemSizeText')} class="muted"></span>
-            <button {...upload.part('itemDeleteTrigger')} class="close" aria-label="Remove">×</button>
+            <span {...upload.part('itemSizeText')} class="text-neutral-500"></span>
+            <button {...upload.part('itemDeleteTrigger')} class="absolute top-2 right-2 inline-grid size-6.5 cursor-pointer place-items-center rounded-md text-neutral-400 hover:bg-black/5 hover:text-neutral-900" aria-label="Remove"><svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 4.5 7 7M11.5 4.5l-7 7" /></svg></button>
         </li>
     </template>
     <template {...upload.part('rejectedItemTemplate')}>
-        <li {...upload.part('item')} class="file">
+        <li {...upload.part('item')} class="flex items-center gap-2.5 rounded-lg border border-black/10 px-2.5 py-1.5">
             <span {...upload.part('itemName')}></span>
-            <span {...upload.part('itemError')} class="error"></span>
+            <span {...upload.part('itemError')} class="ml-auto text-[13px] text-red-600"></span>
         </li>
     </template>
 </div>

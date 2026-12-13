@@ -7,30 +7,56 @@ import accordionTwig from '../demos/accordion.twig?raw';
 import Docs from '../layouts/Docs.astro';
 ---
 
-<Docs
-    title="Accessible components for any HTML"
-    description="Dialogs, menus, selects and tabs for pages a server renders, in any language. Pick the framework last."
->
+<Docs title="Accessible components for any HTML" description="Dialogs, menus, selects and tabs for pages a server renders, in any language.">
+    <p>Say a component library gives you a dialog. It traps the focus, closes on Escape, and works. In React.</p>
     <p>
-        Your server writes the markup and a few markers, the behaviour comes from the state machines of{' '}
-        <a href="https://zagjs.com">Zag.js</a>, the styles are yours. The same components work in Astro, a
-        Twig template, a Rails view or a static file.
+        But your page comes from a PHP template, a Rails view or a static site. So you write the focus trap yourself,
+        or pull in a jQuery plugin, and the dialog you ship is a little worse than the one in the React docs.
+    </p>
+    <p>
+        Now say the dialog is a state machine that does not care who wrote the markup. Any server writes a few
+        attributes, a tiny script paints the first state while the page loads, and the machine takes over in the
+        browser.
+    </p>
+    <p><strong>That's vanilla-primitives.</strong></p>
+    <p>
+        The machines are the ones of <a href="https://zagjs.com">Zag.js</a>, which also run Ark UI. We made them work on
+        HTML from anywhere. Your markup, your styles, their behaviour.
     </p>
 
-    <Example id="overview" astro={accordionSource} twig={accordionTwig}>
+    <Example id="overview" name="accordion" astro={accordionSource} twig={accordionTwig}>
         <AccordionDemo />
     </Example>
+
+    <h2>What we believe</h2>
+    <ul>
+        <li>
+            <strong>Behaviour is the hard part.</strong> Focus, keyboard, ARIA and timing belong in one place, tested once,
+            shared by every stack. Not rewritten per framework.
+        </li>
+        <li>
+            <strong>Markup belongs to your server.</strong> No framework to pick first, no wrapper elements. A part is a set
+            of attributes on an element you already have.
+        </li>
+        <li>
+            <strong>The first paint is part of the component.</strong> Closed content is closed before a script runs, and
+            the tests hold that first state against the machine.
+        </li>
+        <li>
+            <strong>Pieces compose.</strong> Two components on one button, one component driving another, your own design
+            system on top. See <a href="/composition">Composition</a>.
+        </li>
+    </ul>
 
     <h2>How it works</h2>
     <Flow />
     <ul>
         <li>
-            <strong>Any server</strong> writes the markers of the parts and the props. A 1–2 kB script in the head
-            paints the first state while the page parses, so nothing flashes and no server language computes state.
+            <strong>Any server</strong> writes the markers of the parts and the props. A script in the head, 1–2 kB, paints
+            the first state while the page parses.
         </li>
         <li>
-            <strong>A server that runs JavaScript</strong> - Astro, JSX - renders the state itself and skips the paint
-            step.
+            <strong>A server that runs JavaScript</strong> - Node, Bun, Deno - renders the state itself and skips that step.
         </li>
     </ul>
     <p>Then Zag hydrates the markup. See <a href="/lifecycle">Render, paint, hydrate</a>.</p>
@@ -38,20 +64,16 @@ import Docs from '../layouts/Docs.astro';
     <h2>How it compares</h2>
     <ul>
         <li>
-            <strong>Bootstrap, Flowbite, Preline</strong> work with any server too, but write their behaviour by hand,
-            and the first state is yours to keep in sync: <code>class="collapse show"</code>.
+            <strong>Bootstrap, Flowbite, Preline</strong> work with any server too, but write their behaviour by hand, and the
+            first state is yours to keep in sync: <code>class="collapse show"</code>.
         </li>
         <li><strong>Web components</strong> bring their own markup and shadow DOM, and show once their script loaded.</li>
         <li><strong>Ark UI</strong> runs the same machines, for React, Vue, Solid and Svelte.</li>
     </ul>
-    <p>
-        Here the behaviour is Zag's, the markup and the styles are yours, and the first state is tested against the
-        machine. A connector for a template engine is a few lines.
-    </p>
 
     <h2>Next</h2>
     <ul>
-        <li><a href="/install">Install</a> it, with Astro or any other server</li>
+        <li><a href="/install">Install</a> it, on a JavaScript server or any other</li>
         <li><a href="/components">See the components</a></li>
         <li><a href="/connectors">Write a connector</a> for your template engine</li>
     </ul>

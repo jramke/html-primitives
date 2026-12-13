@@ -8,8 +8,12 @@ const tasks = [
     { value: 'release', label: 'Tag the release', checked: false },
 ];
 const boxes = [
-    // the parent is indeterminate while some tasks are done
-    { label: 'All tasks', nested: false, checkbox: Checkbox.ssr(collector, { id: 'tasks-all', defaultChecked: 'indeterminate' }) },
+    // indeterminate while some tasks are done; mounted below, once the tasks are
+    {
+        label: 'All tasks',
+        nested: false,
+        checkbox: Checkbox.ssr(collector, { id: 'tasks-all', defaultChecked: 'indeterminate' }, { autoMount: false }),
+    },
     ...tasks.map(task => ({
         label: task.label,
         nested: true,
@@ -18,15 +22,15 @@ const boxes = [
 ];
 ---
 
-<div class="checkbox-list">
+<div class="grid gap-2.5">
     {
         boxes.map(({ label, nested, checkbox }) => (
-            <label {...checkbox.root()} class:list={['checkbox', { nested }]}>
+            <label {...checkbox.root()} class:list={['inline-flex cursor-pointer items-center gap-2.5 text-sm text-neutral-900', { 'ml-6.5': nested }]}>
                 <input {...checkbox.hiddenInput()} />
-                <span {...checkbox.control()} class="checkbox-control">
-                    <svg {...checkbox.indicator()} viewBox="0 0 16 16" aria-hidden="true">
-                        <path class="check" d="m4 8.5 2.5 2.5 5.5-6" />
-                        <path class="dash" d="M4.5 8h7" />
+                <span {...checkbox.control()} class="grid size-4 place-items-center rounded border border-black/25 bg-white text-white transition-colors duration-100 data-[state=checked]:border-blue-600 data-[state=checked]:bg-blue-600 data-[state=indeterminate]:border-blue-600 data-[state=indeterminate]:bg-blue-600 data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-blue-600">
+                    <svg {...checkbox.indicator()} class="size-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path class="in-data-[state=indeterminate]:hidden" d="m4 8.5 2.5 2.5 5.5-6" />
+                <path class="hidden in-data-[state=indeterminate]:block" d="M4.5 8h7" />
                     </svg>
                 </span>
                 <span {...checkbox.label()}>{label}</span>
@@ -36,39 +40,37 @@ const boxes = [
 </div>
 
 <script>
-    import { getInstance, mountAll } from 'vanilla-primitives';
+    import { getInstance, mount, mountAll } from 'vanilla-primitives';
     import { Checkbox } from 'vanilla-primitives/checkbox';
 
-    // The parent is controlled: its `checked` follows the tasks, kept from their change events,
-    // since another checkbox's api only updates once it rendered.
+    // whether each task is done, from their change events
     const done = new Map<string, boolean>();
-    const derived = () => {
+    const all = () => {
         const count = [...done.values()].filter(Boolean).length;
         return count === 0 ? false : count === done.size ? true : 'indeterminate';
     };
-    const parent = () => getInstance<Checkbox>('checkbox', 'tasks-all');
+    let parent: Checkbox | undefined;
 
     mountAll('checkbox', ({ id, props }) => {
-        if (id === 'tasks-all') {
-            return new Checkbox({
-                ...props,
-                // the tasks mount after it: until then, what the server rendered
-                checked: done.size > 0 ? derived() : props.defaultChecked,
-                // a click on it checks every task, or clears them once all are done
-                onCheckedChange: () => {
-                    const next = derived() !== true;
-                    for (const task of done.keys()) getInstance<Checkbox>('checkbox', task)?.api.setChecked(next);
-                },
-            }).init();
-        }
         done.set(id, props.defaultChecked === true);
-        parent()?.updateProps({ checked: derived() });
         return new Checkbox({
             ...props,
             onCheckedChange: ({ checked }) => {
                 done.set(id, checked === true);
-                parent()?.updateProps({ checked: derived() });
+                parent?.updateProps({ checked: all() });
             },
         }).init();
     });
+
+    // the parent follows the tasks, and a click on it checks or clears all of them
+    parent = mount('checkbox', 'tasks-all', ({ props }) =>
+        new Checkbox({
+            ...props,
+            checked: all(),
+            onCheckedChange: () => {
+                const next = all() !== true;
+                for (const id of done.keys()) getInstance<Checkbox>('checkbox', id)?.api.setChecked(next);
+            },
+        }).init()
+    );
 </script>

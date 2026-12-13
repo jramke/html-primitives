@@ -1,0 +1,58 @@
+---
+// The links of the docs, in the sidebar and in the drawer on small screens.
+import { components } from '../data/components';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const groups = [
+    {
+        links: [
+            { href: '/', label: 'Overview' },
+            { href: '/install', label: 'Install' },
+            { href: '/lifecycle', label: 'Render, paint, hydrate' },
+            { href: '/composition', label: 'Composition' },
+        ],
+    },
+    {
+        label: 'Guides',
+        links: [
+            { href: '/connectors', label: 'Write a connector' },
+            { href: '/web-components', label: 'Why not web components' },
+        ],
+    },
+    {
+        label: 'Utilities',
+        links: [
+            { href: '/utilities/template', label: 'Template' },
+            { href: '/utilities/hydrator', label: 'ComponentHydrator' },
+        ],
+    },
+    { label: 'Reference', links: [{ href: '/api', label: 'API' }] },
+    {
+        label: 'Components',
+        links: components.map(page => ({ href: `/components/${page.slug}`, label: page.title })),
+    },
+];
+---
+
+<nav aria-label="Docs" class="text-sm/[22px]">
+    {
+        groups.map(group => (
+            <>
+                {group.label && <div class="mt-5 mb-1 text-xs text-faint">{group.label}</div>}
+                <ul>
+                    {group.links.map(link => (
+                        <li>
+                            <a
+                                href={link.href}
+                                aria-current={link.href === path ? 'page' : undefined}
+                                class="block py-0.5 text-muted hover:text-strong hover:no-underline aria-current-page:font-medium aria-current-page:text-strong"
+                            >
+                                {link.label}
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            </>
+        ))
+    }
+</nav>

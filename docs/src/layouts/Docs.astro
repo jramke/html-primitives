@@ -1,9 +1,11 @@
 ---
-import '../styles/docs.css';
-import '../styles/demos.css';
+import '../styles/global.css';
 import { Clipboard } from 'vanilla-primitives/clipboard';
+import { Dialog } from 'vanilla-primitives/dialog';
 import pkg from '../../../package.json';
-import { components } from '../data/components';
+import NavLinks from '../components/NavLinks.astro';
+import Button from '../components/ui/Button.astro';
+import ScrollArea from '../components/ui/ScrollArea.astro';
 
 interface Props {
     title?: string;
@@ -14,28 +16,12 @@ interface Props {
 const title = Astro.props.title ?? Astro.props.frontmatter?.title ?? 'vanilla-primitives';
 const description = Astro.props.description ?? Astro.props.frontmatter?.description;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const collector = Astro.locals.vanillaPrimitives;
 
-const nav = [
-    { links: [
-        { href: '/', label: 'Overview' },
-        { href: '/install', label: 'Install' },
-        { href: '/lifecycle', label: 'Render, paint, hydrate' },
-    ] },
-    { label: 'Guides', links: [
-        { href: '/connectors', label: 'Write a connector' },
-        { href: '/web-components', label: 'Why not web components' },
-    ] },
-    { label: 'Reference', links: [{ href: '/api', label: 'API' }] },
-    {
-        label: 'Components',
-        links: components.map(page => ({ href: `/components/${page.slug}`, label: page.title })),
-    },
-];
-
-const install = Clipboard.ssr(Astro.locals.vanillaPrimitives, {
-    id: 'install',
-    value: 'npm install vanilla-primitives',
-});
+const install = Clipboard.ssr(collector, { id: 'install', value: 'npm install vanilla-primitives' });
+// the navigation on small screens, mounted below
+const drawer = Dialog.ssr(collector, { id: 'nav-drawer' }, { autoMount: false });
+const ease = 'ease-[cubic-bezier(.17,.42,0,1)]';
 ---
 
 <!doctype html>
@@ -47,56 +33,115 @@ const install = Clipboard.ssr(Astro.locals.vanillaPrimitives, {
         {description && <meta name="description" content={description} />}
     </head>
     <body>
-        <div class="page">
-            <nav class="nav" aria-label="Docs">
-                <a class="brand" href="/">vanilla-primitives</a>
-                {
-                    nav.map(group => (
-                        <>
-                            {group.label && <div class="nav-group">{group.label}</div>}
-                            <ul>
-                                {group.links.map(link => (
-                                    <li>
-                                        <a href={link.href} aria-current={link.href === path ? 'page' : undefined}>
-                                            {link.label}
-                                        </a>
-                                    </li>
-                                ))}
-                            </ul>
-                        </>
-                    ))
-                }
-                <div class="nav-meta">
-                    <a href="https://www.npmjs.com/package/vanilla-primitives">v{pkg.version}</a> ·
-                    <a href="https://github.com/jramke/vanilla-primitives">GitHub</a>
-                </div>
-            </nav>
+        <header
+            class="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-page/80 px-4 backdrop-blur-sm lg:hidden"
+        >
+            <a href="/" class="font-semibold text-strong hover:no-underline">vanilla-primitives</a>
+            <Button {...drawer.trigger()} variant="ghost" class="font-sans text-sm text-strong">
+                <svg viewBox="0 0 16 16" class="size-4 fill-none stroke-current stroke-[1.5]" aria-hidden="true">
+                    <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" />
+                </svg>
+                Navigation
+            </Button>
+        </header>
+        <div
+            {...drawer.backdrop()}
+            class:list={[
+                'fixed inset-0 z-40 bg-black/40 backdrop-blur-xs transition-all duration-400 transition-discrete data-[state=closed]:opacity-0 data-[state=closed]:backdrop-blur-none starting:data-[state=open]:opacity-0 starting:data-[state=open]:backdrop-blur-none lg:hidden',
+                ease,
+            ]}
+        >
+        </div>
+        <div {...drawer.positioner()} class="fixed inset-0 z-40 flex items-end justify-center px-3 pt-6 lg:hidden">
+            <div
+                {...drawer.content()}
+                class:list={[
+                    'relative flex h-[90vh] w-full flex-col rounded-t-xl border border-line bg-white shadow-lg outline-none transition-all duration-400 transition-discrete data-[state=closed]:translate-y-full starting:data-[state=open]:translate-y-full',
+                    ease,
+                ]}
+            >
+                <h2 {...drawer.title()} class="sr-only">Navigation</h2>
+                <Button {...drawer.closeTrigger()} variant="ghost" size="icon" class="absolute top-3 right-3 z-10" aria-label="Close">
+                    <svg viewBox="0 0 16 16" class="size-4 fill-none stroke-current stroke-[1.5]" aria-hidden="true">
+                        <path d="m4 4 8 8M12 4l-8 8" />
+                    </svg>
+                </Button>
+                <ScrollArea id="nav-drawer-scroll" class="min-h-0 flex-1" contentClass="px-6 py-5">
+                    <NavLinks />
+                </ScrollArea>
+            </div>
+        </div>
 
-            <main class="content">
-                <div class="topbar">
-                    <div {...install.root()} class="install">
-                        <input {...install.input()} aria-label="Install command" />
-                        <button {...install.trigger()}>
+        <div class="lg:grid lg:grid-cols-[1fr_16.5rem_var(--spacing-column)_16.5rem_1fr]">
+            <aside class="sticky top-0 col-start-2 hidden h-screen lg:block">
+                <ScrollArea id="sidebar" class="h-full" contentClass="py-15 pr-24">
+                    <a href="/" class="mb-7 block text-[15px] font-semibold tracking-[-0.3px] text-strong hover:no-underline">
+                        vanilla-primitives
+                    </a>
+                    <NavLinks />
+                    <div class="mt-6 text-xs text-faint">
+                        <a href="https://www.npmjs.com/package/vanilla-primitives" class="text-inherit underline decoration-dotted">
+                            v{pkg.version}
+                        </a>{' '}
+                        ·{' '}
+                        <a href="https://github.com/jramke/vanilla-primitives" class="text-inherit underline decoration-dotted">
+                            GitHub
+                        </a>
+                    </div>
+                </ScrollArea>
+                <script is:inline>
+                    // the sidebar where it was on the last page, before it shows
+                    (() => {
+                        const viewport = document.querySelector('[data-scroll-area-viewport="sidebar"]');
+                        const top = sessionStorage.getItem('sidebar-scroll');
+                        if (viewport && top) viewport.scrollTop = Number(top);
+                    })();
+                </script>
+            </aside>
+
+            <main class="mx-auto w-full max-w-[calc(var(--spacing-column)+3rem)] min-w-0 px-6 pt-6 pb-30 lg:col-start-3 lg:max-w-none lg:px-0 lg:pt-15">
+                <div class="mb-10 flex justify-end">
+                    <div {...install.root()} class="flex items-center gap-2 font-mono text-sm">
+                        <input
+                            {...install.input()}
+                            aria-label="Install command"
+                            class="w-[min(31ch,70vw)] bg-transparent text-right text-muted outline-none"
+                        />
+                        <button {...install.trigger()} class="cursor-pointer font-mono text-[13px] text-faint hover:text-strong">
                             <span {...install.indicator({ copied: false })}>copy</span>
                             <span {...install.indicator({ copied: true })}>copied</span>
                         </button>
                     </div>
                 </div>
-                <h1>{title}</h1>
-                {description && <p class="lead">{description}</p>}
-                <slot />
-                <footer class="footer">
-                    Made by <a href="https://joostramke.com/">Joost</a>, on top of the state machines
-                    of <a href="https://zagjs.com">Zag.js</a>.
+                <h1 class="text-[23px]/8 font-medium tracking-[-0.5px] text-strong">{title}</h1>
+                {description && <p class="mt-1 text-muted">{description}</p>}
+                <div class="prose"><slot /></div>
+                <footer class="mt-24 border-t border-line pt-4 text-sm text-muted">
+                    Made by <a href="https://joostramke.com/" class="text-inherit underline decoration-dotted">Joost</a>, on top
+                    of the state machines of <a href="https://zagjs.com" class="text-inherit underline decoration-dotted">Zag.js</a>.
                 </footer>
             </main>
         </div>
 
         <script>
-            import { mountAll } from 'vanilla-primitives';
+            import { ComponentHydrator, mount, mountAll } from 'vanilla-primitives';
             import { Clipboard } from 'vanilla-primitives/clipboard';
+            import { Dialog } from 'vanilla-primitives/dialog';
 
             mountAll('clipboard', ({ props }) => new Clipboard(props).init());
+
+            // the drawer closes once the sidebar shows
+            const drawer = mount('dialog', 'nav-drawer', ({ props }) => new Dialog(props).init());
+            matchMedia('(min-width: 72rem)').addEventListener('change', ({ matches }) => {
+                if (matches) drawer?.api.setOpen(false);
+            });
+
+            // where the sidebar was, for the next page
+            const sidebar = new ComponentHydrator('scrollArea', 'sidebar');
+            addEventListener('pagehide', () => {
+                const viewport = sidebar.query('viewport');
+                if (viewport) sessionStorage.setItem('sidebar-scroll', String(viewport.scrollTop));
+            });
         </script>
     </body>
 </html>

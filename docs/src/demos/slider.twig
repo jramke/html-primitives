@@ -6,19 +6,19 @@
     minStepsBetweenThumbs: 10,
 }) %}
 
-<div {{ slider.root() }} class="slider">
-    <div class="slider-head">
-        <label {{ slider.label() }} class="label">Price</label>
+<div {{ slider.root() }} class="w-75">
+    <div class="flex justify-between text-sm">
+        <label {{ slider.label() }} class="font-medium text-neutral-900">Price</label>
         {# the paint script writes the values #}
-        <output {{ slider.valueText() }} class="muted"></output>
+        <output {{ slider.valueText() }} class="text-neutral-500"></output>
     </div>
-    <div {{ slider.control() }} class="slider-control">
-        <div {{ slider.track() }} class="slider-track">
-            <div {{ slider.range() }} class="slider-range"></div>
+    <div {{ slider.control() }} class="relative flex h-6 items-center">
+        <div {{ slider.track() }} class="relative h-1 flex-1 overflow-hidden rounded-full bg-black/10">
+            <div {{ slider.range() }} class="h-full bg-blue-600"></div>
         </div>
         {% for index in [0, 1] %}
-            <div {{ slider.thumb({ index: index }) }} class="slider-thumb">
-                <input {{ slider.hiddenInput({ index: index }) }} type="hidden" />
+            <div {{ slider.thumb({ index: index }) }} class="size-4.5 cursor-grab rounded-full border border-black/10 bg-white shadow-sm">
+                <input {{ slider.hiddenInput({ index: index }) }} />
             </div>
         {% endfor %}
     </div>
