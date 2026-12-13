@@ -1,0 +1,20 @@
+---
+import { PinInput } from 'vanilla-primitives/pin-input';
+
+const pin = PinInput.ssr(Astro.locals.vanillaPrimitives, { name: 'code', otp: true, count: 4 });
+---
+
+<div {...pin.root()}>
+    <label {...pin.label()} class="mb-1.5 block text-sm font-medium text-neutral-900">Code from the email</label>
+    <div {...pin.control()} class="flex gap-2">
+        {[0, 1, 2, 3].map(index => <input {...pin.input({ index })} class="size-10 rounded-lg border border-black/10 bg-white text-center text-lg text-neutral-900 outline-blue-600 focus:outline-2 focus:-outline-offset-1 data-complete:border-blue-600" />)}
+    </div>
+    <input {...pin.hiddenInput()} />
+</div>
+
+<script>
+    import { mountAll } from 'vanilla-primitives';
+    import { PinInput } from 'vanilla-primitives/pin-input';
+
+    mountAll('pinInput', ({ props }) => new PinInput(props).init());
+</script>

@@ -11,6 +11,11 @@ import { Combobox } from '../src/components/combobox/combobox';
 import { toKebabCase } from '../src/core/kebab';
 import { Dialog } from '../src/components/dialog/dialog';
 import { Menu } from '../src/components/menu/menu';
+import { Drawer } from '../src/components/drawer/drawer';
+import { Editable } from '../src/components/editable/editable';
+import { HoverCard } from '../src/components/hover-card/hover-card';
+import { Meter } from '../src/components/meter/meter';
+import { PinInput } from '../src/components/pin-input/pin-input';
 import { DatePicker } from '../src/components/date-picker/date-picker';
 import { Marquee } from '../src/components/marquee/marquee';
 import { Clipboard } from '../src/components/clipboard/clipboard';
@@ -436,6 +441,60 @@ const cases: Array<{ Ctor: any; props: Record<string, unknown>; parts: PartArgs 
         props,
         parts: { root: one, viewport: one, content: [{ index: 0 }, { index: 1 }], item: one },
     })),
+    {
+        Ctor: Drawer,
+        props: {},
+        parts: {
+            trigger: one,
+            backdrop: one,
+            positioner: one,
+            content: one,
+            title: one,
+            description: one,
+            grabber: one,
+            grabberIndicator: one,
+            closeTrigger: one,
+        },
+    },
+    {
+        Ctor: HoverCard,
+        props: {},
+        parts: { trigger: one, positioner: one, content: one, arrow: one, arrowTip: one },
+    },
+    ...[{ defaultValue: 'Name' }, { defaultValue: '', placeholder: 'Untitled' }].map(props => ({
+        Ctor: Editable,
+        props,
+        parts: {
+            root: one,
+            label: one,
+            area: one,
+            input: one,
+            preview: one,
+            control: one,
+            editTrigger: one,
+            submitTrigger: one,
+            cancelTrigger: one,
+        },
+    })),
+    ...[
+        { defaultValue: 72, locale: 'en-US' },
+        { defaultValue: 0.3, max: 1, locale: 'de-DE', formatOptions: { style: 'percent' } },
+    ].map(props => ({
+        Ctor: Meter,
+        props,
+        parts: { root: one, label: one, track: one, indicator: one, valueText: one },
+    })),
+    {
+        Ctor: PinInput,
+        props: { count: 3, defaultValue: ['1', '2', ''] },
+        parts: {
+            root: one,
+            label: one,
+            control: one,
+            input: [{ index: 0 }, { index: 1 }, { index: 2 }],
+            hiddenInput: one,
+        },
+    },
     ...[{ defaultValue: 3.5, allowHalf: true }, { defaultValue: 2 }, {}].map(props => ({
         Ctor: RatingGroup,
         props,
@@ -498,6 +557,9 @@ const IGNORED = new Set([
     // what a field accepts, which does not change how it looks, and a placeholder the template writes
     'pattern',
     'placeholder',
+    'enterkeyhint',
+    'minlength',
+    'maxlength',
     'data-trigger-proxy-id',
     // measured: the browser step writes it, held against the component in its own test
     'data-indicator-pending',

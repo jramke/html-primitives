@@ -1,0 +1,26 @@
+---
+import Portal from '../components/ui/Portal.astro';
+import { Drawer } from 'vanilla-primitives/drawer';
+
+const drawer = Drawer.ssr(Astro.locals.vanillaPrimitives, {});
+---
+
+<button {...drawer.trigger()} class="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-black/10 bg-white px-3 text-sm font-medium text-neutral-900 shadow-xs transition hover:bg-neutral-50 active:scale-97">Open drawer</button>
+<Portal>
+    <div {...drawer.backdrop()} class="fixed inset-0 bg-black/30 transition-[opacity,display] duration-300 ease-out transition-discrete data-[state=closed]:opacity-0 starting:data-[state=open]:opacity-0"></div>
+    <div {...drawer.positioner()} class="fixed inset-x-0 bottom-0 flex justify-center">
+        <div {...drawer.content()} class="w-full max-w-md rounded-t-2xl border border-black/10 bg-white px-6 pt-3 pb-8 shadow-2xl outline-none transition-[translate,display] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] transition-discrete data-[state=closed]:translate-y-full starting:data-[state=open]:translate-y-full">
+            <div {...drawer.grabber()} class="flex justify-center pb-4"><div {...drawer.grabberIndicator()} class="h-1.5 w-10 rounded-full bg-black/15"></div></div>
+            <h2 {...drawer.title()} class="text-[17px] font-semibold text-neutral-900">Filters</h2>
+            <p {...drawer.description()} class="mt-1 text-sm text-neutral-500">Swipe it down, press Escape or click outside to close it.</p>
+            <button {...drawer.closeTrigger()} class="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-black/10 bg-white px-3 text-sm font-medium text-neutral-900 shadow-xs transition hover:bg-neutral-50 active:scale-97 mt-5 w-full">Done</button>
+        </div>
+    </div>
+</Portal>
+
+<script>
+    import { mountAll } from 'vanilla-primitives';
+    import { Drawer } from 'vanilla-primitives/drawer';
+
+    mountAll('drawer', ({ props }) => new Drawer(props).init());
+</script>

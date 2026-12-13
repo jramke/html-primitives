@@ -7,6 +7,10 @@
 - `ComponentHydrator` is `Hydrator` now.
 - Derived markup without a server mirror: a Select or Combobox puts flat items into groups cloned
   from an `itemGroupTemplate`, in the paint step and on every render, as the collection groups them.
+- New components: Drawer, Editable, HoverCard, Meter, PinInput, each with a paint function; and
+  AngleSlider, Carousel, FloatingPanel, ImageCropper, Splitter, Steps, Timer, Toolbar as
+  definitions, their demos and paint functions to come.
+- A getter's `children`, such as Editable's preview text, is written as text, never as HTML.
 - New component: DatePicker. Dates are ISO strings in the props; the grid is cloned from one row and
   one cell of the markup, keeping their classes; `inline: true` shows the calendar in the page.
 - New component: Marquee, with a paint function that makes the copies `autoFill` needs before the

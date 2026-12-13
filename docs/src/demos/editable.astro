@@ -1,0 +1,25 @@
+---
+import { Editable } from 'vanilla-primitives/editable';
+
+const editable = Editable.ssr(Astro.locals.vanillaPrimitives, { defaultValue: 'vanilla-primitives', activationMode: 'dblclick' });
+---
+
+<div {...editable.root()} class="w-70">
+    <label {...editable.label()} class="mb-1.5 block text-sm font-medium text-neutral-900">Project name</label>
+    <div {...editable.area()} class="rounded-lg border border-transparent px-2.5 py-1.5 text-sm text-neutral-900 hover:border-black/10 data-focus:border-blue-600">
+        <input {...editable.input()} class="w-full bg-transparent outline-none" />
+        <span {...editable.preview()} class="block cursor-text">{editable.text('preview')}</span>
+    </div>
+    <div {...editable.control()} class="mt-2 flex gap-1.5">
+        <button {...editable.editTrigger()} class="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-black/10 bg-white px-3 text-sm font-medium text-neutral-900 shadow-xs transition hover:bg-neutral-50 active:scale-97">Rename</button>
+        <button {...editable.submitTrigger()} class="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg bg-blue-600 px-3 text-sm font-medium text-white shadow-xs transition hover:bg-blue-700 active:scale-97">Save</button>
+        <button {...editable.cancelTrigger()} class="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-black/10 bg-white px-3 text-sm font-medium text-neutral-900 shadow-xs transition hover:bg-neutral-50 active:scale-97">Cancel</button>
+    </div>
+</div>
+
+<script>
+    import { mountAll } from 'vanilla-primitives';
+    import { Editable } from 'vanilla-primitives/editable';
+
+    mountAll('editable', ({ props }) => new Editable(props).init());
+</script>

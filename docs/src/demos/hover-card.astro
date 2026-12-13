@@ -1,0 +1,27 @@
+---
+import Portal from '../components/ui/Portal.astro';
+import { HoverCard } from 'vanilla-primitives/hover-card';
+
+const card = HoverCard.ssr(Astro.locals.vanillaPrimitives, { openDelay: 300 });
+---
+
+<p class="text-sm text-neutral-500">
+    Built on the state machines of
+    <a {...card.trigger()} href="https://zagjs.com" class="font-medium text-blue-600 hover:underline">Zag.js</a>.
+</p>
+<Portal>
+    <div {...card.positioner()}>
+        <div {...card.content()} class="origin-(--transform-origin) rounded-xl border border-black/10 bg-white w-72 p-4 [--arrow-background:white] [--arrow-size:10px] shadow-lg outline-none transition-[opacity,scale,display] duration-150 ease-out transition-discrete data-[state=closed]:scale-96 data-[state=closed]:opacity-0 starting:data-[state=open]:scale-96 starting:data-[state=open]:opacity-0">
+            <div {...card.arrow()}><div {...card.arrowTip()} class="border-t border-l border-black/10"></div></div>
+            <p class="text-sm font-semibold text-neutral-900">Zag.js</p>
+            <p class="mt-1 text-sm text-neutral-500">UI components as state machines, for every framework, and with this library for any HTML.</p>
+        </div>
+    </div>
+</Portal>
+
+<script>
+    import { mountAll } from 'vanilla-primitives';
+    import { HoverCard } from 'vanilla-primitives/hover-card';
+
+    mountAll('hoverCard', ({ props }) => new HoverCard(props).init());
+</script>

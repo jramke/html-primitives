@@ -28,6 +28,11 @@ import { paint as numberInput } from './components/number-input/number-input.pai
 import { paint as passwordInput } from './components/password-input/password-input.paint';
 import { paint as marquee } from './components/marquee/marquee.paint';
 import { paint as datePicker } from './components/date-picker/date-picker.paint';
+import { paint as drawer } from './components/drawer/drawer.paint';
+import { paint as hoverCard } from './components/hover-card/hover-card.paint';
+import { paint as editable } from './components/editable/editable.paint';
+import { paint as meter } from './components/meter/meter.paint';
+import { paint as pinInput } from './components/pin-input/pin-input.paint';
 import type { Paint } from './paint/runtime';
 
 /** Every paint function, by component name. */
@@ -59,6 +64,11 @@ export const paints: Record<string, Paint> = {
     passwordInput,
     marquee,
     datePicker,
+    drawer,
+    hoverCard,
+    editable,
+    meter,
+    pinInput,
 };
 
 export {
@@ -89,6 +99,11 @@ export {
     passwordInput,
     marquee,
     datePicker,
+    drawer,
+    hoverCard,
+    editable,
+    meter,
+    pinInput,
 };
 export { paintPage, set, startPainting, text } from './paint/runtime';
 export type { Paint, PaintContext } from './paint/runtime';

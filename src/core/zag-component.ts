@@ -125,7 +125,13 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
                 const args = this.getPartArgs(part, el);
                 if (!args) continue;
                 const props = this.getPartProps(part, args);
-                if (props) this.spreadProps(el, props);
+                if (props) {
+                    // a text Zag renders as `children`, such as Editable's preview: text, never HTML
+                    const { children, ...rest } = props as Attrs & { children?: unknown };
+                    this.spreadProps(el, rest);
+                    if (typeof children === 'string' && el.textContent !== children)
+                        el.textContent = children;
+                }
                 if (text === undefined) continue;
                 // text, never `children`: Zag would write that with innerHTML
                 const next = text || el.getAttribute('data-placeholder') || '';

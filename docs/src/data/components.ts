@@ -72,11 +72,32 @@ export const components: ComponentPage[] = [
         detail: 'Focus moves in and stays there, Escape closes it, focus returns to the trigger, and the page behind stops scrolling.',
     },
     {
+        slug: 'drawer',
+        title: 'Drawer',
+        zag: 'drawer',
+        summary: 'A panel that slides in from an edge.',
+        detail: 'Swipe it to close it, with momentum; it traps the focus and locks the page scroll like a dialog.',
+    },
+    {
+        slug: 'editable',
+        title: 'Editable',
+        zag: 'editable',
+        summary: 'Text you edit in place.',
+        detail: 'Double-click the text or press Rename; Enter saves, Escape restores what it was.',
+    },
+    {
         slug: 'file-upload',
         title: 'File upload',
         zag: 'file-upload',
         summary: 'A dropzone with a list of the chosen files.',
         detail: 'Drop files or pick them. Files that do not match `accept` or exceed `maxFiles` land in a list of their own, with the reason.',
+    },
+    {
+        slug: 'hover-card',
+        title: 'Hover card',
+        zag: 'hover-card',
+        summary: 'A preview of a link, on hover and focus.',
+        detail: 'It opens after a delay and stays while the pointer moves from the link into the card.',
     },
     {
         slug: 'marquee',
@@ -91,6 +112,13 @@ export const components: ComponentPage[] = [
         zag: 'menu',
         summary: 'A list of actions behind a button.',
         detail: 'Type a letter to jump to an item. Checkbox and radio items keep their state, and the menu flips when there is no room below.',
+    },
+    {
+        slug: 'meter',
+        title: 'Meter',
+        zag: 'meter',
+        summary: 'A value within a known range.',
+        detail: 'A `meter` for screen readers, with the value formatted through `Intl`.',
     },
     {
         slug: 'navigation-menu',
@@ -119,6 +147,13 @@ export const components: ComponentPage[] = [
         zag: 'password-input',
         summary: 'A password field that can show its value.',
         detail: 'Showing the password keeps the focus and the caret where they were.',
+    },
+    {
+        slug: 'pin-input',
+        title: 'Pin input',
+        zag: 'pin-input',
+        summary: 'A code, one character per field.',
+        detail: 'Typing moves to the next field, Backspace to the previous one, and a pasted code fills all of them. `otp: true` lets the browser fill a one-time code.',
     },
     {
         slug: 'popover',

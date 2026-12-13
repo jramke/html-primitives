@@ -1,0 +1,22 @@
+---
+import { Meter } from 'vanilla-primitives/meter';
+
+const meter = Meter.ssr(Astro.locals.vanillaPrimitives, { defaultValue: 72, max: 100, locale: 'en-US', formatOptions: { style: 'percent' } });
+---
+
+<div {...meter.root()} class="grid w-75 gap-2">
+    <div class="flex justify-between text-sm">
+        <span {...meter.label()} class="font-medium text-neutral-900">Storage</span>
+        <span {...meter.valueText()} class="text-neutral-500">{meter.text('valueText')}</span>
+    </div>
+    <div {...meter.track()} class="h-2 overflow-hidden rounded-full bg-black/10">
+        <div {...meter.indicator()} class="h-full rounded-full bg-blue-600"></div>
+    </div>
+</div>
+
+<script>
+    import { mountAll } from 'vanilla-primitives';
+    import { Meter } from 'vanilla-primitives/meter';
+
+    mountAll('meter', ({ props }) => new Meter(props).init());
+</script>
