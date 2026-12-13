@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { getInstance, mountAll, mountWithin, Template } from '../src';
-import { Switch } from '../src/switch';
-import { Tabs } from '../src/tabs';
-import { ToggleGroup } from '../src/toggle-group';
+import { Switch } from '../src/components/switch/switch';
+import { Tabs } from '../src/components/tabs/tabs';
+import { ToggleGroup } from '../src/components/toggle-group/toggle-group';
 import { createCollector } from '../src/ssr';
 import { resetPage, toAttributes as attrs } from './helpers';
 

@@ -20,6 +20,12 @@ declare global {
 /**
  * Puts the hydration data and the mounted instances on `window.vanillaPrimitives`, to look at them
  * in the console. The blocks are removed from the page once read, so this is where the data is.
+ *
+ * It also warns when an instance mounting changes how one of its parts looks - `hidden`,
+ * `data-state`, `aria-expanded`, … - since the page showed it in another state until then: a
+ * component without a paint function, markup that writes a state of its own, or props in the
+ * browser that differ from the ones it was rendered with.
+ *
  * Leave it out of production: it exposes the state of every instance to any script of the page.
  *
  * @example
@@ -29,6 +35,7 @@ declare global {
  */
 export function debug(): void {
     readHydrationDataBlocks();
+    store().debug = true;
     window.vanillaPrimitives = {
         get hydrationData() {
             return store().entries;

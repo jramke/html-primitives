@@ -1,14 +1,14 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import * as scrollArea from '@zag-js/scroll-area';
 import { defineComponent, getInstance, mountAll } from '../src';
-import { Accordion } from '../src/accordion';
+import { Accordion } from '../src/components/accordion/accordion';
 import * as slider from '@zag-js/slider';
-import { NumberInput } from '../src/number-input';
-import { Popover } from '../src/popover';
-import { Progress } from '../src/progress';
-import { Select } from '../src/select';
-import { Slider } from '../src/slider';
-import { Tabs } from '../src/tabs';
+import { NumberInput } from '../src/components/number-input/number-input';
+import { Popover } from '../src/components/popover/popover';
+import { Progress } from '../src/components/progress/progress';
+import { Select } from '../src/components/select/select';
+import { Slider } from '../src/components/slider/slider';
+import { Tabs } from '../src/components/tabs/tabs';
 import { createCollector } from '../src/ssr';
 import { resetPage, toAttributes } from './helpers';
 

@@ -7,26 +7,26 @@ import {
     mountWithin,
     type MountCallback,
 } from '../src';
-import { Accordion } from '../src/accordion';
-import { Avatar } from '../src/avatar';
-import { Checkbox } from '../src/checkbox';
-import { Clipboard } from '../src/clipboard';
-import { Collapsible } from '../src/collapsible';
-import { Dialog } from '../src/dialog';
-import { NavigationMenu } from '../src/navigation-menu';
-import { NumberInput } from '../src/number-input';
-import { PasswordInput } from '../src/password-input';
-import { Popover } from '../src/popover';
-import { Progress } from '../src/progress';
-import { RadioGroup } from '../src/radio-group';
-import { RatingGroup } from '../src/rating-group';
-import { ScrollArea } from '../src/scroll-area';
-import { Slider } from '../src/slider';
-import { Switch } from '../src/switch';
-import { Tabs } from '../src/tabs';
-import { Toggle } from '../src/toggle';
-import { ToggleGroup } from '../src/toggle-group';
-import { Tooltip } from '../src/tooltip';
+import { Accordion } from '../src/components/accordion/accordion';
+import { Avatar } from '../src/components/avatar/avatar';
+import { Checkbox } from '../src/components/checkbox/checkbox';
+import { Clipboard } from '../src/components/clipboard/clipboard';
+import { Collapsible } from '../src/components/collapsible/collapsible';
+import { Dialog } from '../src/components/dialog/dialog';
+import { NavigationMenu } from '../src/components/navigation-menu/navigation-menu';
+import { NumberInput } from '../src/components/number-input/number-input';
+import { PasswordInput } from '../src/components/password-input/password-input';
+import { Popover } from '../src/components/popover/popover';
+import { Progress } from '../src/components/progress/progress';
+import { RadioGroup } from '../src/components/radio-group/radio-group';
+import { RatingGroup } from '../src/components/rating-group/rating-group';
+import { ScrollArea } from '../src/components/scroll-area/scroll-area';
+import { Slider } from '../src/components/slider/slider';
+import { Switch } from '../src/components/switch/switch';
+import { Tabs } from '../src/components/tabs/tabs';
+import { Toggle } from '../src/components/toggle/toggle';
+import { ToggleGroup } from '../src/components/toggle-group/toggle-group';
+import { Tooltip } from '../src/components/tooltip/tooltip';
 import { createCollector } from '../src/ssr';
 import { resetPage, toAttributes } from './helpers';
 

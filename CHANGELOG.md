@@ -15,6 +15,10 @@
 - An instance rendered with `ssr()` carries `ssr: true` in the hydration data, which the paint
   script leaves alone.
 - Parts that arrive after their instance mounted render when they arrive.
+- `debug()` warns when an instance mounting changes how one of its parts looks, naming the part and
+  the attribute: the page showed it in another state until then.
+- Each component lives in `src/components/<name>/`, its paint function next to it in
+  `<name>.paint.ts`. The entries of the package stay as they were.
 
 ## 0.0.1
 

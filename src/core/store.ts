@@ -45,6 +45,8 @@ interface Store {
     states: WeakMap<HydrationEntry, 'mounted' | 'left'>;
     records: WeakMap<Component<any, any>, MountRecord>;
     renderers: WeakMap<Element, Set<Component<any, any>>>;
+    /** Set by `debug()`. */
+    debug?: boolean;
 }
 
 const KEY = Symbol.for('vanilla-primitives');

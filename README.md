@@ -30,6 +30,24 @@ PHP, Rails, Fluid     render markers + props ─► paint ─► hydrate
 
 Both send the props as one JSON block, and both hydrate the same way.
 
+## How it compares
+
+Components for HTML a server renders are not new. What is new is the combination:
+
+- **Bootstrap's JavaScript, Flowbite, Preline, UIkit** work in any server language through data
+  attributes too. Their behaviour is written per library and their accessibility varies, and the
+  initial state is whatever your markup says: you keep `class="collapse show"` and the JavaScript
+  in step yourself.
+- **Web components** (Web Awesome, Lit) work everywhere as well, but bring their own markup and
+  shadow DOM, and show once their definition loaded.
+- **Ark UI and Chakra** run the same Zag machines as this package, for React, Vue, Solid and
+  Svelte only.
+
+vanilla-primitives takes the behaviour from Zag, leaves the markup and the styles to you, and makes
+the initial state no one's job: Zag writes it on a JavaScript server, the paint step everywhere
+else, both tested against the machine. One contract - markers, one block of props - lets a
+connector for any template engine stay three small helpers.
+
 ## Install
 
 ```sh
@@ -239,7 +257,8 @@ startPainting({ accordion, tabs });
 
 `getInstance('tabs', id)` finds a mounted instance, `mount('dialog', id, callback)` mounts one by
 its id, also one rendered with `{ autoMount: false }`. `debug()` puts the hydration data and the
-instances on `window.vanillaPrimitives`, for the console. Component names are camelCase:
+instances on `window.vanillaPrimitives`, for the console, and warns when an instance mounting
+changes how one of its parts looks: the page showed it in another state until then. Component names are camelCase:
 `mountAll('toggleGroup', …)`, the attributes kebab-case: `data-toggle-group-item`.
 
 ## Parts, keys and items
@@ -343,6 +362,17 @@ export class Carousel extends defineComponent('carousel', carousel, {
   `render()`. `this.hydrator` finds its parts.
 - A piece of the page without a machine needs no class: a `mountAll()` callback that returns
   nothing runs once per instance, `createHydrator()` finds its parts.
+- Paint it before it mounts with a paint function of your own, a `Paint` from
+  `vanilla-primitives/paint`: pass it to `startPainting()` with the others, or add it next to the
+  snippets of `dist/paint/` with `window.vanillaPrimitivesPaint.add('carousel', paint)`. `debug()`
+  tells you whether it writes what Zag renders.
+
+## Inside the package
+
+Each component has a folder, `src/components/<name>/`: `<name>.ts` holds the component,
+`<name>.paint.ts` its paint function, if it has one. The paint function imports no Zag, so its
+snippet stays small. `src/paint.ts` lists every paint function, and the build turns each
+`<name>.paint.ts` into `dist/paint/<name>.js`.
 
 ## Examples
 

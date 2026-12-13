@@ -1,8 +1,8 @@
 import * as select from '@zag-js/select';
 import { afterEach, describe, expect, it } from 'vitest';
 import { getInstance, mountAll } from '../src';
-import { Combobox } from '../src/combobox';
-import { Select } from '../src/select';
+import { Combobox } from '../src/components/combobox/combobox';
+import { Select } from '../src/components/select/select';
 import { createCollector } from '../src/ssr';
 import { resetPage, toAttributes as attrs } from './helpers';
 

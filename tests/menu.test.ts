@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { getInstance, mountAll } from '../src';
-import { Menu } from '../src/menu';
+import { Menu } from '../src/components/menu/menu';
 import { createCollector } from '../src/ssr';
 import { resetPage, toAttributes as attrs } from './helpers';
 

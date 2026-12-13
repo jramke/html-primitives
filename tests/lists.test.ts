@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getInstance, mountAll } from '../src';
-import { FileUpload } from '../src/file-upload';
-import { Pagination } from '../src/pagination';
-import { Toaster } from '../src/toaster';
+import { FileUpload } from '../src/components/file-upload/file-upload';
+import { Pagination } from '../src/components/pagination/pagination';
+import { Toaster } from '../src/components/toaster/toaster';
 import { createCollector } from '../src/ssr';
 import { resetPage, toAttributes as attrs } from './helpers';
 

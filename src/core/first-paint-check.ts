@@ -1,0 +1,64 @@
+import { toKebabCase } from './kebab';
+
+// What decides how a part looks before and after it mounts. `style` is left out: the browser may
+// serialize the same properties in another order.
+const SHOWN = [
+    'hidden',
+    'data-state',
+    'aria-expanded',
+    'aria-selected',
+    'aria-pressed',
+    'aria-checked',
+    'data-selected',
+    'data-disabled',
+    'disabled',
+];
+
+type Snapshot = Map<Element, Map<string, string | null>>;
+
+/** @internal The attributes of every part of an instance, before it mounts. */
+export function snapshotParts(name: string, id: string): Snapshot {
+    const prefix = `data-${toKebabCase(name)}-`;
+    const snapshot: Snapshot = new Map();
+    // ponytail: scans the whole document per instance, debug only
+    for (const el of document.querySelectorAll('*')) {
+        const names = el.getAttributeNames();
+        if (!names.some(attr => attr.startsWith(prefix) && el.getAttribute(attr) === id)) continue;
+        const attributes = new Map<string, string | null>();
+        for (const attr of new Set([...names, ...SHOWN])) {
+            if (attr !== 'style') attributes.set(attr, el.getAttribute(attr));
+        }
+        snapshot.set(el, attributes);
+    }
+    return snapshot;
+}
+
+/**
+ * @internal
+ *
+ * Warns about every attribute the first render changed: the page showed the instance in another
+ * state before it mounted. Attributes Zag adds that the page did not have are fine, unless they
+ * change how a part looks.
+ */
+export function warnAboutChangedParts(name: string, id: string, before: Snapshot): void {
+    const changes: string[] = [];
+    for (const [el, attributes] of before) {
+        const part = el
+            .getAttributeNames()
+            .find(attr => attr.startsWith(`data-${toKebabCase(name)}-`));
+        for (const [attr, value] of attributes) {
+            const now = el.getAttribute(attr);
+            if (now === value) continue;
+            if (value === null && !SHOWN.includes(attr)) continue;
+            changes.push(`[${part}] ${attr}: ${show(value)} → ${show(now)}`);
+        }
+    }
+    if (changes.length === 0) return;
+    console.warn(
+        `[vanilla-primitives] ${name} "${id}" looked different before it mounted. Render it with ` +
+            `ssr(), or add its paint function, so the page shows the same from the start:\n  ` +
+            changes.join('\n  ')
+    );
+}
+
+const show = (value: string | null) => (value === null ? '(none)' : JSON.stringify(value));

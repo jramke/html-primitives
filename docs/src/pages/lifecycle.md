@@ -77,6 +77,11 @@ with Zag and with the paint function, and compare every attribute, style and tex
 - A component rendered with state carries `ssr: true` in the block, and the paint script leaves it
   alone.
 
+In development, `debug()` warns when an instance mounting changes how one of its parts looks -
+`hidden`, `data-state`, `aria-expanded`, … - and names the part and the attribute. That catches a
+component without a paint function, a template that writes a state of its own, and props in the
+browser that differ from the ones in the block.
+
 ### What it costs
 
 A page with 200 components and about 3000 parts, in Chrome:

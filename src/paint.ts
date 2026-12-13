@@ -1,3 +1,42 @@
+// Every paint function, by the name of its export. Each lives next to its component:
+// src/components/<name>/<name>.paint.ts.
+
+import { paint as accordion } from './components/accordion/accordion.paint';
+import { paint as checkbox } from './components/checkbox/checkbox.paint';
+import { paint as collapsible } from './components/collapsible/collapsible.paint';
+import { paint as combobox } from './components/combobox/combobox.paint';
+import { paint as dialog } from './components/dialog/dialog.paint';
+import { paint as menu } from './components/menu/menu.paint';
+import { paint as popover } from './components/popover/popover.paint';
+import { paint as radioGroup } from './components/radio-group/radio-group.paint';
+import { paint as select } from './components/select/select.paint';
+import { paint as slider } from './components/slider/slider.paint';
+import { paint as switch_ } from './components/switch/switch.paint';
+import { paint as tabs } from './components/tabs/tabs.paint';
+import { paint as toggle } from './components/toggle/toggle.paint';
+import { paint as toggleGroup } from './components/toggle-group/toggle-group.paint';
+import { paint as tooltip } from './components/tooltip/tooltip.paint';
+import type { Paint } from './paint/runtime';
+
+/** Every paint function, by component name. */
+export const paints: Record<string, Paint> = {
+    accordion,
+    checkbox,
+    collapsible,
+    combobox,
+    dialog,
+    menu,
+    popover,
+    radioGroup,
+    select,
+    slider,
+    switch: switch_,
+    tabs,
+    toggle,
+    toggleGroup,
+    tooltip,
+};
+
 export {
     accordion,
     checkbox,
@@ -5,7 +44,6 @@ export {
     combobox,
     dialog,
     menu,
-    paints,
     popover,
     radioGroup,
     select,
@@ -15,6 +53,6 @@ export {
     toggle,
     toggleGroup,
     tooltip,
-} from './paint/components';
+};
 export { paintPage, set, startPainting, text } from './paint/runtime';
 export type { Paint, PaintContext } from './paint/runtime';

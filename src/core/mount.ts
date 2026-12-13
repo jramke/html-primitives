@@ -3,6 +3,7 @@ import { readHydrationDataBlocks } from './hydration';
 import { ComponentHydrator } from './hydrator';
 import { assertComponentName, toKebabCase } from './kebab';
 import { instancesRenderedInside, observePage } from './observe';
+import { snapshotParts, warnAboutChangedParts } from './first-paint-check';
 import { bucket, own, store, type HydrationEntry, type MountRecord } from './store';
 
 /** A component class: what `ssr()` and `defineComponent()` work with. */
@@ -194,7 +195,8 @@ function mountEntries(name: string, callback: MountCallback, parts?: PartAttribu
 }
 
 function mountEntry(name: string, id: string, entry: HydrationEntry, callback: MountCallback) {
-    const { instances, states, records } = store();
+    const { instances, states, records, debug } = store();
+    const before = debug ? snapshotParts(name, id) : undefined;
     const instance = callback({
         id,
         props: entry.props,
@@ -202,6 +204,7 @@ function mountEntry(name: string, id: string, entry: HydrationEntry, callback: M
         createHydrator: () => new ComponentHydrator(name, id),
     });
     states.set(entry, 'mounted');
+    if (before) warnAboutChangedParts(name, id, before);
     if (!instance) return;
     records.set(instance, { name, id, entry, instance });
     bucket(instances, name)[id] = instance;

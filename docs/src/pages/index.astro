@@ -55,6 +55,32 @@ import Docs from '../layouts/Docs.astro';
         <li><strong>Laravel, Symfony, Rails, …</strong> - <a href="/connectors">write a small connector</a>, as fluid-primitives does for Fluid</li>
     </ul>
 
+    <h2>How it compares</h2>
+    <p>Components for HTML a server renders are not new. What is new is the combination:</p>
+    <ul>
+        <li>
+            <strong>Bootstrap's JavaScript, Flowbite, Preline, UIkit</strong> work in any server
+            language through data attributes too. Their behaviour is written per library and their
+            accessibility varies, and the initial state is whatever your markup says: you keep{' '}
+            <code>class="collapse show"</code> and the JavaScript in step yourself.
+        </li>
+        <li>
+            <strong>Web components</strong> - Web Awesome, Lit - work everywhere as well, but bring
+            their own markup and shadow DOM, and show once their definition loaded. See{' '}
+            <a href="/web-components">Why not web components</a>.
+        </li>
+        <li>
+            <strong>Ark UI and Chakra</strong> run the same Zag machines, for React, Vue, Solid and
+            Svelte only.
+        </li>
+    </ul>
+    <p>
+        vanilla-primitives takes the behaviour from Zag, leaves the markup and the styles to you,
+        and makes the initial state no one's job: Zag writes it on a JavaScript server, the paint
+        step everywhere else, both tested against the machine. One contract - markers and one block
+        of props - keeps a connector for any template engine at three small helpers.
+    </p>
+
     <h2>Why vanilla, why now</h2>
     <p>
         With agents writing much of the code, plain HTML with a little JavaScript is easy to generate,
