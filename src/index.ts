@@ -1,7 +1,7 @@
 export { mergeProps, normalizeProps } from '@zag-js/vanilla';
 export { Component } from './core/component';
 export { debug } from './core/debug';
-export { ComponentHydrator } from './core/hydrator';
+export { Hydrator } from './core/hydrator';
 export type { DebugView } from './core/debug';
 export type { BaseProps, ComponentOptions } from './core/component';
 export { toListCollection } from './core/list-collection';

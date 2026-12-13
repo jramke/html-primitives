@@ -16,7 +16,7 @@ const SHOWN = [
 
 // What Zag measures once it mounts, such as a scroll position or whether a scroll area's corner
 // shows: no server and no paint step knows it.
-const MEASURED = /^data-(at|overflow)-/;
+const MEASURED = /^data-(at-|overflow-|indicator-pending$)/;
 const MEASURED_PARTS = new Set(['data-scroll-area-corner']);
 
 type Snapshot = Map<Element, Map<string, string | null>>;
@@ -43,26 +43,39 @@ export function snapshotParts(name: string, id: string): Snapshot {
  *
  * Warns about every attribute the first render changed: the page showed the instance in another
  * state before it mounted. Attributes Zag adds that the page did not have are fine, unless they
- * change how a part looks.
+ * change how a part looks. For an instance the server getters rendered (`withState`), Zag wrote
+ * every attribute already, so any attribute the mount adds or changes is reported: an attribute
+ * of the template that Zag overwrites, or props that differ in the browser.
  */
-export function warnAboutChangedParts(name: string, id: string, before: Snapshot): void {
+export function warnAboutChangedParts(
+    name: string,
+    id: string,
+    before: Snapshot,
+    withState = false
+): void {
     const changes: string[] = [];
     for (const [el, attributes] of before) {
         const part = el
             .getAttributeNames()
             .find(attr => attr.startsWith(`data-${toKebabCase(name)}-`));
-        for (const [attr, value] of attributes) {
+        if (part && MEASURED_PARTS.has(part)) continue;
+        const names = withState
+            ? new Set([...attributes.keys(), ...el.getAttributeNames()])
+            : attributes.keys();
+        for (const attr of names) {
+            const value = attributes.get(attr) ?? null;
             const now = el.getAttribute(attr);
-            if (now === value || MEASURED.test(attr) || (part && MEASURED_PARTS.has(part)))
-                continue;
-            if (value === null && !SHOWN.includes(attr)) continue;
+            if (now === value || attr === 'style' || MEASURED.test(attr)) continue;
+            if (value === null && !withState && !SHOWN.includes(attr)) continue;
             changes.push(`[${part}] ${attr}: ${show(value)} → ${show(now)}`);
         }
     }
     if (changes.length === 0) return;
     console.warn(
-        `[vanilla-primitives] ${name} "${id}" looked different before it mounted. Render it with ` +
-            `ssr(), or add its paint function, so the page shows the same from the start:\n  ` +
+        `[vanilla-primitives] ${name} "${id}" ` +
+            (withState
+                ? `changed when it mounted, though the server rendered its state. An attribute of the template that Zag overwrites, or props that differ in the browser:\n  `
+                : `looked different before it mounted. Render it with ssr(), or add its paint function, so the page shows the same from the start:\n  `) +
             changes.join('\n  ')
     );
 }

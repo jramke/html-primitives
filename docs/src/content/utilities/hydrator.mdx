@@ -1,9 +1,9 @@
 ---
-title: ComponentHydrator
+title: Hydrator
 description: Finds the parts of one instance by their markers, anywhere in the document.
 ---
 
-Every part carries `data-<component>-<part>="<id>"`. A `ComponentHydrator` turns that into lookups
+Every part carries `data-<component>-<part>="<id>"`. A `Hydrator` turns that into lookups
 for one instance. Each component has one as `this.hydrator`, and a `mountAll()` or `mount()`
 callback gets one from `createHydrator()`, also for a component without a machine.
 
@@ -34,7 +34,7 @@ progress.hydrator.query('step')?.addEventListener('click', () => progress.api.se
 
 ## API
 
-`new ComponentHydrator(componentName, id, doc?)`, the component name in camelCase.
+`new Hydrator(componentName, id, doc?)`, the component name in camelCase.
 
 | Member                       | What it does                                                                     |
 | ---------------------------- | -------------------------------------------------------------------------------- |

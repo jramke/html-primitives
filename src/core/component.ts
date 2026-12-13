@@ -1,6 +1,6 @@
 import type { Attrs } from '@zag-js/vanilla';
 import { trackRenderedElement, untrackRenderedElement } from './observe';
-import { ComponentHydrator } from './hydrator';
+import { Hydrator } from './hydrator';
 import type { Machine } from './machine';
 import { forgetInstance } from './mount';
 import { spreadProps, spreadTextControlProps } from './spread-props';
@@ -52,7 +52,7 @@ export abstract class Component<Props extends BaseProps = any, Api = any> {
     static componentName: string;
 
     #machine?: Machine<any>;
-    #hydrator?: ComponentHydrator;
+    #hydrator?: Hydrator;
     #api?: Api;
     #userProps?: Props & { id: string };
     readonly #initialProps: Props;
@@ -82,7 +82,7 @@ export abstract class Component<Props extends BaseProps = any, Api = any> {
     }
 
     /** Finds the parts of this instance. Created by `init()`: reading it earlier throws. */
-    get hydrator(): ComponentHydrator {
+    get hydrator(): Hydrator {
         return this.#requireInit(this.#hydrator, 'hydrator');
     }
 
@@ -130,7 +130,7 @@ export abstract class Component<Props extends BaseProps = any, Api = any> {
         const props = this.transformProps(this.#initialProps);
         if (!props.id) throw new Error(`${this.getName()}: the \`id\` prop is required.`);
         this.#userProps = props as Props & { id: string };
-        this.#hydrator = new ComponentHydrator(this.getName(), props.id, this.#options.document);
+        this.#hydrator = new Hydrator(this.getName(), props.id, this.#options.document);
         this.#machine = this.initMachine(this.#userProps);
         this.#api = this.initApi();
         return this;

@@ -1,7 +1,7 @@
 import type { Component, ComponentOptions } from './component';
 import { debugInDevelopment } from './debug';
 import { readHydrationDataBlocks } from './hydration';
-import { ComponentHydrator } from './hydrator';
+import { Hydrator } from './hydrator';
 import { assertComponentName, toKebabCase } from './kebab';
 import { instancesRenderedInside, observePage } from './observe';
 import { snapshotParts, warnAboutChangedParts } from './first-paint-check';
@@ -22,7 +22,7 @@ export interface MountData {
     /** `false` when the server rendered it with `autoMount: false`: only `mount()` mounts it. */
     autoMount: boolean;
     /** Finds the parts of the instance, for a callback that creates no component class. */
-    createHydrator: () => ComponentHydrator;
+    createHydrator: () => Hydrator;
 }
 
 /**
@@ -204,11 +204,13 @@ function mountEntry(name: string, id: string, entry: HydrationEntry, callback: M
         id,
         props: entry.props,
         autoMount: entry.autoMount !== false,
-        createHydrator: () => new ComponentHydrator(name, id),
+        createHydrator: () => new Hydrator(name, id),
     });
     states.set(entry, 'mounted');
     // what the next frame shows: after Zag's deferred first updates, such as a measured indicator
-    if (before) requestAnimationFrame(() => warnAboutChangedParts(name, id, before));
+    if (before) {
+        requestAnimationFrame(() => warnAboutChangedParts(name, id, before, entry.ssr === true));
+    }
     if (!instance) return;
     records.set(instance, { name, id, entry, instance });
     bucket(instances, name)[id] = instance;

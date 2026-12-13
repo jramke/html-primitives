@@ -1,12 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-    ComponentHydrator,
-    debug,
-    getInstance,
-    mountAll,
-    mountWithin,
-    type MountCallback,
-} from '../src';
+import { Hydrator, debug, getInstance, mountAll, mountWithin, type MountCallback } from '../src';
 import { Accordion } from '../src/components/accordion/accordion';
 import { Avatar } from '../src/components/avatar/avatar';
 import { Checkbox } from '../src/components/checkbox/checkbox';
@@ -179,10 +172,10 @@ describe('blocks of several collectors', () => {
     });
 });
 
-describe('ComponentHydrator', () => {
+describe('Hydrator', () => {
     it('finds the parts of its own instance only, also by an id CSS has to escape', () => {
         document.body.innerHTML = `<b data-row-list-item='a"1'></b><i data-row-list-item='a"1'></i><u data-row-list-item="a"></u>`;
-        const parts = new ComponentHydrator('rowList', 'a"1');
+        const parts = new Hydrator('rowList', 'a"1');
         expect(parts.queryAll('item').map(el => el.tagName)).toEqual(['B', 'I']);
         expect(parts.isPart(document.querySelector('b')!)).toBe(true);
         expect(parts.isPart(document.querySelector('u')!)).toBe(false);

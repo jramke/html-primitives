@@ -124,7 +124,7 @@ const ease = 'ease-[cubic-bezier(.17,.42,0,1)]';
         </div>
 
         <script>
-            import { ComponentHydrator, mount, mountAll } from 'vanilla-primitives';
+            import { Hydrator, mount, mountAll } from 'vanilla-primitives';
             import { Clipboard } from 'vanilla-primitives/clipboard';
             import { Dialog } from 'vanilla-primitives/dialog';
 
@@ -137,7 +137,7 @@ const ease = 'ease-[cubic-bezier(.17,.42,0,1)]';
             });
 
             // where the sidebar was, for the next page
-            const sidebar = new ComponentHydrator('scrollArea', 'sidebar');
+            const sidebar = new Hydrator('scrollArea', 'sidebar');
             addEventListener('pagehide', () => {
                 const viewport = sidebar.query('viewport');
                 if (viewport) sessionStorage.setItem('sidebar-scroll', String(viewport.scrollTop));

@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { debug, mountAll } from '../src';
 import { Tabs } from '../src/components/tabs/tabs';
 import { paintPage, tabs } from '../src/paint';
-import { resetPage } from './helpers';
+import { renderOnServer, resetPage } from './helpers';
 
 afterEach(() => {
     vi.restoreAllMocks();
@@ -46,4 +46,23 @@ it('stays quiet when the paint step wrote the state the component renders', asyn
     page('a');
     paintPage({ tabs });
     expect(await mount()).not.toHaveBeenCalled();
+});
+
+it('reports any attribute the mount adds to an instance rendered with state', async () => {
+    const [trigger] = renderOnServer(
+        Tabs,
+        { id: 't', defaultValue: 'a' },
+        { trigger: [{ value: 'a' }], content: [{ value: 'a' }] }
+    );
+    // a template that left out an attribute of the part
+    const controls = trigger.el.getAttribute('aria-controls');
+    trigger.el.removeAttribute('aria-controls');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    debug();
+    mountAll('tabs', ({ props }) => new Tabs(props).init());
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    expect(warn).toHaveBeenCalledOnce();
+    expect(String(warn.mock.calls[0][0])).toContain(
+        `[data-tabs-trigger] aria-controls: (none) → "${controls}"`
+    );
 });

@@ -14,7 +14,7 @@ description: The functions and classes of vanilla-primitives.
 | `getInstance(name, id)`                      | The mounted instance                                                                                                      |
 | `mountWithin(el)`, `destroyWithin(el)`       | Mounts or destroys what is inside an element right away                                                                   |
 | `new Template(templateEl, { value })`        | Clones a `<template>` for an item from client state                                                                       |
-| `new ComponentHydrator(name, id)`            | Finds the parts of an instance: `query()`, `queryAll()`, `selector()`                                                     |
+| `new Hydrator(name, id)`                     | Finds the parts of an instance: `query()`, `queryAll()`, `selector()`                                                     |
 | `toListCollection(wire)`                     | Turns the wire shape of a collection into Zag's `ListCollection`                                                          |
 | `startPainting(paints)`, `paintPage(paints)` | From `vanilla-primitives/paint`: write the initial state before mounting, while the page parses or at once                |
 | `debug()`                                    | Puts the hydration data and the instances on `window.vanillaPrimitives`, and warns when mounting changes how a part looks |

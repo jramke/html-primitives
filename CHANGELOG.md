@@ -4,6 +4,9 @@
 
 ### Core
 
+- `ComponentHydrator` is `Hydrator` now.
+- `debug()` reports any attribute the mount adds or changes on an instance rendered with state:
+  an attribute of the template that Zag overwrites, or props that differ in the browser.
 - Two ways to render: with state, where the server getters run Zag in Node, and without state,
   where any server writes markers, keys and props, and `vanilla-primitives/paint` writes the
   initial state of each component in the browser before the page shows. `dist/paint.iife.js`

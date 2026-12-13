@@ -13,7 +13,7 @@ import { toKebabCase } from './kebab';
  * });
  * ```
  */
-export class ComponentHydrator {
+export class Hydrator {
     readonly #doc: Document | undefined;
 
     /**
