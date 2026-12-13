@@ -11,6 +11,10 @@ import { Combobox } from '../src/components/combobox/combobox';
 import { toKebabCase } from '../src/core/kebab';
 import { Dialog } from '../src/components/dialog/dialog';
 import { Menu } from '../src/components/menu/menu';
+import { Clipboard } from '../src/components/clipboard/clipboard';
+import { NavigationMenu } from '../src/components/navigation-menu/navigation-menu';
+import { NumberInput } from '../src/components/number-input/number-input';
+import { PasswordInput } from '../src/components/password-input/password-input';
 import { Pagination } from '../src/components/pagination/pagination';
 import { paintPage, paints, type Paint } from '../src/paint';
 import { Popover } from '../src/components/popover/popover';
@@ -152,6 +156,71 @@ const cases: Array<{ Ctor: any; props: Record<string, unknown>; parts: PartArgs 
         props: { defaultChecked },
         parts: { root: one, control: one, indicator: one, label: one, hiddenInput: one },
     })),
+    // the state props of a form control, which change how it looks
+    ...[
+        {
+            Ctor: Switch,
+            props: {
+                defaultChecked: true,
+                disabled: true,
+                invalid: true,
+                readOnly: true,
+                required: true,
+            },
+        },
+        {
+            Ctor: Checkbox,
+            props: {
+                defaultChecked: true,
+                disabled: true,
+                invalid: true,
+                readOnly: true,
+                required: true,
+            },
+        },
+    ].map(({ Ctor, props }) => ({
+        Ctor,
+        props,
+        parts: {
+            root: one,
+            control: one,
+            label: one,
+            hiddenInput: one,
+            ...(Ctor === Checkbox ? { indicator: one } : { thumb: one }),
+        },
+    })),
+    {
+        Ctor: RadioGroup,
+        props: { defaultValue: 'a', disabled: true, invalid: true, readOnly: true, required: true },
+        parts: {
+            root: one,
+            label: one,
+            ...Object.fromEntries(
+                ['item', 'itemControl', 'itemText', 'itemHiddenInput'].map(part => [
+                    part,
+                    values({ value: 'a' }, { value: 'b' }),
+                ])
+            ),
+        },
+    },
+    ...[
+        { defaultValue: [40], disabled: true, invalid: true, readOnly: true },
+        { defaultValue: [20, 60], dir: 'rtl' },
+        { defaultValue: [30], origin: 'center' },
+        { defaultValue: [30], origin: 'end' },
+    ].map(props => ({
+        Ctor: Slider,
+        props,
+        parts: {
+            root: one,
+            label: one,
+            control: one,
+            track: one,
+            range: one,
+            thumb: props.defaultValue.map((_, index) => ({ index })),
+            valueText: one,
+        },
+    })),
     ...[false, true].map(defaultPressed => ({
         Ctor: Toggle,
         props: { defaultPressed },
@@ -269,6 +338,78 @@ const cases: Array<{ Ctor: any; props: Record<string, unknown>; parts: PartArgs 
             lastTrigger: one,
         },
     })),
+    {
+        Ctor: Dialog,
+        props: { defaultOpen: true },
+        parts: {
+            trigger: one,
+            backdrop: one,
+            positioner: one,
+            content: one,
+            title: one,
+            description: one,
+            closeTrigger: one,
+        },
+    },
+    {
+        Ctor: NavigationMenu,
+        props: {},
+        parts: {
+            root: one,
+            list: one,
+            item: values({ value: 'a' }, { value: 'b' }),
+            trigger: values({ value: 'a' }, { value: 'b' }),
+            content: values({ value: 'a' }, { value: 'b' }),
+            viewportPositioner: one,
+            viewport: one,
+            indicator: one,
+        },
+    },
+    ...[
+        {
+            defaultValue: '1250',
+            locale: 'de-DE',
+            formatOptions: { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 },
+        },
+        { defaultValue: '10', min: 0, max: 10 },
+        { defaultValue: '0', min: 0, max: 10, disabled: true, invalid: true },
+    ].map(props => ({
+        Ctor: NumberInput,
+        props,
+        parts: {
+            root: one,
+            label: one,
+            control: one,
+            input: one,
+            incrementTrigger: one,
+            decrementTrigger: one,
+            valueText: one,
+        },
+    })),
+    {
+        Ctor: Clipboard,
+        props: { value: 'https://example.com' },
+        parts: {
+            root: one,
+            label: one,
+            control: one,
+            input: one,
+            trigger: one,
+            indicator: values({ copied: false }, { copied: true }),
+        },
+    },
+    ...[{}, { defaultVisible: true }].map(props => ({
+        Ctor: PasswordInput,
+        props,
+        parts: {
+            root: one,
+            label: one,
+            control: one,
+            input: one,
+            visibilityTrigger: one,
+            indicator: one,
+        },
+    })),
     ...[{ defaultValue: 3.5, allowHalf: true }, { defaultValue: 2 }, {}].map(props => ({
         Ctor: RatingGroup,
         props,
@@ -281,9 +422,72 @@ const cases: Array<{ Ctor: any; props: Record<string, unknown>; parts: PartArgs 
     })),
 ];
 
+// What a paint function does not write: attributes that wire parts together or describe them for
+// assistive technology, which the component writes once it mounts and which do not change how a
+// part looks. Everything else Zag writes is held against the paint function, so an attribute a new
+// Zag version adds fails here until a paint function writes it or it is listed.
+const IGNORED = new Set([
+    'id',
+    'for',
+    'type',
+    'role',
+    'dir',
+    'style',
+    'tabindex',
+    'data-value',
+    'data-index',
+    'aria-controls',
+    'aria-labelledby',
+    'aria-describedby',
+    'aria-label',
+    'aria-roledescription',
+    'aria-haspopup',
+    'aria-orientation',
+    'aria-live',
+    'aria-atomic',
+    'aria-hidden',
+    'aria-posinset',
+    'aria-setsize',
+    'aria-valuemin',
+    'aria-valuemax',
+    'aria-multiselectable',
+    'aria-autocomplete',
+    'autocomplete',
+    'autocorrect',
+    'autocapitalize',
+    'spellcheck',
+    'inputmode',
+    'name',
+    'value',
+    'data-orientation',
+    'data-placement',
+    'data-side',
+    'data-align',
+    'aria-modal',
+    'data-controls',
+    'data-collapsible',
+    'data-collapsible-content',
+    // focus: nothing has it before the page mounts
+    'data-focus',
+    // what a field accepts, which does not change how it looks
+    'pattern',
+    'data-trigger-proxy-id',
+    // measured: the browser step writes it, held against the component in its own test
+    'data-indicator-pending',
+]);
+
+// `false` says the same as no attribute
+const FALSE_IS_ABSENT = new Set([
+    'aria-disabled',
+    'aria-invalid',
+    'aria-required',
+    'aria-readonly',
+]);
+
 // a boolean attribute is `disabled="disabled"` from the server getters, `disabled=""` when painted
 const read = (el: Element, name: string) => {
     const value = el.getAttribute(name);
+    if (value === 'false' && FALSE_IS_ABSENT.has(name)) return null;
     return value === name ? '' : value;
 };
 
@@ -293,8 +497,20 @@ describe('a paint function writes what Zag writes', () => {
         (_name, { Ctor, props, parts }) => {
             const paint: Paint = paints[Ctor.componentName];
             const rendered = renderOnServer(Ctor, props, parts);
+            const prefix = `data-${toKebabCase(Ctor.componentName)}-`;
+            // every attribute Zag writes, unless it only wires parts together (see IGNORED)
+            const written = (el: HTMLElement) =>
+                el
+                    .getAttributeNames()
+                    .filter(name => !IGNORED.has(name) && !name.startsWith(prefix));
+            const names = new Map(rendered.map(({ el }) => [el, written(el)]));
             const snapshot = (el: HTMLElement, part: string) => ({
-                ...Object.fromEntries(paint.attributes.map(name => [name, read(el, name)])),
+                ...Object.fromEntries(
+                    [...new Set([...paint.attributes, ...(names.get(el) ?? [])])].map(name => [
+                        name,
+                        read(el, name),
+                    ])
+                ),
                 ...Object.fromEntries(
                     (paint.styles?.[part] ?? []).map(name => [
                         name,
@@ -335,11 +551,20 @@ describe('a paint function writes what Zag writes', () => {
             block.textContent = block.textContent!.replaceAll('"ssr":true', '"ssr":false');
 
             paintPage({ [Ctor.componentName]: paint });
-            rendered.forEach(({ el, part, args }, index) => {
-                expect(snapshot(el, part), `${part} ${JSON.stringify(args ?? {})}`).toEqual(
-                    expected[index]
-                );
+            // what differs, part by part: what Zag wrote → what the paint function wrote
+            const differences = rendered.flatMap(({ el, part, args }, index) => {
+                const painted: Record<string, unknown> = snapshot(el, part);
+                const zag: Record<string, unknown> = expected[index];
+                return Object.keys({ ...zag, ...painted })
+                    .filter(key => painted[key] !== zag[key])
+                    .map(
+                        key =>
+                            `${part} ${JSON.stringify(args ?? {})} ${key}: ${JSON.stringify(zag[key])} → ${JSON.stringify(painted[key])}`
+                    );
             });
+            if (differences.length)
+                console.log(differences.map(d => `DIFF ${Ctor.componentName} ${d}`).join('\n'));
+            expect(differences).toEqual([]);
         }
     );
 });

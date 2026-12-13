@@ -1,4 +1,4 @@
-import type { Paint } from '../../paint/runtime';
+import { set, type Paint } from '../../paint/runtime';
 
 const styles = (el: HTMLElement, declarations: Record<string, string>) => {
     for (const [name, value] of Object.entries(declarations)) el.style.setProperty(name, value);
@@ -16,7 +16,7 @@ const SCROLLBAR = {
 // The initial state before it mounts, as Zag renders it: tests/paint.test.ts holds it against Zag.
 // Its layout: the viewport scrolls, the scrollbars lie over it instead of below the content.
 export const paint: Paint = {
-    attributes: [],
+    attributes: ['data-at-top', 'data-at-left', 'data-state'],
     styles: {
         root: ['position'],
         viewport: ['overflow'],
@@ -35,7 +35,12 @@ export const paint: Paint = {
     },
     paint({ parts }) {
         for (const el of parts('root')) el.style.position = 'relative';
-        for (const el of parts('viewport')) el.style.overflow = 'auto';
+        // scrolled to the start, until the component measured it
+        for (const el of parts('viewport')) {
+            el.style.overflow = 'auto';
+            set(el, 'data-at-top', true);
+            set(el, 'data-at-left', true);
+        }
         for (const el of parts('content')) el.style.minWidth = 'fit-content';
         for (const el of parts('scrollbar')) {
             const orientation =
@@ -53,6 +58,7 @@ export const paint: Paint = {
             else el.style.height = 'var(--thumb-height)';
         }
         for (const el of parts('corner')) {
+            set(el, 'data-state', 'hidden');
             styles(el, {
                 position: 'absolute',
                 bottom: '0px',

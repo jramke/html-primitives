@@ -2,7 +2,7 @@ import { set, text, type Paint } from '../../paint/runtime';
 
 // The initial state before it mounts, as Zag renders it: tests/paint.test.ts holds it against Zag.
 export const paint: Paint = {
-    attributes: ['data-state', 'aria-valuenow', 'aria-valuetext'],
+    attributes: ['data-state', 'aria-valuenow', 'aria-valuetext', 'data-max'],
     styles: { root: ['--percent'], range: ['width', 'height'] },
     texts: ['valueText'],
     paint({ props, parts }) {
@@ -28,6 +28,9 @@ export const paint: Paint = {
 
         for (const part of ['root', 'track', 'range', 'circle']) {
             for (const el of parts(part)) set(el, 'data-state', state);
+        }
+        for (const part of ['root', 'track', 'circle']) {
+            for (const el of parts(part)) set(el, 'data-max', String(max));
         }
         for (const el of parts('root')) {
             if (value !== null) el.style.setProperty('--percent', String(percent));

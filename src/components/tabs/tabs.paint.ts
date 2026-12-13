@@ -31,10 +31,14 @@ function triggerRect(indicator: HTMLElement, trigger: HTMLElement) {
 
 // The initial state before it mounts, as Zag renders it: tests/paint.test.ts holds it against Zag.
 export const paint: Paint = {
-    attributes: ['aria-selected', 'data-selected', 'hidden', 'data-indicator-pending'],
+    attributes: ['aria-selected', 'data-selected', 'hidden', 'data-activation-direction'],
     styles: { indicator: ['position', 'left', 'top'] },
     paint({ props, parts, key }) {
         const selected = props.value ?? props.defaultValue;
+        // no tab was selected before: no direction to animate from
+        for (const part of ['root', 'list', 'trigger', 'content', 'indicator']) {
+            for (const el of parts(part)) set(el, 'data-activation-direction', 'none');
+        }
         for (const el of parts('trigger')) {
             const isSelected = key(el) === selected;
             set(el, 'aria-selected', String(isSelected));

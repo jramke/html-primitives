@@ -176,32 +176,32 @@ helpers in your server language is on the docs site: Write a connector.
 
 ### What the paint step covers
 
-| Component                             | Paints                                                      |
-| ------------------------------------- | ----------------------------------------------------------- |
-| Accordion, Collapsible                | which content shows, a collapsed size, triggers, indicators |
-| Tabs, RadioGroup                      | the selection, the indicator measured under it              |
-| Select, Combobox                      | the selection, the value text, the input value, the items   |
-| Slider, Progress, RatingGroup         | the value: range, offsets, width, highlighted items         |
-| Switch, Checkbox, Toggle, ToggleGroup | checked and pressed                                         |
-| Avatar                                | the fallback, the image once it loaded                      |
-| ScrollArea                            | the layout: a scrolling viewport, scrollbars over it        |
-| Pagination                            | the pages, built from its templates, the current one        |
-| Dialog, Popover, Tooltip, Menu        | closed                                                      |
+| Component                              | Paints                                                      |
+| -------------------------------------- | ----------------------------------------------------------- |
+| Accordion, Collapsible                 | which content shows, a collapsed size, triggers, indicators |
+| Tabs, RadioGroup                       | the selection, the indicator measured under it              |
+| Select, Combobox                       | the selection, the value text, the input value, the items   |
+| Slider, Progress, RatingGroup          | the value: range, offsets, width, highlighted items         |
+| Switch, Checkbox, Toggle, ToggleGroup  | checked and pressed                                         |
+| Avatar                                 | the fallback, the image once it loaded                      |
+| ScrollArea                             | the layout: a scrolling viewport, scrollbars over it        |
+| Pagination                             | the pages, built from its templates, the current one        |
+| NumberInput, PasswordInput, Clipboard  | the formatted value, the steps, visibility, the indicator   |
+| Dialog                                 | open or closed                                              |
+| NavigationMenu, Popover, Tooltip, Menu | closed                                                      |
 
-Hidden inputs, of a Checkbox or a Select, get Zag's styles that keep them out of sight. The tests
-hold every attribute, style and text a paint function writes against the ones Zag writes for the
-same props. Two limits:
+Hidden inputs, of a Checkbox or a Select, get Zag's styles that keep them out of sight, and the
+state props of a form control (`disabled`, `invalid`, `readOnly`, `required`) are painted too. The
+tests hold every attribute Zag writes against the paint function, minus an explicit list of
+attributes that only wire parts together, so a new Zag attribute fails them until it is painted.
+One limit: an open Popover, Tooltip, Menu, Select or Combobox stays to its component, its position
+is only known once it mounts.
 
-- An open Popover, Tooltip, Menu, Select or Combobox stays to its component: its position is only
-  known once it mounts.
-- Slider's thumbs show once their component measured them, as with the server getters.
-
-Every other component shows the markup the server wrote until it mounts.
-
-The indicator of Tabs and RadioGroup and the image of an Avatar depend on layout and the network,
-which no server knows. A paint function's `browser` step writes them, and it also runs for an
-instance rendered with the server getters. So a page rendered with state inlines the runtime and
-the snippets of these three, if it has them.
+The indicator of Tabs and RadioGroup, the size of a Slider's thumb and the image of an Avatar depend
+on layout and the network, which no server knows. A paint function's `browser` step writes them,
+once per frame and again when a web font loaded, and it also runs for an instance rendered with the
+server getters. So a page rendered with state inlines the runtime and the snippets of these four,
+if it has them.
 
 ### What it costs
 

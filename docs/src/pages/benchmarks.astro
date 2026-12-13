@@ -121,7 +121,7 @@ Astro.locals.vanillaPrimitives.add('benchmark', { props: { id: 'paint' } });
                 parts += 8;
             }
         }
-        const block = `<script type="application/json" data-vanilla-primitives>${JSON.stringify({ components })}<\/script>`;
+        const block = `<script type="application/json" data-vanilla-primitives>${JSON.stringify({ components })}${'<'}/script>`;
         return { html: block + html, parts };
     }
 

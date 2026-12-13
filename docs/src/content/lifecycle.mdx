@@ -12,10 +12,10 @@ Node, Bun, Deno       render with state ─────────────�
 PHP, Rails, Fluid     render markers + props ─► paint ─► hydrate
 ```
 
-| Your server                       | Initial state written by                | Cost in the browser |
-| --------------------------------- | --------------------------------------- | ------------------- |
-| runs JavaScript                   | Zag, on the server                      | none                |
-| any other language, or plain HTML | the paint script, while the page parses | 1–2 kB, a few ms    |
+| Your server                       | Initial state written by                | Cost in the browser           |
+| --------------------------------- | --------------------------------------- | ----------------------------- |
+| runs JavaScript                   | Zag, on the server                      | none                          |
+| any other language, or plain HTML | the paint script, while the page parses | 1–2 kB, ~0.1 ms per component |
 
 Both send the props of every component as one JSON block, and both end the same way: the
 components mount and take over.
@@ -64,16 +64,23 @@ Only the runtime has to come first: a snippet that runs after the parser reached
 
 ### What it covers
 
-Accordion, Avatar, Checkbox, Collapsible, Combobox, FileUpload, Pagination, Progress, RadioGroup,
-RatingGroup, ScrollArea, Select, Slider, Switch, Tabs, Toggle, ToggleGroup, and closed Dialog, Popover, Tooltip
-and Menu. Besides attributes it writes the styles Zag sets: hidden inputs out of sight, a
-scroll area's layout, a collapsed size, a progress bar's width. The library's tests render each
-component with Zag and with the paint function, and compare every attribute, style and text.
+Accordion, Avatar, Checkbox, Clipboard, Collapsible, Combobox, Dialog, FileUpload, NavigationMenu,
+NumberInput, Pagination, PasswordInput, Progress, RadioGroup, RatingGroup, ScrollArea, Select,
+Slider, Switch, Tabs, Toggle, ToggleGroup, and closed Popover, Tooltip and Menu. Besides attributes
+it writes the styles Zag sets: hidden inputs out of sight, a scroll area's layout, a collapsed size,
+a progress bar's width. The state props of a form control - `disabled`, `invalid`, `readOnly`,
+`required` - and a slider's `dir` and `origin` are painted too.
+
+The library's tests render each component with Zag and with the paint function, and compare every
+attribute Zag writes, not only the ones a paint function knows of. Attributes that only wire parts
+together, such as `id` and `aria-controls`, are on an explicit list. So an attribute a new Zag
+version adds fails the tests until a paint function writes it.
 
 - An open Popover, Tooltip, Menu, Select or Combobox waits for its component: its position is only
-  known once it mounts.
-- Slider's thumbs show once their component measured them, as with the server getters.
+  known once it mounts. An open Dialog needs none and shows from the start.
 - Every other component shows the markup the server wrote until it mounts.
+- The block of props comes before the markup it describes. A block whose text arrives in pieces,
+  across chunks of a streamed page, is read again once markup names an instance it lacks.
 
 ### What only the browser knows
 

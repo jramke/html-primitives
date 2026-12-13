@@ -5,6 +5,15 @@
 ### Core
 
 - `ComponentHydrator` is `Hydrator` now.
+- The paint tests compare every attribute Zag writes, minus a list of attributes that only wire
+  parts together. Paint functions now write the state props of form controls (`disabled`,
+  `invalid`, `readOnly`, `required`), Slider's `dir`, `origin` and thumb size, `data-pressed`,
+  `data-max` and `data-activation-direction`. New paint functions: Clipboard, NavigationMenu,
+  NumberInput, PasswordInput; an open Dialog is painted open.
+- `paintPage()` files the parts in one pass: 1000 components in about 16 ms instead of seconds.
+  `startPainting()` reads the blocks again when markup names an instance it has not read, as when a
+  block arrived in pieces, and runs `browser()` once per frame, again when web fonts loaded, never
+  for a mounted instance.
 - `debug()` reports any attribute the mount adds or changes on an instance rendered with state:
   an attribute of the template that Zag overwrites, or props that differ in the browser.
 - Two ways to render: with state, where the server getters run Zag in Node, and without state,

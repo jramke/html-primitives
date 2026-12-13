@@ -1,5 +1,21 @@
-import { overlay } from '../../paint/helpers';
-import type { Paint } from '../../paint/runtime';
+import { state } from '../../paint/helpers';
+import { set, type Paint } from '../../paint/runtime';
 
-// Closed: what is hidden and what carries its state. An open one waits for the component.
-export const paint: Paint = overlay(true, ['backdrop', 'content'], ['trigger']);
+// The initial state before it mounts, as Zag renders it: tests/paint.test.ts holds it against Zag.
+// Open or closed: a dialog needs no position, so an open one shows from the start too.
+export const paint: Paint = {
+    attributes: ['data-state', 'aria-expanded', 'hidden'],
+    paint({ props, parts }) {
+        const open = Boolean(props.open ?? props.defaultOpen);
+        for (const part of ['backdrop', 'content']) {
+            for (const el of parts(part)) {
+                set(el, 'hidden', !open);
+                set(el, 'data-state', state(open));
+            }
+        }
+        for (const el of parts('trigger')) {
+            set(el, 'data-state', state(open));
+            set(el, 'aria-expanded', String(open));
+        }
+    },
+};

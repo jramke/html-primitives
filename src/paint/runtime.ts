@@ -91,6 +91,11 @@ function context(
         el
             .getAttributeNames()
             .some(attr => attr.startsWith(prefix) && el.getAttribute(attr) === id);
+    const filter = (elements: Element[], part: string) => {
+        const attr = `${prefix}${toKebabCase(part)}`;
+        return elements.filter(el => el.getAttribute(attr) === id) as HTMLElement[];
+    };
+    // a query, so it finds what the paint function added itself
     const all = (part: string) =>
         Array.from(
             doc.querySelectorAll<HTMLElement>(`[${prefix}${toKebabCase(part)}="${CSS.escape(id)}"]`)
@@ -98,11 +103,7 @@ function context(
     return {
         props: entry.props,
         items: entry.items ?? {},
-        parts: part => {
-            if (!arrived) return all(part);
-            const attr = `${prefix}${toKebabCase(part)}`;
-            return arrived.filter(el => el.getAttribute(attr) === id) as HTMLElement[];
-        },
+        parts: part => (arrived ? filter(arrived, part) : all(part)),
         all,
         key: el => {
             for (let node: Element | null = el; node; node = node.parentElement) {
@@ -115,6 +116,34 @@ function context(
     };
 }
 
+// Files an element under every instance it is a part of: one pass over the elements, however many
+// instances the page has. `missing` reads the blocks again when a marker names an instance not
+// read yet, as when its block arrived in pieces.
+function filer(
+    paints: Record<string, Paint>,
+    data: HydrationData['components'],
+    missing?: () => void
+) {
+    const prefixes = Object.keys(paints).map(name => [name, `data-${toKebabCase(name)}-`] as const);
+    return (el: Element, found: Map<string, Element[]>) => {
+        for (const attr of el.getAttributeNames()) {
+            if (!attr.startsWith('data-')) continue;
+            for (const [name, prefix] of prefixes) {
+                if (!attr.startsWith(prefix)) continue;
+                const id = el.getAttribute(attr)!;
+                if (!data[name]?.[id]) missing?.();
+                const entry = data[name]?.[id];
+                // the server getters wrote its state already, and nothing needs the browser
+                if (!entry || entry.stencil || (entry.ssr && !paints[name].browser)) continue;
+                const key = `${name}\n${id}`;
+                const elements = found.get(key);
+                if (!elements) found.set(key, [el]);
+                else if (elements.at(-1) !== el) elements.push(el);
+            }
+        }
+    };
+}
+
 /**
  * Paints every instance in the page that has a paint function and hydration data, once.
  *
@@ -124,13 +153,15 @@ function context(
 export function paintPage(paints: Record<string, Paint>, doc: Document = document): void {
     const data: HydrationData['components'] = {};
     readBlocks(doc, data);
-    for (const [name, instances] of Object.entries(data)) {
-        const paint = paints[name];
-        if (!paint) continue;
-        for (const [id, entry] of Object.entries(instances)) {
-            const all = () => context(doc, name, id, entry);
-            run(paint, entry, all, all);
-        }
+    const file = filer(paints, data);
+    const found = new Map<string, Element[]>();
+    for (const el of doc.querySelectorAll('*')) file(el, found);
+    for (const [key, elements] of found) {
+        const [name, id] = key.split('\n');
+        const entry = data[name][id];
+        // every part of the instance: the browser step gets them all as well
+        const ctx = () => context(doc, name, id, entry, elements);
+        run(paints[name], entry, ctx, ctx);
     }
 }
 
@@ -146,39 +177,49 @@ export function startPainting(paints: Record<string, Paint>): void {
     const data: HydrationData['components'] = {};
     readBlocks(doc, data);
     // read again when a paint function was added, by a snippet that ran later
-    let prefixes: Array<readonly [string, string]> = [];
-    const syncPrefixes = () => {
-        if (prefixes.length === Object.keys(paints).length) return;
-        prefixes = Object.keys(paints).map(name => [name, `data-${toKebabCase(name)}-`] as const);
+    let file = filer(paints, data);
+    let names = 0;
+    let reread = false;
+    const missing = () => {
+        if (reread) return;
+        reread = true;
+        readBlocks(doc, data);
     };
 
-    // files an element under every instance it is a part of
-    const instancesOf = (el: Element, found: Map<string, Element[]>) => {
-        for (const attr of el.getAttributeNames()) {
-            for (const [name, prefix] of prefixes) {
-                const id = el.getAttribute(attr)!;
-                const entry = data[name]?.[id];
-                // the server getters wrote its state already, and nothing needs the browser
-                if (!attr.startsWith(prefix) || !entry || (entry.ssr && !paints[name].browser)) {
-                    continue;
-                }
-                const key = `${name}\n${id}`;
-                const elements = found.get(key);
-                if (!elements) found.set(key, [el]);
-                else if (elements.at(-1) !== el) elements.push(el);
-            }
+    // What only the browser knows, once per frame: rAF runs before the frame is painted, and the
+    // layout of the frame is measured once, not for every batch the parser adds.
+    const measured = new Set<string>();
+    let frame = 0;
+    const pending = new Set<string>();
+    // a mounted instance belongs to its component, which measures for itself
+    const mounted = (name: string, id: string) =>
+        Boolean((globalThis as any)[Symbol.for('vanilla-primitives')]?.instances?.[name]?.[id]);
+    const measure = (keys: Iterable<string>) => {
+        for (const key of keys) {
+            const [name, id] = key.split('\n');
+            const entry = data[name]?.[id];
+            if (entry && !mounted(name, id)) paints[name].browser?.(context(doc, name, id, entry));
         }
+    };
+    const flush = () => {
+        frame = 0;
+        measure(pending);
+        pending.clear();
     };
 
     const observer = new MutationObserver(records => {
-        syncPrefixes();
+        if (names !== Object.keys(paints).length) {
+            names = Object.keys(paints).length;
+            file = filer(paints, data, missing);
+        }
+        reread = false;
         const found = new Map<string, Element[]>();
         for (const record of records) {
             for (const node of record.addedNodes) {
                 if (!(node instanceof Element)) continue;
                 if (node.matches(BLOCKS)) readBlocks(doc, data);
-                instancesOf(node, found);
-                node.querySelectorAll('*').forEach(el => instancesOf(el, found));
+                file(node, found);
+                node.querySelectorAll('*').forEach(el => file(el, found));
             }
         }
         // only what arrived: a paint function sets each element from the props alone, so the
@@ -186,15 +227,17 @@ export function startPainting(paints: Record<string, Paint>): void {
         for (const [key, elements] of found) {
             const [name, id] = key.split('\n');
             const entry = data[name][id];
-            run(
-                paints[name],
-                entry,
-                () => context(doc, name, id, entry, elements),
-                () => context(doc, name, id, entry)
-            );
+            if (!entry.ssr) paints[name].paint(context(doc, name, id, entry, elements));
+            if (paints[name].browser) {
+                pending.add(key);
+                measured.add(key);
+            }
         }
+        if (pending.size && !frame) frame = requestAnimationFrame(flush);
     });
     observer.observe(doc.documentElement, { childList: true, subtree: true });
     // parsed: the components mount now and own their attributes
     doc.addEventListener('DOMContentLoaded', () => observer.disconnect(), { once: true });
+    // a web font that swapped in changes what was measured
+    doc.fonts?.ready.then(() => measure(measured));
 }

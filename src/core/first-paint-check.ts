@@ -11,6 +11,13 @@ const SHOWN = [
     'aria-checked',
     'data-selected',
     'data-disabled',
+    'data-invalid',
+    'data-readonly',
+    'data-required',
+    'data-pressed',
+    'data-highlighted',
+    'data-checked',
+    'aria-current',
     'disabled',
 ];
 
