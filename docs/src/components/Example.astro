@@ -38,7 +38,7 @@ const tabs = Tabs.ssr(collector, { id: `${id}-tabs`, defaultValue: files[0]?.val
 
 ---
 
-<div class="not-prose my-10 rounded-xl border border-line bg-white lg:-mx-breakout" data-example-root={id}>
+<div class="not-prose -mx-4 my-10 rounded-xl border border-line bg-white" data-example-root={id}>
     <div class="grid min-h-70 place-items-center px-4 py-14 text-[15px]/6 sm:px-8"><slot /></div>
 
     {
@@ -54,21 +54,20 @@ const tabs = Tabs.ssr(collector, { id: `${id}-tabs`, defaultValue: files[0]?.val
                             {files.map(file => (
                                 <button
                                     {...tabs.trigger({ value: file.value })}
-                                    class="shrink-0 cursor-pointer py-2.5 font-mono text-[13px] font-medium text-muted hover:text-strong aria-selected:text-strong"
+                                    class="shrink-0 cursor-pointer pt-2.5 pb-3 font-mono text-[13px] font-medium text-muted hover:text-strong aria-selected:text-strong"
                                 >
                                     {file.label}
                                 </button>
                             ))}
                             <span
                                 {...tabs.indicator()}
-                                class="bottom-0 h-0.5 w-(--width) rounded-full bg-blue-600 transition-[left,width] duration-200 ease-out-quint"
+                                class="bottom-1.5 h-0.5 w-(--width) rounded-full bg-blue-600 transition-[left,width] duration-200 ease-out-quint"
                             />
                         </div>
                         <div class="flex shrink-0 items-center gap-1">
                             {collapsible && (
                                 <Button {...collapsible.trigger()} variant="ghost" class="group/toggle">
-                                    <span class="group-data-[state=open]/toggle:hidden max-sm:sr-only">Show code</span>
-                                    <span class="group-data-[state=closed]/toggle:hidden max-sm:sr-only">Hide code</span>
+                                    <span data-example-toggle={id} class="max-sm:sr-only">Show code</span>
                                     <svg class="size-4 sm:hidden" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4 1.5 8l4 4M10.5 4l4 4-4 4" /></svg>
                                 </Button>
                             )}
@@ -81,7 +80,7 @@ const tabs = Tabs.ssr(collector, { id: `${id}-tabs`, defaultValue: files[0]?.val
                     </div>
                     <div
                         {...collapsible?.content()}
-                        class="relative overflow-hidden data-[state=closed]:animate-collapse data-[state=open]:animate-expand after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-0 after:bg-linear-to-b after:from-transparent after:to-page after:transition-[height] after:duration-200 data-has-collapsed-size:data-[state=closed]:after:h-24"
+                        class="relative overflow-hidden rounded-b-xl data-[state=closed]:animate-collapse data-[state=open]:animate-expand after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-0 after:bg-linear-to-b after:from-transparent after:to-page after:transition-[height] after:duration-200 data-has-collapsed-size:data-[state=closed]:after:h-24"
                     >
                         {files.map(file => (
                             <div {...tabs.content({ value: file.value })}>
@@ -106,14 +105,24 @@ const tabs = Tabs.ssr(collector, { id: `${id}-tabs`, defaultValue: files[0]?.val
     import { mount, mountAll } from 'vanilla-primitives';
     import { Collapsible } from 'vanilla-primitives/collapsible';
     import { Tabs } from 'vanilla-primitives/tabs';
+    import { TextMorph } from 'torph';
 
     // The frame mounts its collapsible and its tabs itself: switching tabs opens the code and
     // shows the copy button of the visible file.
     mountAll('example', ({ id, createHydrator }) => {
         const hydrator = createHydrator();
         const copyButtons = hydrator.queryAll('copy');
+        // the text of the toggle morphs the moment it is clicked
+        const toggle = hydrator.query('toggle');
+        const morph = toggle ? new TextMorph({ element: toggle }) : undefined;
+        morph?.update('Show code');
         const collapsible = hydrator.query('collapsible')
-            ? mount('collapsible', `${id}-collapsible`, ({ props }) => new Collapsible(props).init())
+            ? mount('collapsible', `${id}-collapsible`, ({ props }) =>
+                  new Collapsible({
+                      ...props,
+                      onOpenChange: ({ open }) => morph?.update(open ? 'Hide code' : 'Show code'),
+                  }).init()
+              )
             : undefined;
 
         mount('tabs', `${id}-tabs`, ({ props }) =>

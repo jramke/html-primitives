@@ -18,7 +18,6 @@
 
     --breakpoint-lg: 72rem;
     --spacing-column: 38rem;
-    --spacing-breakout: 3rem;
 
     --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
 
@@ -53,8 +52,68 @@
 
 @custom-variant aria-current-page (&[aria-current="page"]);
 
+/* A scrolling element fades out at the edges it can scroll to: a scroll-driven animation grows a
+   mask at the top once it scrolled, and one at the bottom until it reached the end. */
+@property --scroll-fade-top {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+@property --scroll-fade-bottom {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+
+@utility scroll-fade {
+    @supports (animation-timeline: scroll()) {
+        mask:
+            linear-gradient(to bottom, var(--scrim)) top / 100% var(--scroll-fade-top) no-repeat,
+            linear-gradient(#000, #000) 0 var(--scroll-fade-top) / 100%
+                calc(100% - var(--scroll-fade-top) - var(--scroll-fade-bottom)) no-repeat,
+            linear-gradient(to top, var(--scrim)) bottom / 100% var(--scroll-fade-bottom) no-repeat;
+        /* longhands: the shorthand sets a duration of 0s, a scroll timeline needs auto */
+        animation-name: scroll-fade-top, scroll-fade-bottom;
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(self);
+        animation-range:
+            0 2rem,
+            calc(100% - 2rem) 100%;
+
+        /* Chrome keeps the last fade when the overflow goes away without a scroll; Zag knows */
+        &:not([data-overflow-y]) {
+            mask: none;
+        }
+    }
+}
+
+@keyframes scroll-fade-top {
+    to {
+        --scroll-fade-top: 3rem;
+    }
+}
+
+@keyframes scroll-fade-bottom {
+    from {
+        --scroll-fade-bottom: 3rem;
+    }
+    to {
+        --scroll-fade-bottom: 0px;
+    }
+}
+
 @layer base {
     :root {
+        /* an eased fade from transparent to opaque, for masks */
+        --scrim:
+            rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.013) 8.1%, rgb(0 0 0 / 0.049) 15.5%,
+            rgb(0 0 0 / 0.104) 22.5%, rgb(0 0 0 / 0.175) 29%, rgb(0 0 0 / 0.259) 35.3%,
+            rgb(0 0 0 / 0.352) 41.2%, rgb(0 0 0 / 0.45) 47.1%, rgb(0 0 0 / 0.55) 52.9%,
+            rgb(0 0 0 / 0.648) 58.8%, rgb(0 0 0 / 0.741) 64.7%, rgb(0 0 0 / 0.825) 71%,
+            rgb(0 0 0 / 0.896) 77.5%, rgb(0 0 0 / 0.951) 84.5%, rgb(0 0 0 / 0.987) 91.9%,
+            rgb(0 0 0) 100%;
         color-scheme: light;
         /* the scroll lock of a dialog keeps the gutter: nothing shifts when it opens or closes */
         scrollbar-gutter: stable;
@@ -88,12 +147,12 @@
    inside an example keeps its own styles. */
 @layer components {
     .prose > h2 {
-        @apply mt-14 mb-4 text-lg/7 font-semibold text-strong;
+        @apply mt-14 mb-4 text-[17px]/7 font-semibold text-strong;
         letter-spacing: -0.3px;
     }
 
     .prose > h3 {
-        @apply mt-9 mb-2 text-base/[26px] font-semibold text-strong;
+        @apply mt-9 mb-2 text-[17px]/7 font-semibold text-strong;
     }
 
     .prose > :is(p, ul, ol) {

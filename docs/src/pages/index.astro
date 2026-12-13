@@ -8,20 +8,22 @@ import Docs from '../layouts/Docs.astro';
 ---
 
 <Docs title="Accessible components for any HTML" description="Dialogs, menus, selects and tabs for pages a server renders, in any language.">
-    <p>Say a component library gives you a dialog. It traps the focus, closes on Escape, and works. In React.</p>
     <p>
-        But your page comes from a PHP template, a Rails view or a static site. So you write the focus trap yourself,
-        or pull in a jQuery plugin, and the dialog you ship is a little worse than the one in the React docs.
+        Modern component libraries come in flavours: one for React, one for Vue, one for Svelte, one for Solid. The
+        behaviour is written once, and an adapter brings it to each framework.
     </p>
     <p>
-        Now say the dialog is a state machine that does not care who wrote the markup. Any server writes a few
-        attributes, a tiny script paints the first state while the page loads, and the machine takes over in the
-        browser.
+        For plain HTML, the answer is a web component. It renders in the browser, or on a server that runs JavaScript
+        and renders its shadow DOM ahead of time. A page from PHP, Rails or a template engine gets neither: it waits for
+        the script, and shows the component late or in the wrong state.
     </p>
+    <p>What if plain HTML got a flavour of its own, for any server?</p>
     <p><strong>That's vanilla-primitives.</strong></p>
     <p>
-        The machines are the ones of <a href="https://zagjs.com">Zag.js</a>, which also run Ark UI. We made them work on
-        HTML from anywhere. Your markup, your styles, their behaviour.
+        It brings the state machines of <a href="https://zagjs.com">Zag.js</a>, which also run Ark UI, to HTML from
+        anywhere. A server that runs JavaScript renders the state with Zag itself. Every other server writes a few
+        attributes, and a script of 1–2 kB paints the first state while the page loads. Then the machine takes over.
+        Your markup, your styles, Zag's behaviour.
     </p>
 
     <Example id="overview" name="accordion" astro={accordionSource} twig={accordionTwig}>
@@ -74,6 +76,7 @@ import Docs from '../layouts/Docs.astro';
     <h2>Next</h2>
     <ul>
         <li><a href="/install">Install</a> it, on a JavaScript server or any other</li>
+        <li><a href="/benchmarks">Benchmarks</a>: what painting costs, and what it saves</li>
         <li><a href="/components">See the components</a></li>
         <li><a href="/connectors">Write a connector</a> for your template engine</li>
     </ul>

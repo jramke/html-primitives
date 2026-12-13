@@ -1,5 +1,5 @@
 ---
-// Copies `value`, with the Clipboard of this library. Zag labels the button.
+// Copies `value`, with the Clipboard of this library. Zag labels the button, its text morphs.
 import { Clipboard } from 'vanilla-primitives/clipboard';
 import Button from './Button.astro';
 
@@ -11,24 +11,21 @@ interface Props {
 
 const { id, value, class: className } = Astro.props;
 const copy = Clipboard.ssr(Astro.locals.vanillaPrimitives, { id, value });
+const icon = 'size-4 sm:hidden';
 ---
 
 <div {...copy.root()} class={className}>
     <Button {...copy.trigger()} variant="ghost">
-        <span {...copy.indicator({ copied: false })} class="inline-flex items-center">
-            <span class="max-sm:sr-only">Copy</span>
-            <svg class="size-4 sm:hidden" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" /><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h.5" /></svg>
-        </span>
-        <span {...copy.indicator({ copied: true })} class="inline-flex items-center">
-            <span class="max-sm:sr-only">Copied</span>
-            <svg class="size-4 sm:hidden" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" /></svg>
-        </span>
+        <span data-copy-label data-copied="Copied" class="max-sm:sr-only">Copy</span>
+        <svg {...copy.indicator({ copied: false })} class={icon} viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" /><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h.5" />
+        </svg>
+        <svg {...copy.indicator({ copied: true })} class={icon} viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m3.5 8.5 3 3 6-7" />
+        </svg>
     </Button>
 </div>
 
 <script>
-    import { mountAll } from 'vanilla-primitives';
-    import { Clipboard } from 'vanilla-primitives/clipboard';
-
-    mountAll('clipboard', ({ props }) => new Clipboard(props).init());
+    import '../../scripts/clipboard';
 </script>

@@ -1,6 +1,6 @@
 {# one button, two components: both write its id, so they get the same one #}
 {% set ids = { trigger: 'share-button' } %}
-{% set tooltip = component('tooltip', { id: 'share-tooltip', ids: ids, openDelay: 300 }) %}
+{% set tooltip = component('tooltip', { id: 'share-tooltip', ids: ids, openDelay: 300, positioning: { placement: 'top' } }) %}
 {% set popover = component('popover', { id: 'share-popover', ids: ids }) %}
 
 <button {{ tooltip.trigger() }} {{ popover.trigger() }} class="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-black/10 bg-white px-3 text-sm font-medium text-neutral-900 shadow-xs transition hover:bg-neutral-50 active:scale-97">

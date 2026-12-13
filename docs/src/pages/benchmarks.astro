@@ -1,0 +1,148 @@
+---
+// What painting costs and what it saves. The sizes are read from the build of the package, the
+// timings were measured in Chrome, and the benchmark at the end runs in your browser.
+import { readdirSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { gzipSync } from 'node:zlib';
+import Button from '../components/ui/Button.astro';
+import Docs from '../layouts/Docs.astro';
+
+const dist = resolve(process.cwd(), '../dist');
+const gzip = (file: string) => gzipSync(readFileSync(file)).length;
+const kB = (bytes: number) => `${(bytes / 1024).toFixed(2)} kB`;
+const snippets = readdirSync(`${dist}/paint`)
+    .filter(file => file.endsWith('.js') && file !== 'runtime.js')
+    .map(file => ({ name: file.replace(/\.js$/, ''), size: gzip(`${dist}/paint/${file}`) }))
+    .toSorted((a, b) => a.size - b.size);
+const runtime = gzip(`${dist}/paint/runtime.js`);
+const all = gzip(`${dist}/paint.iife.js`);
+// the benchmark below: a component without a machine, its buttons found by their markers
+Astro.locals.vanillaPrimitives.add('benchmark', { props: { id: 'paint' } });
+---
+
+<Docs title="Benchmarks" description="What the paint step costs, and what it saves.">
+    <p>
+        A page from a server that does not run JavaScript shows its components long before their script runs. The paint
+        step writes their first state in that gap. These numbers say how long the gap is, and what filling it costs.
+    </p>
+
+    <h2>The gap</h2>
+    <p>
+        The Tabs and Avatar pages of these docs, built, in Chrome. Each row counts the frames the browser showed before the
+        component mounted, with the indicator missing or a loaded image still hidden.
+    </p>
+    <table>
+        <thead><tr><th>Page</th><th>Connection</th><th>Shown before mount</th><th>Wrong frames, no paint</th><th>With paint</th></tr></thead>
+        <tbody>
+            <tr><td>Tabs</td><td>Desktop</td><td>45 ms</td><td>3</td><td>0</td></tr>
+            <tr><td>Avatar</td><td>Desktop</td><td>32 ms</td><td>2</td><td>0</td></tr>
+            <tr><td>Tabs</td><td>Slow phone</td><td>746 ms</td><td>43</td><td>0</td></tr>
+            <tr><td>Avatar</td><td>Slow phone</td><td>619 ms</td><td>36</td><td>0</td></tr>
+        </tbody>
+    </table>
+    <p>
+        Slow phone: 4x CPU slowdown, 150 ms round trip, 1.6 Mbit/s. "Shown before mount" is the time between the component
+        appearing on screen and its script mounting it. On a slow connection that is most of a second, for every
+        component of the page.
+    </p>
+
+    <h2>What it costs</h2>
+    <p>A page with 200 components and about 3000 parts, in Chrome:</p>
+    <table>
+        <thead><tr><th></th><th>Desktop</th><th>Slow phone</th></tr></thead>
+        <tbody>
+            <tr><td>Painting, while the page parses</td><td>25 ms</td><td>55 ms</td></tr>
+            <tr><td>First contentful paint, script inlined</td><td>+20 ms</td><td>+56 ms</td></tr>
+            <tr><td>First contentful paint, script as a file</td><td>+20 ms</td><td>+276 ms, until cached</td></tr>
+        </tbody>
+    </table>
+    <p>About 0.1 ms per component on a desktop. Inline the script: a file costs a round trip before the first paint.</p>
+
+    <h2>Sizes</h2>
+    <p>
+        Gzipped, from the build of this version. A page inlines the runtime, {kB(runtime)}, and the snippets of the
+        components it renders. <code>paint.iife.js</code> holds all of them: {kB(all)}.
+    </p>
+    <table>
+        <thead><tr><th>Snippet</th><th>Gzipped</th></tr></thead>
+        <tbody>
+            {
+                snippets.map(({ name, size }) => (
+                    <tr>
+                        <td><code>dist/paint/{name}.js</code></td>
+                        <td>{kB(size)}</td>
+                    </tr>
+                ))
+            }
+        </tbody>
+    </table>
+
+    <h2>Run it here</h2>
+    <p>
+        Paints accordions and tabs in a document of their own, as the paint script does while a page parses, and reports
+        the median of five runs. It leaves this page alone.
+    </p>
+    <div class="not-prose my-6 flex flex-wrap items-center gap-3">
+        {
+            [50, 200, 1000].map(count => (
+                <Button data-benchmark-run="paint" data-value={count}>{count} components</Button>
+            ))
+        }
+        <output class="font-mono text-sm text-muted" data-benchmark-result="paint">Pick a size</output>
+    </div>
+</Docs>
+
+<script>
+    import { mountAll } from 'vanilla-primitives';
+    import { paintPage, paints } from 'vanilla-primitives/paint';
+
+    // an accordion of three items, or tabs with three panels: 13 and 8 parts
+    function page(count: number) {
+        const components: Record<string, Record<string, unknown>> = { accordion: {}, tabs: {} };
+        let html = '';
+        let parts = 0;
+        for (let i = 0; i < count; i++) {
+            const id = `c${i}`;
+            if (i % 2 === 0) {
+                components.accordion[id] = { props: { id, defaultValue: ['b'] } };
+                html += `<div data-accordion-root="${id}">`;
+                for (const value of ['a', 'b', 'c']) {
+                    html += `<div data-accordion-item="${id}" data-value="${value}"><h3 data-accordion-item-header="${id}"><button data-accordion-item-trigger="${id}">${value}</button></h3><div data-accordion-item-content="${id}">Text</div></div>`;
+                }
+                html += '</div>';
+                parts += 13;
+            } else {
+                components.tabs[id] = { props: { id, defaultValue: 'b' } };
+                html += `<div data-tabs-root="${id}"><div data-tabs-list="${id}">`;
+                for (const value of ['a', 'b', 'c']) html += `<button data-tabs-trigger="${id}" data-value="${value}">${value}</button>`;
+                html += '</div>';
+                for (const value of ['a', 'b', 'c']) html += `<div data-tabs-content="${id}" data-value="${value}">Panel</div>`;
+                html += '</div>';
+                parts += 8;
+            }
+        }
+        const block = `<script type="application/json" data-vanilla-primitives>${JSON.stringify({ components })}<\/script>`;
+        return { html: block + html, parts };
+    }
+
+    mountAll('benchmark', ({ createHydrator }) => {
+        const parts = createHydrator();
+        const result = parts.query('result')!;
+        for (const button of parts.queryAll('run')) {
+            button.addEventListener('click', () => {
+            const count = Number(button.dataset.value);
+            const { html, parts: partCount } = page(count);
+            const times: number[] = [];
+            for (let run = 0; run < 5; run++) {
+                const doc = document.implementation.createHTMLDocument('');
+                doc.body.innerHTML = html;
+                const start = performance.now();
+                paintPage(paints, doc);
+                times.push(performance.now() - start);
+            }
+            const median = times.toSorted((a, b) => a - b)[2];
+            result.textContent = `${count} components, ${partCount} parts: ${median.toFixed(1)} ms`;
+            });
+        }
+    });
+</script>

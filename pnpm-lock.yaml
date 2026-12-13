@@ -147,6 +147,9 @@ importers:
       astro:
         specifier: ^7.5.1
         version: 7.5.1(@types/node@24.19.5)(jiti@2.7.0)(yaml@2.9.1)
+      torph:
+        specifier: 0.2.0
+        version: 0.2.0
       vanilla-primitives:
         specifier: workspace:*
         version: link:..
@@ -2189,6 +2192,23 @@ packages:
   tldts@7.6.7:
     resolution: {integrity: sha512-NXpO45vQGNakb48p6aosE8msUBe6DxBZQd3bRObCe5EXCYwRRrQLWQ26/cwaQbvMHvh6dsZn/c2QEzeBjPDRhw==}
     hasBin: true
+
+  torph@0.2.0:
+    resolution: {integrity: sha512-SrSo3Af8U2RlrO9JXxWyYqGIDQshBTtRH6oeLI33HvUW24fNkEI5vnGvVPDkY2nJtL7noSA7P9G+n4mXrr18lQ==}
+    peerDependencies:
+      react: '>=18'
+      react-dom: '>=18'
+      svelte: '>=5'
+      vue: '>=3'
+    peerDependenciesMeta:
+      react:
+        optional: true
+      react-dom:
+        optional: true
+      svelte:
+        optional: true
+      vue:
+        optional: true
 
   tough-cookie@6.1.1:
     resolution: {integrity: sha512-rc1lW5ADTz0l5vDXcz/9SU9ud2n5c3eNyDHOaQjf1Qxiu6F4s/DcyCDRsRQ1E2jrgxrS9ig3WhK50nZtuoQ0Dw==}
@@ -4469,6 +4489,8 @@ snapshots:
   tldts@7.6.7:
     dependencies:
       tldts-core: 7.6.7
+
+  torph@0.2.0: {}
 
   tough-cookie@6.1.1:
     dependencies:

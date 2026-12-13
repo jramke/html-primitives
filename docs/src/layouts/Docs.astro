@@ -73,22 +73,22 @@ const ease = 'ease-[cubic-bezier(.17,.42,0,1)]';
         </div>
 
         <div class="lg:grid lg:grid-cols-[1fr_16.5rem_var(--spacing-column)_16.5rem_1fr]">
-            <aside class="sticky top-0 col-start-2 hidden h-screen lg:block">
-                <ScrollArea id="sidebar" class="h-full" contentClass="py-15 pr-24">
-                    <a href="/" class="mb-7 block text-[15px] font-semibold tracking-[-0.3px] text-strong hover:no-underline">
-                        vanilla-primitives
-                    </a>
+            <aside class="sticky top-0 col-start-2 hidden h-screen flex-col pr-16 lg:flex">
+                <a href="/" class="pt-15 pb-6 text-[17px] font-semibold tracking-[-0.3px] text-strong hover:no-underline">
+                    vanilla-primitives
+                </a>
+                <ScrollArea id="sidebar" class="-mr-3 min-h-0 flex-1" viewportClass="scroll-fade" contentClass="pr-3 pb-4">
                     <NavLinks />
-                    <div class="mt-6 text-xs text-faint">
-                        <a href="https://www.npmjs.com/package/vanilla-primitives" class="text-inherit underline decoration-dotted">
-                            v{pkg.version}
-                        </a>{' '}
-                        ·{' '}
-                        <a href="https://github.com/jramke/vanilla-primitives" class="text-inherit underline decoration-dotted">
-                            GitHub
-                        </a>
-                    </div>
                 </ScrollArea>
+                <div class="py-6 text-[13px] text-faint">
+                    <a href="https://www.npmjs.com/package/vanilla-primitives" class="text-inherit underline decoration-dotted">
+                        v{pkg.version}
+                    </a>{' '}
+                    ·{' '}
+                    <a href="https://github.com/jramke/vanilla-primitives" class="text-inherit underline decoration-dotted">
+                        GitHub
+                    </a>
+                </div>
                 <script is:inline>
                     // the sidebar where it was on the last page, before it shows
                     (() => {
@@ -108,14 +108,13 @@ const ease = 'ease-[cubic-bezier(.17,.42,0,1)]';
                             class="w-[min(31ch,70vw)] bg-transparent text-right text-muted outline-none"
                         />
                         <button {...install.trigger()} class="cursor-pointer font-mono text-[13px] text-faint hover:text-strong">
-                            <span {...install.indicator({ copied: false })}>copy</span>
-                            <span {...install.indicator({ copied: true })}>copied</span>
+                            <span data-copy-label data-copied="copied">copy</span>
                         </button>
                     </div>
                 </div>
                 <h1 class="text-[23px]/8 font-medium tracking-[-0.5px] text-strong">{title}</h1>
                 {description && <p class="mt-1 text-muted">{description}</p>}
-                <div class="prose"><slot /></div>
+                <div class="prose mt-10"><slot /></div>
                 <footer class="mt-24 border-t border-line pt-4 text-sm text-muted">
                     Made by <a href="https://joostramke.com/" class="text-inherit underline decoration-dotted">Joost</a>, on top
                     of the state machines of <a href="https://zagjs.com" class="text-inherit underline decoration-dotted">Zag.js</a>.
@@ -124,11 +123,9 @@ const ease = 'ease-[cubic-bezier(.17,.42,0,1)]';
         </div>
 
         <script>
-            import { Hydrator, mount, mountAll } from 'vanilla-primitives';
-            import { Clipboard } from 'vanilla-primitives/clipboard';
+            import '../scripts/clipboard';
+            import { Hydrator, mount } from 'vanilla-primitives';
             import { Dialog } from 'vanilla-primitives/dialog';
-
-            mountAll('clipboard', ({ props }) => new Clipboard(props).init());
 
             // the drawer closes once the sidebar shows
             const drawer = mount('dialog', 'nav-drawer', ({ props }) => new Dialog(props).init());

@@ -5,7 +5,7 @@ import { Tooltip } from 'vanilla-primitives/tooltip';
 const collector = Astro.locals.vanillaPrimitives;
 // one button, two components: both write its id, so they get the same one
 const ids = { trigger: 'share-button' };
-const tooltip = Tooltip.ssr(collector, { id: 'share-tooltip', ids, openDelay: 300 });
+const tooltip = Tooltip.ssr(collector, { id: 'share-tooltip', ids, openDelay: 300, positioning: { placement: 'top' } });
 const popover = Popover.ssr(collector, { id: 'share-popover', ids });
 ---
 

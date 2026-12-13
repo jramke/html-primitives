@@ -26,7 +26,13 @@ const groups = [
             { href: '/utilities/hydrator', label: 'Hydrator' },
         ],
     },
-    { label: 'Reference', links: [{ href: '/api', label: 'API' }] },
+    {
+        label: 'Reference',
+        links: [
+            { href: '/api', label: 'API' },
+            { href: '/benchmarks', label: 'Benchmarks' },
+        ],
+    },
     {
         label: 'Components',
         links: components.map(page => ({ href: `/components/${page.slug}`, label: page.title })),
@@ -34,11 +40,11 @@ const groups = [
 ];
 ---
 
-<nav aria-label="Docs" class="text-sm/[22px]">
+<nav aria-label="Docs">
     {
         groups.map(group => (
             <>
-                {group.label && <div class="mt-5 mb-1 text-xs text-faint">{group.label}</div>}
+                {group.label && <div class="mt-6 mb-1 text-[13px] text-faint">{group.label}</div>}
                 <ul>
                     {group.links.map(link => (
                         <li>
