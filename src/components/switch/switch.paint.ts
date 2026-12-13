@@ -1,9 +1,10 @@
 import {
-    controlState,
     CONTROL_STATE_ATTRIBUTES,
+    controlState,
+    field,
     inputState,
-    visuallyHidden,
     VISUALLY_HIDDEN_STYLES,
+    visuallyHidden,
 } from '../../paint/helpers';
 import { set, type Paint } from '../../paint/runtime';
 
@@ -21,6 +22,7 @@ export const paint: Paint = {
         }
         for (const el of parts('hiddenInput')) {
             set(el, 'checked', checked);
+            field(el, props, 'checkbox', props.value ?? 'on');
             inputState(el, props);
             visuallyHidden(el);
         }

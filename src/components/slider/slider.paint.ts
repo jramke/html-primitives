@@ -1,4 +1,4 @@
-import { controlState, CONTROL_STATE_ATTRIBUTES } from '../../paint/helpers';
+import { CONTROL_STATE_ATTRIBUTES, controlState, field } from '../../paint/helpers';
 import { set, text, type Paint, type PaintContext } from '../../paint/runtime';
 
 type Size = { width: number; height: number };
@@ -120,7 +120,18 @@ export const paint: Paint = {
             set(el, 'aria-readonly', props.readOnly || null);
         }
         for (const el of parts('valueText')) text(el, values.join(', '));
-        for (const el of parts('hiddenInput')) set(el, 'hidden', true);
+        // one input per thumb, named `name[]` when there are several
+        const name = props.name && values.length > 1 ? `${props.name}[]` : props.name;
+        for (const el of parts('hiddenInput')) {
+            set(el, 'hidden', true);
+            field(
+                el,
+                props,
+                'text',
+                String(values[Number(el.getAttribute('data-index') ?? 0)]),
+                name
+            );
+        }
     },
     // a contained thumb shows once its size is known, measured as the component does
     browser(context) {

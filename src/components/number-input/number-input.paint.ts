@@ -27,6 +27,7 @@ export const paint: Paint = {
             set(el, 'aria-invalid', props.invalid || null);
         }
         for (const el of parts('input') as HTMLInputElement[]) {
+            set(el, 'type', 'text');
             set(el, 'value', formatted);
             el.value = formatted;
             set(el, 'disabled', Boolean(props.disabled));

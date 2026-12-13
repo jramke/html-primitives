@@ -565,6 +565,10 @@ const IGNORED = new Set([
     'data-indicator-pending',
 ]);
 
+// what a form sends, so a form sent before the page mounts sends what it would after
+const FORM = new Set(['input', 'select', 'textarea']);
+const SUBMITTED = new Set(['name', 'value', 'type']);
+
 // a boolean attribute is `disabled="disabled"` from the server getters, `disabled=""` when painted
 const read = (el: Element, name: string) => {
     const value = el.getAttribute(name);
@@ -574,15 +578,22 @@ const read = (el: Element, name: string) => {
 describe('a paint function writes what Zag writes', () => {
     it.each(cases.map(c => [`${c.Ctor.componentName} ${JSON.stringify(c.props)}`, c] as const))(
         '%s',
-        (_name, { Ctor, props, parts }) => {
+        (_name, { Ctor, props: caseProps, parts }) => {
             const paint: Paint = paints[Ctor.componentName];
+            // a name and a form, which a component without inputs ignores
+            const props = { name: 'n', form: 'f', ...caseProps };
             const rendered = renderOnServer(Ctor, props, parts);
             const prefix = `data-${toKebabCase(Ctor.componentName)}-`;
             // every attribute Zag writes, unless it only wires parts together (see IGNORED)
             const written = (el: HTMLElement) =>
                 el
                     .getAttributeNames()
-                    .filter(name => !IGNORED.has(name) && !name.startsWith(prefix));
+                    .filter(
+                        name =>
+                            (!IGNORED.has(name) ||
+                                (FORM.has(el.localName) && SUBMITTED.has(name))) &&
+                            !name.startsWith(prefix)
+                    );
             const names = new Map(rendered.map(({ el }) => [el, written(el)]));
             const snapshot = (el: HTMLElement, part: string) => ({
                 ...Object.fromEntries(

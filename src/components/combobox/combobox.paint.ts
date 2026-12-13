@@ -23,6 +23,9 @@ export const paint: Paint = {
             props.inputValue ??
             props.defaultInputValue ??
             (props.multiple ? '' : (labels[0] ?? ''));
-        for (const el of parts('input')) set(el, 'value', label);
+        for (const el of parts('input')) {
+            set(el, 'type', 'text');
+            set(el, 'value', label);
+        }
     },
 };

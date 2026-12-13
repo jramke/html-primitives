@@ -1,4 +1,4 @@
-import { visuallyHidden, VISUALLY_HIDDEN_STYLES } from '../../paint/helpers';
+import { field, VISUALLY_HIDDEN_STYLES, visuallyHidden } from '../../paint/helpers';
 import type { Paint } from '../../paint/runtime';
 
 // The initial state before it mounts, as Zag renders it: tests/paint.test.ts holds it against Zag.
@@ -6,7 +6,10 @@ import type { Paint } from '../../paint/runtime';
 export const paint: Paint = {
     attributes: [],
     styles: { hiddenInput: VISUALLY_HIDDEN_STYLES },
-    paint({ parts }) {
-        for (const el of parts('hiddenInput')) visuallyHidden(el);
+    paint({ props, parts }) {
+        for (const el of parts('hiddenInput')) {
+            visuallyHidden(el);
+            field(el, props, 'file');
+        }
     },
 };

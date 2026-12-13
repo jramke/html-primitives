@@ -105,13 +105,10 @@ Inline it rather than linking the files: a file costs a round trip before the fi
 
 ## Inputs before they mount
 
-The paint script keeps the hidden inputs of a switch, a checkbox or a select out of sight with Zag's
-styles, and the component gives them their `type` and `name` once it mounts. A form that may be sent
-before then needs the `name` in the template:
-
-```twig
-<input {{ toggle.hiddenInput() }} name="releases" />
-```
+The paint step writes what a form reads from an input as Zag writes it: `type`, `name`, `form` and
+`value`, `name[]` for the thumbs of a range slider. It keeps the hidden inputs of a switch, a
+checkbox or a select out of sight with Zag's styles. A form sent before the page mounts sends what
+it would after, without a `name` in the template.
 
 ## What Zag derives
 

@@ -4,12 +4,13 @@ import { set, type Paint } from '../../paint/runtime';
 // Not copied yet: the indicator of the copied state hidden, the input read-only.
 export const paint: Paint = {
     attributes: ['hidden', 'readonly', 'data-readonly'],
-    paint({ parts }) {
+    paint({ props, parts }) {
         // keyed by `copied` in the markup: data-copied="true" for the copied one
         for (const el of parts('indicator'))
             set(el, 'hidden', el.getAttribute('data-copied') === 'true');
         for (const el of parts('input')) {
             set(el, 'readonly', true);
+            set(el, 'value', props.value ?? props.defaultValue ?? '');
             set(el, 'data-readonly', 'true');
         }
     },

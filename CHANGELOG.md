@@ -4,6 +4,9 @@
 
 ### Core
 
+- The paint step writes what a form reads from an input, `type`, `name`, `form` and `value`, as
+  Zag does: a form sent before the page mounts sends what it would after. The parity test
+  compares them on every input.
 - Lists replace the `xxxTemplate` parts: `repeat(parent, entries, host)` makes a parent hold one
   element per entry, keeps the elements there by part and key, and clones the missing ones from
   the `<template>` of their part, marked with `template(part, when?)`. `when` picks a template by

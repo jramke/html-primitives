@@ -2,8 +2,9 @@ import { set, text, type Paint } from '../../paint/runtime';
 import {
     collection,
     COLLECTION_ATTRIBUTES,
-    visuallyHidden,
+    field,
     VISUALLY_HIDDEN_STYLES,
+    visuallyHidden,
 } from '../../paint/helpers';
 
 // The initial state before it mounts, as Zag renders it: tests/paint.test.ts holds it against Zag.
@@ -19,7 +20,10 @@ export const paint: Paint = {
     texts: ['valueText'],
     paint(context) {
         const { props, parts } = context;
-        for (const el of parts('hiddenSelect')) visuallyHidden(el);
+        for (const el of parts('hiddenSelect')) {
+            visuallyHidden(el);
+            field(el, props, null);
+        }
         if (props.open ?? props.defaultOpen) return;
         const { values, labels } = collection(context);
         for (const el of parts('trigger')) {

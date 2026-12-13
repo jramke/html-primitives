@@ -1,3 +1,4 @@
+import { field } from '../../paint/helpers';
 import { set, type Paint } from '../../paint/runtime';
 
 // The initial state before it mounts, as Zag renders it: tests/paint.test.ts holds it against Zag.
@@ -22,6 +23,9 @@ export const paint: Paint = {
             set(el, 'aria-checked', String(equal));
             set(el, 'aria-disabled', Boolean(props.disabled));
         }
-        for (const el of parts('hiddenInput')) set(el, 'hidden', true);
+        for (const el of parts('hiddenInput')) {
+            set(el, 'hidden', true);
+            field(el, props, 'text', String(value));
+        }
     },
 };

@@ -1,11 +1,12 @@
 import {
-    controlState,
     CONTROL_STATE_ATTRIBUTES,
+    controlState,
+    field,
     indicatorStyle,
     inputState,
     placeIndicator,
-    visuallyHidden,
     VISUALLY_HIDDEN_STYLES,
+    visuallyHidden,
 } from '../../paint/helpers';
 import { set, type Paint } from '../../paint/runtime';
 
@@ -47,6 +48,7 @@ export const paint: Paint = {
         }
         for (const el of parts('itemHiddenInput')) {
             set(el, 'checked', key(el) === selected);
+            field(el, props, 'radio', key(el));
             inputState(el, item(el));
             // a radio input says it only when it is invalid
             if (!props.invalid) set(el, 'aria-invalid', null);

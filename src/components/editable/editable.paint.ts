@@ -1,3 +1,4 @@
+import { field } from '../../paint/helpers';
 import { set, text, type Paint } from '../../paint/runtime';
 
 // The initial state before it mounts, as Zag renders it: tests/paint.test.ts holds it against Zag.
@@ -20,7 +21,7 @@ export const paint: Paint = {
         }
         for (const el of parts('input') as HTMLInputElement[]) {
             set(el, 'hidden', !editing);
-            set(el, 'value', value);
+            field(el, props, null, value);
             el.value = value;
         }
         for (const el of parts('editTrigger')) set(el, 'hidden', editing);

@@ -25,6 +25,23 @@ export const paint: Paint = {
         for (const part of ['control', 'input', 'trigger']) {
             for (const el of parts(part)) set(el, 'data-placeholder-shown', empty);
         }
+        // the dates of the inputs as Zag formats them, and their name
+        const format = new Intl.DateTimeFormat(props.locale ?? 'en-US', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+            timeZone: 'UTC',
+        });
+        const dates: string[] = [...(props.value ?? props.defaultValue ?? [])].sort();
+        for (const el of parts('input')) {
+            const date = dates[Number(el.getAttribute('data-index') ?? 0)];
+            set(el, 'name', props.name ?? null);
+            set(
+                el,
+                'value',
+                date ? format.format(new Date(`${date.slice(0, 10)}T00:00:00Z`)) : null
+            );
+        }
         for (const el of parts('content')) {
             set(el, 'hidden', !open);
             set(el, 'data-state', state(open));

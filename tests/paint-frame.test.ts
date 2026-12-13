@@ -18,7 +18,7 @@ const panel = (value: string) => `<div data-tabs-content="t" data-value="${value
 
 it('measures what only the browser knows once per frame, and leaves a mounted instance alone', async () => {
     vi.spyOn(document, 'readyState', 'get').mockReturnValue('loading');
-    const browser = vi.fn();
+    const browser = vi.fn<NonNullable<typeof tabs.browser>>();
     document.head.innerHTML = block;
     startPainting({ tabs: { ...tabs, browser } });
     document.body.insertAdjacentHTML('beforeend', panel('a'));

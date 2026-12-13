@@ -149,6 +149,23 @@ export function controlState(
     for (const key of keys) set(el, STATE_ATTRIBUTES[key], Boolean(props[key]));
 }
 
+/**
+ * What a form reads from an input, as Zag writes it: `type`, `name`, `form` and, when given,
+ * `value`. A form sent before the page mounts then sends what it would after.
+ */
+export function field(
+    el: Element,
+    props: Record<string, any>,
+    type: string | null,
+    value?: string | null,
+    name: string | null = props.name ?? null
+): void {
+    set(el, 'type', type);
+    set(el, 'name', name);
+    set(el, 'form', props.form ?? null);
+    if (value !== undefined) set(el, 'value', value);
+}
+
 /** The state of a hidden input: `disabled`, `required` and `aria-invalid`. */
 export function inputState(el: Element, props: Record<string, any>): void {
     set(el, 'disabled', Boolean(props.disabled));
