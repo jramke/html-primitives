@@ -14,10 +14,14 @@ const SHOWN = [
     'disabled',
 ];
 
-// What Zag measures once it mounts, such as a scroll position or whether a scroll area's corner
-// shows: no server and no paint step knows it.
-const MEASURED = /^data-(at-|overflow-|indicator-pending$)/;
-const MEASURED_PARTS = new Set(['data-scroll-area-corner']);
+// What Zag measures once it mounts, such as a scroll position, or what an effect of another
+// component sets, such as the `inert` of a collapsed Collapsible: no server and no paint step knows it.
+const MEASURED = /^(data-at-|data-overflow-|data-indicator-pending$|inert$)/;
+const MEASURED_PARTS: Record<string, true | string[]> = {
+    'data-scroll-area-corner': true,
+    // focusable once it overflows
+    'data-scroll-area-viewport': ['tabindex'],
+};
 
 type Snapshot = Map<Element, Map<string, string | null>>;
 
@@ -58,14 +62,22 @@ export function warnAboutChangedParts(
         const part = el
             .getAttributeNames()
             .find(attr => attr.startsWith(`data-${toKebabCase(name)}-`));
-        if (part && MEASURED_PARTS.has(part)) continue;
+        const measured = part ? MEASURED_PARTS[part] : undefined;
+        if (measured === true) continue;
         const names = withState
             ? new Set([...attributes.keys(), ...el.getAttributeNames()])
             : attributes.keys();
         for (const attr of names) {
             const value = attributes.get(attr) ?? null;
             const now = el.getAttribute(attr);
-            if (now === value || attr === 'style' || MEASURED.test(attr)) continue;
+            if (
+                now === value ||
+                attr === 'style' ||
+                MEASURED.test(attr) ||
+                measured?.includes(attr)
+            ) {
+                continue;
+            }
             if (value === null && !withState && !SHOWN.includes(attr)) continue;
             changes.push(`[${part}] ${attr}: ${show(value)} → ${show(now)}`);
         }
