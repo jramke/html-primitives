@@ -11,6 +11,7 @@ import { Combobox } from '../src/components/combobox/combobox';
 import { toKebabCase } from '../src/core/kebab';
 import { Dialog } from '../src/components/dialog/dialog';
 import { Menu } from '../src/components/menu/menu';
+import { Pagination } from '../src/components/pagination/pagination';
 import { paintPage, paints, type Paint } from '../src/paint';
 import { Popover } from '../src/components/popover/popover';
 import { RadioGroup } from '../src/components/radio-group/radio-group';
@@ -252,6 +253,22 @@ const cases: Array<{ Ctor: any; props: Record<string, unknown>; parts: PartArgs 
         props: {},
         parts: { root: one, dropzone: one, trigger: one, hiddenInput: one },
     },
+    ...[
+        { count: 240, defaultPage: 7 },
+        { count: 30, defaultPage: 3 },
+        { count: 30, type: 'link', pageUrls: { 1: '/p/1', 2: '/p/2', 3: '/p/3' } },
+    ].map(props => ({
+        Ctor: Pagination,
+        props,
+        parts: {
+            root: one,
+            previousTrigger: one,
+            firstTrigger: one,
+            item: [1, 2, 3, 7].map(value => ({ type: 'page', value })),
+            nextTrigger: one,
+            lastTrigger: one,
+        },
+    })),
     ...[{ defaultValue: 3.5, allowHalf: true }, { defaultValue: 2 }, {}].map(props => ({
         Ctor: RatingGroup,
         props,
@@ -438,4 +455,32 @@ describe('what only the browser knows', () => {
         expect([img.hidden, fallback.hidden]).toEqual([false, true]);
         expect(img.dataset.state).toBe('visible');
     });
+});
+
+it('builds the pages of a Pagination from its templates, which the component keeps', async () => {
+    const props = { id: 'p', count: 240, pageSize: 10, defaultPage: 7 };
+    document.head.innerHTML =
+        '<script type="application/json" data-vanilla-primitives>' +
+        JSON.stringify({ components: { pagination: { p: { props } } } }) +
+        '</script>';
+    document.body.innerHTML = `
+        <nav data-pagination-root="p">
+            <ul>
+                <template data-pagination-item-template="p"><li><button data-pagination-item="p"></button></li></template>
+                <template data-pagination-ellipsis-template="p"><li><span data-pagination-ellipsis="p">…</span></li></template>
+            </ul>
+        </nav>`;
+    paintPage(paints);
+    const shown = () => [...document.querySelectorAll('li')].map(li => li.textContent!.trim());
+    const painted = [...document.querySelectorAll('li')];
+    expect(shown()).toEqual(['1', '…', '6', '7', '8', '…', '24']);
+    expect(document.querySelector('[aria-current="page"]')!.textContent).toBe('7');
+
+    const pagination = new Pagination(props).init();
+    await Promise.resolve();
+    expect(
+        pagination.api.pages.map(page => (page.type === 'page' ? String(page.value) : '…'))
+    ).toEqual(shown());
+    // the same elements: nothing was rebuilt
+    expect([...document.querySelectorAll('li')]).toEqual(painted);
 });

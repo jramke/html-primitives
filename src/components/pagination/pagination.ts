@@ -3,6 +3,7 @@ import type { Attrs } from '@zag-js/vanilla';
 import type { BaseProps } from '../../core/component';
 import { Template } from '../../core/template';
 import { ZagComponent } from '../../core/zag-component';
+import { placePages } from './pagination.pages';
 
 /** The props of a Pagination: Zag's, and the URLs of its pages as data. */
 export type PaginationProps = Partial<zag.Props> &
@@ -41,47 +42,24 @@ export class Pagination extends ZagComponent<PaginationProps, zag.Api> {
         super.render();
     }
 
-    // Puts one element per page Zag shows into the list, where the templates are. The elements of
-    // pages still shown stay, new ones come from the templates, the others leave.
+    // one element per page Zag shows, in the list where the templates are
     #renderPages(itemTemplate: HTMLTemplateElement, list: Element) {
         const ellipsisTemplate = this.hydrator.query<HTMLTemplateElement>('ellipsisTemplate');
-        const inList = (part: string) =>
-            this.hydrator.queryAll(part, list).map(el => ({ el, unit: unitOf(el, list) }));
-        const items = new Map(inList('item').map(entry => [Number(entry.el.dataset.value), entry]));
-        const ellipses = inList('ellipsis');
-
-        const units: Element[] = [];
-        this.api.pages.forEach((page, index) => {
-            if (page.type === 'page') {
-                const entry =
-                    items.get(page.value) ?? this.#clone(itemTemplate, 'item', page.value);
-                items.delete(page.value);
-                if (entry) units.push(entry.unit);
-                return;
-            }
-            // without an ellipsis template, the list leaves the ellipses out
-            const entry =
-                ellipses.shift() ?? (ellipsisTemplate && this.#clone(ellipsisTemplate, 'ellipsis'));
-            if (!entry) return;
-            entry.el.setAttribute('data-index', String(index));
-            units.push(entry.unit);
-        });
-        [...items.values(), ...ellipses].forEach(({ unit }) => unit.remove());
-
-        // in order, before the first template, moving only what is not in place already
-        const anchor =
-            ellipsisTemplate?.parentElement === list &&
-            ellipsisTemplate.compareDocumentPosition(itemTemplate) &
-                Node.DOCUMENT_POSITION_FOLLOWING
-                ? ellipsisTemplate
-                : itemTemplate;
-        let cursor: Element | null =
-            [...list.children].find(child => units.includes(child)) ?? anchor;
-        for (const unit of units) {
-            if (unit === cursor) cursor = cursor.nextElementSibling;
-            else if (cursor) cursor.before(unit);
-            else list.append(unit);
-        }
+        placePages(
+            list,
+            this.api.pages,
+            {
+                items: this.hydrator.queryAll('item', list),
+                ellipses: this.hydrator.queryAll('ellipsis', list),
+            },
+            (part, page) =>
+                part === 'item'
+                    ? this.#clone(itemTemplate, 'item', page)
+                    : ellipsisTemplate
+                      ? this.#clone(ellipsisTemplate, 'ellipsis')
+                      : undefined,
+            { item: itemTemplate, ellipsis: ellipsisTemplate }
+        );
     }
 
     #clone(template: HTMLTemplateElement, part: string, page?: number) {
@@ -96,11 +74,4 @@ export class Pagination extends ZagComponent<PaginationProps, zag.Api> {
         }
         return { el, unit: clone.root };
     }
-}
-
-// the direct child of the list that holds the part, the part itself without a wrapper
-function unitOf(el: Element, list: Element): Element {
-    let unit = el;
-    while (unit.parentElement && unit.parentElement !== list) unit = unit.parentElement;
-    return unit;
 }

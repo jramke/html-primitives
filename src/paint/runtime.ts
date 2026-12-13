@@ -7,8 +7,10 @@ export interface PaintContext {
     props: Record<string, any>;
     /** The other getter arguments of its items, by value. */
     items: Record<string, Record<string, any>>;
-    /** Every element of `part` that belongs to the instance. */
+    /** Every element of `part` that belongs to the instance, of the markup that just arrived. */
     parts(part: string): HTMLElement[];
+    /** Every element of `part` that belongs to the instance, in the document so far. */
+    all(part: string): HTMLElement[];
     /** The `data-value` of an element, its own or the one of the closest part of the instance around it. */
     key(el: Element): string | null;
 }
@@ -89,16 +91,19 @@ function context(
         el
             .getAttributeNames()
             .some(attr => attr.startsWith(prefix) && el.getAttribute(attr) === id);
+    const all = (part: string) =>
+        Array.from(
+            doc.querySelectorAll<HTMLElement>(`[${prefix}${toKebabCase(part)}="${CSS.escape(id)}"]`)
+        );
     return {
         props: entry.props,
         items: entry.items ?? {},
         parts: part => {
+            if (!arrived) return all(part);
             const attr = `${prefix}${toKebabCase(part)}`;
-            if (arrived) {
-                return arrived.filter(el => el.getAttribute(attr) === id) as HTMLElement[];
-            }
-            return Array.from(doc.querySelectorAll<HTMLElement>(`[${attr}="${CSS.escape(id)}"]`));
+            return arrived.filter(el => el.getAttribute(attr) === id) as HTMLElement[];
         },
+        all,
         key: el => {
             for (let node: Element | null = el; node; node = node.parentElement) {
                 if (node.hasAttribute('data-value') && (node === el || isPart(node))) {

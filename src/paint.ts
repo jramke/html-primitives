@@ -9,6 +9,7 @@ import { paint as combobox } from './components/combobox/combobox.paint';
 import { paint as dialog } from './components/dialog/dialog.paint';
 import { paint as fileUpload } from './components/file-upload/file-upload.paint';
 import { paint as menu } from './components/menu/menu.paint';
+import { paint as pagination } from './components/pagination/pagination.paint';
 import { paint as popover } from './components/popover/popover.paint';
 import { paint as progress } from './components/progress/progress.paint';
 import { paint as radioGroup } from './components/radio-group/radio-group.paint';
@@ -33,6 +34,7 @@ export const paints: Record<string, Paint> = {
     dialog,
     fileUpload,
     menu,
+    pagination,
     popover,
     progress,
     radioGroup,
@@ -56,6 +58,7 @@ export {
     dialog,
     fileUpload,
     menu,
+    pagination,
     popover,
     progress,
     radioGroup,

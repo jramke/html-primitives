@@ -7,7 +7,7 @@
 - Two ways to render: with state, where the server getters run Zag in Node, and without state,
   where any server writes markers, keys and props, and `vanilla-primitives/paint` writes the
   initial state of each component in the browser before the page shows. `dist/paint.iife.js`
-  (4.4 kB) is the prebuilt script for the head with every component. The targeted one:
+  (5.5 kB) is the prebuilt script for the head with every component. The targeted one:
   `dist/paint/runtime.js` plus a `dist/paint/<component>.js` per component, for a server that
   inlines only the components of the page. It paints Accordion, Collapsible, Tabs, Select,
   Combobox, Slider, Switch, Checkbox, Toggle, ToggleGroup, RadioGroup, and closed Dialog, Popover,
@@ -20,6 +20,9 @@
 - A paint function's `browser(context)` writes what only the browser knows and also runs for an
   instance rendered with state: Tabs and RadioGroup place their indicator under the selected item,
   Avatar shows its image once it loaded, so neither pops in when the component mounts.
+- Pagination's paint function builds the list of pages from its templates while the page parses,
+  and the component keeps those elements. `PaintContext.all(part)` gives the parts of an instance
+  in the document so far, not only the ones that just arrived.
 - Parts that arrive after their instance mounted render when they arrive.
 - `debug()` warns when an instance mounting changes how one of its parts looks, naming the part and
   the attribute: the page showed it in another state until then.

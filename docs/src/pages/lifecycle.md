@@ -56,17 +56,17 @@ It comes in pieces, in `dist/paint/` of the package:
 
 - **`runtime.js`**, 1.0 kB gzipped: reads the block, watches the parser, stops once the page is
   parsed.
-- **One snippet per component**, 0.35–1.1 kB: `tabs.js`, `select.js`, …
+- **One snippet per component**, 0.35–1.5 kB: `tabs.js`, `select.js`, …
 
 Inline the runtime and the snippets of the components on the page, which your collector knows:
 `paintScript()` in the [connector](/connectors#paint-before-the-components-mount) does it in PHP.
 Only the runtime has to come first: a snippet that runs after the parser reached its component paints it right away.
-`dist/paint.iife.js` holds everything in one file, 4.4 kB.
+`dist/paint.iife.js` holds everything in one file, 5.5 kB.
 
 ### What it covers
 
-Accordion, Avatar, Checkbox, Collapsible, Combobox, FileUpload, Progress, RadioGroup, RatingGroup,
-ScrollArea, Select, Slider, Switch, Tabs, Toggle, ToggleGroup, and closed Dialog, Popover, Tooltip
+Accordion, Avatar, Checkbox, Collapsible, Combobox, FileUpload, Pagination, Progress, RadioGroup,
+RatingGroup, ScrollArea, Select, Slider, Switch, Tabs, Toggle, ToggleGroup, and closed Dialog, Popover, Tooltip
 and Menu. Besides attributes it writes the styles Zag sets: hidden inputs out of sight, a
 scroll area's layout, a collapsed size, a progress bar's width. The library's tests render each
 component with Zag and with the paint function, and compare every attribute, style and text.

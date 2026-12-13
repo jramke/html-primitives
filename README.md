@@ -185,6 +185,7 @@ helpers in your server language is on the docs site: Write a connector.
 | Switch, Checkbox, Toggle, ToggleGroup | checked and pressed                                         |
 | Avatar                                | the fallback, the image once it loaded                      |
 | ScrollArea                            | the layout: a scrolling viewport, scrollbars over it        |
+| Pagination                            | the pages, built from its templates, the current one        |
 | Dialog, Popover, Tooltip, Menu        | closed                                                      |
 
 Hidden inputs, of a Checkbox or a Select, get Zag's styles that keep them out of sight. The tests
@@ -225,7 +226,8 @@ no build step:
 | `toggle.js`, `dialog.js`, `avatar.js`, …         | 0.35–0.5 kB |
 | `switch.js`, `accordion.js`, `scrollArea.js`, …  | 0.55–0.7 kB |
 | `tabs.js`, `select.js`, `slider.js`, …           | 0.75–1.1 kB |
-| `dist/paint.iife.js`: everything in one file     | 4.4 kB      |
+| `pagination.js`: the pages from its templates    | 1.5 kB      |
+| `dist/paint.iife.js`: everything in one file     | 5.5 kB      |
 
 Inline the runtime and the snippets of the components your page renders; your collector knows
 their names, as `paintScript()` in `examples/php/src/Collector.php` does. A component without a paint
