@@ -4,6 +4,8 @@
 
 ### Core
 
+- A template condition can compare: `template('row', { index: '!=0' })`, `'>=3'`, `'<2026-06-01'`.
+  Numbers compare as numbers, other values as text.
 - The paint code ships as `dist/paint/fragments.json`: built once with code splitting, cut into
   fragments of one shared scope. `collector.paintScript(fragments)` joins the ones a page needs
   into one script, each shared chunk once; a component rendered with state gets only what the

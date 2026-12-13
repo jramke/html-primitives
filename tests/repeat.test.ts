@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from 'vitest';
-import { repeat as repeatParts } from '../src/core/repeat';
+import { fitsCondition, repeat as repeatParts } from '../src/core/repeat';
 import { resetPage } from './helpers';
 
 afterEach(resetPage);
@@ -72,6 +72,36 @@ it('picks the template whose condition fits the arguments of the entry, the most
         host
     );
     expect(texts()).toEqual(['plain', 'error', 'featured error']);
+});
+
+it('compares a condition with a sign: numbers as numbers, the rest as text', () => {
+    const ul = list(
+        template('row', '<li data-demo-row="d">first</li>', 'data-when-index="0"') +
+            template('row', '<li data-demo-row="d">rest</li>', 'data-when-index="!=0"') +
+            template(
+                'row',
+                '<li data-demo-row="d">late</li>',
+                'data-when-index=">=10" data-when-day="<2026-06-01"'
+            )
+    );
+    repeatParts(
+        ul,
+        [0, 2, 10, 11].map(index => ({
+            part: 'row',
+            index,
+            args: { index, day: index === 11 ? '2026-07-01' : '2026-01-01' },
+        })),
+        host
+    );
+    // 10 >= 10 as a number ("10" < "2" as text), 11 is in July, after the date
+    expect(texts()).toEqual(['first', 'rest', 'late', 'rest']);
+    expect([
+        fitsCondition(undefined, '!=0'),
+        fitsCondition(undefined, '0'),
+        fitsCondition('<b>', '=<b>'),
+        fitsCondition(3, '<=3'),
+        fitsCondition('', '<1'),
+    ]).toEqual([true, false, true, true, true]);
 });
 
 it('moves items rendered flat into the groups it clones for them', () => {

@@ -63,8 +63,19 @@ A template can be for some entries of a part only. `template(part, when)` compar
 <template {{ toaster.template('toast', { type: 'error' }) }}>…</template>
 ```
 
+A condition can start with a sign: `!=`, `>`, `>=`, `<` or `<=`. Numbers compare as numbers, any
+other value as text, so ISO dates compare by date. An entry without the argument fits only `!=`.
+A value that starts with one of the signs takes an `=` in front: `{ label: '=<b>' }`.
+
+```twig
+<template {{ list.template('row', { index: 0 }) }}>…the first row…</template>
+<template {{ list.template('row', { index: '!=0' }) }}>…every other row…</template>
+<template {{ list.template('row', { index: '>=3', type: 'error' }) }}>…</template>
+```
+
 The template with the most conditions that fit wins. One without conditions is for every other
-entry. With `debug()` on, a template that no entry can use is reported: one without the element of
+entry. A condition compares one argument with one value: for several values, write a template for
+each. With `debug()` on, a template that no entry can use is reported: one without the element of
 its part, or one with the same part and conditions as an earlier one.
 
 ## Your own lists
