@@ -11,6 +11,7 @@ import { Combobox } from '../src/components/combobox/combobox';
 import { toKebabCase } from '../src/core/kebab';
 import { Dialog } from '../src/components/dialog/dialog';
 import { Menu } from '../src/components/menu/menu';
+import { DatePicker } from '../src/components/date-picker/date-picker';
 import { Marquee } from '../src/components/marquee/marquee';
 import { Clipboard } from '../src/components/clipboard/clipboard';
 import { NavigationMenu } from '../src/components/navigation-menu/navigation-menu';
@@ -411,6 +412,25 @@ const cases: Array<{ Ctor: any; props: Record<string, unknown>; parts: PartArgs 
             indicator: one,
         },
     })),
+    ...[{ defaultValue: ['2026-12-24'] }, { inline: true }].map(props => ({
+        Ctor: DatePicker,
+        props,
+        parts: {
+            root: one,
+            label: [{ index: 0 }],
+            control: one,
+            input: [{ index: 0 }],
+            trigger: one,
+            positioner: one,
+            content: one,
+            view: [{ view: 'day' }],
+            viewControl: [{ view: 'day' }],
+            previousTrigger: [{ view: 'day' }],
+            nextTrigger: [{ view: 'day' }],
+            viewTrigger: [{ view: 'day' }],
+            rangeText: one,
+        },
+    })),
     ...[{}, { side: 'top', speed: 20, spacing: '2rem', defaultPaused: true }].map(props => ({
         Ctor: Marquee,
         props,
@@ -475,8 +495,9 @@ const IGNORED = new Set([
     'data-collapsible-content',
     // focus: nothing has it before the page mounts
     'data-focus',
-    // what a field accepts, which does not change how it looks
+    // what a field accepts, which does not change how it looks, and a placeholder the template writes
     'pattern',
+    'placeholder',
     'data-trigger-proxy-id',
     // measured: the browser step writes it, held against the component in its own test
     'data-indicator-pending',

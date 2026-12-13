@@ -27,6 +27,7 @@ import { paint as navigationMenu } from './components/navigation-menu/navigation
 import { paint as numberInput } from './components/number-input/number-input.paint';
 import { paint as passwordInput } from './components/password-input/password-input.paint';
 import { paint as marquee } from './components/marquee/marquee.paint';
+import { paint as datePicker } from './components/date-picker/date-picker.paint';
 import type { Paint } from './paint/runtime';
 
 /** Every paint function, by component name. */
@@ -57,6 +58,7 @@ export const paints: Record<string, Paint> = {
     numberInput,
     passwordInput,
     marquee,
+    datePicker,
 };
 
 export {
@@ -86,6 +88,7 @@ export {
     numberInput,
     passwordInput,
     marquee,
+    datePicker,
 };
 export { paintPage, set, startPainting, text } from './paint/runtime';
 export type { Paint, PaintContext } from './paint/runtime';

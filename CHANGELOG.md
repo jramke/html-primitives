@@ -7,6 +7,8 @@
 - `ComponentHydrator` is `Hydrator` now.
 - Derived markup without a server mirror: a Select or Combobox puts flat items into groups cloned
   from an `itemGroupTemplate`, in the paint step and on every render, as the collection groups them.
+- New component: DatePicker. Dates are ISO strings in the props; the grid is cloned from one row and
+  one cell of the markup, keeping their classes; `inline: true` shows the calendar in the page.
 - New component: Marquee, with a paint function that makes the copies `autoFill` needs before the
   component mounts.
 - The paint tests compare every attribute Zag writes, minus a list of attributes that only wire

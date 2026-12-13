@@ -58,6 +58,13 @@ export const components: ComponentPage[] = [
         detail: 'The first match is highlighted and Enter picks it. When nothing matches, the empty part shows.',
     },
     {
+        slug: 'date-picker',
+        title: 'Date picker',
+        zag: 'date-picker',
+        summary: 'A date, typed or picked from a calendar.',
+        detail: 'Type a date in the format of the locale or pick it; the arrow keys move by day and week, Page Up and Page Down by month. The grid is cloned from one row and one cell, so it takes your classes. `inline: true` shows the calendar in the page.',
+    },
+    {
         slug: 'dialog',
         title: 'Dialog',
         zag: 'dialog',
