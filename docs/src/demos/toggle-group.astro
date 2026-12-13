@@ -1,0 +1,27 @@
+---
+import { ToggleGroup } from 'vanilla-primitives/toggle-group';
+
+const alignments = [
+    { value: 'left', label: 'Align left', icon: 'M2.5 4h11M2.5 8h7M2.5 12h9' },
+    { value: 'center', label: 'Align center', icon: 'M2.5 4h11M4.5 8h7M3.5 12h9' },
+    { value: 'right', label: 'Align right', icon: 'M2.5 4h11M6.5 8h7M4.5 12h9' },
+];
+const group = ToggleGroup.ssr(Astro.locals.vanillaPrimitives, { defaultValue: ['left'], deselectable: false });
+---
+
+<div {...group.root()} class="toggle-group">
+    {
+        alignments.map(({ value, label, icon }) => (
+            <button {...group.item({ value })} class="toggle" aria-label={label}>
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d={icon} /></svg>
+            </button>
+        ))
+    }
+</div>
+
+<script>
+    import { mountAll } from 'vanilla-primitives';
+    import { ToggleGroup } from 'vanilla-primitives/toggle-group';
+
+    mountAll('toggleGroup', ({ props }) => new ToggleGroup(props).init());
+</script>

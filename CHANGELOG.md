@@ -17,6 +17,8 @@
 - Parts that arrive after their instance mounted render when they arrive.
 - `debug()` warns when an instance mounting changes how one of its parts looks, naming the part and
   the attribute: the page showed it in another state until then.
+- `debug()` turns itself on when `process.env.NODE_ENV` is `development`, as in the dev servers of
+  Vite and webpack; `debug(false)` keeps it off.
 - Each component lives in `src/components/<name>/`, its paint function next to it in
   `<name>.paint.ts`. The entries of the package stay as they were.
 

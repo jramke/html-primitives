@@ -1,0 +1,14 @@
+{% set alignments = [
+    { value: 'left', label: 'Align left', icon: 'M2.5 4h11M2.5 8h7M2.5 12h9' },
+    { value: 'center', label: 'Align center', icon: 'M2.5 4h11M4.5 8h7M3.5 12h9' },
+    { value: 'right', label: 'Align right', icon: 'M2.5 4h11M6.5 8h7M4.5 12h9' },
+] %}
+{% set group = component('toggleGroup', { defaultValue: ['left'], deselectable: false }) %}
+
+<div {{ group.root() }} class="toggle-group">
+    {% for alignment in alignments %}
+        <button {{ group.item({ value: alignment.value }) }} class="toggle" aria-label="{{ alignment.label }}">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="{{ alignment.icon }}" /></svg>
+        </button>
+    {% endfor %}
+</div>

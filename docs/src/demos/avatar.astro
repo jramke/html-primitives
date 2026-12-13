@@ -1,0 +1,27 @@
+---
+import { Avatar } from 'vanilla-primitives/avatar';
+
+const people = [
+    { name: 'Ada Lovelace', src: '/avatar.svg' },
+    { name: 'Grace Hopper', src: '/missing.png' },
+];
+const avatars = people.map(() => Avatar.ssr(Astro.locals.vanillaPrimitives, {}));
+---
+
+<div class="avatars">
+    {
+        people.map(({ name, src }, index) => (
+            <span {...avatars[index].root()} class="avatar">
+                <img {...avatars[index].image()} src={src} alt={name} />
+                <span {...avatars[index].fallback()}>{name.split(' ').map(part => part[0]).join('')}</span>
+            </span>
+        ))
+    }
+</div>
+
+<script>
+    import { mountAll } from 'vanilla-primitives';
+    import { Avatar } from 'vanilla-primitives/avatar';
+
+    mountAll('avatar', ({ props }) => new Avatar(props).init());
+</script>

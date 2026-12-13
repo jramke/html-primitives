@@ -1,0 +1,44 @@
+---
+import { NavigationMenu } from 'vanilla-primitives/navigation-menu';
+
+const nav = NavigationMenu.ssr(Astro.locals.vanillaPrimitives, {});
+const products = [
+    { title: 'Analytics', text: 'Track what matters' },
+    { title: 'Automation', text: 'Workflows that run' },
+    { title: 'Commerce', text: 'Sell online' },
+    { title: 'Marketing', text: 'Grow your audience' },
+];
+const company = ['About', 'Blog', 'Careers'];
+---
+
+<nav {...nav.root()} class="nav-menu">
+    <ul {...nav.list()} class="nav-menu-list">
+        <li {...nav.item({ value: 'products' })}><button {...nav.trigger({ value: 'products' })} class="nav-menu-trigger">Products</button></li>
+        <li {...nav.item({ value: 'company' })}><button {...nav.trigger({ value: 'company' })} class="nav-menu-trigger">Company</button></li>
+        <li {...nav.item({ value: 'docs' })}><a {...nav.link({ value: 'docs' })} href="#" class="nav-menu-trigger">Docs</a></li>
+    </ul>
+    <div {...nav.viewportPositioner()} class="nav-menu-positioner">
+        <div {...nav.viewport()} class="nav-menu-viewport">
+            <div {...nav.content({ value: 'products' })} class="nav-menu-content products">
+                {
+                    products.map(({ title, text }) => (
+                        <a {...nav.link({ value: 'products' })} href="#" class="nav-menu-link">
+                            <strong>{title}</strong>
+                            <span class="muted">{text}</span>
+                        </a>
+                    ))
+                }
+            </div>
+            <div {...nav.content({ value: 'company' })} class="nav-menu-content company">
+                {company.map(title => <a {...nav.link({ value: 'company' })} href="#" class="nav-menu-link">{title}</a>)}
+            </div>
+        </div>
+    </div>
+</nav>
+
+<script>
+    import { mountAll } from 'vanilla-primitives';
+    import { NavigationMenu } from 'vanilla-primitives/navigation-menu';
+
+    mountAll('navigationMenu', ({ props }) => new NavigationMenu(props).init());
+</script>

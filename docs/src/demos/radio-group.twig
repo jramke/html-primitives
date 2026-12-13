@@ -1,0 +1,19 @@
+{% set plans = [
+    { value: 'hobby', label: 'Hobby', price: 'Free' },
+    { value: 'pro', label: 'Pro', price: '€12 a month' },
+    { value: 'team', label: 'Team', price: '€40 a month' },
+] %}
+{% set group = component('radioGroup', { name: 'plan', defaultValue: 'pro' }) %}
+
+<div {{ group.root() }} class="radio-group">
+    <span {{ group.label() }} class="label">Plan</span>
+    <span {{ group.indicator() }} class="radio-indicator"></span>
+    {% for plan in plans %}
+        <label {{ group.item({ value: plan.value }) }} class="radio-item">
+            <input {{ group.itemHiddenInput() }} type="radio" name="plan" value="{{ plan.value }}" class="visually-hidden" />
+            <span {{ group.itemControl() }} class="radio-control"></span>
+            <span {{ group.itemText() }}>{{ plan.label }}</span>
+            <span class="muted">{{ plan.price }}</span>
+        </label>
+    {% endfor %}
+</div>

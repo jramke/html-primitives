@@ -1,0 +1,30 @@
+---
+import { Progress } from 'vanilla-primitives/progress';
+
+const progress = Progress.ssr(Astro.locals.vanillaPrimitives, { defaultValue: 0.62, max: 1, locale: 'de-DE' });
+---
+
+<div {...progress.root()} class="progress">
+    <div class="slider-head">
+        <span {...progress.label()} class="label">Upload</span>
+        <span {...progress.valueText()} class="muted">{progress.text('valueText')}</span>
+    </div>
+    <div {...progress.track()} class="progress-track">
+        <div {...progress.range()} class="progress-range"></div>
+    </div>
+    <button class="button" data-progress-step>Add 10 %</button>
+</div>
+
+<script>
+    import { mountAll } from 'vanilla-primitives';
+    import { Progress } from 'vanilla-primitives/progress';
+
+    mountAll('progress', ({ props }) => {
+        const progress = new Progress(props).init();
+        document.querySelector('[data-progress-step]')?.addEventListener('click', () => {
+            const next = (progress.api.value ?? 0) + 0.1;
+            progress.api.setValue(next > 1 ? 0 : next);
+        });
+        return progress;
+    });
+</script>

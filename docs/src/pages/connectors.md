@@ -1,90 +1,75 @@
 ---
 layout: ../layouts/Docs.astro
 title: Write a connector
-description: Three helpers bring vanilla-primitives to Laravel, Symfony, Rails or any template engine.
+description: A few helpers bring vanilla-primitives to Twig, Blade, Rails or any template engine.
 ---
 
-The browser needs three things from the HTML, so a connector is three helpers in your server
-language. fluid-primitives is the full version for TYPO3 Fluid. This guide uses PHP, the same
-helpers work in Ruby, Python or Go.
+A connector does three things in your server language: collect the props of each component, write
+the markers of its parts, and put the props and the paint script into the head. This guide builds
+one for Twig, the one `examples/php` uses. fluid-primitives is the same for TYPO3 Fluid.
 
-## Collect the hydration data
+## In a template
 
-One collector per request. A component registers its props, and the page writes the block last:
+```twig
+{% set tabs = component('tabs', { defaultValue: 'one' }) %}
 
-```php
-final class Collector
-{
-    private array $components = [];
-
-    public function add(string $component, string $id, array $props = [], array $items = []): string
-    {
-        $entry = ['props' => (object) ['id' => $id, ...$props]];
-        if ($items !== []) {
-            $entry['items'] = (object) array_map(fn (array $args) => (object) $args, $items);
-        }
-        $this->components[$component][$id] = (object) $entry;
-
-        return $id;
-    }
-
-    public function toScript(): string
-    {
-        if ($this->components === []) {
-            return '';
-        }
-        // JSON_HEX_TAG: no prop can close the script element
-        $json = json_encode(['components' => $this->components], JSON_HEX_TAG | JSON_HEX_AMP | JSON_THROW_ON_ERROR);
-
-        return '<script type="application/json" data-vanilla-primitives>' . $json . '</script>';
-    }
-}
-```
-
-- Component names are camelCase: `toggleGroup`.
-- `items` carries the arguments of an item other than its value, by value:
-  `['two' => ['disabled' => true]]`.
-- Render the body first and the layout last, so the block is complete:
-  `ob_start()` in plain PHP, a section or a stack in Blade, a `content_for` in Rails.
-
-## Mark the parts
-
-The part helper writes the marker of a part and its key. In fluid-primitives, this is the
-`ui:ref` ViewHelper:
-
-```php
-function part(string $component, string $part, string $id, ?string $value = null): string
-{
-    $kebab = fn (string $name) => strtolower(preg_replace('/([a-z])([A-Z])/', '$1-$2', $name));
-    $attributes = sprintf('data-%s-%s="%s"', $kebab($component), $kebab($part), e($id));
-
-    return $value === null ? $attributes : $attributes . sprintf(' data-value="%s"', e($value));
-}
-```
-
-```blade
-<div {!! part('accordion', 'root', $id) !!}>
-    @foreach ($items as $item)
-        <div {!! part('accordion', 'item', $id, $item['value']) !!}>
-            <button {!! part('accordion', 'itemTrigger', $id) !!}>{{ $item['title'] }}</button>
-            <div {!! part('accordion', 'itemContent', $id) !!}>
-                {{ $item['body'] }}
-            </div>
-        </div>
-    @endforeach
+<div {{ tabs.root() }}>
+    <button {{ tabs.trigger({ value: 'one' }) }}>One</button>
+    <div {{ tabs.content({ value: 'one' }) }}>First</div>
 </div>
 ```
 
-The trigger and the content take their value from the item around them. There is no state in the
-template: the paint script writes the initial state, the components every other attribute.
+`tabs.trigger({ value: 'one' })` writes `data-tabs-trigger="<id>" data-value="one"`. No state:
+the paint script writes it.
+
+## Collect the props
+
+One collector per request. `component()` registers an instance and returns an object whose every
+method is a part:
+
+```php
+final class Component
+{
+    public function __construct(
+        private readonly Collector $collector,
+        public readonly string $name,
+        public readonly string $id,
+    ) {}
+
+    public function __call(string $part, array $arguments): Markup
+    {
+        $args = $arguments[0] ?? [];
+        $attributes = ['data-' . kebab($this->name) . '-' . kebab($part) => $this->id];
+
+        $value = $args['value'] ?? $args['item']['value'] ?? null;
+        unset($args['value'], $args['item']);
+        if ($value !== null) {
+            // the other arguments of an item, `disabled`, go with the props
+            $attributes['data-value'] = (string) $value;
+            if ($args !== []) $this->collector->addItem($this->name, $this->id, (string) $value, $args);
+        } else {
+            // the keys of a part: { orientation: 'horizontal' }
+            foreach ($args as $key => $arg) $attributes['data-' . kebab($key)] = (string) $arg;
+        }
+
+        return new Markup(attributes_to_html($attributes), 'UTF-8');
+    }
+}
+```
+
+- Component names are camelCase: `toggleGroup`, the attributes kebab-case: `data-toggle-group-item`.
+- A part without a value takes it from the closest part around it: an item's trigger needs none.
+- `Collector::toScript()` writes `{"components":{"tabs":{"<id>":{"props":{…},"items":{…}}}}}` as a
+  `<script type="application/json" data-vanilla-primitives>`. Encode with `JSON_HEX_TAG`, so no prop
+  can close the element.
+
+The full Collector, Component and Twig extension are in
+[`examples/php/src`](https://github.com/jramke/vanilla-primitives/tree/main/examples/php/src).
 
 ## Paint before the components mount
 
-The paint script of the library writes the initial state of each component from its props as the
-parser reaches it, so your templates write markers and keys only, and no helper of yours computes
-state. `node_modules/vanilla-primitives/dist/paint/` holds a runtime and one snippet per component,
-named after it. Add a method to the collector that inlines the runtime and the snippets of the
-components the page rendered:
+`node_modules/vanilla-primitives/dist/paint/` holds a runtime and one snippet per component, named
+after it. Inline the runtime and the snippets of the components the page rendered:
 
 ```php
 public function paintScript(string $dir): string
@@ -92,41 +77,50 @@ public function paintScript(string $dir): string
     $snippets = [];
     foreach (array_keys($this->components) as $component) {
         // a component without a paint function has no snippet
-        if (is_file("$dir/$component.js")) {
-            $snippets[] = file_get_contents("$dir/$component.js");
-        }
+        if (is_file("$dir/$component.js")) $snippets[] = file_get_contents("$dir/$component.js");
     }
-    if ($snippets === []) {
-        return '';
-    }
+    if ($snippets === []) return '';
     $code = implode("\n", [file_get_contents("$dir/runtime.js"), ...$snippets]);
 
-    return '<script>' . str_replace('</script', '<\\/script', $code) . '</script>';
+    return '<script>' . str_replace('</script', '<\/script', $code) . '</script>';
 }
 ```
 
-Put it into the head, after the hydration data:
+Render the body first and the layout last, so the collector is complete when the head is written:
 
-```blade
+```php
+$body = $twig->render('page.twig');
+echo $twig->render('layout.twig', ['body' => $body]);
+```
+
+```twig
 <head>
-    {!! $collector->toScript() !!}
-    {!! $collector->paintScript(base_path('node_modules/vanilla-primitives/dist/paint')) !!}
-    @vite('resources/js/components.ts')
+    {{ hydration_data() }}
+    {{ paint_script() }}
+    <script type="module" src="/build/components.js"></script>
 </head>
 ```
 
-A page with Accordion and Tabs inlines about 1.9 kB. Inline it rather than linking the files: a file
-costs a round trip before the first paint until it is cached. See
+Inline it rather than linking the files: a file costs a round trip before the first paint. See
 [Render, paint, hydrate](/lifecycle#paint) for what it covers.
+
+## Inputs before they mount
+
+The paint script writes state, not the attributes Zag adds once: give the hidden inputs of a switch,
+a checkbox or a select their `type` and `name` and keep them out of sight, as the Twig examples on
+the component pages do.
+
+```twig
+<input {{ toggle.hiddenInput() }} type="checkbox" name="releases" class="visually-hidden" />
+```
 
 ## Mount in the browser
 
 ```ts
 import { mountAll } from 'vanilla-primitives';
-import { Accordion } from 'vanilla-primitives/accordion';
+import { Tabs } from 'vanilla-primitives/tabs';
 
-mountAll('accordion', ({ props }) => new Accordion(props).init());
+mountAll('tabs', ({ props }) => new Tabs(props).init());
 ```
 
-Bundle it with any tool, or load it as a module. The same entry works for every page, the hydration
-data says what is on it.
+One bundle for every page: the hydration data says what is on it.

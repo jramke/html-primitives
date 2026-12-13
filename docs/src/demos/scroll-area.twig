@@ -1,0 +1,19 @@
+{% set area = component('scrollArea') %}
+
+<div {{ area.root() }} class="scroll-demo">
+    <div {{ area.viewport() }} class="scroll-demo-viewport">
+        <div {{ area.content() }}>
+            <ul class="releases">
+                {% for minor in 24..1 %}
+                    <li><code>0.{{ minor }}.0</code> Released on a Tuesday, with a changelog entry</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    {% for orientation in ['vertical', 'horizontal'] %}
+        <div {{ area.scrollbar({ orientation: orientation }) }}>
+            <div {{ area.thumb({ orientation: orientation }) }}></div>
+        </div>
+    {% endfor %}
+    <div {{ area.corner() }}></div>
+</div>

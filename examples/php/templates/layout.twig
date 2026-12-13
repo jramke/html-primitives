@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width" />
+        <title>vanilla-primitives: PHP</title>
+        {{ hydration_data() }}
+        <link rel="stylesheet" href="./dist/styles.css" />
+        {# writes the initial state of each component from the data above, before it shows: only the
+           snippets of the components on this page #}
+        {{ paint_script() }}
+        <script type="module" src="./dist/main.js"></script>
+    </head>
+    <body>
+        {{ body|raw }}
+    </body>
+</html>

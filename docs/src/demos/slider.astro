@@ -1,0 +1,37 @@
+---
+import { Slider } from 'vanilla-primitives/slider';
+
+const slider = Slider.ssr(Astro.locals.vanillaPrimitives, {
+    name: 'price',
+    min: 0,
+    max: 200,
+    defaultValue: [40, 120],
+    minStepsBetweenThumbs: 10,
+});
+---
+
+<div {...slider.root()} class="slider">
+    <div class="slider-head">
+        <label {...slider.label()} class="label">Price</label>
+        <output {...slider.valueText()} class="muted">{slider.text('valueText')}</output>
+    </div>
+    <div {...slider.control()} class="slider-control">
+        <div {...slider.track()} class="slider-track">
+            <div {...slider.range()} class="slider-range"></div>
+        </div>
+        {
+            [0, 1].map(index => (
+                <div {...slider.thumb({ index })} class="slider-thumb">
+                    <input {...slider.hiddenInput({ index })} />
+                </div>
+            ))
+        }
+    </div>
+</div>
+
+<script>
+    import { mountAll } from 'vanilla-primitives';
+    import { Slider } from 'vanilla-primitives/slider';
+
+    mountAll('slider', ({ props }) => new Slider(props).init());
+</script>

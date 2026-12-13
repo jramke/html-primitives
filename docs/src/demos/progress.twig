@@ -1,0 +1,13 @@
+{% set progress = component('progress', { defaultValue: 0.62, max: 1, locale: 'de-DE' }) %}
+
+<div {{ progress.root() }} class="progress">
+    <div class="slider-head">
+        <span {{ progress.label() }} class="label">Upload</span>
+        {# written once it mounts, formatted with Intl #}
+        <span {{ progress.valueText() }} class="muted"></span>
+    </div>
+    <div {{ progress.track() }} class="progress-track">
+        <div {{ progress.range() }} class="progress-range" style="width: 62%"></div>
+    </div>
+    <button class="button" data-progress-step>Add 10 %</button>
+</div>

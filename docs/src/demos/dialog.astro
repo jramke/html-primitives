@@ -1,0 +1,29 @@
+---
+import { Dialog } from 'vanilla-primitives/dialog';
+
+const dialog = Dialog.ssr(Astro.locals.vanillaPrimitives, {});
+---
+
+<button {...dialog.trigger()} class="button">Rename project</button>
+<div {...dialog.backdrop()} class="backdrop"></div>
+<div {...dialog.positioner()} class="dialog-positioner">
+    <div {...dialog.content()} class="dialog">
+        <h2 {...dialog.title()}>Rename project</h2>
+        <p {...dialog.description()}>Tab stays inside, Escape closes it, and the focus goes back to the button.</p>
+        <label class="field">
+            Name
+            <input class="input" value="vanilla-primitives" />
+        </label>
+        <div class="dialog-actions">
+            <button {...dialog.closeTrigger()} class="button">Cancel</button>
+            <button class="button primary">Save</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    import { mountAll } from 'vanilla-primitives';
+    import { Dialog } from 'vanilla-primitives/dialog';
+
+    mountAll('dialog', ({ props }) => new Dialog(props).init());
+</script>

@@ -1,0 +1,19 @@
+{# rendered once, inside the template: every row the browser adds is a clone of it #}
+{% set toggle = component('switch', { id: 'row-switch', name: 'notify[]' }, { stencil: true }) %}
+
+<div class="rows">
+    <ul id="rows" class="row-list">
+        <li class="muted" data-rows-empty>No rules yet</li>
+    </ul>
+    <template id="row-template">
+        <li class="row">
+            <span class="row-title"></span>
+            <label {{ toggle.root() }} class="switch">
+                <input {{ toggle.hiddenInput() }} type="checkbox" name="notify[]" class="visually-hidden" />
+                <span {{ toggle.control() }}><span {{ toggle.thumb() }}></span></span>
+                <span {{ toggle.label() }}>Notify</span>
+            </label>
+        </li>
+    </template>
+    <button class="button" id="add-row">Add a rule</button>
+</div>

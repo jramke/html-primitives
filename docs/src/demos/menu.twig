@@ -1,0 +1,27 @@
+{% set menu = component('menu') %}
+{% set options = [
+    { type: 'checkbox', value: 'wrap', checked: true, label: 'Wrap lines' },
+    { type: 'checkbox', value: 'minimap', checked: false, label: 'Show minimap' },
+] %}
+
+<button {{ menu.trigger() }} class="button">
+    View
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+</button>
+<div {{ menu.positioner() }}>
+    <div {{ menu.content() }} class="surface menu">
+        <div {{ menu.itemGroup({ id: 'edit' }) }}>
+            <div {{ menu.itemGroupLabel({ htmlFor: 'edit' }) }} class="group-label">Edit</div>
+            <div {{ menu.item({ value: 'copy' }) }} class="option">Copy <kbd>⌘C</kbd></div>
+            <div {{ menu.item({ value: 'cut' }) }} class="option">Cut <kbd>⌘X</kbd></div>
+            <div {{ menu.item({ value: 'paste', disabled: true }) }} class="option">Paste <kbd>⌘V</kbd></div>
+        </div>
+        <hr {{ menu.separator() }} />
+        {% for option in options %}
+            <div {{ menu.optionItem({ value: option.value, type: option.type, checked: option.checked }) }} class="option">
+                <span {{ menu.itemText() }}>{{ option.label }}</span>
+                <svg {{ menu.itemIndicator() }} viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" /></svg>
+            </div>
+        {% endfor %}
+    </div>
+</div>

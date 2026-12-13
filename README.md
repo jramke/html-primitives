@@ -221,7 +221,7 @@ no build step:
 | `dist/paint.iife.js`: everything in one file     | 2.7 kB       |
 
 Inline the runtime and the snippets of the components your page renders; your collector knows
-their names, as `paintScript()` in `examples/php/Collector.php` does. A component without a paint
+their names, as `paintScript()` in `examples/php/src/Collector.php` does. A component without a paint
 function has no snippet. A page rendered with the server getters needs none of this.
 
 The order is free, as long as the runtime comes first: a snippet that runs after the parser reached
@@ -258,7 +258,9 @@ startPainting({ accordion, tabs });
 `getInstance('tabs', id)` finds a mounted instance, `mount('dialog', id, callback)` mounts one by
 its id, also one rendered with `{ autoMount: false }`. `debug()` puts the hydration data and the
 instances on `window.vanillaPrimitives`, for the console, and warns when an instance mounting
-changes how one of its parts looks: the page showed it in another state until then. Component names are camelCase:
+changes how one of its parts looks: the page showed it in another state until then. It turns
+itself on in a dev server that sets `process.env.NODE_ENV` to `development` (Vite, webpack);
+`debug(false)` keeps it off. Component names are camelCase:
 `mountAll('toggleGroup', …)`, the attributes kebab-case: `data-toggle-group-item`.
 
 ## Parts, keys and items
@@ -377,10 +379,13 @@ snippet stays small. `src/paint.ts` lists every paint function, and the build tu
 ## Examples
 
 - [`examples/astro`](examples/astro): render with state, Astro and its middleware.
-- [`examples/php`](examples/php): render without state, a page PHP renders with a collector of
-  about 30 lines, painted and hydrated.
+- [`examples/php`](examples/php): render without state, a page PHP renders with Twig: a
+  `component()` function whose methods are the parts, `{{ tabs.trigger({ value: 'a' }) }}`,
+  painted and hydrated. Run `composer install` in it first.
 - [`examples/html`](examples/html): render without state, hand-written HTML with the block written
   by hand, and rows cloned from a `<template>`.
 
-They share `examples/shared/styles.css` and call `debug()`. Build one with
-`pnpm --filter ./examples/<name> build`.
+The HTML and PHP examples call `debug()` themselves: their bundles have no dev server.
+
+They share `examples/shared/styles.css`. Build one with `pnpm --filter ./examples/<name> build`.
+The docs site in `docs/` has a page per component, each with its Astro and Twig source.

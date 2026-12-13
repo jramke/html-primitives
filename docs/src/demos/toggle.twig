@@ -1,0 +1,7 @@
+{% set toggle = component('toggle', { defaultPressed: true }) %}
+
+<button {{ toggle.root() }} class="toggle" aria-label="Favorite">
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M8 13.5S2 10 2 5.8A3 3 0 0 1 8 4.4a3 3 0 0 1 6 1.4C14 10 8 13.5 8 13.5z" />
+    </svg>
+</button>

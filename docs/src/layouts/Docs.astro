@@ -1,7 +1,9 @@
 ---
 import '../styles/docs.css';
+import '../styles/demos.css';
 import { Clipboard } from 'vanilla-primitives/clipboard';
 import pkg from '../../../package.json';
+import { components } from '../data/components';
 
 interface Props {
     title?: string;
@@ -20,11 +22,14 @@ const nav = [
         { href: '/lifecycle', label: 'Render, paint, hydrate' },
     ] },
     { label: 'Guides', links: [
-        { href: '/components', label: 'Components' },
         { href: '/connectors', label: 'Write a connector' },
         { href: '/web-components', label: 'Why not web components' },
     ] },
     { label: 'Reference', links: [{ href: '/api', label: 'API' }] },
+    {
+        label: 'Components',
+        links: components.map(page => ({ href: `/components/${page.slug}`, label: page.title })),
+    },
 ];
 
 const install = Clipboard.ssr(Astro.locals.vanillaPrimitives, {
@@ -69,7 +74,6 @@ const install = Clipboard.ssr(Astro.locals.vanillaPrimitives, {
 
             <main class="content">
                 <div class="topbar">
-                    <span>Zag.js for any HTML</span>
                     <div {...install.root()} class="install">
                         <input {...install.input()} aria-label="Install command" />
                         <button {...install.trigger()}>
@@ -81,6 +85,10 @@ const install = Clipboard.ssr(Astro.locals.vanillaPrimitives, {
                 <h1>{title}</h1>
                 {description && <p class="lead">{description}</p>}
                 <slot />
+                <footer class="footer">
+                    Made by <a href="https://joostramke.com/">Joost</a>, on top of the state machines
+                    of <a href="https://zagjs.com">Zag.js</a>.
+                </footer>
             </main>
         </div>
 

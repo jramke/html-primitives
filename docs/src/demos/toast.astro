@@ -1,0 +1,47 @@
+---
+// A toaster is no Zag machine of one element: register its props yourself.
+Astro.locals.vanillaPrimitives.add('toaster', { props: { id: 'toaster', placement: 'bottom-end', overlap: true, gap: 12 } });
+---
+
+<div class="toast-buttons">
+    <button class="button" data-toast-create="success">Save</button>
+    <button class="button" data-toast-create="error">Fail</button>
+</div>
+
+<div data-toaster-root="toaster" class="toaster">
+    <template data-toaster-toast-template="toaster">
+        <div data-toast-root="tpl" class="toast">
+            <div data-toast-title="tpl" class="toast-title"></div>
+            <div data-toast-description="tpl" class="muted"></div>
+            <button data-toast-close-trigger="tpl" class="close" aria-label="Dismiss">×</button>
+        </div>
+    </template>
+    <template data-toaster-toast-template="toaster" data-type="error">
+        <div data-toast-root="tpl" class="toast error">
+            <div data-toast-title="tpl" class="toast-title"></div>
+            <div data-toast-description="tpl" class="muted"></div>
+            <button data-toast-close-trigger="tpl" class="close" aria-label="Dismiss">×</button>
+        </div>
+    </template>
+</div>
+
+<script>
+    import { mountAll } from 'vanilla-primitives';
+    import { Toaster } from 'vanilla-primitives/toaster';
+
+    mountAll('toaster', ({ props }) => {
+        const toaster = new Toaster(props).init();
+        let count = 0;
+        for (const button of document.querySelectorAll<HTMLElement>('[data-toast-create]')) {
+            button.addEventListener('click', () => {
+                const error = button.dataset.toastCreate === 'error';
+                toaster.store.create({
+                    type: error ? 'error' : 'success',
+                    title: error ? 'Could not save' : `Saved, ${++count} times`,
+                    description: error ? 'The server did not answer.' : 'Hover to keep it open.',
+                });
+            });
+        }
+        return toaster;
+    });
+</script>

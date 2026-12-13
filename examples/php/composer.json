@@ -1,0 +1,15 @@
+{
+    "name": "vanilla-primitives/example-php",
+    "description": "vanilla-primitives in a page that PHP renders with Twig",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.2",
+        "twig/twig": "^3.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "VanillaPrimitives\\Example\\": "src/"
+        }
+    }
+}

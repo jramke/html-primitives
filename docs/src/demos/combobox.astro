@@ -1,0 +1,58 @@
+---
+import { Combobox } from 'vanilla-primitives/combobox';
+
+const countries = [
+    'Austria', 'Belgium', 'Denmark', 'Estonia', 'Finland', 'France', 'Germany', 'Ireland',
+    'Italy', 'Netherlands', 'Norway', 'Portugal', 'Spain', 'Sweden', 'Switzerland',
+].map(label => ({ value: label.toLowerCase(), label }));
+const combobox = Combobox.ssr(Astro.locals.vanillaPrimitives, {
+    name: 'country',
+    collection: { items: countries },
+    openOnClick: true,
+});
+---
+
+<div {...combobox.root()} class="combobox">
+    <label {...combobox.label()} class="label">Country</label>
+    <div {...combobox.control()} class="combobox-control">
+        <input {...combobox.input()} class="input" placeholder="Type to filter" />
+        <button {...combobox.trigger()} class="combobox-trigger" aria-label="Show all">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+        </button>
+    </div>
+    <div {...combobox.positioner()}>
+        <div {...combobox.content()} class="surface combobox-content">
+            <div {...combobox.list()}>
+                {
+                    countries.map(item => (
+                        <div {...combobox.item({ item })} class="option">
+                            <span {...combobox.itemText({ item })}>{item.label}</span>
+                            <svg {...combobox.itemIndicator({ item })} viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" /></svg>
+                        </div>
+                    ))
+                }
+            </div>
+            <div {...combobox.empty()} class="empty">No country matches</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    import { mountAll } from 'vanilla-primitives';
+    import { Combobox } from 'vanilla-primitives/combobox';
+
+    // filtering is a new collection: the items it no longer holds are hidden
+    mountAll('combobox', ({ props }) => {
+        const { items } = props.collection;
+        const combobox: Combobox = new Combobox({
+            ...props,
+            onInputValueChange: ({ inputValue }) => {
+                const query = inputValue.toLowerCase();
+                combobox.updateProps({
+                    collection: { items: items.filter((item: { label: string }) => item.label.toLowerCase().includes(query)) },
+                });
+            },
+        }).init();
+        return combobox;
+    });
+</script>

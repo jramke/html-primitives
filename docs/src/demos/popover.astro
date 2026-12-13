@@ -1,0 +1,23 @@
+---
+import { Popover } from 'vanilla-primitives/popover';
+
+const popover = Popover.ssr(Astro.locals.vanillaPrimitives, { positioning: { placement: 'bottom' } });
+---
+
+<button {...popover.trigger()} class="button">Share</button>
+<div {...popover.positioner()}>
+    <div {...popover.content()} class="surface popover">
+        <div {...popover.arrow()}><div {...popover.arrowTip()}></div></div>
+        <h3 {...popover.title()}>Invite people</h3>
+        <p {...popover.description()} class="muted">They get an email with a link.</p>
+        <input class="input" placeholder="name@example.com" />
+        <button {...popover.closeTrigger()} class="close" aria-label="Close">×</button>
+    </div>
+</div>
+
+<script>
+    import { mountAll } from 'vanilla-primitives';
+    import { Popover } from 'vanilla-primitives/popover';
+
+    mountAll('popover', ({ props }) => new Popover(props).init());
+</script>

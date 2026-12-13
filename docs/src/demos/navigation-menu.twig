@@ -1,0 +1,32 @@
+{% set nav = component('navigationMenu') %}
+{% set products = [
+    { title: 'Analytics', text: 'Track what matters' },
+    { title: 'Automation', text: 'Workflows that run' },
+    { title: 'Commerce', text: 'Sell online' },
+    { title: 'Marketing', text: 'Grow your audience' },
+] %}
+
+<nav {{ nav.root() }} class="nav-menu">
+    <ul {{ nav.list() }} class="nav-menu-list">
+        <li {{ nav.item({ value: 'products' }) }}><button {{ nav.trigger() }} class="nav-menu-trigger">Products</button></li>
+        <li {{ nav.item({ value: 'company' }) }}><button {{ nav.trigger() }} class="nav-menu-trigger">Company</button></li>
+        <li {{ nav.item({ value: 'docs' }) }}><a {{ nav.link() }} href="#" class="nav-menu-trigger">Docs</a></li>
+    </ul>
+    <div {{ nav.viewportPositioner() }} class="nav-menu-positioner">
+        <div {{ nav.viewport() }} class="nav-menu-viewport" hidden>
+            <div {{ nav.content({ value: 'products' }) }} class="nav-menu-content products" hidden>
+                {% for product in products %}
+                    <a {{ nav.link({ value: 'products' }) }} href="#" class="nav-menu-link">
+                        <strong>{{ product.title }}</strong>
+                        <span class="muted">{{ product.text }}</span>
+                    </a>
+                {% endfor %}
+            </div>
+            <div {{ nav.content({ value: 'company' }) }} class="nav-menu-content company" hidden>
+                {% for title in ['About', 'Blog', 'Careers'] %}
+                    <a {{ nav.link({ value: 'company' }) }} href="#" class="nav-menu-link">{{ title }}</a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</nav>

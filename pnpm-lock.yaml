@@ -147,6 +147,10 @@ importers:
       vanilla-primitives:
         specifier: workspace:*
         version: link:..
+    devDependencies:
+      '@zag-js/docs':
+        specifier: 2.0.0-next.4
+        version: 2.0.0-next.4
 
   examples/astro:
     dependencies:
@@ -1259,6 +1263,9 @@ packages:
 
   '@zag-js/dismissable@2.0.0-next.4':
     resolution: {integrity: sha512-wbNWFBWzeXseYdfIDuWw/nwk1kY5smmhj91Cj1u+ZhA/lfZh9F5CvIxhNJGnytmvs99cu+LjkTftl4opHaSq7Q==}
+
+  '@zag-js/docs@2.0.0-next.4':
+    resolution: {integrity: sha512-Y/vPWZhTlWZTGO5Ei0eiR7nPcrpv0xTqyeGwTskH5ebPfIyhW1oc0naDXETI8lKQgbGjl9rlTyL5kUjT2ZU9dA==}
 
   '@zag-js/dom-query@2.0.0-next.4':
     resolution: {integrity: sha512-PS/RcCu+X2rdjsh7+BoHZRurZhJCsrpOPeKFw5knooP3yoQW4YegYINebe6r+lcTXdMh7GegjbgjTgZz60GPXg==}
@@ -3204,6 +3211,8 @@ snapshots:
       '@zag-js/dom-query': 2.0.0-next.4
       '@zag-js/interact-outside': 2.0.0-next.4
       '@zag-js/utils': 2.0.0-next.4
+
+  '@zag-js/docs@2.0.0-next.4': {}
 
   '@zag-js/dom-query@2.0.0-next.4':
     dependencies:

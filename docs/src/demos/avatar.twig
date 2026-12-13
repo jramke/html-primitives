@@ -1,0 +1,15 @@
+{% set people = [
+    { name: 'Ada Lovelace', src: '/avatar.svg' },
+    { name: 'Grace Hopper', src: '/missing.png' },
+] %}
+
+<div class="avatars">
+    {% for person in people %}
+        {% set avatar = component('avatar') %}
+        <span {{ avatar.root() }} class="avatar">
+            {# hidden until it loaded #}
+            <img {{ avatar.image() }} src="{{ person.src }}" alt="{{ person.name }}" hidden />
+            <span {{ avatar.fallback() }}>{{ person.name|split(' ')|map(part => part|first)|join }}</span>
+        </span>
+    {% endfor %}
+</div>

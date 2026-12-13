@@ -1,7 +1,7 @@
 @import '@fontsource-variable/inter';
 
 /* One size for almost everything, weight and colour tell things apart. The dashed lines are the
-   working plan: the guides of the column, the rule of a section, the box of an example. */
+   working plan: the rule of a section, the box of an example. */
 :root {
     --bg: rgb(253 253 252);
     --text: rgb(51 51 51);
@@ -12,7 +12,8 @@
     --tint: rgb(0 0 0 / 0.024);
     --link: rgb(37 99 235);
     --mono: 'SF Mono', SFMono-Regular, ui-monospace, Consolas, monospace;
-    --column: 528px;
+    --column: 608px;
+    --breakout: 48px;
     --gutter: 24px;
     --corner: 20px;
 
@@ -20,11 +21,11 @@
     background: var(--bg);
     color: var(--text);
     font:
-        450 14px/22px 'Inter Variable',
+        400 16px/27px 'Inter Variable',
         Inter,
         system-ui,
         sans-serif;
-    letter-spacing: -0.08px;
+    letter-spacing: -0.15px;
     -webkit-font-smoothing: antialiased;
     text-wrap: pretty;
 }
@@ -51,25 +52,9 @@ a:hover {
 
 .page {
     display: grid;
-    grid-template-columns: 1fr 218px var(--column) 218px 1fr;
+    grid-template-columns: 1fr 232px var(--column) 232px 1fr;
     grid-template-rows: 1fr;
     min-height: 100vh;
-}
-
-/* the guides: dashed lines along the column, from the top of the page to its end */
-.page::before {
-    content: '';
-    grid-area: 1 / 3;
-    margin-inline: calc(-1 * var(--gutter));
-    border-inline: 1px dashed var(--line);
-    pointer-events: none;
-    mask-image: linear-gradient(
-        to bottom,
-        transparent,
-        #000 120px,
-        #000 calc(100% - 120px),
-        transparent
-    );
 }
 
 .nav {
@@ -77,8 +62,9 @@ a:hover {
     align-self: start;
     position: sticky;
     top: 0;
-    padding: 60px 24px 60px 0;
-    font-size: 13px;
+    padding: 60px 72px 60px 0;
+    font-size: 14px;
+    line-height: 22px;
 }
 
 .content {
@@ -91,9 +77,6 @@ a:hover {
     .page {
         grid-template-columns: var(--gutter) minmax(0, var(--column)) var(--gutter);
         justify-content: center;
-    }
-    .page::before {
-        grid-area: 1 / 2;
     }
     /* one wrapped row of links, without the groups */
     .nav {
@@ -124,23 +107,14 @@ a:hover {
     }
 }
 
-@media (max-width: 600px) {
-    .topbar > span {
-        display: none;
-    }
-    .topbar {
-        justify-content: flex-end;
-    }
-}
-
 /* Navigation */
 
 .brand {
     display: block;
     color: var(--strong);
     font-weight: 600;
-    font-size: 14px;
-    letter-spacing: -0.2px;
+    font-size: 15px;
+    letter-spacing: -0.3px;
     margin-bottom: 28px;
 }
 
@@ -172,13 +146,13 @@ a:hover {
 
 .nav-group {
     margin: 20px 0 4px;
-    font-size: 11px;
+    font-size: 12px;
     color: var(--faint);
 }
 
 .nav-meta {
     margin-top: 24px;
-    font-size: 11px;
+    font-size: 12px;
     color: var(--faint);
 }
 
@@ -191,7 +165,7 @@ a:hover {
 
 .topbar {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-end;
     align-items: center;
     gap: 16px;
     margin-bottom: 40px;
@@ -202,7 +176,7 @@ a:hover {
     display: flex;
     align-items: center;
     gap: 8px;
-    font: 13px var(--mono);
+    font: 14px var(--mono);
 }
 
 .install input {
@@ -216,11 +190,27 @@ a:hover {
     all: unset;
     cursor: pointer;
     color: var(--faint);
-    font: 12px var(--mono);
+    font: 13px var(--mono);
 }
 
 .install button:hover {
     color: var(--strong);
+}
+
+/* The footer of every page */
+
+.footer {
+    margin-top: 96px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--line);
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.footer a {
+    color: inherit;
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
 }
 
 /* Prose */
@@ -228,10 +218,10 @@ a:hover {
 h1 {
     margin: 0;
     color: var(--strong);
-    font-size: 20px;
-    line-height: 28px;
+    font-size: 23px;
+    line-height: 32px;
     font-weight: 500;
-    letter-spacing: -0.4px;
+    letter-spacing: -0.5px;
 }
 
 .lead {
@@ -239,45 +229,46 @@ h1 {
     color: var(--muted);
 }
 
-h2 {
+/* headings of the page, not of a demo */
+.content > h2 {
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin: 48px 0 16px;
-    color: rgb(0 0 0 / 0.78);
-    font-size: 13px;
-    line-height: 20px;
+    gap: 14px;
+    margin: 56px 0 16px;
+    color: rgb(0 0 0 / 0.8);
+    font-size: 15px;
+    line-height: 24px;
     font-weight: 550;
 }
 
 /* the rule of a section runs to the edge of the column */
-h2::after {
+.content > h2::after {
     content: '';
     flex: 1;
     border-top: 1px dashed var(--line);
 }
 
-h3 {
-    margin: 32px 0 8px;
-    color: rgb(0 0 0 / 0.78);
-    font-size: 13px;
-    line-height: 20px;
+.content > h3 {
+    margin: 36px 0 8px;
+    color: rgb(0 0 0 / 0.8);
+    font-size: 15px;
+    line-height: 24px;
     font-weight: 550;
 }
 
 p,
 ul,
 ol {
-    margin: 12px 0;
+    margin: 14px 0;
 }
 
 ul,
 ol {
-    padding-left: 20px;
+    padding-left: 22px;
 }
 
 li {
-    margin: 4px 0;
+    margin: 6px 0;
 }
 
 li::marker {
@@ -294,8 +285,8 @@ blockquote {
     padding: 2px 0 2px 16px;
     border-left: 2px solid var(--line);
     color: var(--muted);
-    font-size: 13px;
-    line-height: 20px;
+    font-size: 15px;
+    line-height: 24px;
 }
 
 blockquote p {
@@ -305,8 +296,8 @@ blockquote p {
 table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 13px;
-    line-height: 20px;
+    font-size: 14px;
+    line-height: 22px;
 }
 
 th {
@@ -323,10 +314,10 @@ td {
 }
 
 :not(pre) > code {
-    padding: 1px 4px;
-    border-radius: 4px;
+    padding: 1px 5px;
+    border-radius: 5px;
     background: rgb(0 0 0 / 0.045);
-    font: 12px var(--mono);
+    font: 13.5px var(--mono);
     color: var(--strong);
 }
 
@@ -335,16 +326,22 @@ pre {
     padding: 12px 16px;
     border-radius: 10px;
     background: var(--tint) !important;
-    font: 12px/20px var(--mono);
+    font: 13.5px/22px var(--mono);
     overflow-x: auto;
 }
 
-/* Examples: a dashed box whose corners run out into the page */
+/* Examples: a dashed box whose corners run out into the page, wider than the text */
 
 .example {
     position: relative;
-    margin: 24px 0;
+    margin: 40px calc(-1 * var(--breakout));
     border: 1px dashed var(--line);
+}
+
+@media (max-width: 1040px) {
+    .example {
+        margin-inline: 0;
+    }
 }
 
 .example::before,
@@ -402,253 +399,210 @@ pre {
 .example-preview {
     display: grid;
     place-items: center;
-    min-height: 200px;
-    padding: 40px 24px;
+    min-height: 280px;
+    padding: 56px 32px;
 }
 
 .example-code {
     border-top: 1px dashed var(--line);
 }
 
-.example-code pre {
-    margin: 0;
-    border-radius: 0;
-    max-height: 320px;
-}
-
-/* The demos: as plain as the page */
-
-.button {
-    all: unset;
-    display: inline-flex;
+.example-bar {
+    display: flex;
+    justify-content: space-between;
     align-items: center;
-    gap: 6px;
-    padding: 5px 12px;
-    border: 1px solid rgb(0 0 0 / 0.1);
-    border-radius: 8px;
-    background: white;
-    box-shadow: 0 1px 1px rgb(0 0 0 / 0.04);
-    color: var(--strong);
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-}
-
-.button:hover {
-    background: rgb(0 0 0 / 0.02);
-}
-
-.button:focus-visible,
-[role='tab']:focus-visible,
-[data-accordion-item-trigger]:focus-visible {
-    outline: 2px solid var(--link);
-    outline-offset: 2px;
-}
-
-.surface {
-    min-width: 200px;
-    padding: 6px;
-    border: 1px solid rgb(0 0 0 / 0.08);
-    border-radius: 10px;
-    background: white;
-    box-shadow:
-        0 4px 16px rgb(0 0 0 / 0.06),
-        0 1px 2px rgb(0 0 0 / 0.04);
-}
-
-.option {
-    display: flex;
-    justify-content: space-between;
     gap: 12px;
-    padding: 4px 8px;
-    border-radius: 6px;
-    font-size: 13px;
-    cursor: default;
+    padding: 0 12px 0 16px;
 }
 
-.option[data-highlighted] {
-    background: rgb(0 0 0 / 0.05);
-}
-
-.option[data-disabled] {
-    color: var(--faint);
-}
-
-.option [data-state='unchecked'] {
-    visibility: hidden;
-}
-
-/* Accordion: Zag measures the content, keyframes animate its data-state */
-.accordion {
-    width: 100%;
-    max-width: 360px;
-}
-
-.accordion [data-accordion-item] {
-    border-bottom: 1px dashed var(--line);
-}
-
-.accordion [data-accordion-item-trigger] {
-    all: unset;
-    display: flex;
-    justify-content: space-between;
-    width: 100%;
-    padding: 10px 0;
-    color: var(--strong);
-    font-weight: 500;
-    cursor: pointer;
-}
-
-.accordion [data-accordion-item-trigger][disabled] {
-    color: var(--faint);
-    cursor: default;
-}
-
-.accordion [data-accordion-item-indicator] {
-    color: var(--faint);
-    transition: rotate 200ms;
-}
-
-.accordion [data-accordion-item-indicator][data-state='open'] {
-    rotate: 45deg;
-}
-
-.accordion [data-accordion-item-content] {
-    overflow: hidden;
-    color: var(--muted);
-}
-
-.accordion [data-accordion-item-content][data-state='open'] {
-    animation: expand 200ms ease-out;
-}
-
-.accordion [data-accordion-item-content][data-state='closed'] {
-    animation: collapse 200ms ease-out;
-}
-
-.accordion [data-accordion-item-content] p {
-    margin: 0 0 12px;
-}
-
-@keyframes expand {
-    from {
-        height: 0;
-    }
-    to {
-        height: var(--height);
-    }
-}
-
-@keyframes collapse {
-    from {
-        height: var(--height);
-    }
-    to {
-        height: 0;
-    }
-}
-
-/* Tabs */
-.tabs {
-    width: 100%;
-    max-width: 360px;
-}
-
-.tabs [data-tabs-list] {
+.example-tabs {
+    position: relative;
     display: flex;
     gap: 16px;
+}
+
+.example-tabs [role='tab'] {
+    all: unset;
+    padding: 10px 0;
+    color: var(--muted);
+    font: 500 13px var(--mono);
+    cursor: pointer;
+}
+
+.example-tabs [role='tab']:hover,
+.example-tabs [role='tab'][aria-selected='true'] {
+    color: var(--strong);
+}
+
+.example-tabs [role='tab']:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: -2px;
+    border-radius: 4px;
+}
+
+/* placed by Zag on the selected tab, and moved with it */
+.example-tabs-indicator {
+    left: var(--left);
+    bottom: 0;
+    width: var(--width);
+    height: 1.5px;
+    border-radius: 1px;
+    background: var(--strong);
+    transition-property: left, width;
+    transition-duration: 200ms;
+    transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.example-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.example-action {
+    all: unset;
+    padding: 2px 8px;
+    border-radius: 6px;
+    color: var(--muted);
+    font: 13px var(--mono);
+    cursor: pointer;
+}
+
+.example-action:hover {
+    color: var(--strong);
+    background: rgb(0 0 0 / 0.04);
+}
+
+.example-action:focus-visible {
+    outline: 2px solid var(--link);
+}
+
+.example-toggle[aria-expanded='true'] .when-closed,
+.example-toggle[aria-expanded='false'] .when-open {
+    display: none;
+}
+
+/* the code of a long example shows its start until it is opened, fading out */
+.example-panels[data-has-collapsed-size] {
+    position: relative;
+}
+
+.example-panels[data-has-collapsed-size]::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 0;
+    background: linear-gradient(to bottom, transparent, var(--bg));
+    pointer-events: none;
+    transition: height 200ms;
+}
+
+.example-panels[data-has-collapsed-size][data-state='closed']::after {
+    height: 96px;
+}
+
+.example-panels[data-state='open'] {
+    animation: expand 250ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.example-panels[data-state='closed'] {
+    animation: collapse 250ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.example-code pre {
+    margin: 0;
+    padding: 4px 16px 16px;
+    border-radius: 0;
+    background: transparent !important;
+    overflow: visible;
+}
+
+/* ScrollArea: the native scrollbar gives way to one that shows while you scroll or hover */
+
+[data-scroll-area-viewport] {
+    scrollbar-width: none;
+}
+
+[data-scroll-area-viewport]::-webkit-scrollbar {
+    display: none;
+}
+
+[data-scroll-area-scrollbar] {
+    display: flex;
+    margin: 0 8px 4px;
+    height: 6px;
+    opacity: 0;
+    transition: opacity 150ms;
+}
+
+[data-scroll-area-scrollbar]:not([data-overflow-x]) {
+    display: none;
+}
+
+[data-scroll-area-root]:hover [data-scroll-area-scrollbar],
+[data-scroll-area-scrollbar][data-scrolling],
+[data-scroll-area-scrollbar][data-dragging] {
+    opacity: 1;
+}
+
+[data-scroll-area-thumb] {
+    height: 6px;
+    border-radius: 3px;
+    background: rgb(0 0 0 / 0.25);
+}
+
+/* The reference tables of a component: wrapped types, no sideways scrolling of the page */
+
+table.reference {
+    table-layout: fixed;
+}
+
+table.reference th:nth-child(1) {
+    width: 30%;
+}
+
+table.reference th:nth-child(2) {
+    width: 32%;
+}
+
+table.reference code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+table.reference .default {
+    margin-top: 2px;
+    color: var(--faint);
+    font: 12px var(--mono);
+}
+
+table.reference kbd {
+    margin-right: 4px;
+    padding: 1px 5px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    color: var(--strong);
+}
+
+.component-list {
+    padding: 0;
+    list-style: none;
+}
+
+.component-list li {
+    display: flex;
+    gap: 16px;
+    margin: 0;
+    padding: 8px 0;
     border-bottom: 1px dashed var(--line);
 }
 
-.tabs [role='tab'] {
-    all: unset;
-    padding: 6px 0;
-    color: var(--muted);
-    cursor: pointer;
-}
-
-.tabs [role='tab'][aria-selected='true'] {
-    color: var(--strong);
+.component-list a {
+    flex: none;
+    width: 160px;
     font-weight: 500;
-    box-shadow: inset 0 -1px var(--strong);
 }
 
-.tabs [role='tabpanel'] {
-    padding-top: 12px;
+.component-list span {
     color: var(--muted);
-}
-
-/* Dialog */
-[data-dialog-backdrop] {
-    position: fixed;
-    inset: 0;
-    background: rgb(253 253 252 / 0.7);
-    backdrop-filter: blur(2px);
-}
-
-[data-dialog-positioner] {
-    position: fixed;
-    inset: 0;
-    display: grid;
-    place-items: center;
-}
-
-[data-dialog-content] {
-    width: min(360px, calc(100vw - 32px));
-    padding: 20px;
-}
-
-[data-dialog-title] {
-    margin: 0;
-    font-size: 14px;
-    font-weight: 550;
-    color: var(--strong);
-}
-
-[data-dialog-description] {
-    margin: 4px 0 16px;
-    color: var(--muted);
-}
-
-/* Switch */
-.switch {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
-}
-
-.switch [data-switch-control] {
-    display: inline-flex;
-    width: 28px;
-    height: 16px;
-    padding: 2px;
-    border-radius: 999px;
-    background: rgb(0 0 0 / 0.15);
-    transition: background 150ms;
-}
-
-.switch [data-switch-control][data-state='checked'] {
-    background: var(--strong);
-}
-
-.switch [data-switch-thumb] {
-    width: 12px;
-    height: 12px;
-    border-radius: 999px;
-    background: white;
-    transition: translate 150ms;
-}
-
-.switch [data-switch-thumb][data-state='checked'] {
-    translate: 12px;
-}
-
-/* Tooltip */
-[data-tooltip-content] {
-    padding: 4px 8px;
-    border-radius: 6px;
-    background: var(--strong);
-    color: white;
-    font-size: 12px;
 }

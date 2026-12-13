@@ -1,0 +1,39 @@
+---
+import { FileUpload } from 'vanilla-primitives/file-upload';
+
+const upload = FileUpload.ssr(Astro.locals.vanillaPrimitives, { name: 'images', accept: 'image/*', maxFiles: 3 });
+---
+
+<div {...upload.root()} class="file-upload">
+    <label {...upload.label()} class="label">Images, up to three</label>
+    <div {...upload.dropzone()} class="dropzone">
+        <span>Drop images here or</span>
+        <button {...upload.trigger()} class="button">Choose</button>
+    </div>
+    <input {...upload.hiddenInput()} />
+    <ul {...upload.itemGroup({ type: 'accepted' })} class="files">
+        <li {...upload.part('emptyState')} class="muted">No images yet</li>
+    </ul>
+    <ul {...upload.itemGroup({ type: 'rejected' })} class="files rejected"></ul>
+    <template {...upload.part('itemTemplate')}>
+        <li {...upload.part('item')} class="file">
+            <div {...upload.part('itemPreview')} data-match="image/*"><img {...upload.part('itemPreviewImage')} alt="" /></div>
+            <span {...upload.part('itemName')}></span>
+            <span {...upload.part('itemSizeText')} class="muted"></span>
+            <button {...upload.part('itemDeleteTrigger')} class="close" aria-label="Remove">×</button>
+        </li>
+    </template>
+    <template {...upload.part('rejectedItemTemplate')}>
+        <li {...upload.part('item')} class="file">
+            <span {...upload.part('itemName')}></span>
+            <span {...upload.part('itemError')} class="error"></span>
+        </li>
+    </template>
+</div>
+
+<script>
+    import { mountAll } from 'vanilla-primitives';
+    import { FileUpload } from 'vanilla-primitives/file-upload';
+
+    mountAll('fileUpload', ({ props }) => new FileUpload(props).init());
+</script>

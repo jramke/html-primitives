@@ -1,0 +1,19 @@
+{% set toaster = component('toaster', { id: 'toaster', placement: 'bottom-end', overlap: true, gap: 12 }) %}
+
+<div class="toast-buttons">
+    <button class="button" data-toast-create="success">Save</button>
+    <button class="button" data-toast-create="error">Fail</button>
+</div>
+
+{# toasts are clones of a template: the one of their type, else the one without #}
+<div {{ toaster.root() }} class="toaster">
+    {% for type in [null, 'error'] %}
+        <template {{ toaster.toastTemplate() }} {% if type %}data-type="{{ type }}"{% endif %}>
+            <div data-toast-root="tpl" class="toast {{ type }}">
+                <div data-toast-title="tpl" class="toast-title"></div>
+                <div data-toast-description="tpl" class="muted"></div>
+                <button data-toast-close-trigger="tpl" class="close" aria-label="Dismiss">×</button>
+            </div>
+        </template>
+    {% endfor %}
+</div>

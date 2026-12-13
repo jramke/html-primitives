@@ -1,0 +1,30 @@
+---
+import { ScrollArea } from 'vanilla-primitives/scroll-area';
+
+const area = ScrollArea.ssr(Astro.locals.vanillaPrimitives, {});
+const releases = Array.from({ length: 24 }, (_, index) => `0.${24 - index}.0`);
+---
+
+<div {...area.root()} class="scroll-demo">
+    <div {...area.viewport()} class="scroll-demo-viewport">
+        <div {...area.content()}>
+            <ul class="releases">
+                {releases.map(version => <li><code>{version}</code> Released on a Tuesday, with a changelog entry</li>)}
+            </ul>
+        </div>
+    </div>
+    <div {...area.scrollbar({ orientation: 'vertical' })}>
+        <div {...area.thumb({ orientation: 'vertical' })}></div>
+    </div>
+    <div {...area.scrollbar({ orientation: 'horizontal' })}>
+        <div {...area.thumb({ orientation: 'horizontal' })}></div>
+    </div>
+    <div {...area.corner()}></div>
+</div>
+
+<script>
+    import { mountAll } from 'vanilla-primitives';
+    import { ScrollArea } from 'vanilla-primitives/scroll-area';
+
+    mountAll('scrollArea', ({ props }) => new ScrollArea(props).init());
+</script>

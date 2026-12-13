@@ -1,0 +1,24 @@
+{% set items = [
+    { value: 'server', title: 'Rendered on the server', body: 'Every attribute is in the HTML before a script runs.' },
+    { value: 'client', title: 'Hydrated in the browser', body: 'The same Zag machine takes over the markup it finds.' },
+    { value: 'later', title: 'Not yet', body: 'A disabled item.', disabled: true },
+] %}
+{% set accordion = component('accordion', { defaultValue: ['server'], multiple: true }) %}
+
+<div {{ accordion.root() }} class="accordion">
+    {% for item in items %}
+        <div {{ accordion.item({ value: item.value, disabled: item.disabled ?? false }) }}>
+            <h3 {{ accordion.itemHeader() }}>
+                <button {{ accordion.itemTrigger() }}>
+                    {{ item.title }}
+                    <svg {{ accordion.itemIndicator() }} viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="m4 6 4 4 4-4" />
+                    </svg>
+                </button>
+            </h3>
+            <div {{ accordion.itemContent() }}>
+                <p>{{ item.body }}</p>
+            </div>
+        </div>
+    {% endfor %}
+</div>

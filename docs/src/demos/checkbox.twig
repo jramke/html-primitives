@@ -1,0 +1,30 @@
+{% set tasks = [
+    { value: 'docs', label: 'Write the docs', checked: true },
+    { value: 'tests', label: 'Run the tests', checked: false },
+    { value: 'release', label: 'Tag the release', checked: false },
+] %}
+{% macro icon(checkbox) %}
+    <span {{ checkbox.control() }} class="checkbox-control">
+        <svg {{ checkbox.indicator() }} viewBox="0 0 16 16" aria-hidden="true">
+            <path class="check" d="m4 8.5 2.5 2.5 5.5-6" />
+            <path class="dash" d="M4.5 8h7" />
+        </svg>
+    </span>
+{% endmacro %}
+
+{% set all = component('checkbox', { id: 'tasks-all', defaultChecked: 'indeterminate' }) %}
+<div class="checkbox-list">
+    <label {{ all.root() }} class="checkbox">
+        <input {{ all.hiddenInput() }} type="checkbox" class="visually-hidden" />
+        {{ _self.icon(all) }}
+        <span {{ all.label() }}>All tasks</span>
+    </label>
+    {% for task in tasks %}
+        {% set box = component('checkbox', { id: 'task-' ~ task.value, name: 'tasks', value: task.value, defaultChecked: task.checked }) %}
+        <label {{ box.root() }} class="checkbox nested">
+            <input {{ box.hiddenInput() }} type="checkbox" name="tasks" value="{{ task.value }}" class="visually-hidden" />
+            {{ _self.icon(box) }}
+            <span {{ box.label() }}>{{ task.label }}</span>
+        </label>
+    {% endfor %}
+</div>

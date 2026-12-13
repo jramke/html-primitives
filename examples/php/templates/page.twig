@@ -1,0 +1,35 @@
+{% set tabs = component('tabs', { defaultValue: 'about' }) %}
+{% set sections = { work: 'Things I made.', about: 'Who I am.' } %}
+
+<h1>Rendered by PHP with Twig</h1>
+
+<div {{ tabs.root() }}>
+    <div {{ tabs.list() }}>
+        {% for value, text in sections %}
+            <button {{ tabs.trigger({ value: value }) }}>{{ value|capitalize }}</button>
+        {% endfor %}
+    </div>
+    {% for value, text in sections %}
+        <div {{ tabs.content({ value: value }) }}>{{ text }}</div>
+    {% endfor %}
+</div>
+
+{% set faq = [
+    { value: 'what', title: 'What is this?', body: 'Zag machines on HTML rendered by PHP.' },
+    { value: 'how', title: 'How does it hydrate?', body: 'One JSON block in the head.' },
+    { value: 'soon', title: 'Disabled item', body: 'Not yet.', disabled: true },
+] %}
+{% set accordion = component('accordion', { defaultValue: ['what'] }) %}
+
+<div {{ accordion.root() }}>
+    {% for item in faq %}
+        <div {{ accordion.item({ value: item.value, disabled: item.disabled ?? false }) }}>
+            <h3 {{ accordion.itemHeader() }}>
+                <button {{ accordion.itemTrigger() }}>{{ item.title }}</button>
+            </h3>
+            <div {{ accordion.itemContent() }}>
+                <p>{{ item.body }}</p>
+            </div>
+        </div>
+    {% endfor %}
+</div>

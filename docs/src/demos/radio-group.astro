@@ -1,0 +1,32 @@
+---
+import { RadioGroup } from 'vanilla-primitives/radio-group';
+
+const plans = [
+    { value: 'hobby', label: 'Hobby', price: 'Free' },
+    { value: 'pro', label: 'Pro', price: '€12 a month' },
+    { value: 'team', label: 'Team', price: '€40 a month' },
+];
+const group = RadioGroup.ssr(Astro.locals.vanillaPrimitives, { name: 'plan', defaultValue: 'pro' });
+---
+
+<div {...group.root()} class="radio-group">
+    <span {...group.label()} class="label">Plan</span>
+    <span {...group.indicator()} class="radio-indicator"></span>
+    {
+        plans.map(({ value, label, price }) => (
+            <label {...group.item({ value })} class="radio-item">
+                <input {...group.itemHiddenInput({ value })} />
+                <span {...group.itemControl({ value })} class="radio-control"></span>
+                <span {...group.itemText({ value })}>{label}</span>
+                <span class="muted">{price}</span>
+            </label>
+        ))
+    }
+</div>
+
+<script>
+    import { mountAll } from 'vanilla-primitives';
+    import { RadioGroup } from 'vanilla-primitives/radio-group';
+
+    mountAll('radioGroup', ({ props }) => new RadioGroup(props).init());
+</script>

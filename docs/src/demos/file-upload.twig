@@ -1,0 +1,28 @@
+{% set upload = component('fileUpload', { name: 'images', accept: 'image/*', maxFiles: 3 }) %}
+
+<div {{ upload.root() }} class="file-upload">
+    <label {{ upload.label() }} class="label">Images, up to three</label>
+    <div {{ upload.dropzone() }} class="dropzone">
+        <span>Drop images here or</span>
+        <button {{ upload.trigger() }} class="button">Choose</button>
+    </div>
+    <input {{ upload.hiddenInput() }} type="file" name="images" accept="image/*" multiple hidden />
+    <ul {{ upload.itemGroup({ type: 'accepted' }) }} class="files">
+        <li {{ upload.emptyState() }} class="muted">No images yet</li>
+    </ul>
+    <ul {{ upload.itemGroup({ type: 'rejected' }) }} class="files rejected"></ul>
+    <template {{ upload.itemTemplate() }}>
+        <li {{ upload.item() }} class="file">
+            <div {{ upload.itemPreview() }} data-match="image/*"><img {{ upload.itemPreviewImage() }} alt="" /></div>
+            <span {{ upload.itemName() }}></span>
+            <span {{ upload.itemSizeText() }} class="muted"></span>
+            <button {{ upload.itemDeleteTrigger() }} class="close" aria-label="Remove">×</button>
+        </li>
+    </template>
+    <template {{ upload.rejectedItemTemplate() }}>
+        <li {{ upload.item() }} class="file">
+            <span {{ upload.itemName() }}></span>
+            <span {{ upload.itemError() }} class="error"></span>
+        </li>
+    </template>
+</div>

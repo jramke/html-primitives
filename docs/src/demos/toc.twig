@@ -1,0 +1,19 @@
+{% set headings = [
+    { value: 'props', label: 'Props', depth: 2 },
+    { value: 'api', label: 'Api', depth: 2 },
+    { value: 'data-attributes', label: 'Data attributes', depth: 2 },
+    { value: 'keyboard', label: 'Keyboard', depth: 2 },
+] %}
+{% set toc = component('toc', { items: headings }) %}
+
+<nav {{ toc.root() }} class="toc">
+    <div {{ toc.title() }} class="label">On this page</div>
+    <ul {{ toc.list() }}>
+        <span {{ toc.indicator() }} class="toc-indicator"></span>
+        {% for item in headings %}
+            <li {{ toc.item({ item: item }) }}>
+                <a {{ toc.link() }} href="#{{ item.value }}">{{ item.label }}</a>
+            </li>
+        {% endfor %}
+    </ul>
+</nav>

@@ -1,103 +1,58 @@
 ---
 import Example from '../components/Example.astro';
-import AccordionDemo from '../components/demos/Accordion.astro';
-import accordionSource from '../components/demos/Accordion.astro?raw';
+import Flow from '../components/Flow.astro';
+import AccordionDemo from '../demos/accordion.astro';
+import accordionSource from '../demos/accordion.astro?raw';
+import accordionTwig from '../demos/accordion.twig?raw';
 import Docs from '../layouts/Docs.astro';
 ---
 
 <Docs
-    title="One UI layer for every framework"
-    description="Zag.js components for HTML a server renders. Pick the framework last."
+    title="Accessible components for any HTML"
+    description="Dialogs, menus, selects and tabs for pages a server renders, in any language. Pick the framework last."
 >
     <p>
-        vanilla-primitives gives you accessible components - dialogs, menus, selects, tabs - for any
-        HTML: an Astro page, a PHP template, a Rails view, a static file. The behaviour comes from{' '}
-        <a href="https://zagjs.com">Zag.js</a> state machines, the markup and the styles are yours. So
-        one design system holds across every stack you build with, and the framework becomes the
-        last decision of a project, not the first.
+        Your server writes the markup and a few markers, the behaviour comes from the state machines of{' '}
+        <a href="https://zagjs.com">Zag.js</a>, the styles are yours. The same components work in Astro, a
+        Twig template, a Rails view or a static file.
     </p>
 
-    <Example source={accordionSource}>
+    <Example id="overview" astro={accordionSource} twig={accordionTwig}>
         <AccordionDemo />
     </Example>
 
     <h2>How it works</h2>
-    <p>Every page ends the same way: the browser finds each component by its markers and hydrates it. What comes before depends on your server:</p>
+    <Flow />
     <ul>
         <li>
-            <strong>JavaScript on the server</strong> - Astro, any JSX, Node: render with state, Zag
-            writes the initial attributes, then hydrate.
+            <strong>Any server</strong> writes the markers of the parts and the props. A 1–2 kB script in the head
+            paints the first state while the page parses, so nothing flashes and no server language computes state.
         </li>
         <li>
-            <strong>Any other server</strong> - PHP, Rails, Fluid, plain HTML: render the markers and
-            the props, a script of 1–2 kB in the head paints the initial state before the page shows, then
-            hydrate. No server language computes state.
+            <strong>A server that runs JavaScript</strong> - Astro, JSX - renders the state itself and skips the paint
+            step.
         </li>
     </ul>
-    <blockquote>
-        <p>
-            That is the whole model. It pairs with partials, deferred content and page swaps, and the
-            core stays these steps. See{' '}
-            <a href="/lifecycle">Render, paint, hydrate</a>.
-        </p>
-    </blockquote>
-
-    <h2>Where it sits</h2>
-    <p>
-        Zag.js is the behaviour of a component as a state machine, the same in every framework. Ark UI
-        wraps those machines for React, Vue, Solid and Svelte. vanilla-primitives sits one level lower,
-        for everything else: plain HTML, a server language, JSX rendered on the server.
-    </p>
-    <ul>
-        <li><strong>A React app</strong> - use Ark UI, it builds on the same machines</li>
-        <li><strong>Astro, or any JSX on the server</strong> - use vanilla-primitives directly</li>
-        <li><strong>TYPO3</strong> - use <a href="https://fluid-primitives.com">fluid-primitives</a>, built on this layer</li>
-        <li><strong>Laravel, Symfony, Rails, …</strong> - <a href="/connectors">write a small connector</a>, as fluid-primitives does for Fluid</li>
-    </ul>
+    <p>Then Zag hydrates the markup. See <a href="/lifecycle">Render, paint, hydrate</a>.</p>
 
     <h2>How it compares</h2>
-    <p>Components for HTML a server renders are not new. What is new is the combination:</p>
     <ul>
         <li>
-            <strong>Bootstrap's JavaScript, Flowbite, Preline, UIkit</strong> work in any server
-            language through data attributes too. Their behaviour is written per library and their
-            accessibility varies, and the initial state is whatever your markup says: you keep{' '}
-            <code>class="collapse show"</code> and the JavaScript in step yourself.
+            <strong>Bootstrap, Flowbite, Preline</strong> work with any server too, but write their behaviour by hand,
+            and the first state is yours to keep in sync: <code>class="collapse show"</code>.
         </li>
-        <li>
-            <strong>Web components</strong> - Web Awesome, Lit - work everywhere as well, but bring
-            their own markup and shadow DOM, and show once their definition loaded. See{' '}
-            <a href="/web-components">Why not web components</a>.
-        </li>
-        <li>
-            <strong>Ark UI and Chakra</strong> run the same Zag machines, for React, Vue, Solid and
-            Svelte only.
-        </li>
+        <li><strong>Web components</strong> bring their own markup and shadow DOM, and show once their script loaded.</li>
+        <li><strong>Ark UI</strong> runs the same machines, for React, Vue, Solid and Svelte.</li>
     </ul>
     <p>
-        vanilla-primitives takes the behaviour from Zag, leaves the markup and the styles to you,
-        and makes the initial state no one's job: Zag writes it on a JavaScript server, the paint
-        step everywhere else, both tested against the machine. One contract - markers and one block
-        of props - keeps a connector for any template engine at three small helpers.
-    </p>
-
-    <h2>Why vanilla, why now</h2>
-    <p>
-        With agents writing much of the code, plain HTML with a little JavaScript is easy to generate,
-        read and review again, and a framework is often more than a page needs. Sprinkle the components
-        where they are needed and keep the rest as it is.
-    </p>
-    <p>
-        Building your own framework on top of that is tempting. vanilla-primitives keeps the part that
-        is hard to get right - focus, keyboard, ARIA, positioning - in Zag's machines, and adds only
-        the glue between the server and the browser.
+        Here the behaviour is Zag's, the markup and the styles are yours, and the first state is tested against the
+        machine. A connector for a template engine is a few lines.
     </p>
 
     <h2>Next</h2>
     <ul>
         <li><a href="/install">Install</a> it, with Astro or any other server</li>
-        <li><a href="/lifecycle">Render, paint, hydrate</a>: how a component gets to the browser</li>
         <li><a href="/components">See the components</a></li>
-        <li><a href="/connectors">Write a connector</a> for your server framework</li>
+        <li><a href="/connectors">Write a connector</a> for your template engine</li>
     </ul>
 </Docs>

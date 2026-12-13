@@ -1,0 +1,33 @@
+---
+import { Toc } from 'vanilla-primitives/toc';
+
+// the headings of this page, below the demo
+const headings = [
+    { value: 'props', label: 'Props' },
+    { value: 'api', label: 'Api' },
+    { value: 'data-attributes', label: 'Data attributes' },
+    { value: 'keyboard', label: 'Keyboard' },
+].map(heading => ({ ...heading, depth: 2 }));
+const toc = Toc.ssr(Astro.locals.vanillaPrimitives, { items: headings });
+---
+
+<nav {...toc.root()} class="toc">
+    <div {...toc.title()} class="label">On this page</div>
+    <ul {...toc.list()}>
+        <span {...toc.indicator()} class="toc-indicator"></span>
+        {
+            headings.map(item => (
+                <li {...toc.item({ item })}>
+                    <a {...toc.link({ item })} href={`#${item.value}`}>{item.label}</a>
+                </li>
+            ))
+        }
+    </ul>
+</nav>
+
+<script>
+    import { mountAll } from 'vanilla-primitives';
+    import { Toc } from 'vanilla-primitives/toc';
+
+    mountAll('toc', ({ props }) => new Toc(props).init());
+</script>

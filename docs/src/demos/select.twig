@@ -1,0 +1,43 @@
+{% set frameworks = [
+    { value: 'astro', label: 'Astro' },
+    { value: 'laravel', label: 'Laravel' },
+    { value: 'rails', label: 'Rails' },
+    { value: 'symfony', label: 'Symfony' },
+    { value: 'typo3', label: 'TYPO3' },
+    { value: 'wordpress', label: 'WordPress', disabled: true },
+] %}
+{% set select = component('select', {
+    name: 'framework',
+    collection: { items: frameworks },
+    defaultValue: ['rails'],
+    alignItemWithTrigger: true,
+}) %}
+
+<div {{ select.root() }} class="select">
+    <label {{ select.label() }} class="label">Framework</label>
+    <div {{ select.control() }}>
+        <button {{ select.trigger() }} class="button select-trigger">
+            {# the paint script writes the label of the selection #}
+            <span {{ select.valueText() }} data-placeholder="Pick one"></span>
+            <svg {{ select.indicator() }} viewBox="0 0 16 16" aria-hidden="true"><path d="m5 6 3-3 3 3M5 10l3 3 3-3" /></svg>
+        </button>
+    </div>
+    <select {{ select.hiddenSelect() }} name="framework" class="visually-hidden">
+        <option value=""></option>
+        {% for item in frameworks %}
+            <option value="{{ item.value }}">{{ item.label }}</option>
+        {% endfor %}
+    </select>
+    <div {{ select.positioner() }}>
+        <div {{ select.content() }} class="surface">
+            <div {{ select.list() }}>
+                {% for item in frameworks %}
+                    <div {{ select.item({ item: item }) }} class="option">
+                        <span {{ select.itemText() }}>{{ item.label }}</span>
+                        <svg {{ select.itemIndicator() }} viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" /></svg>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>

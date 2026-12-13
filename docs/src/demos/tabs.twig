@@ -1,0 +1,19 @@
+{% set panels = [
+    { value: 'astro', label: 'Astro', text: 'Spread the server getters on your elements.' },
+    { value: 'twig', label: 'Twig', text: 'Write the markers with a small helper.' },
+    { value: 'rails', label: 'Rails', text: 'Coming once someone writes the helper.', disabled: true },
+    { value: 'html', label: 'HTML', text: 'Write the markers by hand.' },
+] %}
+{% set tabs = component('tabs', { defaultValue: 'astro' }) %}
+
+<div {{ tabs.root() }} class="tabs">
+    <div {{ tabs.list() }}>
+        {% for panel in panels %}
+            <button {{ tabs.trigger({ value: panel.value, disabled: panel.disabled ?? false }) }}>{{ panel.label }}</button>
+        {% endfor %}
+        <span {{ tabs.indicator() }}></span>
+    </div>
+    {% for panel in panels %}
+        <p {{ tabs.content({ value: panel.value }) }}>{{ panel.text }}</p>
+    {% endfor %}
+</div>

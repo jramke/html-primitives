@@ -1,65 +1,21 @@
 ---
-import Example from '../components/Example.astro';
-import Accordion from '../components/demos/Accordion.astro';
-import Dialog from '../components/demos/Dialog.astro';
-import dialogSource from '../components/demos/Dialog.astro?raw';
-import Menu from '../components/demos/Menu.astro';
-import menuSource from '../components/demos/Menu.astro?raw';
-import Select from '../components/demos/Select.astro';
-import selectSource from '../components/demos/Select.astro?raw';
-import Switch from '../components/demos/Switch.astro';
-import switchSource from '../components/demos/Switch.astro?raw';
-import Tabs from '../components/demos/Tabs.astro';
-import tabsSource from '../components/demos/Tabs.astro?raw';
-import Tooltip from '../components/demos/Tooltip.astro';
-import tooltipSource from '../components/demos/Tooltip.astro?raw';
-import Docs from '../layouts/Docs.astro';
-
-const all = [
-    'Accordion', 'Avatar', 'Checkbox', 'Clipboard', 'Collapsible', 'Combobox', 'Dialog', 'FileUpload',
-    'Menu', 'NavigationMenu', 'NumberInput', 'Pagination', 'PasswordInput', 'Popover', 'Progress',
-    'RadioGroup', 'RatingGroup', 'ScrollArea', 'Select', 'Slider', 'Switch', 'Tabs', 'Toast',
-    'Toaster', 'Toc', 'Toggle', 'ToggleGroup', 'Tooltip',
-];
+import { components } from '../../data/components';
+import Docs from '../../layouts/Docs.astro';
 ---
 
-<Docs
-    title="Components"
-    description="Every demo is the component, rendered on the server and hydrated here."
->
+<Docs title="Components" description="Each one rendered on the server and hydrated here, with its Astro and Twig source.">
+    <ul class="component-list">
+        {
+            components.map(page => (
+                <li>
+                    <a href={`/components/${page.slug}`}>{page.title}</a>
+                    <span>{page.summary}</span>
+                </li>
+            ))
+        }
+    </ul>
     <p>
-        The props and the api are Zag's, so <a href="https://zagjs.com">the Zag.js docs</a> are the
-        reference of each component. A component is imported from its own file:
-        <code>vanilla-primitives/tabs</code>.
-    </p>
-
-    <h2>Tabs</h2>
-    <Example source={tabsSource}><Tabs /></Example>
-
-    <h2>Dialog</h2>
-    <Example source={dialogSource}><Dialog /></Example>
-
-    <h2>Select</h2>
-    <p>Its value text follows the selection, and the hidden <code>select</code> submits it with a form.</p>
-    <Example source={selectSource}><Select /></Example>
-
-    <h2>Menu</h2>
-    <p>The menu keeps the state of its checkbox and radio items.</p>
-    <Example source={menuSource}><Menu /></Example>
-
-    <h2>Switch</h2>
-    <Example source={switchSource}><Switch /></Example>
-
-    <h2>Tooltip</h2>
-    <Example source={tooltipSource}><Tooltip /></Example>
-
-    <h2>Accordion</h2>
-    <Example><Accordion /></Example>
-
-    <h2>All components</h2>
-    <p>{all.join(', ')}.</p>
-    <p>
-        Any other Zag package becomes one with <code>defineComponent('carousel', carousel)</code>, see the{' '}
-        <a href="/api#define-a-component">API</a>.
+        Any other Zag package becomes a component with <code>defineComponent('carousel', carousel)</code>, see
+        the <a href="/api#define-a-component">API</a>.
     </p>
 </Docs>

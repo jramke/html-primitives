@@ -1,0 +1,34 @@
+---
+import { Pagination } from 'vanilla-primitives/pagination';
+
+const pagination = Pagination.ssr(Astro.locals.vanillaPrimitives, { count: 240, pageSize: 10, defaultPage: 7, siblingCount: 1 });
+---
+
+<nav {...pagination.root()} class="pagination">
+    <button {...pagination.previousTrigger()} class="page-button" aria-label="Previous page">‹</button>
+    <ul>
+        {
+            pagination.api.pages.map((page, index) =>
+                page.type === 'page' ? (
+                    <li><button {...pagination.item(page)} class="page-button">{page.value}</button></li>
+                ) : (
+                    <li><span {...pagination.ellipsis({ index })} class="page-button">…</span></li>
+                )
+            )
+        }
+        <template {...pagination.part('itemTemplate')}>
+            <li><button {...pagination.part('item')} class="page-button"></button></li>
+        </template>
+        <template {...pagination.part('ellipsisTemplate')}>
+            <li><span {...pagination.part('ellipsis')} class="page-button">…</span></li>
+        </template>
+    </ul>
+    <button {...pagination.nextTrigger()} class="page-button" aria-label="Next page">›</button>
+</nav>
+
+<script>
+    import { mountAll } from 'vanilla-primitives';
+    import { Pagination } from 'vanilla-primitives/pagination';
+
+    mountAll('pagination', ({ props }) => new Pagination(props).init());
+</script>

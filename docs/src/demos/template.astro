@@ -1,0 +1,46 @@
+---
+import { Switch } from 'vanilla-primitives/switch';
+
+// rendered once, inside the template: every row the browser adds is a clone of it
+const toggle = Switch.ssr(Astro.locals.vanillaPrimitives, { id: 'row-switch', name: 'notify[]' }, { stencil: true });
+---
+
+<div class="rows">
+    <ul id="rows" class="row-list">
+        <li class="muted" data-rows-empty>No rules yet</li>
+    </ul>
+    <template id="row-template">
+        <li class="row">
+            <span class="row-title"></span>
+            <label {...toggle.root()} class="switch">
+                <input {...toggle.hiddenInput()} />
+                <span {...toggle.control()}><span {...toggle.thumb()}></span></span>
+                <span {...toggle.label()}>Notify</span>
+            </label>
+        </li>
+    </template>
+    <button class="button" id="add-row">Add a rule</button>
+</div>
+
+<script>
+    import { Template } from 'vanilla-primitives';
+
+    const list = document.querySelector('#rows')!;
+    const template = document.querySelector<HTMLTemplateElement>('#row-template')!;
+    let count = 0;
+
+    document.querySelector('#add-row')!.addEventListener('click', () => {
+        // a clone with ids of its own; its switch mounts once it is in the page
+        const row = new Template(template, { value: String(++count) });
+        row.root.querySelector('.row-title')!.textContent = `Rule ${count}`;
+        list.querySelector('[data-rows-empty]')?.remove();
+        list.append(row);
+    });
+</script>
+
+<script>
+    import { mountAll } from 'vanilla-primitives';
+    import { Switch } from 'vanilla-primitives/switch';
+
+    mountAll('switch', ({ props }) => new Switch(props).init());
+</script>

@@ -1,0 +1,11 @@
+---
+// Text with `code` in backticks, as the registry writes it.
+interface Props {
+    text: string;
+}
+const escape = (text: string) =>
+    text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const html = escape(Astro.props.text).replace(/`([^`]+)`/g, '<code>$1</code>');
+---
+
+<Fragment set:html={html} />

@@ -1,0 +1,12 @@
+{% set clipboard = component('clipboard', { value: 'https://vanilla-primitives.dev', timeout: 1500 }) %}
+
+<div {{ clipboard.root() }} class="clipboard">
+    <label {{ clipboard.label() }} class="label">Share link</label>
+    <div {{ clipboard.control() }} class="clipboard-control">
+        <input {{ clipboard.input() }} value="https://vanilla-primitives.dev" readonly class="input" />
+        <button {{ clipboard.trigger() }} class="button">
+            <span {{ clipboard.indicator({ copied: false }) }}>Copy</span>
+            <span {{ clipboard.indicator({ copied: true }) }} hidden>Copied</span>
+        </button>
+    </div>
+</div>
