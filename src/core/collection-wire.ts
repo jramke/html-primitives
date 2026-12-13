@@ -53,3 +53,27 @@ export function wireDisabled(wire: CollectionWire<any>, item: unknown): boolean 
 export function wireGroup(wire: CollectionWire<any>, item: unknown): string {
     return asString(getByPath(item, wire.groupByKey!));
 }
+
+/**
+ * @internal
+ *
+ * The values of the items by group, as `ListCollection.group()` orders them: `[[group, values]]`,
+ * one group `''` when the items are not grouped.
+ */
+export function wireGroups(wire: CollectionWire<any>): Array<[string, string[]]> {
+    const values = (items: unknown[]) => items.map(item => wireValue(wire, item));
+    if (!wire.groupByKey) return [['', values(wire.items)]];
+    const groups = new Map<string, unknown[]>();
+    for (const item of wire.items) {
+        const key = wireGroup(wire, item);
+        groups.set(key, [...(groups.get(key) ?? []), item]);
+    }
+    const entries = [...groups].map(([key, items]): [string, string[]] => [key, values(items)]);
+    const sort = wire.groupSort;
+    if (Array.isArray(sort)) {
+        const rank = (key: string) => (sort.includes(key) ? sort.indexOf(key) : Infinity);
+        entries.sort(([a], [b]) => rank(a) - rank(b));
+    } else if (sort === 'asc') entries.sort(([a], [b]) => a.localeCompare(b));
+    else if (sort === 'desc') entries.sort(([a], [b]) => b.localeCompare(a));
+    return entries;
+}

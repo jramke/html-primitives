@@ -391,8 +391,7 @@ snippet stays small. `src/paint.ts` lists every paint function, and the build tu
 - [`examples/astro`](examples/astro): render with state, Astro and its middleware.
 - [`examples/php`](examples/php): render without state, a page PHP renders with Twig: a
   `component()` function whose methods are the parts, `{{ tabs.trigger({ value: 'a' }) }}`,
-  painted and hydrated. Run `composer install` in it first; `composer test` checks its
-  `ListCollection::group()` against the vectors in `tests/fixtures/list-collection.json`.
+  painted and hydrated. Run `composer install` in it first.
 - [`examples/html`](examples/html): render without state, hand-written HTML with the block written
   by hand, and rows cloned from a `<template>`.
 

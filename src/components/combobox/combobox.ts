@@ -1,7 +1,7 @@
 import type { CollectionItem, ListCollection } from '@zag-js/collection';
 import * as zag from '@zag-js/combobox';
 import type { Attrs } from '@zag-js/vanilla';
-import { collectionPartProps } from '../../core/collection-parts';
+import { collectionPartProps, renderGroups } from '../../core/collection-parts';
 import type { BaseProps } from '../../core/component';
 import { toListCollection, type CollectionWire } from '../../core/list-collection';
 import { ZagComponent } from '../../core/zag-component';
@@ -48,6 +48,7 @@ export class Combobox extends ZagComponent<ComboboxProps, zag.Api> {
     }
 
     render(): void {
+        renderGroups(this);
         super.render();
         this.#syncHiddenInputs();
     }

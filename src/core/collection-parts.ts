@@ -1,5 +1,7 @@
 import type { ListCollection } from '@zag-js/collection';
 import type { Attrs } from '@zag-js/vanilla';
+import { placeGroups } from './collection-groups';
+import type { Hydrator } from './hydrator';
 
 /** What `collectionPartProps()` needs from a component with a collection. */
 interface CollectionHost {
@@ -61,4 +63,31 @@ export function collectionPartProps(
         return { ...props, 'data-empty': current.size === 0 ? '' : undefined };
     }
     return props;
+}
+
+/**
+ * @internal
+ *
+ * Puts the items into their groups, cloned from an `itemGroupTemplate` in the list, as the
+ * current collection groups them. Without a template the markup holds its groups already.
+ */
+export function renderGroups(host: CollectionHost & { hydrator: Hydrator }): void {
+    const template = host.hydrator.query<HTMLTemplateElement>('itemGroupTemplate');
+    const list = template?.parentElement;
+    if (!template || !list) return;
+    const { collection } = host.api;
+    placeGroups(
+        template,
+        collection
+            .group()
+            .map(([group, items]) => [
+                group,
+                items.map(item => collection.getItemValue(item) ?? ''),
+            ]),
+        (part, value) =>
+            host.hydrator
+                .queryAll(part, list)
+                .find(el => el.getAttribute('data-value') === value) ?? null,
+        part => host.hydrator.attr(part)
+    );
 }

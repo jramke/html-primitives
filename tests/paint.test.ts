@@ -11,6 +11,7 @@ import { Combobox } from '../src/components/combobox/combobox';
 import { toKebabCase } from '../src/core/kebab';
 import { Dialog } from '../src/components/dialog/dialog';
 import { Menu } from '../src/components/menu/menu';
+import { Marquee } from '../src/components/marquee/marquee';
 import { Clipboard } from '../src/components/clipboard/clipboard';
 import { NavigationMenu } from '../src/components/navigation-menu/navigation-menu';
 import { NumberInput } from '../src/components/number-input/number-input';
@@ -410,6 +411,11 @@ const cases: Array<{ Ctor: any; props: Record<string, unknown>; parts: PartArgs 
             indicator: one,
         },
     })),
+    ...[{}, { side: 'top', speed: 20, spacing: '2rem', defaultPaused: true }].map(props => ({
+        Ctor: Marquee,
+        props,
+        parts: { root: one, viewport: one, content: [{ index: 0 }, { index: 1 }], item: one },
+    })),
     ...[{ defaultValue: 3.5, allowHalf: true }, { defaultValue: 2 }, {}].map(props => ({
         Ctor: RatingGroup,
         props,
@@ -714,4 +720,42 @@ it('builds the pages of a Pagination from its templates, which the component kee
     ).toEqual(shown());
     // the same elements: nothing was rebuilt
     expect([...document.querySelectorAll('li')]).toEqual(painted);
+});
+
+it('groups the flat items of a Select from its template, as the collection does, and the component keeps them', async () => {
+    const props = {
+        id: 's',
+        collection: {
+            items: [
+                { value: 'astro', label: 'Astro', language: 'JS' },
+                { value: 'rails', label: 'Rails', language: 'Ruby' },
+                { value: 'laravel', label: 'Laravel', language: 'PHP' },
+                { value: 'symfony', label: 'Symfony', language: 'PHP' },
+            ],
+            groupByKey: 'language',
+            groupSort: 'asc' as const,
+        },
+    };
+    document.head.innerHTML =
+        '<script type="application/json" data-vanilla-primitives>' +
+        JSON.stringify({ components: { select: { s: { props } } } }) +
+        '</script>';
+    document.body.innerHTML = `
+        <div data-select-root="s"><div data-select-content="s"><div data-select-list="s">
+            ${props.collection.items.map(item => `<div data-select-item="s" data-value="${item.value}">${item.label}</div>`).join('')}
+            <template data-select-item-group-template="s"><div data-select-item-group="s"><div data-select-item-group-label="s"></div></div></template>
+        </div></div></div>`;
+    paintPage(paints);
+    const groups = () =>
+        [...document.querySelectorAll('[data-select-item-group]')].map(
+            group =>
+                `${group.querySelector('[data-select-item-group-label]')!.textContent}: ${[...group.querySelectorAll('[data-select-item]')].map(item => item.getAttribute('data-value')).join(' ')}`
+        );
+    expect(groups()).toEqual(['JS: astro', 'PHP: laravel symfony', 'Ruby: rails']);
+    const painted = [...document.querySelectorAll('[data-select-item-group]')];
+
+    new Select(props).init();
+    await Promise.resolve();
+    expect([...document.querySelectorAll('[data-select-item-group]')]).toEqual(painted);
+    expect(groups()).toEqual(['JS: astro', 'PHP: laravel symfony', 'Ruby: rails']);
 });

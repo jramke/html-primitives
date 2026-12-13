@@ -5,6 +5,10 @@
 ### Core
 
 - `ComponentHydrator` is `Hydrator` now.
+- Derived markup without a server mirror: a Select or Combobox puts flat items into groups cloned
+  from an `itemGroupTemplate`, in the paint step and on every render, as the collection groups them.
+- New component: Marquee, with a paint function that makes the copies `autoFill` needs before the
+  component mounts.
 - The paint tests compare every attribute Zag writes, minus a list of attributes that only wire
   parts together. Paint functions now write the state props of form controls (`disabled`,
   `invalid`, `readOnly`, `required`), Slider's `dir`, `origin` and thumb size, `data-pressed`,

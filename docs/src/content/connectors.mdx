@@ -113,22 +113,11 @@ before then needs the `name` in the template:
 <input {{ toggle.hiddenInput() }} name="releases" />
 ```
 
-## Items of a collection
+## What Zag derives
 
-A Select or Combobox gets its items as a collection: `{ items, groupByKey, groupSort, … }`. Render
-the groups as Zag's `ListCollection.group()` will, so the markup and the component agree. The PHP
-example mirrors it in `ListCollection::group()`, and `composer test` holds it against
-`tests/fixtures/list-collection.json`, the vectors the TypeScript tests read too.
-
-```twig
-{% for group in collection_group(collection) %}
-    <div {{ select.itemGroup({ value: group[0] }) }}>
-        {% for item in group[1] %}
-            <div {{ select.item({ item: item }) }}>{{ item.label }}</div>
-        {% endfor %}
-    </div>
-{% endfor %}
-```
+The groups of a Select, the pages of a Pagination, the copies of a Marquee: Zag computes them from
+the props. Render the items flat and a `<template>` of the structure, and the paint step builds it
+before the page shows, from the same logic as the component. See [Derived markup](/derived-markup).
 
 ## Mount in the browser
 

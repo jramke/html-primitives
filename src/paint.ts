@@ -26,6 +26,7 @@ import { paint as clipboard } from './components/clipboard/clipboard.paint';
 import { paint as navigationMenu } from './components/navigation-menu/navigation-menu.paint';
 import { paint as numberInput } from './components/number-input/number-input.paint';
 import { paint as passwordInput } from './components/password-input/password-input.paint';
+import { paint as marquee } from './components/marquee/marquee.paint';
 import type { Paint } from './paint/runtime';
 
 /** Every paint function, by component name. */
@@ -55,6 +56,7 @@ export const paints: Record<string, Paint> = {
     navigationMenu,
     numberInput,
     passwordInput,
+    marquee,
 };
 
 export {
@@ -83,6 +85,7 @@ export {
     navigationMenu,
     numberInput,
     passwordInput,
+    marquee,
 };
 export { paintPage, set, startPainting, text } from './paint/runtime';
 export type { Paint, PaintContext } from './paint/runtime';

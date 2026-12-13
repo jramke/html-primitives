@@ -25,6 +25,8 @@
     --animate-expand: expand 250ms var(--ease-out-quint);
     --animate-collapse: collapse 250ms var(--ease-out-quint);
     --animate-row-in: row-in 250ms var(--ease-out-quint);
+    --animate-marquee: marquee var(--marquee-duration) linear var(--marquee-delay)
+        var(--marquee-loop-count);
 
     @keyframes expand {
         from {
@@ -40,6 +42,11 @@
         }
         to {
             height: var(--collapsed-height, 0);
+        }
+    }
+    @keyframes marquee {
+        to {
+            translate: var(--marquee-translate) 0;
         }
     }
     @keyframes row-in {

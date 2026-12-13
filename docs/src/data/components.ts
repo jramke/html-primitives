@@ -72,6 +72,13 @@ export const components: ComponentPage[] = [
         detail: 'Drop files or pick them. Files that do not match `accept` or exceed `maxFiles` land in a list of their own, with the reason.',
     },
     {
+        slug: 'marquee',
+        title: 'Marquee',
+        zag: 'marquee',
+        summary: 'Content that scrolls past in a loop.',
+        detail: 'With `autoFill` it repeats the content until the row is full, measured before the component mounts. It pauses on hover and focus, and the copies are hidden from screen readers.',
+    },
+    {
         slug: 'menu',
         title: 'Menu',
         zag: 'menu',

@@ -16,7 +16,7 @@ export const paint: Paint = {
         const { props, parts } = context;
         for (const el of parts('hiddenSelect')) visuallyHidden(el);
         if (props.open ?? props.defaultOpen) return;
-        const { values, labels } = collection(context);
+        const { values, labels } = collection(context, 'select');
         for (const el of parts('trigger')) {
             set(el, 'aria-expanded', 'false');
             set(el, 'data-placeholder-shown', values.length === 0);

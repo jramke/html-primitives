@@ -35,6 +35,12 @@ importers:
       '@zag-js/core':
         specifier: 2.0.0-next.4
         version: 2.0.0-next.4
+      '@zag-js/date-picker':
+        specifier: 2.0.0-next.4
+        version: 2.0.0-next.4(@internationalized/date@3.12.4)
+      '@zag-js/date-utils':
+        specifier: 2.0.0-next.4
+        version: 2.0.0-next.4(@internationalized/date@3.12.4)
       '@zag-js/dialog':
         specifier: 2.0.0-next.4
         version: 2.0.0-next.4
@@ -45,6 +51,9 @@ importers:
         specifier: 2.0.0-next.4
         version: 2.0.0-next.4
       '@zag-js/i18n-utils':
+        specifier: 2.0.0-next.4
+        version: 2.0.0-next.4
+      '@zag-js/marquee':
         specifier: 2.0.0-next.4
         version: 2.0.0-next.4
       '@zag-js/menu':
@@ -566,6 +575,9 @@ packages:
     engines: {node: '>=20.9.0'}
     cpu: [x64]
     os: [win32]
+
+  '@internationalized/date@3.12.4':
+    resolution: {integrity: sha512-M1dEn4c1U1HsSlaVR8upZtSqvXrTkHDfv18H01uCSJyjVLDxnBR38v/fMxecmlwXKR4i9HeZcmgQAPE6A+aGJQ==}
 
   '@internationalized/number@3.6.9':
     resolution: {integrity: sha512-GgWy2caO/+hV9sT/oCTWGHvbjmJMPT9kkXzoKRLnkEq7adghhR7UprhvY9sXrKfrp3NcDfhF6QQHXR1KfQbB8g==}
@@ -1376,6 +1388,16 @@ packages:
   '@zag-js/core@2.0.0-next.4':
     resolution: {integrity: sha512-h8AHt6pFc8M6V9ErE+6bqy9yTylr20U+2r46qHmuvZF3hCyCdb1p8pGUvGIVmbAA0YwEtQGVU4xr65Tyl+Xikg==}
 
+  '@zag-js/date-picker@2.0.0-next.4':
+    resolution: {integrity: sha512-NI1uCxPLba8aJaPVymXm9QCobxRPBEe9bIGJZZD9sxngckMzzdXuGy3O3Lc08S35e7o7pETpluAKtRPBasjgTA==}
+    peerDependencies:
+      '@internationalized/date': '>=3.0.0'
+
+  '@zag-js/date-utils@2.0.0-next.4':
+    resolution: {integrity: sha512-B1lzf9m5/RUujBQJZpX19jY+b0YpxsVNAeZ28J+rdmNc61tmPfbSqlzoASNoFZS8mTllGnBj+V/49vqzpHlVqg==}
+    peerDependencies:
+      '@internationalized/date': '>=3.0.0'
+
   '@zag-js/dialog@2.0.0-next.4':
     resolution: {integrity: sha512-smH3/EBA+W6hxUF4xtPikZrd/1rHB/fG86ZgCnwKudYUEadpfgBgoHvw8bld/G/DljBh5bSjqlhUssQAYTHPGg==}
 
@@ -1408,6 +1430,9 @@ packages:
 
   '@zag-js/live-region@2.0.0-next.4':
     resolution: {integrity: sha512-zqcoi8xWILjVJFc+jsQc18Ye1PsYDDMGOTkyQIsz0Cm8Bn8DBVbfpz220nLmSjl2A4whIHBR/YbEZUDZ1ZK9Yw==}
+
+  '@zag-js/marquee@2.0.0-next.4':
+    resolution: {integrity: sha512-LBy+IqVIHxvJACd5MLdovM27EpkSZMfYnFLufbUueeIZyUVX3VTcnllBnjAb91b0LWXHDZyMM1/qQGz8T7BSSA==}
 
   '@zag-js/menu@2.0.0-next.4':
     resolution: {integrity: sha512-QK88VJO8AN7ptopeSphmgUVa8Cu+SLKzM4hndTiMvtEK2BBVg188cGkidLUkqoZbigEODznsarbeaUz0aROwEg==}
@@ -2863,6 +2888,10 @@ snapshots:
   '@img/sharp-win32-x64@0.35.6':
     optional: true
 
+  '@internationalized/date@3.12.4':
+    dependencies:
+      '@swc/helpers': 0.5.24
+
   '@internationalized/number@3.6.9':
     dependencies:
       '@swc/helpers': 0.5.24
@@ -3432,6 +3461,23 @@ snapshots:
       '@zag-js/dom-query': 2.0.0-next.4
       '@zag-js/utils': 2.0.0-next.4
 
+  '@zag-js/date-picker@2.0.0-next.4(@internationalized/date@3.12.4)':
+    dependencies:
+      '@internationalized/date': 3.12.4
+      '@zag-js/anatomy': 2.0.0-next.4
+      '@zag-js/core': 2.0.0-next.4
+      '@zag-js/date-utils': 2.0.0-next.4(@internationalized/date@3.12.4)
+      '@zag-js/dismissable': 2.0.0-next.4
+      '@zag-js/dom-query': 2.0.0-next.4
+      '@zag-js/live-region': 2.0.0-next.4
+      '@zag-js/popper': 2.0.0-next.4
+      '@zag-js/types': 2.0.0-next.4
+      '@zag-js/utils': 2.0.0-next.4
+
+  '@zag-js/date-utils@2.0.0-next.4(@internationalized/date@3.12.4)':
+    dependencies:
+      '@internationalized/date': 3.12.4
+
   '@zag-js/dialog@2.0.0-next.4':
     dependencies:
       '@zag-js/anatomy': 2.0.0-next.4
@@ -3489,6 +3535,14 @@ snapshots:
       '@zag-js/utils': 2.0.0-next.4
 
   '@zag-js/live-region@2.0.0-next.4': {}
+
+  '@zag-js/marquee@2.0.0-next.4':
+    dependencies:
+      '@zag-js/anatomy': 2.0.0-next.4
+      '@zag-js/core': 2.0.0-next.4
+      '@zag-js/dom-query': 2.0.0-next.4
+      '@zag-js/types': 2.0.0-next.4
+      '@zag-js/utils': 2.0.0-next.4
 
   '@zag-js/menu@2.0.0-next.4':
     dependencies:

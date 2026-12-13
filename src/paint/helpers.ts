@@ -1,4 +1,12 @@
-import { wireDisabled, wireLabel, wireValue, type CollectionWire } from '../core/collection-wire';
+import { placeGroups } from '../core/collection-groups';
+import {
+    wireDisabled,
+    wireGroups,
+    wireLabel,
+    wireValue,
+    type CollectionWire,
+} from '../core/collection-wire';
+import { toKebabCase } from '../core/kebab';
 import { set, type Paint, type PaintContext } from './runtime';
 
 // What several paint functions share. Each component's own paint function sits next to it:
@@ -25,8 +33,22 @@ export function overlay(expanded: boolean, hidden: string[], stated: string[]): 
 
 // The items of a Select or Combobox, read from the wire shape of its collection like the component
 // reads them: the selected ones, their labels, and the state of every item part.
-export function collection({ props, parts, key }: PaintContext) {
+export function collection({ props, parts, key, all }: PaintContext, name: string) {
     const wire: CollectionWire<unknown> = props.collection ?? { items: [] };
+    // the groups of the items, from the template, when the server rendered them flat
+    const template = all('itemGroupTemplate')[0] as HTMLTemplateElement | undefined;
+    if (template?.parentElement) {
+        const list = template.parentElement;
+        placeGroups(
+            template,
+            wireGroups(wire),
+            (part, value) =>
+                all(part).find(
+                    el => list.contains(el) && el.getAttribute('data-value') === value
+                ) ?? null,
+            part => `data-${toKebabCase(name)}-${toKebabCase(part)}`
+        );
+    }
     const byValue = new Map(wire.items.map(item => [wireValue(wire, item), item]));
     const values: string[] = (props.value ?? props.defaultValue ?? []).filter((value: string) =>
         byValue.has(value)

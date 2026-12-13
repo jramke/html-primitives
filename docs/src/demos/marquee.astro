@@ -1,0 +1,28 @@
+---
+import { Marquee } from 'vanilla-primitives/marquee';
+
+const languages = ['PHP', 'Ruby', 'Python', 'Go', 'Node', 'Java', 'Elixir', 'C#'];
+// as many copies as fill the root: measured in the browser, before the component mounts
+const marquee = Marquee.ssr(Astro.locals.vanillaPrimitives, { autoFill: true, pauseOnInteraction: true, speed: 40, spacing: '0.75rem' });
+---
+
+<div {...marquee.root()} class="w-full max-w-120 rounded-xl border border-black/10 bg-white py-3">
+    <div {...marquee.edge({ side: 'start' })} class="z-1 w-12 from-white to-transparent data-[side=start]:bg-linear-to-r data-[side=end]:bg-linear-to-l"></div>
+    <div {...marquee.viewport()}>
+        {
+            Array.from({ length: marquee.api.contentCount }, (_, index) => (
+                <div {...marquee.content({ index })} class="flex animate-marquee gap-(--marquee-spacing) pe-(--marquee-spacing) in-data-paused:[animation-play-state:paused]">
+                    {languages.map(language => <span {...marquee.item()} class="rounded-full bg-blue-50 px-3 py-1 text-sm font-medium whitespace-nowrap text-blue-700">{language}</span>)}
+                </div>
+            ))
+        }
+    </div>
+    <div {...marquee.edge({ side: 'end' })} class="z-1 w-12 from-white to-transparent data-[side=start]:bg-linear-to-r data-[side=end]:bg-linear-to-l"></div>
+</div>
+
+<script>
+    import { mountAll } from 'vanilla-primitives';
+    import { Marquee } from 'vanilla-primitives/marquee';
+
+    mountAll('marquee', ({ props }) => new Marquee(props).init());
+</script>
