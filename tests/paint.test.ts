@@ -445,15 +445,21 @@ describe('what only the browser knows', () => {
         }
         rendered[0].el.replaceWith(img);
         const fallback = rendered[1].el;
+        // still loading
+        Object.defineProperty(img, 'complete', { configurable: true, value: false });
 
         paintPage(paints);
         expect([img.hidden, fallback.hidden]).toEqual([true, false]);
 
         Object.defineProperty(img, 'complete', { value: true });
         Object.defineProperty(img, 'naturalWidth', { value: 32 });
+        Object.defineProperty(img, 'naturalHeight', { value: 32 });
         img.dispatchEvent(new Event('load'));
         expect([img.hidden, fallback.hidden]).toEqual([false, true]);
         expect(img.dataset.state).toBe('visible');
+        expect(
+            rendered[0].el.closest('[data-avatar-root]')?.getAttribute('data-status') ?? 'loaded'
+        ).toBe('loaded');
     });
 });
 

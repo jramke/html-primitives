@@ -207,7 +207,8 @@ function mountEntry(name: string, id: string, entry: HydrationEntry, callback: M
         createHydrator: () => new ComponentHydrator(name, id),
     });
     states.set(entry, 'mounted');
-    if (before) warnAboutChangedParts(name, id, before);
+    // what the next frame shows: after Zag's deferred first updates, such as a measured indicator
+    if (before) requestAnimationFrame(() => warnAboutChangedParts(name, id, before));
     if (!instance) return;
     records.set(instance, { name, id, entry, instance });
     bucket(instances, name)[id] = instance;

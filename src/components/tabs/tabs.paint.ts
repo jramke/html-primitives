@@ -31,7 +31,7 @@ function triggerRect(indicator: HTMLElement, trigger: HTMLElement) {
 
 // The initial state before it mounts, as Zag renders it: tests/paint.test.ts holds it against Zag.
 export const paint: Paint = {
-    attributes: ['aria-selected', 'data-selected', 'hidden'],
+    attributes: ['aria-selected', 'data-selected', 'hidden', 'data-indicator-pending'],
     styles: { indicator: ['position', 'left', 'top'] },
     paint({ props, parts, key }) {
         const selected = props.value ?? props.defaultValue;
@@ -54,8 +54,11 @@ export const paint: Paint = {
     browser({ props, parts }) {
         const selected = props.value ?? props.defaultValue;
         const trigger = parts('trigger').find(el => el.getAttribute('data-value') === selected);
-        for (const indicator of parts('indicator')) {
-            placeIndicator(indicator, () => (trigger ? triggerRect(indicator, trigger) : null));
-        }
+        const placed = parts('indicator').map(indicator =>
+            placeIndicator(indicator, () => (trigger ? triggerRect(indicator, trigger) : null))
+        );
+        // while an indicator could not be measured, to style the selected tab in its place
+        const pending = placed.length > 0 && !placed.includes(true);
+        for (const el of parts('trigger')) set(el, 'data-indicator-pending', pending);
     },
 };

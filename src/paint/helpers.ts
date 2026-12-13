@@ -99,22 +99,23 @@ export function indicatorStyle(el: HTMLElement, vertical: boolean): void {
 }
 
 /**
- * Shows an indicator over the element it marks, as the component measures it when it mounts:
+ * Shows an indicator over the element it marks, and returns whether it could measure it, as the component measures it when it mounts:
  * `--left`, `--top`, `--width` and `--height`. The rect comes from `measure`, called once the
  * indicator shows, since its offset parent decides where it sits.
  */
 export function placeIndicator(
     indicator: HTMLElement,
     measure: () => { x: number; y: number; width: number; height: number } | null
-): void {
+): boolean {
     indicator.hidden = false;
     const rect = measure();
     if (!rect || (rect.x === 0 && rect.y === 0 && rect.width === 0 && rect.height === 0)) {
         indicator.hidden = true;
-        return;
+        return false;
     }
     indicator.style.setProperty('--left', `${rect.x}px`);
     indicator.style.setProperty('--top', `${rect.y}px`);
     indicator.style.setProperty('--width', `${rect.width}px`);
     indicator.style.setProperty('--height', `${rect.height}px`);
+    return true;
 }

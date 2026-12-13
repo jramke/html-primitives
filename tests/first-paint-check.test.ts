@@ -24,24 +24,26 @@ const page = (defaultValue: string) => {
         </div>`;
 };
 
-const mount = () => {
+// the check runs in the next frame, once Zag's deferred first updates ran
+const mount = async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     debug();
     mountAll('tabs', ({ props }) => new Tabs(props).init());
+    await new Promise(resolve => requestAnimationFrame(resolve));
     return warn;
 };
 
-it('warns in debug mode when mounting changes how a part looks', () => {
+it('warns in debug mode when mounting changes how a part looks', async () => {
     page('a');
-    const warn = mount();
+    const warn = await mount();
     expect(warn).toHaveBeenCalledOnce();
     const message = String(warn.mock.calls[0][0]);
     expect(message).toContain('tabs "t"');
     expect(message).toContain('[data-tabs-content] hidden: (none) → ""');
 });
 
-it('stays quiet when the paint step wrote the state the component renders', () => {
+it('stays quiet when the paint step wrote the state the component renders', async () => {
     page('a');
     paintPage({ tabs });
-    expect(mount()).not.toHaveBeenCalled();
+    expect(await mount()).not.toHaveBeenCalled();
 });

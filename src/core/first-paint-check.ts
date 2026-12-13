@@ -14,6 +14,11 @@ const SHOWN = [
     'disabled',
 ];
 
+// What Zag measures once it mounts, such as a scroll position or whether a scroll area's corner
+// shows: no server and no paint step knows it.
+const MEASURED = /^data-(at|overflow)-/;
+const MEASURED_PARTS = new Set(['data-scroll-area-corner']);
+
 type Snapshot = Map<Element, Map<string, string | null>>;
 
 /** @internal The attributes of every part of an instance, before it mounts. */
@@ -48,7 +53,8 @@ export function warnAboutChangedParts(name: string, id: string, before: Snapshot
             .find(attr => attr.startsWith(`data-${toKebabCase(name)}-`));
         for (const [attr, value] of attributes) {
             const now = el.getAttribute(attr);
-            if (now === value) continue;
+            if (now === value || MEASURED.test(attr) || (part && MEASURED_PARTS.has(part)))
+                continue;
             if (value === null && !SHOWN.includes(attr)) continue;
             changes.push(`[${part}] ${attr}: ${show(value)} → ${show(now)}`);
         }

@@ -26,6 +26,9 @@
 - Parts that arrive after their instance mounted render when they arrive.
 - `debug()` warns when an instance mounting changes how one of its parts looks, naming the part and
   the attribute: the page showed it in another state until then.
+- `debug()` compares in the next frame, after Zag's deferred first updates such as a measured
+  indicator or a loaded image, and leaves out what Zag measures: `data-at-*`, `data-overflow-*`,
+  a scroll area's corner.
 - `debug()` turns itself on when `process.env.NODE_ENV` is `development`, as in the dev servers of
   Vite and webpack; `debug(false)` keeps it off.
 - Each component lives in `src/components/<name>/`, its paint function next to it in

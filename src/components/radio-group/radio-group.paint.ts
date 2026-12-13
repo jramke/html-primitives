@@ -8,7 +8,7 @@ import { set, type Paint } from '../../paint/runtime';
 
 // The initial state before it mounts, as Zag renders it: tests/paint.test.ts holds it against Zag.
 export const paint: Paint = {
-    attributes: ['data-state', 'checked', 'hidden'],
+    attributes: ['data-state', 'checked', 'hidden', 'data-indicator-pending'],
     styles: {
         itemHiddenInput: VISUALLY_HIDDEN_STYLES,
         indicator: ['position', 'left', 'top'],
@@ -33,11 +33,11 @@ export const paint: Paint = {
     // over the checked item, measured as the component does: the item's offset box
     browser({ props, parts }) {
         const selected = props.value ?? props.defaultValue;
-        if (selected == null) return;
-        const indicators = parts('indicator');
-        if (indicators.length === 0) return;
-        const item = parts('item').find(el => el.getAttribute('data-value') === selected);
-        for (const indicator of indicators) {
+        const item =
+            selected == null
+                ? undefined
+                : parts('item').find(el => el.getAttribute('data-value') === selected);
+        const placed = parts('indicator').map(indicator =>
             placeIndicator(indicator, () =>
                 item
                     ? {
@@ -47,7 +47,12 @@ export const paint: Paint = {
                           height: item.offsetHeight,
                       }
                     : null
-            );
+            )
+        );
+        // while an indicator of a checked item could not be measured
+        const pending = item !== undefined && placed.length > 0 && !placed.includes(true);
+        for (const part of ['item', 'itemControl', 'itemText']) {
+            for (const el of parts(part)) set(el, 'data-indicator-pending', pending);
         }
     },
 };
