@@ -115,9 +115,9 @@ export const paint: Paint = {
         }
         for (const el of parts('thumb')) {
             set(el, 'aria-valuenow', String(values[Number(el.getAttribute('data-index') ?? 0)]));
-            set(el, 'aria-disabled', props.disabled ? 'true' : false);
-            set(el, 'aria-invalid', props.invalid ? 'true' : false);
-            set(el, 'aria-readonly', props.readOnly ? 'true' : false);
+            set(el, 'aria-disabled', props.disabled || null);
+            set(el, 'aria-invalid', props.invalid || null);
+            set(el, 'aria-readonly', props.readOnly || null);
         }
         for (const el of parts('valueText')) text(el, values.join(', '));
         for (const el of parts('hiddenInput')) set(el, 'hidden', true);

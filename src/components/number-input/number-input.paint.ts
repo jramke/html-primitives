@@ -23,14 +23,14 @@ export const paint: Paint = {
             for (const el of parts(part)) controlState(el, props, ['disabled', 'invalid']);
         }
         for (const el of parts('control')) {
-            set(el, 'aria-disabled', props.disabled ? 'true' : false);
-            set(el, 'aria-invalid', props.invalid ? 'true' : false);
+            set(el, 'aria-disabled', Boolean(props.disabled));
+            set(el, 'aria-invalid', props.invalid || null);
         }
         for (const el of parts('input') as HTMLInputElement[]) {
             set(el, 'value', formatted);
             el.value = formatted;
             set(el, 'disabled', Boolean(props.disabled));
-            set(el, 'aria-invalid', props.invalid ? 'true' : false);
+            set(el, 'aria-invalid', props.invalid || null);
         }
         // a step that would leave min or max is disabled
         const value = Number(props.value ?? props.defaultValue);

@@ -53,7 +53,7 @@ export const paint: Paint = {
             if (el.closest('template')) continue;
             const value = Number(el.getAttribute('data-value'));
             set(el, 'data-selected', value === page);
-            set(el, 'aria-current', value === page ? 'page' : false);
+            set(el, 'aria-current', value === page ? 'page' : null);
             if (!button && urls?.[value]) set(el, 'href', urls[value]);
         }
         // a link to the page it goes to, or a disabled link at the edge

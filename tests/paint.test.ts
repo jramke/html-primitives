@@ -565,18 +565,9 @@ const IGNORED = new Set([
     'data-indicator-pending',
 ]);
 
-// `false` says the same as no attribute
-const FALSE_IS_ABSENT = new Set([
-    'aria-disabled',
-    'aria-invalid',
-    'aria-required',
-    'aria-readonly',
-]);
-
 // a boolean attribute is `disabled="disabled"` from the server getters, `disabled=""` when painted
 const read = (el: Element, name: string) => {
     const value = el.getAttribute(name);
-    if (value === 'false' && FALSE_IS_ABSENT.has(name)) return null;
     return value === name ? '' : value;
 };
 

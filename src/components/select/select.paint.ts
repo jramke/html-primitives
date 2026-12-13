@@ -9,7 +9,12 @@ import {
 // The initial state before it mounts, as Zag renders it: tests/paint.test.ts holds it against Zag.
 // An open Select waits for the component: its position is only known once it mounts.
 export const paint: Paint = {
-    attributes: [...COLLECTION_ATTRIBUTES, 'data-placeholder-shown'],
+    attributes: [
+        ...COLLECTION_ATTRIBUTES,
+        'data-placeholder-shown',
+        'aria-invalid',
+        'aria-required',
+    ],
     styles: { hiddenSelect: VISUALLY_HIDDEN_STYLES },
     texts: ['valueText'],
     paint(context) {
@@ -19,6 +24,8 @@ export const paint: Paint = {
         const { values, labels } = collection(context, 'select');
         for (const el of parts('trigger')) {
             set(el, 'aria-expanded', 'false');
+            set(el, 'aria-invalid', Boolean(props.invalid));
+            set(el, 'aria-required', Boolean(props.required));
             set(el, 'data-placeholder-shown', values.length === 0);
         }
         for (const part of ['trigger', 'content', 'indicator']) {

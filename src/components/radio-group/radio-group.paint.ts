@@ -33,9 +33,9 @@ export const paint: Paint = {
         });
         for (const el of parts('root')) {
             controlState(el, props, ['disabled', 'invalid', 'required']);
-            set(el, 'aria-disabled', props.disabled ? 'true' : false);
-            set(el, 'aria-readonly', props.readOnly ? 'true' : false);
-            set(el, 'aria-required', props.required ? 'true' : false);
+            set(el, 'aria-disabled', props.disabled || null);
+            set(el, 'aria-readonly', props.readOnly || null);
+            set(el, 'aria-required', props.required || null);
         }
         for (const el of parts('label'))
             controlState(el, props, ['disabled', 'invalid', 'required']);
@@ -48,6 +48,8 @@ export const paint: Paint = {
         for (const el of parts('itemHiddenInput')) {
             set(el, 'checked', key(el) === selected);
             inputState(el, item(el));
+            // a radio input says it only when it is invalid
+            if (!props.invalid) set(el, 'aria-invalid', null);
             visuallyHidden(el);
         }
         for (const el of parts('indicator')) {

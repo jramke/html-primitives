@@ -62,7 +62,7 @@ export function collection({ props, parts, key, all }: PaintContext, name: strin
         set(el, 'aria-selected', String(selected.has(value)));
         set(el, 'data-state', selected.has(value) ? 'checked' : 'unchecked');
         set(el, 'data-disabled', disabled);
-        set(el, 'aria-disabled', disabled ? 'true' : false);
+        set(el, 'aria-disabled', disabled || null);
         // an item the collection does not hold, as when it was filtered
         set(el, 'hidden', !byValue.has(value));
     }
@@ -175,5 +175,5 @@ export function controlState(
 export function inputState(el: Element, props: Record<string, any>): void {
     set(el, 'disabled', Boolean(props.disabled));
     set(el, 'required', Boolean(props.required));
-    set(el, 'aria-invalid', props.invalid ? 'true' : false);
+    set(el, 'aria-invalid', Boolean(props.invalid));
 }

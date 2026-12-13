@@ -36,8 +36,8 @@ export const paint: Paint = {
             if (value !== null) el.style.setProperty('--percent', String(percent));
         }
         for (const el of [...parts('track'), ...parts('circle')]) {
-            set(el, 'aria-valuenow', value === null ? false : String(value));
-            set(el, 'aria-valuetext', value === null ? false : formatted);
+            set(el, 'aria-valuenow', value === null ? null : String(value));
+            set(el, 'aria-valuetext', value === null ? null : formatted);
         }
         for (const el of parts('range')) {
             if (value === null) continue;

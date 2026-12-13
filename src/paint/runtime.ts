@@ -54,9 +54,15 @@ export function text(el: Element, value: string): void {
     if (el.textContent !== next) el.textContent = next;
 }
 
-/** Sets an attribute to a value, to the bare attribute (`true`), or removes it (`false`). */
-export function set(el: Element, name: string, value: string | boolean): void {
-    if (value === false) el.removeAttribute(name);
+/**
+ * Sets an attribute as Zag's spreadProps does: `null` removes it, an `aria-*` boolean is written as
+ * `"true"` or `"false"`, any other boolean toggles the bare attribute.
+ */
+export function set(el: Element, name: string, value: string | boolean | null): void {
+    if (value === null) el.removeAttribute(name);
+    else if (typeof value === 'boolean' && name.startsWith('aria-'))
+        el.setAttribute(name, String(value));
+    else if (value === false) el.removeAttribute(name);
     else el.setAttribute(name, value === true ? '' : value);
 }
 
