@@ -1,0 +1,20 @@
+---
+import { QrCode } from 'vanilla-primitives/qr-code';
+
+// rendered with state: the server encodes the value into the pattern
+const qr = QrCode.ssr(Astro.locals.vanillaPrimitives, { value: 'https://zagjs.com' });
+---
+
+<div {...qr.root()} class="grid justify-items-center gap-3">
+    <svg {...qr.frame()} class="size-36 rounded-lg border border-black/10 bg-white p-2">
+        <path {...qr.pattern()} fill="currentColor" class="text-neutral-900" />
+    </svg>
+    <button {...qr.downloadTrigger({ fileName: 'qr.png', mimeType: 'image/png' })} class="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg border border-black/10 bg-white px-3 text-sm font-medium text-neutral-900 shadow-xs transition hover:bg-neutral-50 active:scale-97">Download</button>
+</div>
+
+<script>
+    import { mountAll } from 'vanilla-primitives';
+    import { QrCode } from 'vanilla-primitives/qr-code';
+
+    mountAll('qrCode', ({ props }) => new QrCode(props).init());
+</script>

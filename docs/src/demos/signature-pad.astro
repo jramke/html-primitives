@@ -1,0 +1,21 @@
+---
+import { SignaturePad } from 'vanilla-primitives/signature-pad';
+
+const pad = SignaturePad.ssr(Astro.locals.vanillaPrimitives, {});
+---
+
+<div {...pad.root()} class="grid w-75 gap-1.5">
+    <label {...pad.label()} class="text-sm font-medium text-neutral-900">Signature</label>
+    <div {...pad.control()} class="relative h-32 rounded-lg border border-black/10 bg-white">
+        <svg {...pad.segment()} class="text-neutral-900"></svg>
+        <div {...pad.guide()} class="absolute inset-x-4 bottom-8 border-b border-dashed border-black/15"></div>
+        <button {...pad.clearTrigger()} class="absolute top-1.5 right-1.5 cursor-pointer rounded-md px-1.5 py-0.5 text-xs text-neutral-500 hover:bg-black/5 hover:text-neutral-900">Clear</button>
+    </div>
+</div>
+
+<script>
+    import { mountAll } from 'vanilla-primitives';
+    import { SignaturePad } from 'vanilla-primitives/signature-pad';
+
+    mountAll('signaturePad', ({ props }) => new SignaturePad(props).init());
+</script>

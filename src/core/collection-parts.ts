@@ -9,7 +9,7 @@ interface CollectionHost {
     userProps: { collection?: unknown };
 }
 
-const ITEM_PARTS = new Set(['item', 'itemText', 'itemIndicator']);
+const ITEM_PARTS = new Set(['item', 'itemText', 'itemIndicator', 'itemCheckbox']);
 
 /**
  * @internal

@@ -58,6 +58,13 @@ export const components: ComponentPage[] = [
         detail: 'With `collapsedHeight` it shows the start of its content while closed, and animates to the real height.',
     },
     {
+        slug: 'color-picker',
+        title: 'Color picker',
+        zag: 'color-picker',
+        summary: 'A color, picked on an area and sliders, typed or chosen from swatches.',
+        detail: 'Colors are strings in the props, `#2563eb` or `hsl(…)`, and `Color`s in the browser. Each channel slider is told apart by its `data-channel`. `inline: true` shows it in the page, without a trigger.',
+    },
+    {
         slug: 'combobox',
         title: 'Combobox',
         zag: 'combobox',
@@ -115,11 +122,25 @@ export const components: ComponentPage[] = [
         detail: 'It keeps inside the viewport, snaps to `gridSize`, and its size and position can be controlled.',
     },
     {
+        slug: 'gridlist',
+        title: 'Grid list',
+        zag: 'gridlist',
+        summary: 'A list of rows with cells, to select one or more.',
+        detail: 'The arrow keys move between rows and cells, Space selects. Its items come from `collection`, as in a Select.',
+    },
+    {
         slug: 'hover-card',
         title: 'Hover card',
         zag: 'hover-card',
         summary: 'A preview of a link, on hover and focus.',
         detail: 'It opens after a delay and stays while the pointer moves from the link into the card.',
+    },
+    {
+        slug: 'listbox',
+        title: 'Listbox',
+        zag: 'listbox',
+        summary: 'A list to pick one or more items from, without a popup.',
+        detail: 'The items come from `collection`, as in a Select. the arrow keys and typing move through them.',
     },
     {
         slug: 'marquee',
@@ -192,6 +213,13 @@ export const components: ComponentPage[] = [
         detail: 'The value text is formatted with `Intl` in the locale of the page.',
     },
     {
+        slug: 'qr-code',
+        title: 'QR code',
+        zag: 'qr-code',
+        summary: 'A QR code for a value, with a download.',
+        detail: 'Zag encodes the value into the pattern path. Rendered with state the server writes it; without state it shows once the component mounts.',
+    },
+    {
         slug: 'radio-group',
         title: 'Radio group',
         zag: 'radio-group',
@@ -218,6 +246,13 @@ export const components: ComponentPage[] = [
         zag: 'select',
         summary: 'A choice from a list.',
         detail: 'The list opens over the trigger with the selected item in place, as a native select does on macOS. Type a letter to jump to an item.',
+    },
+    {
+        slug: 'signature-pad',
+        title: 'Signature pad',
+        zag: 'signature-pad',
+        summary: 'A signature, drawn with a pointer.',
+        detail: 'Zag smooths the strokes into paths; the component draws them into the `<svg>` of the segment.',
     },
     {
         slug: 'slider',
@@ -253,6 +288,13 @@ export const components: ComponentPage[] = [
         zag: 'tabs',
         summary: 'Panels behind a row of tabs.',
         detail: 'Arrow keys move between the tabs and skip the disabled one. The indicator slides to the selected tab.',
+    },
+    {
+        slug: 'tags-input',
+        title: 'Tags input',
+        zag: 'tags-input',
+        summary: 'Tags, typed and removed.',
+        detail: 'Enter or a comma adds a tag, Backspace highlights and removes the last. A new tag is a clone of the `<template>` of the item, keyed by its value.',
     },
     {
         slug: 'timer',

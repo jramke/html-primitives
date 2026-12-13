@@ -1,0 +1,27 @@
+{% set swatches = ['#2563eb', '#16a34a', '#f59e0b', '#dc2626', '#7c3aed'] %}
+{% set picker = component('colorPicker', { inline: true, name: 'color', defaultValue: '#2563eb', format: 'hsla' }) %}
+
+<div {{ picker.root() }} class="grid w-62 gap-3">
+    <div {{ picker.content() }} class="grid gap-3">
+        <div {{ picker.area() }} class="relative h-36 overflow-hidden rounded-lg">
+            <div {{ picker.areaBackground() }} class="size-full"></div>
+            <div {{ picker.areaThumb() }} class="size-3.5 rounded-full border-2 border-white shadow-sm"></div>
+        </div>
+        <div {{ picker.channelSlider({ channel: 'hue' }) }} class="relative h-3">
+            <div {{ picker.channelSliderTrack({ channel: 'hue' }) }} class="h-3 rounded-full"></div>
+            <div {{ picker.channelSliderThumb({ channel: 'hue' }) }} class="top-1/2 size-3.5 rounded-full border-2 border-white shadow-sm"></div>
+        </div>
+        <div class="flex items-center gap-2">
+            <input {{ picker.channelInput({ channel: 'hex' }) }} class="h-8 min-w-0 flex-1 rounded-lg border border-black/10 px-2 font-mono text-sm uppercase outline-blue-600 focus:outline-2 focus:-outline-offset-1" />
+            <span {{ picker.valueText() }} class="font-mono text-xs text-neutral-500"></span>
+        </div>
+        <div {{ picker.swatchGroup() }} class="flex gap-1.5">
+            {% for value in swatches %}
+                <button {{ picker.swatchTrigger({ value: value }) }} class="size-6 cursor-pointer rounded-md ring-offset-1 data-[state=checked]:ring-2 data-[state=checked]:ring-blue-600">
+                    <div {{ picker.swatch() }} class="size-full rounded-md"></div>
+                </button>
+            {% endfor %}
+        </div>
+    </div>
+    <input {{ picker.hiddenInput() }} />
+</div>

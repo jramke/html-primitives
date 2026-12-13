@@ -1,0 +1,21 @@
+{% set files = [
+    { value: 'report', label: 'report.pdf', size: '1.2 MB' },
+    { value: 'photo', label: 'photo.jpg', size: '3.4 MB' },
+    { value: 'notes', label: 'notes.md', size: '4 kB' },
+] %}
+{% set grid = component('gridlist', { collection: { items: files }, selectionMode: 'multiple', defaultValue: ['photo'] }) %}
+
+<div {{ grid.root() }} class="w-75">
+    <span {{ grid.label() }} class="mb-1.5 block text-sm font-medium text-neutral-900">Files</span>
+    <div {{ grid.content() }} class="divide-y divide-black/5 rounded-xl border border-black/10 bg-white outline-blue-600 focus-visible:outline-2">
+        {% for item in files %}
+            <div {{ grid.item({ item: item }) }} class="flex cursor-default items-center gap-3 px-3 py-2 text-sm text-neutral-900 select-none data-focused:bg-neutral-50 data-selected:bg-blue-50">
+                <span {{ grid.itemIndicator() }} class="grid size-4 place-items-center rounded border border-black/20 in-data-selected:border-blue-600 in-data-selected:bg-blue-600 in-data-selected:text-white">
+                    <svg class="size-3 opacity-0 in-data-selected:opacity-100" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" /></svg>
+                </span>
+                <span {{ grid.itemText() }} class="flex-1">{{ item.label }}</span>
+                <span class="text-neutral-500">{{ item.size }}</span>
+            </div>
+        {% endfor %}
+    </div>
+</div>

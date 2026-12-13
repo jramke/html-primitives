@@ -237,11 +237,18 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
             if (raw !== null) args[key] = decodeKey(key, raw);
         }
         if (typeof args.value === 'string') Object.assign(args, this.items[args.value]);
-        // the arguments of the entry the element belongs to, when a list placed it
+        // the arguments of the entry the element belongs to, when a list placed it, unless a part
+        // on the way has a value of its own: an item of another list inside the entry
+        let key: string | null = null;
         for (let node: Element | null = el; node; node = node.parentElement) {
             const entryArgs = this.#entryArgs.get(node);
-            if (entryArgs) return { ...args, ...entryArgs };
-            if (node !== el && this.hydrator.isPart(node) && node.hasAttribute('data-value')) break;
+            if (entryArgs) {
+                const own = key === null || key === node.getAttribute('data-value');
+                return own ? { ...args, ...entryArgs } : args;
+            }
+            if (key === null && (node === el || this.hydrator.isPart(node))) {
+                key = node.getAttribute('data-value');
+            }
         }
         return args;
     }

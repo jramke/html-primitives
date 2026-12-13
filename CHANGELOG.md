@@ -4,6 +4,10 @@
 
 ### Core
 
+- New components: Listbox, GridList (`gridlist`, Zag's name), TagsInput (its tags a list from
+  templates), ColorPicker (colors as strings), QrCode and SignaturePad, with docs pages.
+- A part inside a list entry gets the entry's arguments also when a part on the way carries the
+  same `data-value` (TagsInput's item preview): its delete trigger knows its index.
 - A template condition can compare: `template('row', { index: '!=0' })`, `'>=3'`, `'<2026-06-01'`.
   Numbers compare as numbers, other values as text.
 - The paint code ships as `dist/paint/fragments.json`: built once with code splitting, cut into

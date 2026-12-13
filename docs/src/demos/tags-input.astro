@@ -1,0 +1,41 @@
+---
+import { TagsInput } from 'vanilla-primitives/tags-input';
+
+const tags = TagsInput.ssr(Astro.locals.vanillaPrimitives, { name: 'stack[]', defaultValue: ['astro', 'php'] });
+---
+
+<div {...tags.root()} class="w-75">
+    <label {...tags.label()} class="mb-1.5 block text-sm font-medium text-neutral-900">Stack</label>
+    <div {...tags.control()} class="flex min-h-9 flex-wrap items-center gap-1.5 rounded-lg border border-black/10 bg-white px-1.5 py-1 focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-blue-600">
+        {
+            tags.api.value.map((value, index) => (
+                <span {...tags.item({ index, value })}>
+                    <span {...tags.itemPreview({ index, value })} class="inline-flex items-center gap-1 rounded-md bg-blue-50 py-0.5 pr-1 pl-2 text-sm text-blue-700 data-highlighted:ring-2 data-highlighted:ring-blue-600">
+                        <span {...tags.itemText({ index, value })}>{value}</span>
+                        <button {...tags.itemDeleteTrigger({ index, value })} class="inline-grid size-4.5 cursor-pointer place-items-center rounded text-blue-700/60 hover:bg-blue-100 hover:text-blue-700"><svg class="size-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="m4.5 4.5 7 7M11.5 4.5l-7 7" /></svg></button>
+                    </span>
+                    <input {...tags.itemInput({ index, value })} class="w-20 rounded-md px-1 text-sm outline-blue-600" />
+                </span>
+            ))
+        }
+        <!-- the tags you add: clones of this one -->
+        <template {...tags.template('item')}>
+            <span {...tags.part('item')}>
+                <span {...tags.part('itemPreview')} class="inline-flex items-center gap-1 rounded-md bg-blue-50 py-0.5 pr-1 pl-2 text-sm text-blue-700 data-highlighted:ring-2 data-highlighted:ring-blue-600">
+                    <span {...tags.part('itemText')}></span>
+                    <button {...tags.part('itemDeleteTrigger')} class="inline-grid size-4.5 cursor-pointer place-items-center rounded text-blue-700/60 hover:bg-blue-100 hover:text-blue-700"><svg class="size-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="m4.5 4.5 7 7M11.5 4.5l-7 7" /></svg></button>
+                </span>
+                <input {...tags.part('itemInput')} class="w-20 rounded-md px-1 text-sm outline-blue-600" />
+            </span>
+        </template>
+        <input {...tags.input()} class="min-w-20 flex-1 bg-transparent px-1 text-sm outline-none" placeholder="Add a tag" />
+    </div>
+    <input {...tags.hiddenInput()} />
+</div>
+
+<script>
+    import { mountAll } from 'vanilla-primitives';
+    import { TagsInput } from 'vanilla-primitives/tags-input';
+
+    mountAll('tagsInput', ({ props }) => new TagsInput(props).init());
+</script>
