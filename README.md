@@ -203,11 +203,8 @@ no build step:
 | `dist/paint.iife.js`: everything in one file     | 2.7 kB       |
 
 Inline the runtime and the snippets of the components your page renders; your collector knows
-their names. In PHP, see `paintScript()` in `examples/php/Collector.php`. In Node, for a template
-engine that writes markers instead of calling the server getters, `paintScript(collector)` from
-`vanilla-primitives/paint-script` returns the `<script>` element, after `collector.toScript()`. A
-component without a paint function and one rendered with `ssr()` add nothing, so a page rendered
-with state gets an empty string.
+their names, as `paintScript()` in `examples/php/Collector.php` does. A component without a paint
+function has no snippet. A page rendered with the server getters needs none of this.
 
 The order is free, as long as the runtime comes first: a snippet that runs after the parser reached
 its component paints it right away.

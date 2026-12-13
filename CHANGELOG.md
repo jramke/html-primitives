@@ -8,9 +8,8 @@
   where any server writes markers, keys and props, and `vanilla-primitives/paint` writes the
   initial state of each component in the browser before the page shows. `dist/paint.iife.js`
   (2.7 kB) is the prebuilt script for the head with every component. The targeted one:
-  `dist/paint/runtime.js` plus a `dist/paint/<component>.js` per component, and
-  `paintScript(collector)` from `vanilla-primitives/paint-script` inlines what a page renders
-  without state. It paints Accordion, Collapsible, Tabs, Select,
+  `dist/paint/runtime.js` plus a `dist/paint/<component>.js` per component, for a server that
+  inlines only the components of the page. It paints Accordion, Collapsible, Tabs, Select,
   Combobox, Slider, Switch, Checkbox, Toggle, ToggleGroup, RadioGroup, and closed Dialog, Popover,
   Tooltip and Menu; the tests hold what it writes against Zag.
 - An instance rendered with `ssr()` carries `ssr: true` in the hydration data, which the paint

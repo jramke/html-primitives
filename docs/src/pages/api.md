@@ -54,12 +54,11 @@ What `ssr()` returns:
 `import { … } from 'vanilla-primitives/paint'`. Prebuilt: `dist/paint/runtime.js` plus
 `dist/paint/<component>.js` per component, or `dist/paint.iife.js` with every paint function.
 
-| Name                     | What it does                                                                                                                                      |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `startPainting(paints)`  | Paints each component as the parser adds its markup, until the page is parsed                                                                     |
-| `paintPage(paints)`      | Paints every component in the page at once                                                                                                        |
-| `accordion`, `tabs`, …   | The paint functions, by component; `paints` holds all of them                                                                                     |
-| `paintScript(collector)` | From `vanilla-primitives/paint-script`, Node only: the runtime and the snippets of the components a page renders without state, as one `<script>` |
+| Name                    | What it does                                                                  |
+| ----------------------- | ----------------------------------------------------------------------------- |
+| `startPainting(paints)` | Paints each component as the parser adds its markup, until the page is parsed |
+| `paintPage(paints)`     | Paints every component in the page at once                                    |
+| `accordion`, `tabs`, …  | The paint functions, by component; `paints` holds all of them                 |
 
 A paint function of your own is `{ attributes, styles, texts, paint(context) }`: `paint` gets the
 props, the items, the parts of the instance and the key of an element, and writes the initial state.

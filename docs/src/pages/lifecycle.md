@@ -59,9 +59,8 @@ It comes in pieces, in `dist/paint/` of the package:
 - **One snippet per component**, 0.35–0.9 kB: `tabs.js`, `select.js`, …
 
 Inline the runtime and the snippets of the components on the page, which your collector knows:
-`paintScript()` in the [connector](/connectors#paint-before-the-components-mount) does it in PHP,
-`paintScript(collector)` from `vanilla-primitives/paint-script` in Node. Only the runtime has to come
-first: a snippet that runs after the parser reached its component paints it right away.
+`paintScript()` in the [connector](/connectors#paint-before-the-components-mount) does it in PHP.
+Only the runtime has to come first: a snippet that runs after the parser reached its component paints it right away.
 `dist/paint.iife.js` holds everything in one file, 2.7 kB.
 
 ### What it covers
