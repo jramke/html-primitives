@@ -152,7 +152,7 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
                 const args = this.getPartArgs(part, el);
                 if (!args) continue;
                 const text = this.textOf(part, args);
-                const props = this.getPartProps(part, args);
+                const props = this.getPartProps(part, args, el);
                 if (props) {
                     // a text Zag renders as `children`, such as Editable's preview: text, never HTML
                     const { children, ...rest } = props as Attrs & { children?: unknown };
@@ -261,9 +261,15 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
      *
      * @param part - The name of the part, e.g. `itemTrigger`.
      * @param args - The arguments of the getter.
+     * @param el - The element, in the browser: Zag gives an `<a>` of a Toolbar's item part its
+     *   own getter.
      * @returns The props, or `undefined` for a part without a getter.
      */
-    getPartProps(part: string, args: Record<string, unknown>): Attrs | undefined {
+    getPartProps(
+        part: string,
+        args: Record<string, unknown>,
+        _el?: HTMLElement
+    ): Attrs | undefined {
         const getter = (this.api as Record<string, unknown>)[getterName(part)];
         return typeof getter === 'function' ? getter(args) : undefined;
     }

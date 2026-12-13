@@ -17,6 +17,14 @@ import Docs from '../../layouts/Docs.astro';
         its own, and its components mount once it is in the page.
     </p>
 
+    <h2>Keep a list</h2>
+    <p>
+        <code>repeat(list, entries, host)</code> keeps the rows to the entries: a row already there stays, by its
+        key, a new one is a clone of the template marked with <code>template('row')</code>, a row whose entry is gone
+        is removed. Each clone is a <code>Template</code> with the key of its entry as <code>value</code>. See
+        <a href="/derived-markup">Derived markup</a> for templates with conditions.
+    </p>
+
     <h2>Clone it</h2>
     <p>
         <code>new Template(templateElement, {'{ value }'})</code> clones the content of the template, which has one root

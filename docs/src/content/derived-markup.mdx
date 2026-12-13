@@ -1,54 +1,98 @@
 ---
 title: Derived markup
-description: Markup that Zag derives from the props or the layout, built where the logic is.
+description: Lists that Zag derives from the props or the layout, built from templates where the logic is.
 ---
 
-Most markup is yours: one element per part, one per item. Some of it Zag derives, and the server
-cannot just write it down:
+Most markup is yours: one element per part, one per item. Some lists Zag derives, and the server
+cannot just write them down. Two rules decide who builds what:
 
-| Component        | What Zag derives           | From                                     |
-| ---------------- | -------------------------- | ---------------------------------------- |
-| Select, Combobox | the groups of the items    | `groupByKey`, `groupSort`                |
-| Pagination       | the pages and the ellipses | `count`, `pageSize`, `page`              |
-| Marquee          | the copies of the content  | `autoFill` and the size of the root      |
-| DatePicker       | the weeks of a month       | the month, the locale's first day, today |
+1. **Data the server has, it loops over itself.** Only what Zag derives, or what depends on the
+   layout, the locale or the time, is built in the browser.
+2. **The paint step builds a list only when it shows before the page mounts.** The groups of a
+   Select sit in a closed popup: the component builds them when it mounts.
+
+| Component        | The list                   | From                                     | Built by                     |
+| ---------------- | -------------------------- | ---------------------------------------- | ---------------------------- |
+| Pagination       | the pages and the ellipses | `count`, `pageSize`, `page`              | paint step                   |
+| Marquee          | the copies of the content  | `autoFill` and the size of the root      | paint step, once it measured |
+| DatePicker       | the weeks and the days     | the month, the locale's first day, today | paint step when `inline`     |
+| Select, Combobox | the groups of the items    | `groupByKey`, `groupSort`                | component                    |
+| FileUpload       | the files                  | what the person picked                   | component                    |
+| Toaster          | the toasts                 | `store.create()`                         | component                    |
 
 ## With state
 
-A server that runs JavaScript asks Zag, as the component will:
+A server that runs JavaScript can ask Zag, as the component will:
 
 ```astro
-{select.api.collection.group().map(([group, items]) => …)}
 {pagination.api.pages.map(page => …)}
 {Array.from({ length: marquee.api.contentCount }, (_, index) => …)}
 ```
 
-## Without state
+## Templates
 
-No server copies Zag's logic. It renders the data flat and a `<template>` of the structure, and the
-paint step builds the structure before the page shows. The component builds it the same way on
-every render, with the same code, and keeps the elements it finds:
-
-- **Select, Combobox**: the items flat, and an `itemGroupTemplate` whose root is the group, with its
-  label inside. Each group is a clone, the items move into it.
-- **Pagination**: an `itemTemplate` and an `ellipsisTemplate` in the list.
-- **Marquee**: one content. The copies are clones of it, as many as fill the root once it is
-  measured.
-- **DatePicker**: one row with one cell. More rows and cells are clones of them, with your classes.
+A list is built from a `<template>` per part, marked with `template(part)`. The element of that part
+sits inside it, and every entry of the list that has no element yet is a clone:
 
 ```twig
-<div {{ select.list() }}>
-    {% for item in frameworks %}
-        <div {{ select.item({ item: item }) }}>{{ item.label }}</div>
-    {% endfor %}
-    <template {{ select.itemGroupTemplate() }}>
-        <div {{ select.itemGroup() }}>
-            <div {{ select.itemGroupLabel() }}></div>
-        </div>
+<ul {{ pagination.list() }}>
+    <template {{ pagination.template('item') }}>
+        <li><a {{ pagination.item() }}></a></li>
     </template>
-</div>
+    <template {{ pagination.template('ellipsis') }}>
+        <li {{ pagination.ellipsis() }}>…</li>
+    </template>
+</ul>
 ```
 
-A copy of the logic in each server language would drift from Zag with every update. And some of it
-no server knows at all: how wide the root of a marquee is, or what day it is for the person
+The clones go where the templates are, in the order of the entries. Elements already there are
+kept by their part and their key (`data-value` or `data-index`), so the server may render the first
+entries itself, and an element that has focus stays the same element. An element whose entry is
+gone is removed, or hidden when its part has no template.
+
+A list inside a list has its template inside the template of its parent: a row of a calendar holds
+the template of its cells.
+
+## Conditions
+
+A template can be for some entries of a part only. `template(part, when)` compares each key of
+`when` with the arguments of the entry, or with the fields of its `item`:
+
+```twig
+<template {{ toaster.template('toast') }}>…</template>
+<template {{ toaster.template('toast', { type: 'error' }) }}>…</template>
+```
+
+The template with the most conditions that fit wins. One without conditions is for every other
+entry. With `debug()` on, a template that no entry can use is reported: one without the element of
+its part, or one with the same part and conditions as an earlier one.
+
+## Your own lists
+
+`repeat(parent, entries, host)` builds any list from templates this way, for a component of your
+own or rows from client state. An entry names its part, its key, the arguments a condition reads,
+and the entries inside it. Clones get ids of their own, so the components inside mount on their
+own:
+
+```ts
+import { repeat } from 'vanilla-primitives';
+
+repeat(
+    list,
+    rules.map((title, index) => ({ part: 'row', index, args: { title } })),
+    {
+        componentName: 'ruleList',
+        id: 'rules',
+        placed: (row, { args }) => (row.querySelector('h3')!.textContent = String(args!.title)),
+    }
+);
+```
+
+A component from `defineComponent()` declares the lists it derives from Zag's api with `lists`, see
+[API](/api).
+
+## Why not on the server
+
+A copy of Zag's logic in each server language would drift from Zag with every update. And some of
+it no server knows at all: how wide the root of a marquee is, or what day it is for the person
 reading the page.

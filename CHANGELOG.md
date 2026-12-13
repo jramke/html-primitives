@@ -4,6 +4,8 @@
 
 ### Core
 
+- `getPartProps(part, args, el)` gets the element in the browser, for a part whose getter depends
+  on it.
 - `debug()` warns about a `<template>` no entry can use: one without the element of its part, or
   one with the same part and conditions as an earlier one.
 - The paint step writes what a form reads from an input, `type`, `name`, `form` and `value`, as
@@ -74,6 +76,11 @@
 _2026-12-12_
 
 The first release: Zag.js components for HTML that a server renders, without a UI framework.
+
+### Toolbar
+
+- A link and an input of a Toolbar get Zag's `link` and `input` getters: they share the `item`
+  part with the buttons, and the element picks the getter.
 
 ### DatePicker
 

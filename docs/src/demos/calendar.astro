@@ -17,13 +17,13 @@ const picker = DatePicker.ssr(Astro.locals.vanillaPrimitives, { inline: true, na
             </div>
             <table {...picker.table({ view: 'day' })} data-view="day" class="border-collapse">
                 <thead {...picker.tableHead({ view: 'day' })}>
-                    <tr {...picker.part('tableRow')}>
+                    <tr {...picker.tableRow({ view: 'day' })}>
                         <template {...picker.template('tableHeader')}><th {...picker.part('tableHeader')} class="size-8 text-xs font-normal text-neutral-400"></th></template>
                     </tr>
                 </thead>
                 <tbody {...picker.tableBody({ view: 'day' })}>
                     <template {...picker.template('tableRow')}>
-                        <tr {...picker.part('tableRow')}>
+                        <tr {...picker.tableRow({ view: 'day' })}>
                             <template {...picker.template('tableCell')}>
                                 <td {...picker.part('tableCell')} class="p-0"><div {...picker.part('tableCellTrigger')} class="grid size-8 cursor-pointer place-items-center rounded-md text-sm text-neutral-900 tabular-nums hover:bg-black/5 data-outside-range:text-neutral-300 data-today:font-semibold data-today:text-blue-600 data-selected:bg-blue-600 data-selected:text-white data-disabled:cursor-default data-disabled:text-neutral-300"></div></td>
                             </template>

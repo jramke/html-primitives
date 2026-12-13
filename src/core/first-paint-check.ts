@@ -105,11 +105,12 @@ const show = (value: string | null) => (value === null ? '(none)' : JSON.stringi
  * @internal
  *
  * Warns about a `<template>` of the instance that no entry can use: one without the element of
- * its part, or one with the same part and conditions as an earlier one, which never wins.
+ * its part (or the root of the component the part is, a Toaster's `toast`), or one with the same
+ * part and conditions as an earlier one in the same list, which never wins.
  */
 export function warnAboutTemplates(name: string, id: string): void {
     const kebab = toKebabCase(name);
-    const seen = new Set<string>();
+    const seen = new Map<Element | null, Set<string>>();
     const problems: string[] = [];
     for (const template of document.querySelectorAll<HTMLTemplateElement>(
         `template[data-${kebab}-template="${CSS.escape(id)}"]`
@@ -122,11 +123,18 @@ export function warnAboutTemplates(name: string, id: string): void {
             .map(attr => `${attr.slice(10)}=${template.getAttribute(attr)}`)
             .join(', ');
         const label = `template('${part}'${when ? `, { ${when} }` : ''})`;
-        if (!template.content.querySelector(`[data-${kebab}-${toKebabCase(part)}]`)) {
+        const kebabPart = toKebabCase(part);
+        if (
+            !template.content.querySelector(
+                `[data-${kebab}-${kebabPart}], [data-${kebabPart}-root]`
+            )
+        ) {
             problems.push(`${label} has no element of the ${part} part in it`);
         }
-        if (seen.has(label)) problems.push(`${label} comes twice: the second is never used`);
-        seen.add(label);
+        // a list per parent: every row of a calendar holds a template of its cells
+        const list = seen.get(template.parentElement) ?? new Set<string>();
+        if (list.has(label)) problems.push(`${label} comes twice: the second is never used`);
+        seen.set(template.parentElement, list.add(label));
     }
     if (problems.length === 0) return;
     console.warn(`[vanilla-primitives] ${name} "${id}":\n  ${problems.join('\n  ')}`);

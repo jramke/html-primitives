@@ -215,3 +215,18 @@ it('puts the flat items of a Select into groups cloned from its template, as the
     // the same item elements, moved
     expect(items.every(item => item.isConnected)).toBe(true);
 });
+
+it("gives a Toolbar's link and input their own getters: they share Zag's item part", async () => {
+    const { Toolbar } = await import('../src/components/toolbar/toolbar');
+    document.head.innerHTML = block({ toolbar: { t: { props: { id: 't' } } } });
+    document.body.innerHTML =
+        '<div data-toolbar-root="t"><button data-toolbar-item="t" data-value="bold"></button>' +
+        '<a data-toolbar-item="t" data-value="docs" href="#"></a><input data-toolbar-item="t" data-value="q"></div>';
+    mountAll('toolbar', ({ props }) => new Toolbar(props).init());
+    const [button, link, input] = document.querySelectorAll('[data-toolbar-item]');
+    expect([button, link, input].map(el => [el.id, el.getAttribute('type')])).toEqual([
+        ['toolbar:t:item:bold', 'button'],
+        ['toolbar:t:item:docs', null],
+        ['toolbar:t:item:q', null],
+    ]);
+});

@@ -25,7 +25,7 @@ PHP, Rails, Fluid     render markers + props ─► paint ─► hydrate
   returns the exact attributes of every part in its initial state. The page is final before any
   script runs.
 - **Render without state.** The server writes only the markers of the parts, their keys and the
-  props. A script in the head, 1–2 kB for the components of the page, paints the initial state of each component from its props as
+  props. A script in the head, 2–4 kB for the components of the page, paints the initial state of each component from its props as
   the parser reaches it, before the browser shows it. No server language computes state.
 
 Both send the props as one JSON block, and both hydrate the same way.
@@ -220,19 +220,22 @@ Recommended: inline the script.
 `dist/paint/` holds the runtime and one snippet per component, minified classic scripts that need
 no build step:
 
-| File                                             | Gzipped     |
-| ------------------------------------------------ | ----------- |
-| `runtime.js`: reads the data, follows the parser | 1.0 kB      |
-| `toggle.js`, `dialog.js`, `avatar.js`, …         | 0.35–0.5 kB |
-| `switch.js`, `accordion.js`, `scrollArea.js`, …  | 0.55–0.7 kB |
-| `tabs.js`, `select.js`, `slider.js`, …           | 0.75–1.1 kB |
-| `pagination.js`: the pages from its templates    | 1.5 kB      |
-| `dist/paint.iife.js`: everything in one file     | 5.5 kB      |
+| File                                                | Gzipped     |
+| --------------------------------------------------- | ----------- |
+| `runtime.js`: reads the data, follows the parser    | 1.3 kB      |
+| `toggle.js`, `dialog.js`, `avatar.js`, …            | 0.4–0.6 kB  |
+| `switch.js`, `accordion.js`, `scrollArea.js`, …     | 0.65–0.8 kB |
+| `tabs.js`, `select.js`, `slider.js`, …              | 1.0–1.5 kB  |
+| `pagination.js`, `marquee.js`: lists from templates | 2.1 kB      |
+| `datePicker.js`: the days of an inline calendar     | 3.3 kB      |
+| `dist/paint.iife.js`: everything in one file        | 10.3 kB     |
+
+`pnpm size` holds each snippet to a budget: 1.5 kB for the runtime, 3.5 kB for a component.
 
 Inline the runtime and the snippets of the components your page renders; your collector knows
 their names, as `paintScript()` in `examples/php/src/Collector.php` does. A component without a paint
-function has no snippet. A page rendered with the server getters needs only the snippets of Tabs,
-RadioGroup and Avatar.
+function has no snippet. A page rendered with the server getters needs only the snippets of the
+components that measure: Tabs, RadioGroup, Slider, Avatar, Marquee and an inline DatePicker.
 
 The order is free, as long as the runtime comes first: a snippet that runs after the parser reached
 its component paints it right away.
@@ -332,16 +335,22 @@ item the collection no longer holds, a group without items. The content, list an
 
 ## Lists the browser builds
 
-Toasts, chosen files and the pages around the current one only exist in the browser. Each clones a
-`<template>` its component owns; `part(name, keys)` of the server getters writes the marker of such
-a part: `pagination.part('itemTemplate')`.
+Toasts, chosen files and the pages around the current one only exist in the browser. Each is a
+list built from a `<template>` of its part, which `template(part, when?)` of the server getters
+marks: `pagination.template('item')`. `when` picks a template for some entries only:
+`toaster.template('toast', { type: 'error' })`. Elements already there are kept by their part and
+key. See Derived markup in the docs.
 
-- **Pagination:** with an `itemTemplate` and an `ellipsisTemplate`, the list follows the pages Zag
-  shows. `pageUrls` gives the links their `href`, on the server too.
-- **Toaster:** `toaster.store.create({ title, type })` clones the `toastTemplate` of that
-  `data-type`, else the one without. Register its props with `collector.add('toaster', …)`.
-- **FileUpload:** the files are clones of the `itemTemplate` in the item group of
-  `data-type="accepted"` and of the `rejectedItemTemplate` in the one of `"rejected"`.
+- **Pagination:** with templates of `item` and `ellipsis`, the list follows the pages Zag shows.
+  `pageUrls` gives the links their `href`, on the server too.
+- **Toaster:** `toaster.store.create({ title, type })` clones the template of `toast` whose
+  condition fits, else the one without. Register its props with `collector.add('toaster', …)`.
+- **FileUpload:** the files are clones of the template of `item` in their item group, of
+  `data-type="accepted"` or `"rejected"`.
+- **DatePicker:** the weeks and days are clones of the templates of `tableRow` and `tableCell`; the
+  paint step builds them for an inline calendar.
+
+`repeat(parent, entries, host)` builds a list of your own the same way.
 
 ## Items from client state: `Template`
 

@@ -16,7 +16,7 @@ const icon = 'size-4 sm:hidden';
 
 <div {...copy.root()} class={className}>
     <Button {...copy.trigger()} variant="ghost">
-        <span data-copy-label data-copied="Copied" class="max-sm:sr-only">Copy</span>
+        <span data-copy-label data-copied="Copied" class="max-sm:hidden">Copy</span>
         <svg {...copy.indicator({ copied: false })} class={icon} viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" /><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h.5" />
         </svg>

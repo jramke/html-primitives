@@ -53,6 +53,15 @@ final class Component
 
         return new Markup(attributes_to_html($attributes), 'UTF-8');
     }
+
+    // the <template> of a part in a list, for the entries whose arguments match $when
+    public function template(string $part, array $when = []): Markup
+    {
+        $attributes = ['data-' . kebab($this->name) . '-template' => $this->id, 'data-template-part' => $part];
+        foreach ($when as $key => $value) $attributes['data-when-' . kebab($key)] = (string) $value;
+
+        return new Markup(attributes_to_html($attributes), 'UTF-8');
+    }
 }
 ```
 
@@ -112,9 +121,10 @@ it would after, without a `name` in the template.
 
 ## What Zag derives
 
-The groups of a Select, the pages of a Pagination, the copies of a Marquee: Zag computes them from
-the props. Render the items flat and a `<template>` of the structure, and the paint step builds it
-before the page shows, from the same logic as the component. See [Derived markup](/derived-markup).
+The pages of a Pagination, the copies of a Marquee, the days of an inline calendar: Zag computes
+them from the props, the layout or the date. Render a `<template>` per part with `template(part)`,
+and the paint step builds the list before the page shows, with the same code as the component. See
+[Derived markup](/derived-markup).
 
 ## Mount in the browser
 

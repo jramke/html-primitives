@@ -14,10 +14,13 @@ description: The functions and classes of vanilla-primitives.
 | `getInstance(name, id)`                      | The mounted instance                                                                                                      |
 | `mountWithin(el)`, `destroyWithin(el)`       | Mounts or destroys what is inside an element right away                                                                   |
 | `new Template(templateEl, { value })`        | Clones a `<template>` for an item from client state                                                                       |
+| `repeat(parent, entries, host)`              | Keeps a list to its entries: keeps the elements there by part and key, clones the others from templates                   |
+| `templateFor(templates, entry)`              | The template of an entry: the one of its part whose conditions fit best                                                   |
 | `new Hydrator(name, id)`                     | Finds the parts of an instance: `query()`, `queryAll()`, `selector()`                                                     |
 | `toListCollection(wire)`                     | Turns the wire shape of a collection into Zag's `ListCollection`                                                          |
 | `startPainting(paints)`, `paintPage(paints)` | From `vanilla-primitives/paint`: write the initial state before mounting, while the page parses or at once                |
 | `debug()`                                    | Puts the hydration data and the instances on `window.vanillaPrimitives`, and warns when mounting changes how a part looks |
+|                                              | or about a template no entry can use                                                                                      |
 
 The callback of `mountAll()` gets `{ id, props, autoMount, createHydrator }` and returns the
 instance. One that returns nothing runs once per instance, for a piece of the page without a class.
@@ -42,7 +45,8 @@ What `ssr()` returns:
 | ------------------------- | ------------------------------------------------------------------------ |
 | `trigger(args)`, …        | The attributes of a part, for the arguments of Zag's `getTriggerProps()` |
 | `text(part, placeholder)` | The text of a part that shows one, such as a value text                  |
-| `part(name, keys)`        | The marker of a part that is no Zag getter, such as a `<template>`       |
+| `part(name, keys)`        | The marker of a part that is no Zag getter                               |
+| `template(part, when)`    | The marker of the `<template>` of a part in a list, see Derived markup   |
 | `id`, `api`               | The id of the instance and Zag's api in its initial state                |
 
 `options` takes `autoMount: false` (mount it with `mount()`) and `stencil: true` (inside a
@@ -84,7 +88,17 @@ defineComponent('scrollArea', scrollArea, {
 ```
 
 - `keys`: the arguments that tell the elements of a part apart, read from `data-<key>`.
-- `texts`: the text a part shows, written on every render.
+- `texts`: the text a part shows, written on every render. It gets the api and the arguments of
+  the part: `item: (api, { page }) => String(page.value)`.
+- `lists`: the lists the component derives from the api, built with `repeat()` before every render.
+  A function of the api returns the entries; `{ in: 'list', entries }` puts them into a part. The
+  arguments of an entry reach the getters of its elements and of the parts inside them.
+
+```ts
+defineComponent('pagination', pagination, {
+    lists: { pages: api => pageEntries(api.pages) },
+});
+```
 
 To change what a part gets, override `getPartArgs(part, el)`, `getPartProps(part, args)` or
 `ssrPartProps(part, args)`. For a machine of your own, extend `Component` and write
