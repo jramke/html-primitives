@@ -5,6 +5,7 @@ import { Dialog } from 'vanilla-primitives/dialog';
 import pkg from '../../../package.json';
 import NavLinks from '../components/NavLinks.astro';
 import Button from '../components/ui/Button.astro';
+import Portal from '../components/ui/Portal.astro';
 import ScrollArea from '../components/ui/ScrollArea.astro';
 
 interface Props {
@@ -34,7 +35,7 @@ const ease = 'ease-[cubic-bezier(.17,.42,0,1)]';
     </head>
     <body>
         <header
-            class="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-page/80 px-4 backdrop-blur-sm lg:hidden"
+            class="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-line bg-page/80 px-4 backdrop-blur-sm lg:hidden"
         >
             <a href="/" class="font-semibold text-strong hover:no-underline">vanilla-primitives</a>
             <Button {...drawer.trigger()} variant="ghost" class="font-sans text-sm text-strong">
@@ -44,37 +45,39 @@ const ease = 'ease-[cubic-bezier(.17,.42,0,1)]';
                 Navigation
             </Button>
         </header>
-        <div
-            {...drawer.backdrop()}
-            class:list={[
-                'fixed inset-0 z-40 bg-black/40 backdrop-blur-xs transition-all duration-400 transition-discrete data-[state=closed]:opacity-0 data-[state=closed]:backdrop-blur-none starting:data-[state=open]:opacity-0 starting:data-[state=open]:backdrop-blur-none lg:hidden',
-                ease,
-            ]}
-        >
-        </div>
-        <div {...drawer.positioner()} class="fixed inset-0 z-40 flex items-end justify-center px-3 pt-6 lg:hidden">
+        <Portal>
             <div
-                {...drawer.content()}
+                {...drawer.backdrop()}
                 class:list={[
-                    'relative flex h-[90vh] w-full flex-col rounded-t-xl border border-line bg-white shadow-lg outline-none transition-all duration-400 transition-discrete data-[state=closed]:translate-y-full starting:data-[state=open]:translate-y-full',
+                    'fixed inset-0 bg-black/40 backdrop-blur-xs transition-all duration-400 transition-discrete data-[state=closed]:opacity-0 data-[state=closed]:backdrop-blur-none starting:data-[state=open]:opacity-0 starting:data-[state=open]:backdrop-blur-none lg:hidden',
                     ease,
                 ]}
             >
-                <h2 {...drawer.title()} class="sr-only">Navigation</h2>
-                <Button {...drawer.closeTrigger()} variant="ghost" size="icon" class="absolute top-3 right-3 z-10" aria-label="Close">
-                    <svg viewBox="0 0 16 16" class="size-4 fill-none stroke-current stroke-[1.5]" aria-hidden="true">
-                        <path d="m4 4 8 8M12 4l-8 8" />
-                    </svg>
-                </Button>
-                <ScrollArea id="nav-drawer-scroll" class="min-h-0 flex-1" contentClass="px-6 py-5">
-                    <NavLinks />
-                </ScrollArea>
             </div>
-        </div>
+            <div {...drawer.positioner()} class="fixed inset-0 flex items-end justify-center px-3 pt-6 lg:hidden">
+                <div
+                    {...drawer.content()}
+                    class:list={[
+                        'relative flex h-[90vh] w-full flex-col rounded-t-xl border border-line bg-white shadow-lg outline-none transition-all duration-400 transition-discrete data-[state=closed]:translate-y-full starting:data-[state=open]:translate-y-full',
+                        ease,
+                    ]}
+                >
+                    <h2 {...drawer.title()} class="sr-only">Navigation</h2>
+                    <Button {...drawer.closeTrigger()} variant="ghost" size="icon" class="absolute top-3 right-3 z-10" aria-label="Close">
+                        <svg viewBox="0 0 16 16" class="size-4 fill-none stroke-current stroke-[1.5]" aria-hidden="true">
+                            <path d="m4 4 8 8M12 4l-8 8" />
+                        </svg>
+                    </Button>
+                    <ScrollArea id="nav-drawer-scroll" class="min-h-0 flex-1" contentClass="px-6 py-5">
+                        <NavLinks />
+                    </ScrollArea>
+                </div>
+            </div>
+        </Portal>
 
         <div class="lg:grid lg:grid-cols-[1fr_16.5rem_var(--spacing-column)_16.5rem_1fr]">
             <aside class="sticky top-0 col-start-2 hidden h-screen flex-col pr-16 lg:flex">
-                <a href="/" class="pt-15 pb-6 text-[17px] font-semibold tracking-[-0.3px] text-strong hover:no-underline">
+                <a href="/" class="pt-15 pb-6 text-[15px] font-semibold tracking-[-0.3px] text-strong hover:no-underline">
                     vanilla-primitives
                 </a>
                 <ScrollArea id="sidebar" class="-mr-3 min-h-0 flex-1" viewportClass="scroll-fade" contentClass="pr-3 pb-4">
@@ -99,7 +102,7 @@ const ease = 'ease-[cubic-bezier(.17,.42,0,1)]';
                 </script>
             </aside>
 
-            <main class="mx-auto w-full max-w-[calc(var(--spacing-column)+3rem)] min-w-0 px-6 pt-6 pb-30 lg:col-start-3 lg:max-w-none lg:px-0 lg:pt-15">
+            <main class="isolate mx-auto w-full max-w-[calc(var(--spacing-column)+3rem)] min-w-0 px-6 pt-6 pb-30 lg:col-start-3 lg:max-w-none lg:px-0 lg:pt-15">
                 <div class="mb-10 flex justify-end">
                     <div {...install.root()} class="flex items-center gap-2 font-mono text-sm">
                         <input
@@ -112,7 +115,7 @@ const ease = 'ease-[cubic-bezier(.17,.42,0,1)]';
                         </button>
                     </div>
                 </div>
-                <h1 class="text-[23px]/8 font-medium tracking-[-0.5px] text-strong">{title}</h1>
+                <h1 class="text-lg/7 font-semibold tracking-[-0.3px] text-strong">{title}</h1>
                 {description && <p class="mt-1 text-muted">{description}</p>}
                 <div class="prose mt-10"><slot /></div>
                 <footer class="mt-24 border-t border-line pt-4 text-sm text-muted">

@@ -7,17 +7,21 @@
     <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v8M5 5.5l3-3 3 3M3 9.5v3a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-3" /></svg>
     Share
 </button>
-<div {{ tooltip.positioner() }} class="[--z-index:40]">
-    <div {{ tooltip.content() }} class="origin-(--transform-origin) rounded-md bg-neutral-900 px-2 py-1 text-[13px] font-medium text-white [--arrow-background:var(--color-neutral-900)] [--arrow-size:8px] transition-[opacity,scale,display] duration-120 ease-out transition-discrete data-[state=closed]:scale-95 data-[state=closed]:opacity-0 starting:data-[state=open]:scale-95 starting:data-[state=open]:opacity-0 data-instant:duration-0">
-        <div {{ tooltip.arrow() }}><div {{ tooltip.arrowTip() }}></div></div>
-        Share this page
+{% apply portal %}
+    <div {{ tooltip.positioner() }}>
+        <div {{ tooltip.content() }} class="origin-(--transform-origin) rounded-md bg-neutral-900 px-2 py-1 text-[13px] font-medium text-white [--arrow-background:var(--color-neutral-900)] [--arrow-size:8px] transition-[opacity,scale,display] duration-120 ease-out transition-discrete data-[state=closed]:scale-95 data-[state=closed]:opacity-0 starting:data-[state=open]:scale-95 starting:data-[state=open]:opacity-0 data-instant:duration-0">
+            <div {{ tooltip.arrow() }}><div {{ tooltip.arrowTip() }}></div></div>
+            Share this page
+        </div>
     </div>
-</div>
-<div {{ popover.positioner() }} class="[--z-index:40]">
-    <div {{ popover.content() }} class="origin-(--transform-origin) rounded-xl border border-black/10 bg-white grid w-70 gap-2 p-4 [--arrow-background:white] [--arrow-size:10px] shadow-lg outline-none transition-[opacity,scale,display] duration-150 ease-out transition-discrete data-[state=closed]:scale-96 data-[state=closed]:opacity-0 starting:data-[state=open]:scale-96 starting:data-[state=open]:opacity-0">
-        <div {{ popover.arrow() }}><div {{ popover.arrowTip() }} class="border-t border-l border-black/10"></div></div>
-        <h3 {{ popover.title() }} class="text-[15px] font-semibold text-neutral-900">Share</h3>
-        <p {{ popover.description() }} class="-mt-1.5 text-sm text-neutral-500">Anyone with the link can read it.</p>
-        <input class="h-9 w-full rounded-lg border border-black/10 bg-white px-2.5 text-sm text-neutral-900 outline-blue-600 focus:outline-2 focus:-outline-offset-1" value="https://vanilla-primitives.dev/composition" readonly />
+{% endapply %}
+{% apply portal %}
+    <div {{ popover.positioner() }}>
+        <div {{ popover.content() }} class="origin-(--transform-origin) rounded-xl border border-black/10 bg-white grid w-70 gap-2 p-4 [--arrow-background:white] [--arrow-size:10px] shadow-lg outline-none transition-[opacity,scale,display] duration-150 ease-out transition-discrete data-[state=closed]:scale-96 data-[state=closed]:opacity-0 starting:data-[state=open]:scale-96 starting:data-[state=open]:opacity-0">
+            <div {{ popover.arrow() }}><div {{ popover.arrowTip() }} class="border-t border-l border-black/10"></div></div>
+            <h3 {{ popover.title() }} class="text-[15px] font-semibold text-neutral-900">Share</h3>
+            <p {{ popover.description() }} class="-mt-1.5 text-sm text-neutral-500">Anyone with the link can read it.</p>
+            <input class="h-9 w-full rounded-lg border border-black/10 bg-white px-2.5 text-sm text-neutral-900 outline-blue-600 focus:outline-2 focus:-outline-offset-1" value="https://vanilla-primitives.dev/composition" readonly />
+        </div>
     </div>
-</div>
+{% endapply %}

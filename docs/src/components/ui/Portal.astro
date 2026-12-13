@@ -1,0 +1,7 @@
+---
+// Renders its slot at the end of the body, where no ancestor clips it or stacks above it: the
+// middleware writes it there once the page rendered. Parts are found by their markers, so a
+// popup works wherever it is.
+const html = await Astro.slots.render('default');
+Astro.locals.portals.push(html);
+---

@@ -1,12 +1,14 @@
 {% set popover = component('popover', { positioning: { placement: 'bottom' } }) %}
 
 <button {{ popover.trigger() }} class="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-black/10 bg-white px-3 text-sm font-medium text-neutral-900 shadow-xs transition hover:bg-neutral-50 active:scale-97">Share</button>
-<div {{ popover.positioner() }} class="[--z-index:40]">
-    <div {{ popover.content() }} class="origin-(--transform-origin) rounded-xl border border-black/10 bg-white grid w-70 gap-2 p-4 [--arrow-background:white] [--arrow-size:10px] shadow-lg outline-none transition-[opacity,scale,display] duration-150 ease-out transition-discrete data-[state=closed]:scale-96 data-[state=closed]:opacity-0 starting:data-[state=open]:scale-96 starting:data-[state=open]:opacity-0">
-        <div {{ popover.arrow() }}><div {{ popover.arrowTip() }} class="border-t border-l border-black/10"></div></div>
-        <h3 {{ popover.title() }} class="text-[15px] font-semibold text-neutral-900">Invite people</h3>
-        <p {{ popover.description() }} class="-mt-1.5 text-sm text-neutral-500">They get an email with a link.</p>
-        <input class="h-9 w-full rounded-lg border border-black/10 bg-white px-2.5 text-sm text-neutral-900 outline-blue-600 focus:outline-2 focus:-outline-offset-1" placeholder="name@example.com" />
-        <button {{ popover.closeTrigger() }} class="absolute top-2 right-2 inline-grid size-6.5 cursor-pointer place-items-center rounded-md text-neutral-400 hover:bg-black/5 hover:text-neutral-900" aria-label="Close"><svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 4.5 7 7M11.5 4.5l-7 7" /></svg></button>
+{% apply portal %}
+    <div {{ popover.positioner() }}>
+        <div {{ popover.content() }} class="origin-(--transform-origin) rounded-xl border border-black/10 bg-white grid w-70 gap-2 p-4 [--arrow-background:white] [--arrow-size:10px] shadow-lg outline-none transition-[opacity,scale,display] duration-150 ease-out transition-discrete data-[state=closed]:scale-96 data-[state=closed]:opacity-0 starting:data-[state=open]:scale-96 starting:data-[state=open]:opacity-0">
+            <div {{ popover.arrow() }}><div {{ popover.arrowTip() }} class="border-t border-l border-black/10"></div></div>
+            <h3 {{ popover.title() }} class="text-[15px] font-semibold text-neutral-900">Invite people</h3>
+            <p {{ popover.description() }} class="-mt-1.5 text-sm text-neutral-500">They get an email with a link.</p>
+            <input class="h-9 w-full rounded-lg border border-black/10 bg-white px-2.5 text-sm text-neutral-900 outline-blue-600 focus:outline-2 focus:-outline-offset-1" placeholder="name@example.com" />
+            <button {{ popover.closeTrigger() }} class="absolute top-2 right-2 inline-grid size-6.5 cursor-pointer place-items-center rounded-md text-neutral-400 hover:bg-black/5 hover:text-neutral-900" aria-label="Close"><svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 4.5 7 7M11.5 4.5l-7 7" /></svg></button>
+        </div>
     </div>
-</div>
+{% endapply %}

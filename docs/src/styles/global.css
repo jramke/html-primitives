@@ -9,7 +9,7 @@
 
     --color-page: rgb(253 253 252);
     --color-ink: rgb(51 51 51);
-    --color-strong: rgb(0 0 0 / 0.85);
+    --color-strong: rgb(0 0 0 / 0.8);
     --color-muted: rgb(115 115 115);
     --color-faint: rgb(0 0 0 / 0.35);
     --color-line: rgb(0 0 0 / 0.12);
@@ -63,6 +63,28 @@
     syntax: '<length>';
     inherits: false;
     initial-value: 0px;
+}
+
+/* A thin native scrollbar, for lists that scroll inside a popup */
+@utility scroller {
+    --scroller-thumb: rgb(0 0 0 / 0.3);
+    --scroller-thumb-hover: rgb(0 0 0 / 0.45);
+    scrollbar-width: thin;
+    scrollbar-color: var(--scroller-thumb) transparent;
+    &::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+    &::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    &::-webkit-scrollbar-thumb {
+        background-color: var(--scroller-thumb);
+        border-radius: 4px;
+        &:hover {
+            background-color: var(--scroller-thumb-hover);
+        }
+    }
 }
 
 @utility scroll-fade {
@@ -147,12 +169,12 @@
    inside an example keeps its own styles. */
 @layer components {
     .prose > h2 {
-        @apply mt-14 mb-4 text-[17px]/7 font-semibold text-strong;
+        @apply mt-14 mb-4 text-base/[27px] font-semibold text-strong;
         letter-spacing: -0.3px;
     }
 
     .prose > h3 {
-        @apply mt-9 mb-2 text-[17px]/7 font-semibold text-strong;
+        @apply mt-9 mb-2 text-base/[27px] font-semibold text-strong;
     }
 
     .prose > :is(p, ul, ol) {

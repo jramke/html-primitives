@@ -49,6 +49,23 @@ final class Collector
     }
 
     /** The hydration data block, or '' when nothing was collected. Call it after the page rendered. */
+    /** @var list<string> the HTML of every portal, for the end of the body */
+    private array $portals = [];
+
+    /** Keeps HTML for the end of the body, see `portals()`. */
+    public function portal(string $html): string
+    {
+        $this->portals[] = $html;
+
+        return '';
+    }
+
+    /** The HTML of every portal, once the body rendered. */
+    public function portals(): string
+    {
+        return implode('', $this->portals);
+    }
+
     public function toScript(): string
     {
         if ($this->components === []) {

@@ -1,4 +1,5 @@
 ---
+import Portal from '../components/ui/Portal.astro';
 // A toaster is no Zag machine of one element: register its props yourself.
 Astro.locals.vanillaPrimitives.add('toaster', { props: { id: 'toaster', placement: 'bottom-end', overlap: true, gap: 12 } });
 ---
@@ -7,22 +8,24 @@ Astro.locals.vanillaPrimitives.add('toaster', { props: { id: 'toaster', placemen
     <button data-toaster-create="toaster" data-value="success" class="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-black/10 bg-white px-3 text-sm font-medium text-neutral-900 shadow-xs transition hover:bg-neutral-50 active:scale-97">Save</button>
     <button data-toaster-create="toaster" data-value="error" class="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-black/10 bg-white px-3 text-sm font-medium text-neutral-900 shadow-xs transition hover:bg-neutral-50 active:scale-97">Fail</button>
 </div>
-<div data-toaster-root="toaster" class="z-60">
-    <template data-toaster-toast-template="toaster">
-        <div data-toast-root="tpl" class="relative w-80 rounded-xl border border-black/10 bg-white py-3.5 pr-9 pl-4 text-sm shadow-lg [translate:var(--x)_var(--y)] scale-(--scale) z-(--z-index) h-(--height) opacity-(--opacity) transition-[translate,scale,opacity,height] duration-400 ease-[cubic-bezier(0.21,1.02,0.73,1)] will-change-[translate,opacity,scale] data-[state=closed]:transition-[translate,scale,opacity] data-[state=closed]:ease-[cubic-bezier(0.06,0.71,0.55,1)]">
-            <div data-toast-title="tpl" class="font-semibold text-neutral-900"></div>
-            <div data-toast-description="tpl" class="text-neutral-500"></div>
-            <button data-toast-close-trigger="tpl" class="absolute top-2 right-2 inline-grid size-6.5 cursor-pointer place-items-center rounded-md text-neutral-400 hover:bg-black/5 hover:text-neutral-900" aria-label="Dismiss"><svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 4.5 7 7M11.5 4.5l-7 7" /></svg></button>
-        </div>
-    </template>
-    <template data-toaster-toast-template="toaster" data-type="error">
-        <div data-toast-root="tpl" class="relative w-80 rounded-xl border border-black/10 bg-white py-3.5 pr-9 pl-4 text-sm shadow-lg [translate:var(--x)_var(--y)] scale-(--scale) z-(--z-index) h-(--height) opacity-(--opacity) transition-[translate,scale,opacity,height] duration-400 ease-[cubic-bezier(0.21,1.02,0.73,1)] will-change-[translate,opacity,scale] data-[state=closed]:transition-[translate,scale,opacity] data-[state=closed]:ease-[cubic-bezier(0.06,0.71,0.55,1)]">
-            <div data-toast-title="tpl" class="font-semibold text-red-700"></div>
-            <div data-toast-description="tpl" class="text-neutral-500"></div>
-            <button data-toast-close-trigger="tpl" class="absolute top-2 right-2 inline-grid size-6.5 cursor-pointer place-items-center rounded-md text-neutral-400 hover:bg-black/5 hover:text-neutral-900" aria-label="Dismiss"><svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 4.5 7 7M11.5 4.5l-7 7" /></svg></button>
-        </div>
-    </template>
-</div>
+<Portal>
+    <div data-toaster-root="toaster">
+        <template data-toaster-toast-template="toaster">
+            <div data-toast-root="tpl" class="relative w-80 rounded-xl border border-black/10 bg-white py-3.5 pr-9 pl-4 text-sm shadow-lg [translate:var(--x)_var(--y)] scale-(--scale) z-(--z-index) h-(--height) opacity-(--opacity) transition-[translate,scale,opacity,height] duration-400 ease-[cubic-bezier(0.21,1.02,0.73,1)] will-change-[translate,opacity,scale] data-[state=closed]:transition-[translate,scale,opacity] data-[state=closed]:ease-[cubic-bezier(0.06,0.71,0.55,1)]">
+                <div data-toast-title="tpl" class="font-semibold text-neutral-900"></div>
+                <div data-toast-description="tpl" class="text-neutral-500"></div>
+                <button data-toast-close-trigger="tpl" class="absolute top-2 right-2 inline-grid size-6.5 cursor-pointer place-items-center rounded-md text-neutral-400 hover:bg-black/5 hover:text-neutral-900" aria-label="Dismiss"><svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 4.5 7 7M11.5 4.5l-7 7" /></svg></button>
+            </div>
+        </template>
+        <template data-toaster-toast-template="toaster" data-type="error">
+            <div data-toast-root="tpl" class="relative w-80 rounded-xl border border-black/10 bg-white py-3.5 pr-9 pl-4 text-sm shadow-lg [translate:var(--x)_var(--y)] scale-(--scale) z-(--z-index) h-(--height) opacity-(--opacity) transition-[translate,scale,opacity,height] duration-400 ease-[cubic-bezier(0.21,1.02,0.73,1)] will-change-[translate,opacity,scale] data-[state=closed]:transition-[translate,scale,opacity] data-[state=closed]:ease-[cubic-bezier(0.06,0.71,0.55,1)]">
+                <div data-toast-title="tpl" class="font-semibold text-red-700"></div>
+                <div data-toast-description="tpl" class="text-neutral-500"></div>
+                <button data-toast-close-trigger="tpl" class="absolute top-2 right-2 inline-grid size-6.5 cursor-pointer place-items-center rounded-md text-neutral-400 hover:bg-black/5 hover:text-neutral-900" aria-label="Dismiss"><svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 4.5 7 7M11.5 4.5l-7 7" /></svg></button>
+            </div>
+        </template>
+    </div>
+</Portal>
 
 <script>
     import { mountAll } from 'vanilla-primitives';

@@ -10,11 +10,13 @@
         <button {{ tooltip.trigger() }} class="inline-grid size-8 cursor-pointer place-items-center rounded-lg text-neutral-500 hover:bg-black/5 hover:text-neutral-900" aria-label="{{ action.label }}">
             <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ action.icon }}" /></svg>
         </button>
-        <div {{ tooltip.positioner() }} class="[--z-index:40]">
-            <div {{ tooltip.content() }} class="origin-(--transform-origin) rounded-md bg-neutral-900 px-2 py-1 text-[13px] font-medium text-white [--arrow-background:var(--color-neutral-900)] [--arrow-size:8px] transition-[opacity,scale,display] duration-120 ease-out transition-discrete data-[state=closed]:scale-95 data-[state=closed]:opacity-0 starting:data-[state=open]:scale-95 starting:data-[state=open]:opacity-0 data-instant:duration-0">
-                <div {{ tooltip.arrow() }}><div {{ tooltip.arrowTip() }}></div></div>
-                {{ action.label }}
+        {% apply portal %}
+            <div {{ tooltip.positioner() }}>
+                <div {{ tooltip.content() }} class="origin-(--transform-origin) rounded-md bg-neutral-900 px-2 py-1 text-[13px] font-medium text-white [--arrow-background:var(--color-neutral-900)] [--arrow-size:8px] transition-[opacity,scale,display] duration-120 ease-out transition-discrete data-[state=closed]:scale-95 data-[state=closed]:opacity-0 starting:data-[state=open]:scale-95 starting:data-[state=open]:opacity-0 data-instant:duration-0">
+                    <div {{ tooltip.arrow() }}><div {{ tooltip.arrowTip() }}></div></div>
+                    {{ action.label }}
+                </div>
             </div>
-        </div>
+        {% endapply %}
     {% endfor %}
 </div>

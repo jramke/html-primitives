@@ -10,10 +10,11 @@ import { createCollector } from 'vanilla-primitives/ssr';
 const browserSteps: Record<string, string> = { avatar, radioGroup, tabs };
 
 // One collector per page, its block into the head once the page rendered, with the paint
-// snippets the page needs after it.
+// snippets the page needs after it. The portals go before </body>.
 export const onRequest = defineMiddleware(async (context, next) => {
     const collector = createCollector();
     context.locals.vanillaPrimitives = collector;
+    context.locals.portals = [];
     const response = await next();
     if (!response.headers.get('content-type')?.includes('text/html')) return response;
 
@@ -27,7 +28,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
     const html = await response.text();
     const headers = new Headers(response.headers);
     headers.delete('content-length');
-    return new Response(html.replace('</head>', `${collector.toScript()}${paint}</head>`), {
+    const page = html
+        .replace('</head>', `${collector.toScript()}${paint}</head>`)
+        .replace('</body>', `${context.locals.portals.join('')}</body>`);
+    return new Response(page, {
         status: response.status,
         headers,
     });

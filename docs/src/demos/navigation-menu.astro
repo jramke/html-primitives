@@ -17,7 +17,7 @@ const company = ['About', 'Blog', 'Careers'];
         <li {...nav.item({ value: 'company' })}><button {...nav.trigger({ value: 'company' })} class="inline-block cursor-pointer rounded-lg px-3 py-1.5 text-sm font-medium text-neutral-900 hover:bg-black/5 hover:no-underline data-[state=open]:bg-black/5">Company</button></li>
         <li {...nav.item({ value: 'docs' })}><a {...nav.link({ value: 'docs' })} href="#" class="inline-block cursor-pointer rounded-lg px-3 py-1.5 text-sm font-medium text-neutral-900 hover:bg-black/5 hover:no-underline data-[state=open]:bg-black/5">Docs</a></li>
     </ul>
-    <div {...nav.viewportPositioner()} class="absolute top-full left-0 z-20 pt-2">
+    <div {...nav.viewportPositioner()} class="absolute top-full left-0 z-10 pt-2">
         <div {...nav.viewport()} class="relative h-(--viewport-height) w-(--viewport-width) origin-top-left translate-x-(--viewport-x) overflow-hidden rounded-xl border border-black/10 bg-white shadow-lg transition-[width,height,translate,opacity,scale,display] duration-200 ease-out transition-discrete data-[state=closed]:scale-96 data-[state=closed]:opacity-0 starting:data-[state=open]:scale-96 starting:data-[state=open]:opacity-0">
             <div {...nav.content({ value: 'products' })} class="absolute top-0 left-0 p-1.5 transition-[opacity,display] duration-200 transition-discrete data-[state=closed]:opacity-0 grid w-95 grid-cols-2">
                 {

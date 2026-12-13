@@ -40,11 +40,11 @@ const groups = [
 ];
 ---
 
-<nav aria-label="Docs">
+<nav aria-label="Docs" class="text-sm/[22px]">
     {
         groups.map(group => (
             <>
-                {group.label && <div class="mt-6 mb-1 text-[13px] text-faint">{group.label}</div>}
+                {group.label && <div class="mt-5 mb-1 text-xs text-faint">{group.label}</div>}
                 <ul>
                     {group.links.map(link => (
                         <li>
