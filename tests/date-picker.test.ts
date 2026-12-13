@@ -7,7 +7,7 @@ import { resetPage } from './helpers';
 
 afterEach(resetPage);
 
-it('builds the weeks of an inline calendar from one row and one cell, keeping their classes', async () => {
+it('builds the weeks of an inline calendar from the templates of its rows and cells', async () => {
     const props = { id: 'd', inline: true, defaultValue: ['2026-12-24'], locale: 'en-US' };
     document.head.innerHTML =
         '<script type="application/json" data-vanilla-primitives>' +
@@ -19,8 +19,14 @@ it('builds the weeks of an inline calendar from one row and one cell, keeping th
                 <div data-date-picker-view="d" data-view="day">
                     <span data-date-picker-range-text="d"></span>
                     <table data-date-picker-table="d" data-view="day">
-                        <thead data-date-picker-table-head="d" data-view="day"><tr><th class="head"></th></tr></thead>
-                        <tbody data-date-picker-table-body="d" data-view="day"><tr class="row"><td class="cell"><div class="day"></div></td></tr></tbody>
+                        <thead data-date-picker-table-head="d" data-view="day"><tr data-date-picker-table-row="d">
+                            <template data-date-picker-template="d" data-template-part="tableHeader"><th data-date-picker-table-header="d" class="head"></th></template>
+                        </tr></thead>
+                        <tbody data-date-picker-table-body="d" data-view="day">
+                            <template data-date-picker-template="d" data-template-part="tableRow"><tr data-date-picker-table-row="d" class="row">
+                                <template data-date-picker-template="d" data-template-part="tableCell"><td data-date-picker-table-cell="d" class="cell"><div data-date-picker-table-cell-trigger="d" class="day"></div></td></template>
+                            </tr></template>
+                        </tbody>
                     </table>
                 </div>
             </div>
@@ -31,10 +37,14 @@ it('builds the weeks of an inline calendar from one row and one cell, keeping th
     expect(document.querySelector('[data-date-picker-range-text]')!.textContent).toBe(
         'December 2026'
     );
-    const rows = [...document.querySelectorAll('tbody tr')];
+    const rows = [...document.querySelectorAll('tbody > tr')];
     // December 2026 starts on a Tuesday: five weeks from Sunday the 29th of November
     expect(rows.length).toBe(5);
-    expect(rows.every(row => row.className === 'row' && row.children.length === 7)).toBe(true);
+    expect(
+        rows.every(
+            row => row.className === 'row' && row.querySelectorAll(':scope > td').length === 7
+        )
+    ).toBe(true);
     expect(document.querySelectorAll('thead th.head')).toHaveLength(7);
     const selected = document.querySelector('td [data-selected]')!;
     expect([selected.textContent, selected.className]).toEqual(['24', 'day']);

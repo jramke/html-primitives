@@ -24,8 +24,20 @@ const picker = DatePicker.ssr(Astro.locals.vanillaPrimitives, { name: 'delivery'
                         <button {...picker.nextTrigger({ view: 'day' })} class="inline-grid size-8 cursor-pointer place-items-center rounded-lg text-neutral-500 hover:bg-black/5 hover:text-neutral-900 size-7"><svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 4 4 4-4 4" /></svg></button>
                     </div>
                     <table {...picker.table({ view: 'day' })} data-view="day" class="border-collapse">
-                        <thead {...picker.tableHead({ view: 'day' })}><tr><th class="size-8 text-xs font-normal text-neutral-400"></th></tr></thead>
-                        <tbody {...picker.tableBody({ view: 'day' })}><tr><td class="p-0"><div class="grid size-8 cursor-pointer place-items-center rounded-md text-sm text-neutral-900 tabular-nums hover:bg-black/5 data-outside-range:text-neutral-300 data-today:font-semibold data-today:text-blue-600 data-selected:bg-blue-600 data-selected:text-white data-disabled:cursor-default data-disabled:text-neutral-300"></div></td></tr></tbody>
+                        <thead {...picker.tableHead({ view: 'day' })}>
+                            <tr {...picker.part('tableRow')}>
+                                <template {...picker.template('tableHeader')}><th {...picker.part('tableHeader')} class="size-8 text-xs font-normal text-neutral-400"></th></template>
+                            </tr>
+                        </thead>
+                        <tbody {...picker.tableBody({ view: 'day' })}>
+                            <template {...picker.template('tableRow')}>
+                                <tr {...picker.part('tableRow')}>
+                                    <template {...picker.template('tableCell')}>
+                                        <td {...picker.part('tableCell')} class="p-0"><div {...picker.part('tableCellTrigger')} class="grid size-8 cursor-pointer place-items-center rounded-md text-sm text-neutral-900 tabular-nums hover:bg-black/5 data-outside-range:text-neutral-300 data-today:font-semibold data-today:text-blue-600 data-selected:bg-blue-600 data-selected:text-white data-disabled:cursor-default data-disabled:text-neutral-300"></div></td>
+                                    </template>
+                                </tr>
+                            </template>
+                        </tbody>
                     </table>
                 </div>
             </div>

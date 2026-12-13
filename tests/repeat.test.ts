@@ -1,0 +1,104 @@
+import { afterEach, expect, it } from 'vitest';
+import { repeat as repeatParts } from '../src/core/repeat';
+import { resetPage } from './helpers';
+
+afterEach(resetPage);
+
+const host = { componentName: 'demo', id: 'd' };
+const list = (html: string) => {
+    document.body.innerHTML = `<ul data-demo-list="d">${html}</ul>`;
+    return document.querySelector('ul')!;
+};
+const template = (part: string, inner: string, when = '') =>
+    `<template data-demo-template="d" data-template-part="${part}" ${when}>${inner}</template>`;
+const texts = () => [...document.querySelectorAll('li:not([hidden])')].map(li => li.textContent);
+
+it('keeps the elements there by key, clones the missing ones, removes the rest, keeps the focus', () => {
+    const ul = list(
+        `<li><button data-demo-item="d" data-value="b">b</button></li>` +
+            template('item', '<li><button data-demo-item="d"></button></li>')
+    );
+    const b = document.querySelector('button')!;
+    b.focus();
+    repeatParts(
+        ul,
+        ['a', 'b', 'c'].map(value => ({ part: 'item', value, text: value })),
+        host
+    );
+    expect(texts()).toEqual(['a', 'b', 'c']);
+    expect(document.querySelector('[data-value="b"]')).toBe(b);
+    expect(document.activeElement).toBe(b);
+
+    repeatParts(ul, [{ part: 'item', value: 'c', text: 'c' }], host);
+    expect(texts()).toEqual(['c']);
+    expect(ul.querySelectorAll('li')).toHaveLength(1);
+});
+
+it('hides what the server rendered when no template could make it again', () => {
+    const ul = list(
+        `<li data-demo-item="d" data-value="a">a</li><li data-demo-item="d" data-value="b">b</li>`
+    );
+    repeatParts(ul, [{ part: 'item', value: 'b' }], host);
+    expect(texts()).toEqual(['b']);
+    expect(ul.querySelector('[data-value="a"]')!.hasAttribute('hidden')).toBe(true);
+    repeatParts(
+        ul,
+        [
+            { part: 'item', value: 'a' },
+            { part: 'item', value: 'b' },
+        ],
+        host
+    );
+    expect(texts()).toEqual(['a', 'b']);
+});
+
+it('picks the template whose condition fits the arguments of the entry, the most specific one', () => {
+    const ul = list(
+        template('item', '<li data-demo-item="d">plain</li>') +
+            template('item', '<li data-demo-item="d">error</li>', 'data-when-type="error"') +
+            template(
+                'item',
+                '<li data-demo-item="d">featured error</li>',
+                'data-when-type="error" data-when-featured="true"'
+            )
+    );
+    repeatParts(
+        ul,
+        [
+            { part: 'item', value: '1', args: { type: 'info' } },
+            { part: 'item', value: '2', args: { type: 'error' } },
+            { part: 'item', value: '3', args: { item: { type: 'error', featured: true } } },
+        ],
+        host
+    );
+    expect(texts()).toEqual(['plain', 'error', 'featured error']);
+});
+
+it('moves items rendered flat into the groups it clones for them', () => {
+    const ul = list(
+        `<li data-demo-item="d" data-value="astro">Astro</li><li data-demo-item="d" data-value="rails">Rails</li>` +
+            `<li data-demo-item="d" data-value="laravel">Laravel</li>` +
+            template('group', '<li data-demo-group="d"><span data-demo-label="d"></span></li>')
+    );
+    const astro = ul.querySelector('[data-value="astro"]');
+    const groups = [
+        ['JS', ['astro']],
+        ['PHP', ['laravel']],
+        ['Ruby', ['rails']],
+    ] as const;
+    repeatParts(
+        ul,
+        groups.map(([group, values]) => ({
+            part: 'group',
+            value: group,
+            children: values.map(value => ({ part: 'item', value })),
+        })),
+        host
+    );
+    const shape = [...ul.querySelectorAll('[data-demo-group]')].map(
+        group =>
+            `${group.getAttribute('data-value')}: ${[...group.querySelectorAll('[data-demo-item]')].map(item => item.getAttribute('data-value')).join(' ')}`
+    );
+    expect(shape).toEqual(['JS: astro', 'PHP: laravel', 'Ruby: rails']);
+    expect(ul.querySelector('[data-value="astro"]')).toBe(astro);
+});

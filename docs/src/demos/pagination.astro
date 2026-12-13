@@ -16,10 +16,10 @@ const pagination = Pagination.ssr(Astro.locals.vanillaPrimitives, { count: 240, 
                 )
             )
         }
-        <template {...pagination.part('itemTemplate')}>
+        <template {...pagination.template('item')}>
             <li><button {...pagination.part('item')} class="grid h-8 min-w-8 cursor-pointer place-items-center rounded-lg text-sm text-neutral-500 tabular-nums hover:bg-black/5 disabled:cursor-default disabled:text-neutral-300 aria-[current=page]:bg-blue-600 aria-[current=page]:text-white"></button></li>
         </template>
-        <template {...pagination.part('ellipsisTemplate')}>
+        <template {...pagination.template('ellipsis')}>
             <li><span {...pagination.part('ellipsis')} class="grid h-8 min-w-8 place-items-center text-sm text-neutral-400">…</span></li>
         </template>
     </ul>

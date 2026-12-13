@@ -16,6 +16,12 @@ const marquee = Marquee.ssr(Astro.locals.vanillaPrimitives, { autoFill: true, pa
                 </div>
             ))
         }
+        <!-- the copies the browser adds, as many as fill the row -->
+        <template {...marquee.template('content')}>
+            <div {...marquee.part('content')} class="flex animate-marquee gap-(--marquee-spacing) pe-(--marquee-spacing) in-data-paused:[animation-play-state:paused]">
+                {languages.map(language => <span {...marquee.item()} class="rounded-full bg-blue-50 px-3 py-1 text-sm font-medium whitespace-nowrap text-blue-700">{language}</span>)}
+            </div>
+        </template>
     </div>
     <div {...marquee.edge({ side: 'end' })} class="z-1 w-12 from-white to-transparent data-[side=start]:bg-linear-to-r data-[side=end]:bg-linear-to-l"></div>
 </div>

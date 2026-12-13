@@ -7,7 +7,7 @@ export const paint: Paint = {
     paint(context) {
         const { props, parts } = context;
         if (props.open ?? props.defaultOpen) return;
-        const { labels } = collection(context, 'combobox');
+        const { labels } = collection(context);
         for (const part of ['input', 'trigger']) {
             for (const el of parts(part)) {
                 set(el, 'aria-expanded', 'false');

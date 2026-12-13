@@ -1,5 +1,6 @@
 import { set, type Paint, type PaintContext } from '../../paint/runtime';
-import { contentCount, fitCopies } from './marquee.copies';
+import { repeat } from '../../core/repeat';
+import { contentCount, contentEntries } from './marquee.copies';
 
 const styles = (el: HTMLElement, declarations: Record<string, string>) => {
     for (const [name, value] of Object.entries(declarations)) el.style.setProperty(name, value);
@@ -63,7 +64,10 @@ export const paint: Paint = {
         // the first content is the original, every other one a copy
         for (const el of parts('content'))
             set(el, 'data-clone', el.getAttribute('data-index') !== '0');
-        if (!props.autoFill) fitCopies(all('content'), 2);
+        const [viewport] = all('viewport');
+        if (!props.autoFill && viewport) {
+            repeat(viewport, contentEntries(2), { componentName: 'marquee', id: props.id });
+        }
     },
     // the copies that fill the root and the duration, as the component measures them
     browser(context) {
@@ -76,7 +80,9 @@ export const paint: Paint = {
         const contentSize = vertical ? contents[0].clientHeight : contents[0].clientWidth;
         if (rootSize === 0 || contentSize === 0) return;
         const count = contentCount(Boolean(props.autoFill), rootSize, contentSize);
-        fitCopies(contents, count);
+        const [viewport] = all('viewport');
+        if (viewport)
+            repeat(viewport, contentEntries(count), { componentName: 'marquee', id: props.id });
         const speed = Math.max(0.001, props.speed ?? 50);
         layout(context, props.autoFill ? (contentSize * (count - 1)) / speed : contentSize / speed);
     },

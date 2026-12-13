@@ -2,6 +2,7 @@ import type { Attrs } from '@zag-js/vanilla';
 import { toStyleString } from '@zag-js/vanilla';
 import type { Collector } from './collector';
 import { toKebabCase } from './kebab';
+import { templateAttr } from './repeat';
 import type { ComponentClass } from './mount';
 import type { HydrationEntry } from './store';
 import { partsOf, type ZagComponent } from './zag-component';
@@ -28,9 +29,15 @@ export type SsrResult<Api> = PartGetters<Api> & {
     text(part: Extract<keyof PartGetters<Api>, string>, placeholder?: string): string;
     /**
      * The marker of a part that is no Zag getter, such as a `<template>` the component clones,
-     * with its keys as `data-<key>`: `part('toastTemplate', { type: 'error' })`.
+     * with its keys as `data-<key>`: `part('step')` for a button of your own.
      */
     part(name: string, keys?: Record<string, string | number | boolean>): HtmlAttrs;
+    /**
+     * The attributes of a `<template>` that is the pattern of `part` in a list, see `repeat()`:
+     * `template('item')`. `when` makes it the pattern only for the entries whose arguments, or the
+     * fields of their item, have these values: `template('toast', { type: 'error' })`.
+     */
+    template(part: string, when?: Record<string, string | number | boolean>): HtmlAttrs;
     /** The `id` of the instance. */
     readonly id: string;
     /** The api of the machine in its initial state, e.g. `api.valueAsString`. */
@@ -127,6 +134,16 @@ export function createSsr<C extends ZagComponent<any, any>>(
         id,
         api: instance.api,
         text: (part: string, placeholder = '') => instance.textOf(part) || placeholder,
+        template: (part: string, when: Record<string, unknown> = {}) => {
+            const html: HtmlAttrs = {
+                [templateAttr(Ctor.componentName)]: id,
+                'data-template-part': part,
+            };
+            for (const [key, value] of Object.entries(when)) {
+                html[`data-when-${toKebabCase(key)}`] = String(value);
+            }
+            return html;
+        },
         part: (name: string, keys: Record<string, unknown> = {}) => {
             const html: HtmlAttrs = { [instance.hydrator.attr(name)]: id };
             for (const [key, value] of Object.entries(keys)) {

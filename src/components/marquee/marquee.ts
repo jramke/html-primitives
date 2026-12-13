@@ -1,17 +1,13 @@
 import * as zag from '@zag-js/marquee';
 import { defineComponent } from '../../core/zag-component';
-import { fitCopies } from './marquee.copies';
+import { contentEntries } from './marquee.copies';
 
 /**
- * A Marquee. Render its content once, or `api.contentCount` times on a server that runs
- * JavaScript: the component makes as many copies of the first content as Zag asks for, with
- * `autoFill` as many as fill the root.
+ * A Marquee. Its contents are a list, see `repeat()`: the server renders the first content, or
+ * `api.contentCount` of them, and a `<template>` of the `content` part in the viewport, from which
+ * the copies Zag asks for are cloned, with `autoFill` as many as fill the root.
  */
 export class Marquee extends defineComponent('marquee', zag, {
     keys: { edge: ['side'] },
-}) {
-    render(): void {
-        fitCopies(this.hydrator.queryAll('content'), this.api.contentCount);
-        super.render();
-    }
-}
+    lists: { contents: { in: 'viewport', entries: api => contentEntries(api.contentCount) } },
+}) {}

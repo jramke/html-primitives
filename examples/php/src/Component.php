@@ -14,6 +14,8 @@ use Twig\Markup;
  *   value are its item's, sent with the hydration data: `{ value: 'b', disabled: true }`.
  * - The arguments of a part without a value are its keys: `{ orientation: 'horizontal' }` becomes
  *   `data-orientation="horizontal"`.
+ * - `template('item', { type: 'error' })` marks a `<template>` as the pattern of a part in a list,
+ *   for the entries whose arguments match `when`.
  */
 final class Component
 {
@@ -22,6 +24,17 @@ final class Component
         public readonly string $name,
         public readonly string $id,
     ) {}
+
+    /** @param array<string, mixed> $when */
+    public function template(string $part, array $when = []): Markup
+    {
+        $attributes = ['data-' . self::kebab($this->name) . '-template' => $this->id, 'data-template-part' => $part];
+        foreach ($when as $key => $value) {
+            $attributes['data-when-' . self::kebab((string) $key)] = is_bool($value) ? ($value ? 'true' : 'false') : (string) $value;
+        }
+
+        return self::html($attributes);
+    }
 
     /** @param array{0?: array<string, mixed>} $arguments */
     public function __call(string $part, array $arguments): Markup
@@ -42,6 +55,12 @@ final class Component
             }
         }
 
+        return self::html($attributes);
+    }
+
+    /** @param array<string, string> $attributes */
+    private static function html(array $attributes): Markup
+    {
         $html = '';
         foreach ($attributes as $name => $attribute) {
             $html .= sprintf(' %s="%s"', $name, htmlspecialchars($attribute, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));

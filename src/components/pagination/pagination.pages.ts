@@ -1,72 +1,29 @@
-// The list of pages, shared by the component and its paint function, without Zag.
+// The pages of a Pagination as list entries, shared by the component and its paint function. No Zag
+// import: getPages() mirrors Zag's getTransformedRange() for the paint step.
+
+import type { Entry } from '../../core/repeat';
 
 /** A page Zag shows, or an ellipsis between pages. */
 export type Page = { type: 'page'; value: number } | { type: 'ellipsis' };
 
-/** An element of the list: the part, and the direct child of the list that holds it. */
-export interface Unit {
-    el: Element;
-    unit: Element;
-}
-
-/** The direct child of the list that holds the part, the part itself without a wrapper. */
-export function unitOf(el: Element, list: Element): Unit {
-    let unit = el;
-    while (unit.parentElement && unit.parentElement !== list) unit = unit.parentElement;
-    return { el, unit };
-}
-
-/**
- * Puts one element per page into the list, where the templates are. The elements of pages still
- * shown stay, new ones come from `clone`, the others leave.
- */
-export function placePages(
-    list: Element,
-    pages: Page[],
-    current: { items: Element[]; ellipses: Element[] },
-    clone: (part: 'item' | 'ellipsis', page?: number) => Unit | undefined,
-    templates: { item: HTMLTemplateElement; ellipsis?: HTMLTemplateElement | null }
-): void {
-    const items = new Map(
-        current.items.map(el => [Number(el.getAttribute('data-value')), unitOf(el, list)])
+/** @internal The entries of the pages: an `item` per page, by its number, an `ellipsis` by its position. */
+export function pageEntries(pages: Page[]): Entry[] {
+    return pages.map((page, index) =>
+        page.type === 'page'
+            ? {
+                  part: 'item',
+                  value: String(page.value),
+                  args: { ...page },
+                  text: String(page.value),
+              }
+            : { part: 'ellipsis', index, args: { index } }
     );
-    const ellipses = current.ellipses.map(el => unitOf(el, list));
-
-    const units: Element[] = [];
-    pages.forEach((page, index) => {
-        if (page.type === 'page') {
-            const entry = items.get(page.value) ?? clone('item', page.value);
-            items.delete(page.value);
-            if (entry) units.push(entry.unit);
-            return;
-        }
-        // without an ellipsis template, the list leaves the ellipses out
-        const entry = ellipses.shift() ?? (templates.ellipsis ? clone('ellipsis') : undefined);
-        if (!entry) return;
-        entry.el.setAttribute('data-index', String(index));
-        units.push(entry.unit);
-    });
-    [...items.values(), ...ellipses].forEach(({ unit }) => unit.remove());
-
-    // in order, before the first template, moving only what is not in place already
-    const { item, ellipsis } = templates;
-    const anchor =
-        ellipsis?.parentElement === list &&
-        ellipsis.compareDocumentPosition(item) & Node.DOCUMENT_POSITION_FOLLOWING
-            ? ellipsis
-            : item;
-    let cursor: Element | null = [...list.children].find(child => units.includes(child)) ?? anchor;
-    for (const unit of units) {
-        if (unit === cursor) cursor = cursor.nextElementSibling;
-        else if (cursor) cursor.before(unit);
-        else list.append(unit);
-    }
 }
 
 const range = (start: number, end: number) =>
     Array.from({ length: end - start + 1 }, (_, index) => index + start);
 
-/** Zag's getTransformedRange(): the pages it shows around `page`. */
+/** @internal Zag's getTransformedRange(): the pages it shows around `page`. */
 export function getPages(
     page: number,
     totalPages: number,

@@ -12,11 +12,15 @@ export type { ComponentClass, MountCallback, MountData } from './core/mount';
 export { spreadProps, spreadTextControlProps } from './core/spread-props';
 export type { HydrationData, HydrationEntry } from './core/store';
 export { Template } from './core/template';
+export { repeat } from './core/list';
+export { templateFor } from './core/repeat';
+export type { Entry, RepeatHost } from './core/repeat';
 export type { TemplateOptions } from './core/template';
 export { uid } from './core/uid';
 export { defineComponent, ZagComponent } from './core/zag-component';
 export type {
     DefineComponentOptions,
+    ListOf,
     PartKeys,
     PartName,
     PartTexts,

@@ -1,6 +1,6 @@
 import type { ListCollection } from '@zag-js/collection';
 import type { Attrs } from '@zag-js/vanilla';
-import { placeGroups } from './collection-groups';
+import type { Entry } from './repeat';
 import type { Hydrator } from './hydrator';
 
 /** What `collectionPartProps()` needs from a component with a collection. */
@@ -68,26 +68,28 @@ export function collectionPartProps(
 /**
  * @internal
  *
- * Puts the items into their groups, cloned from an `itemGroupTemplate` in the list, as the
- * current collection groups them. Without a template the markup holds its groups already.
+ * The items of a collection as a list, see `repeat()`: flat, or in their groups when the
+ * collection groups them. A server renders the items it has, flat or grouped, and a
+ * `<template>` of the `itemGroup` part when it does not group them itself.
  */
-export function renderGroups(host: CollectionHost & { hydrator: Hydrator }): void {
-    const template = host.hydrator.query<HTMLTemplateElement>('itemGroupTemplate');
-    const list = template?.parentElement;
-    if (!template || !list) return;
-    const { collection } = host.api;
-    placeGroups(
-        template,
-        collection
-            .group()
-            .map(([group, items]) => [
-                group,
-                items.map(item => collection.getItemValue(item) ?? ''),
-            ]),
-        (part, value) =>
-            host.hydrator
-                .queryAll(part, list)
-                .find(el => el.getAttribute('data-value') === value) ?? null,
-        part => host.hydrator.attr(part)
-    );
+export function collectionEntries(collection: ListCollection<any>): Entry[] {
+    const groups = collection.group();
+    const item = (it: unknown): Entry => ({
+        part: 'item',
+        value: collection.getItemValue(it) ?? '',
+        args: { item: it },
+    });
+    if (groups.length === 1 && groups[0][0] === '') return collection.items.map(item);
+    return groups.map(([group, items]) => ({
+        part: 'itemGroup',
+        value: group,
+        children: items.map(item),
+    }));
+}
+
+/** @internal An empty group label shows its group. */
+export function labelGroups(hydrator: Hydrator): void {
+    for (const label of hydrator.queryAll('itemGroupLabel')) {
+        if (!label.textContent?.trim()) label.textContent = label.getAttribute('data-value') ?? '';
+    }
 }

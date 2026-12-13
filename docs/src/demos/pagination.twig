@@ -4,10 +4,10 @@
     <button {{ pagination.previousTrigger() }} class="grid h-8 min-w-8 cursor-pointer place-items-center rounded-lg text-sm text-neutral-500 tabular-nums hover:bg-black/5 disabled:cursor-default disabled:text-neutral-300 aria-[current=page]:bg-blue-600 aria-[current=page]:text-white" aria-label="Previous page">‹</button>
     {# the paint script builds the pages from the templates #}
     <ul class="flex gap-1">
-        <template {{ pagination.itemTemplate() }}>
+        <template {{ pagination.template('item') }}>
             <li><button {{ pagination.item() }} class="grid h-8 min-w-8 cursor-pointer place-items-center rounded-lg text-sm text-neutral-500 tabular-nums hover:bg-black/5 disabled:cursor-default disabled:text-neutral-300 aria-[current=page]:bg-blue-600 aria-[current=page]:text-white"></button></li>
         </template>
-        <template {{ pagination.ellipsisTemplate() }}>
+        <template {{ pagination.template('ellipsis') }}>
             <li><span {{ pagination.ellipsis() }} class="grid h-8 min-w-8 place-items-center text-sm text-neutral-400">…</span></li>
         </template>
     </ul>

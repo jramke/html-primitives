@@ -4,6 +4,14 @@
 
 ### Core
 
+- Lists replace the `xxxTemplate` parts: `repeat(parent, entries, host)` makes a parent hold one
+  element per entry, keeps the elements there by part and key, and clones the missing ones from
+  the `<template>` of their part, marked with `template(part, when?)`. `when` picks a template by
+  the arguments of an entry, `template('toast', { type: 'error' })`. Components declare the lists
+  they derive with `lists` in `defineComponent()`, and `texts` get the arguments of the part.
+  Pagination, Select, Combobox, Marquee, DatePicker, FileUpload and Toaster use them; the
+  `itemTemplate`, `ellipsisTemplate`, `itemGroupTemplate`, `rejectedItemTemplate` and
+  `toastTemplate` parts are gone (breaking).
 - `ComponentHydrator` is `Hydrator` now.
 - Derived markup without a server mirror: a Select or Combobox puts flat items into groups cloned
   from an `itemGroupTemplate`, in the paint step and on every render, as the collection groups them.

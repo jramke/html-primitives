@@ -4,6 +4,8 @@ import type { Collector } from './collector';
 import { Component, type BaseProps } from './component';
 import { assertComponentName, toKebabCase } from './kebab';
 import { Machine } from './machine';
+import { repeat, type Entry } from './repeat';
+import { Template } from './template';
 import type { ComponentClass } from './mount';
 import { createSsr, type SsrOptions, type SsrResult } from './ssr';
 
@@ -42,11 +44,22 @@ export type PartKeys<Api> = {
 };
 
 /**
- * The texts of the parts of an api that show one, such as a value text: a function of the api,
- * e.g. `{ valueText: api => api.valueAsString }`. Typed by the api.
+ * The texts of the parts of an api that show one, such as a value text: a function of the api and
+ * the arguments of the part, e.g. `{ valueText: api => api.valueAsString }`. Typed by the api.
  */
 // not a mapped type with `as`: TypeScript gives the functions in one no contextual type
-export type PartTexts<Api> = { [P in PartName<Api>]?: (api: Api) => string };
+export type PartTexts<Api> = {
+    [P in PartName<Api>]?: (api: Api, args: Record<string, unknown>) => string;
+};
+
+/**
+ * A list of parts whose entries Zag derives, such as the pages of a Pagination: the entries for the
+ * api, and the part that holds them. Without `in`, the parent of the list's templates holds them.
+ * See `repeat()`.
+ */
+export type ListOf<Api> =
+    | ((api: Api) => Entry[])
+    | { in: PartName<Api> | (string & {}); entries: (api: Api) => Entry[] };
 
 /** What `defineComponent()` takes besides the Zag package. */
 export interface DefineComponentOptions<Api> {
@@ -60,6 +73,12 @@ export interface DefineComponentOptions<Api> {
      * or its `data-placeholder` while it is empty, and `ssr()` returns it as `text(part)`.
      */
     texts?: PartTexts<Api>;
+    /**
+     * The lists of parts the component derives from its api, by name, see `ListOf`. Every render
+     * makes each hold one element per entry: it keeps the elements there and clones the missing
+     * ones from the `<template>` of their part.
+     */
+    lists?: Record<string, ListOf<Api>>;
 }
 
 /** The keys every part has. */
@@ -102,7 +121,15 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
     /** The keys of its parts beyond `value` and `index`, see `PartKeys`. */
     static keys: Record<string, string[] | undefined> = {};
     /** The texts of its parts, see `PartTexts`. */
-    static texts: Record<string, ((api: any) => string) | undefined> = {};
+    static texts: Record<
+        string,
+        ((api: any, args: Record<string, unknown>) => string) | undefined
+    > = {};
+    /** The lists of parts it derives, see `ListOf`. */
+    static lists: Record<string, ListOf<any>> = {};
+
+    // the arguments of each element a list placed, for its getter and its text
+    #entryArgs = new WeakMap<Element, Record<string, unknown>>();
 
     /** The Zag package of the class. */
     get zag(): ZagModule {
@@ -119,11 +146,12 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
     }
 
     render(): void {
+        this.renderLists();
         for (const part of partsOf(this.api as object)) {
-            const text = this.textOf(part);
             for (const el of this.hydrator.queryAll(part)) {
                 const args = this.getPartArgs(part, el);
                 if (!args) continue;
+                const text = this.textOf(part, args);
                 const props = this.getPartProps(part, args);
                 if (props) {
                     // a text Zag renders as `children`, such as Editable's preview: text, never HTML
@@ -145,8 +173,41 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
      *
      * @param part - The name of the part, e.g. `valueText`.
      */
-    textOf(part: string): string | undefined {
-        return (this.constructor as typeof ZagComponent).texts[part]?.(this.api);
+    textOf(part: string, args: Record<string, unknown> = {}): string | undefined {
+        return (this.constructor as typeof ZagComponent).texts[part]?.(this.api, args);
+    }
+
+    /**
+     * Makes every list of the component hold one element per entry, see `ListOf` and `repeat()`.
+     * `render()` calls it first, so the getters then reach every element of a list.
+     */
+    renderLists(): void {
+        const lists = (this.constructor as typeof ZagComponent).lists;
+        for (const list of Object.values(lists)) {
+            const entries = typeof list === 'function' ? list(this.api) : list.entries(this.api);
+            const parent =
+                typeof list === 'function'
+                    ? this.#listParent(entries)
+                    : this.hydrator.query(list.in);
+            if (!parent) continue;
+            repeat(parent, entries, {
+                componentName: this.hydrator.componentName,
+                id: this.hydrator.id,
+                clone: (template, entry) => new Template(template, { value: entry.value }).root,
+                placed: (el, entry) => this.#entryArgs.set(el, entry.args ?? {}),
+            });
+        }
+    }
+
+    // where a list without `in` lives: around its templates, or around its first element
+    #listParent(entries: Entry[]): Element | null {
+        const parts = new Set(entries.map(entry => entry.part));
+        const template = this.hydrator
+            .queryAll<HTMLTemplateElement>('template')
+            .find(t => parts.has(t.getAttribute('data-template-part') ?? ''));
+        if (template) return template.parentElement;
+        const [first] = entries;
+        return first ? (this.hydrator.query(first.part)?.parentElement ?? null) : null;
     }
 
     /**
@@ -176,6 +237,12 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
             if (raw !== null) args[key] = decodeKey(key, raw);
         }
         if (typeof args.value === 'string') Object.assign(args, this.items[args.value]);
+        // the arguments of the entry the element belongs to, when a list placed it
+        for (let node: Element | null = el; node; node = node.parentElement) {
+            const entryArgs = this.#entryArgs.get(node);
+            if (entryArgs) return { ...args, ...entryArgs };
+            if (node !== el && this.hydrator.isPart(node) && node.hasAttribute('data-value')) break;
+        }
         return args;
     }
 
@@ -264,6 +331,10 @@ export function defineComponent<Z extends ZagModule>(
         static componentName = name;
         static zag = zag;
         static keys = (options.keys ?? {}) as Record<string, string[] | undefined>;
-        static texts = (options.texts ?? {}) as Record<string, ((api: any) => string) | undefined>;
+        static texts = (options.texts ?? {}) as Record<
+            string,
+            ((api: any, args: Record<string, unknown>) => string) | undefined
+        >;
+        static lists = (options.lists ?? {}) as Record<string, ListOf<any>>;
     };
 }

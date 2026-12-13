@@ -1,15 +1,17 @@
+{% macro languages(marquee, languages) %}
+    {% for language in languages %}<span {{ marquee.item() }} class="rounded-full bg-blue-50 px-3 py-1 text-sm font-medium whitespace-nowrap text-blue-700">{{ language }}</span>{% endfor %}
+{% endmacro %}
 {% set languages = ['PHP', 'Ruby', 'Python', 'Go', 'Node', 'Java', 'Elixir', 'C#'] %}
 {% set marquee = component('marquee', { autoFill: true, pauseOnInteraction: true, speed: 40, spacing: '0.75rem' }) %}
 
 <div {{ marquee.root() }} class="w-full max-w-120 rounded-xl border border-black/10 bg-white py-3">
     <div {{ marquee.edge({ side: 'start' }) }} class="z-1 w-12 from-white to-transparent data-[side=start]:bg-linear-to-r data-[side=end]:bg-linear-to-l"></div>
     <div {{ marquee.viewport() }}>
-        {# one content: the paint script adds the copies that fill the root #}
-        <div {{ marquee.content({ index: 0 }) }} class="flex animate-marquee gap-(--marquee-spacing) pe-(--marquee-spacing) in-data-paused:[animation-play-state:paused]">
-            {% for language in languages %}
-                <span {{ marquee.item() }} class="rounded-full bg-blue-50 px-3 py-1 text-sm font-medium whitespace-nowrap text-blue-700">{{ language }}</span>
-            {% endfor %}
-        </div>
+        <div {{ marquee.content({ index: 0 }) }} class="flex animate-marquee gap-(--marquee-spacing) pe-(--marquee-spacing) in-data-paused:[animation-play-state:paused]">{{ _self.languages(marquee, languages) }}</div>
+        {# the copies the paint script adds, as many as fill the row #}
+        <template {{ marquee.template('content') }}>
+            <div {{ marquee.content() }} class="flex animate-marquee gap-(--marquee-spacing) pe-(--marquee-spacing) in-data-paused:[animation-play-state:paused]">{{ _self.languages(marquee, languages) }}</div>
+        </template>
     </div>
     <div {{ marquee.edge({ side: 'end' }) }} class="z-1 w-12 from-white to-transparent data-[side=start]:bg-linear-to-r data-[side=end]:bg-linear-to-l"></div>
 </div>

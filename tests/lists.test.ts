@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getInstance, mountAll } from '../src';
 import { FileUpload } from '../src/components/file-upload/file-upload';
+import { Select } from '../src/components/select/select';
 import { Pagination } from '../src/components/pagination/pagination';
 import { Toaster } from '../src/components/toaster/toaster';
 import { createCollector } from '../src/ssr';
@@ -25,10 +26,10 @@ function renderToaster() {
     document.body.innerHTML =
         block({ toaster: { t: { props: { id: 't', removeDelay: 0 } } } }) +
         '<div data-toaster-root="t">' +
-        '<template data-toaster-toast-template="t"><div data-toast-root="tpl">' +
+        '<template data-toaster-template="t" data-template-part="toast"><div data-toast-root="tpl">' +
         '<div data-toast-title="tpl">Note</div><div data-toast-description="tpl"></div>' +
         '<button data-toast-close-trigger="tpl">×</button></div></template>' +
-        '<template data-toaster-toast-template="t" data-type="error"><div data-toast-root="tpl" class="error">' +
+        '<template data-toaster-template="t" data-template-part="toast" data-when-type="error"><div data-toast-root="tpl" class="error">' +
         '<div data-toast-title="tpl"></div></div></template></div>';
     mountAll('toaster', ({ props }) => new Toaster(props).init());
     return getInstance<Toaster>('toaster', 't')!;
@@ -45,15 +46,15 @@ function renderUpload() {
     document.body.innerHTML =
         block({ fileUpload: { f: { props: { id: 'f', accept: 'image/*', maxFiles: 3 } } } }) +
         '<div data-file-upload-root="f"><input data-file-upload-hidden-input="f">' +
-        '<ul data-file-upload-item-group="f" data-type="accepted"><li data-file-upload-empty-state="f">No files</li></ul>' +
-        '<ul data-file-upload-item-group="f" data-type="rejected"></ul>' +
-        '<template data-file-upload-item-template="f"><li data-file-upload-item="f">' +
+        '<ul data-file-upload-item-group="f" data-type="accepted"><li data-file-upload-empty-state="f">No files</li>' +
+        '<template data-file-upload-template="f" data-template-part="item"><li data-file-upload-item="f">' +
         '<span data-file-upload-item-name="f"></span><span data-file-upload-item-size-text="f"></span>' +
         '<div data-file-upload-item-preview="f" data-match="image/*"><img data-file-upload-item-preview-image="f"></div>' +
         '<div data-file-upload-item-preview="f"><span data-file-upload-item-preview-fallback="f"></span></div>' +
-        '</li></template>' +
-        '<template data-file-upload-rejected-item-template="f"><li data-file-upload-item="f">' +
-        '<span data-file-upload-item-name="f"></span><span data-file-upload-item-error="f"></span></li></template></div>';
+        '</li></template></ul>' +
+        '<ul data-file-upload-item-group="f" data-type="rejected">' +
+        '<template data-file-upload-template="f" data-template-part="item"><li data-file-upload-item="f">' +
+        '<span data-file-upload-item-name="f"></span><span data-file-upload-item-error="f"></span></li></template></ul></div>';
     mountAll('fileUpload', ({ props }) => new FileUpload(props).init());
     return getInstance<FileUpload>('fileUpload', 'f')!;
 }
@@ -70,8 +71,8 @@ describe('Pagination with templates', () => {
             `<ul>${[1, 2, 3, 4, 5].map(value => `<li><button${attrs(p.item({ type: 'page', value }))}>${value}</button></li>`).join('')}` +
             `<li><span${attrs(p.ellipsis({ index: 5 }))}>…</span></li>` +
             `<li><button${attrs(p.item({ type: 'page', value: 10 }))}>10</button></li>` +
-            `<template${attrs(p.part('itemTemplate'))}><li><button${attrs(p.part('item'))}></button></li></template>` +
-            `<template${attrs(p.part('ellipsisTemplate'))}><li><span${attrs(p.part('ellipsis'))}>…</span></li></template></ul>`;
+            `<template${attrs(p.template('item'))}><li><button${attrs(p.part('item'))}></button></li></template>` +
+            `<template${attrs(p.template('ellipsis'))}><li><span${attrs(p.part('ellipsis'))}>…</span></li></template></ul>`;
         document.body.innerHTML = collector.toScript() + `<nav${attrs(p.root())}>${list}</nav>`;
         mountAll('pagination', ({ props }) => new Pagination(props).init());
         expect(shown()).toEqual(['1', '2', '3', '4', '5', '…', '10']);
@@ -177,4 +178,40 @@ describe('FileUpload', () => {
         await tick();
         expect([itemsOf('accepted'), itemsOf('rejected'), empty.hidden]).toEqual([[], [], false]);
     });
+});
+
+it('puts the flat items of a Select into groups cloned from its template, as the collection groups them', async () => {
+    const props = {
+        id: 's',
+        collection: {
+            items: [
+                { value: 'astro', label: 'Astro', language: 'JS' },
+                { value: 'rails', label: 'Rails', language: 'Ruby' },
+                { value: 'laravel', label: 'Laravel', language: 'PHP' },
+                { value: 'symfony', label: 'Symfony', language: 'PHP' },
+            ],
+            groupByKey: 'language',
+            groupSort: 'asc' as const,
+        },
+    };
+    document.head.innerHTML =
+        '<script type="application/json" data-vanilla-primitives>' +
+        JSON.stringify({ components: { select: { s: { props } } } }) +
+        '</script>';
+    document.body.innerHTML = `
+        <div data-select-root="s"><div data-select-content="s"><div data-select-list="s">
+            ${props.collection.items.map(item => `<div data-select-item="s" data-value="${item.value}">${item.label}</div>`).join('')}
+            <template data-select-template="s" data-template-part="itemGroup"><div data-select-item-group="s"><div data-select-item-group-label="s"></div></div></template>
+        </div></div></div>`;
+    const items = [...document.querySelectorAll('[data-select-item]')];
+    const groups = () =>
+        [...document.querySelectorAll('[data-select-item-group]')].map(
+            group =>
+                `${group.querySelector('[data-select-item-group-label]')!.textContent}: ${[...group.querySelectorAll('[data-select-item]')].map(item => item.getAttribute('data-value')).join(' ')}`
+        );
+    new Select(props).init();
+    await Promise.resolve();
+    expect(groups()).toEqual(['JS: astro', 'PHP: laravel symfony', 'Ruby: rails']);
+    // the same item elements, moved
+    expect(items.every(item => item.isConnected)).toBe(true);
 });

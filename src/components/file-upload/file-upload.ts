@@ -1,8 +1,11 @@
 import * as zag from '@zag-js/file-upload';
 import { isValidFileType } from '@zag-js/file-utils';
 import type { Attrs } from '@zag-js/vanilla';
+import { repeat } from '../../core/repeat';
 import { Template } from '../../core/template';
 import { defineComponent } from '../../core/zag-component';
+
+type ItemArgs = { file: File; type: zag.ItemType; errors: string[] };
 
 /**
  * The value of a file in the markup: the `data-value` of its item, to go from an item back to
@@ -36,17 +39,17 @@ function fileExtension(name: string): string {
 }
 
 /**
- * A FileUpload. The files are client state: every accepted file is a clone of the `itemTemplate`
- * in an item group of `data-type="accepted"`, every rejected one of the `rejectedItemTemplate` (or
- * the `itemTemplate`) in one of `data-type="rejected"`. Of the item previews of a template, the
- * first whose `data-match` (`image/*`, `.pdf`) fits the file stays. An `emptyState` part in a
- * group shows while it has no item.
+ * A FileUpload. The files are client state, a list in each item group, see `repeat()`: the
+ * accepted files in a group of `data-type="accepted"`, the rejected ones in one of
+ * `data-type="rejected"`, each cloned from the `<template>` of the `item` part in its group. A
+ * file keeps its element while it stays. Of the item previews of a template, the first whose
+ * `data-match` (`image/*`, `.pdf`) fits the file stays. An `emptyState` part in a group shows
+ * while it has no item.
  */
 export class FileUpload extends defineComponent('fileUpload', zag, {
     keys: { itemGroup: ['type'] },
 }) {
     #previewCleanups = new Map<Element, () => void>();
-    #files: [File[], zag.FileRejection[]] | undefined;
 
     getPartArgs(part: string, el: HTMLElement): Record<string, unknown> | null {
         if (FILE_PARTS.has(part)) return null;
@@ -56,67 +59,54 @@ export class FileUpload extends defineComponent('fileUpload', zag, {
     render(): void {
         super.render();
         const { acceptedFiles, rejectedFiles } = this.api;
-        // the files of the machine are new arrays when they change
-        const changed = this.#files?.[0] !== acceptedFiles || this.#files?.[1] !== rejectedFiles;
-        this.#files = [acceptedFiles, rejectedFiles];
-
         for (const group of this.hydrator.queryAll('itemGroup')) {
             const type = (group.dataset.type as zag.ItemType | undefined) ?? 'accepted';
-            if (changed) {
-                const entries =
-                    type === 'rejected'
-                        ? rejectedFiles.map(({ file, errors }) => ({ file, errors }))
-                        : acceptedFiles.map(file => ({ file, errors: [] }));
-                this.#renderItems(group, type, entries);
-            }
+            const files =
+                type === 'rejected'
+                    ? rejectedFiles.map(({ file, errors }) => ({ file, errors }))
+                    : acceptedFiles.map(file => ({ file, errors: [] as string[] }));
+            // a list, see repeat(): a file keeps its element while it stays, by its value
+            repeat(
+                group,
+                files.map(({ file, errors }) => ({
+                    part: 'item',
+                    value: fileValue(file),
+                    args: { file, type, errors },
+                })),
+                {
+                    componentName: this.hydrator.componentName,
+                    id: this.hydrator.id,
+                    clone: (template, entry) => new Template(template, { value: entry.value }).root,
+                    placed: (item, entry) => this.#renderItem(item, entry.args as ItemArgs),
+                }
+            );
             const empty = this.hydrator.query('emptyState', group);
             if (empty) empty.hidden = this.hydrator.queryAll('item', group).length > 0;
         }
     }
 
-    #renderItems(
-        group: HTMLElement,
-        type: zag.ItemType,
-        entries: Array<{ file: File; errors: string[] }>
-    ) {
-        for (const el of this.hydrator.queryAll('item', group)) {
-            this.#previewCleanups.get(el)?.();
-            this.#previewCleanups.delete(el);
-            el.remove();
+    #renderItem(item: HTMLElement, { file, type, errors }: ItemArgs) {
+        const args = { file, type };
+        const spread = (part: string, props: Attrs) => {
+            for (const el of this.hydrator.queryAll(part, item)) this.spreadProps(el, props);
+        };
+        this.spreadProps(item, this.api.getItemProps(args));
+        spread('itemName', this.api.getItemNameProps(args));
+        spread('itemSizeText', this.api.getItemSizeTextProps(args));
+        spread('itemDeleteTrigger', this.api.getItemDeleteTriggerProps(args));
+        for (const el of this.hydrator.queryAll('itemName', item)) el.textContent = file.name;
+        for (const el of this.hydrator.queryAll('itemSizeText', item)) {
+            el.textContent = this.api.getFileSize(file);
         }
-        const template =
-            (type === 'rejected' &&
-                this.hydrator.query<HTMLTemplateElement>('rejectedItemTemplate')) ||
-            this.hydrator.query<HTMLTemplateElement>('itemTemplate');
-        if (!template) return;
-
-        for (const { file, errors } of entries) {
-            const clone = new Template(template, { value: fileValue(file) });
-            const item = this.hydrator.query('item', clone);
-            if (!item) continue;
-            const args = { file, type };
-            const spread = (part: string, props: Attrs) => {
-                for (const el of this.hydrator.queryAll(part, clone)) this.spreadProps(el, props);
-            };
-            spread('item', this.api.getItemProps(args));
-            spread('itemName', this.api.getItemNameProps(args));
-            spread('itemSizeText', this.api.getItemSizeTextProps(args));
-            spread('itemDeleteTrigger', this.api.getItemDeleteTriggerProps(args));
-            for (const el of this.hydrator.queryAll('itemName', clone)) el.textContent = file.name;
-            for (const el of this.hydrator.queryAll('itemSizeText', clone)) {
-                el.textContent = this.api.getFileSize(file);
-            }
-            for (const el of this.hydrator.queryAll('itemError', clone)) {
-                el.hidden = errors.length === 0;
-                el.textContent = errors.join(', ');
-            }
-            this.#renderPreview(clone, item, args);
-            group.append(clone);
+        for (const el of this.hydrator.queryAll('itemError', item)) {
+            el.hidden = errors.length === 0;
+            el.textContent = errors.join(', ');
         }
+        if (!this.#previewCleanups.has(item)) this.#renderPreview(item, args);
     }
 
-    #renderPreview(clone: Template, item: HTMLElement, args: { file: File; type: zag.ItemType }) {
-        const previews = this.hydrator.queryAll('itemPreview', clone);
+    #renderPreview(item: HTMLElement, args: { file: File; type: zag.ItemType }) {
+        const previews = this.hydrator.queryAll('itemPreview', item);
         if (previews.length === 0) return;
         const match =
             previews.find(el => matchesFileType(el.dataset.match, args.file)) ?? previews.at(-1)!;

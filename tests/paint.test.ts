@@ -777,8 +777,8 @@ it('builds the pages of a Pagination from its templates, which the component kee
     document.body.innerHTML = `
         <nav data-pagination-root="p">
             <ul>
-                <template data-pagination-item-template="p"><li><button data-pagination-item="p"></button></li></template>
-                <template data-pagination-ellipsis-template="p"><li><span data-pagination-ellipsis="p">…</span></li></template>
+                <template data-pagination-template="p" data-template-part="item"><li><button data-pagination-item="p"></button></li></template>
+                <template data-pagination-template="p" data-template-part="ellipsis"><li><span data-pagination-ellipsis="p">…</span></li></template>
             </ul>
         </nav>`;
     paintPage(paints);
@@ -794,42 +794,4 @@ it('builds the pages of a Pagination from its templates, which the component kee
     ).toEqual(shown());
     // the same elements: nothing was rebuilt
     expect([...document.querySelectorAll('li')]).toEqual(painted);
-});
-
-it('groups the flat items of a Select from its template, as the collection does, and the component keeps them', async () => {
-    const props = {
-        id: 's',
-        collection: {
-            items: [
-                { value: 'astro', label: 'Astro', language: 'JS' },
-                { value: 'rails', label: 'Rails', language: 'Ruby' },
-                { value: 'laravel', label: 'Laravel', language: 'PHP' },
-                { value: 'symfony', label: 'Symfony', language: 'PHP' },
-            ],
-            groupByKey: 'language',
-            groupSort: 'asc' as const,
-        },
-    };
-    document.head.innerHTML =
-        '<script type="application/json" data-vanilla-primitives>' +
-        JSON.stringify({ components: { select: { s: { props } } } }) +
-        '</script>';
-    document.body.innerHTML = `
-        <div data-select-root="s"><div data-select-content="s"><div data-select-list="s">
-            ${props.collection.items.map(item => `<div data-select-item="s" data-value="${item.value}">${item.label}</div>`).join('')}
-            <template data-select-item-group-template="s"><div data-select-item-group="s"><div data-select-item-group-label="s"></div></div></template>
-        </div></div></div>`;
-    paintPage(paints);
-    const groups = () =>
-        [...document.querySelectorAll('[data-select-item-group]')].map(
-            group =>
-                `${group.querySelector('[data-select-item-group-label]')!.textContent}: ${[...group.querySelectorAll('[data-select-item]')].map(item => item.getAttribute('data-value')).join(' ')}`
-        );
-    expect(groups()).toEqual(['JS: astro', 'PHP: laravel symfony', 'Ruby: rails']);
-    const painted = [...document.querySelectorAll('[data-select-item-group]')];
-
-    new Select(props).init();
-    await Promise.resolve();
-    expect([...document.querySelectorAll('[data-select-item-group]')]).toEqual(painted);
-    expect(groups()).toEqual(['JS: astro', 'PHP: laravel symfony', 'Ruby: rails']);
 });

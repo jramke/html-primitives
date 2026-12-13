@@ -1,7 +1,7 @@
 import type { CollectionItem, ListCollection } from '@zag-js/collection';
 import * as zag from '@zag-js/combobox';
 import type { Attrs } from '@zag-js/vanilla';
-import { collectionPartProps, renderGroups } from '../../core/collection-parts';
+import { collectionEntries, collectionPartProps, labelGroups } from '../../core/collection-parts';
 import type { BaseProps } from '../../core/component';
 import { toListCollection, type CollectionWire } from '../../core/list-collection';
 import { ZagComponent } from '../../core/zag-component';
@@ -22,6 +22,9 @@ export type ComboboxProps<T extends CollectionItem = CollectionItem> = Partial<
 export class Combobox extends ZagComponent<ComboboxProps, zag.Api> {
     static componentName = 'combobox';
     static zag = zag;
+    static lists = {
+        items: { in: 'list', entries: (api: zag.Api) => collectionEntries(api.collection) },
+    };
     // the trigger keeps the `data-focusable` Zag resolved for it on the server
     static keys = { trigger: ['focusable'] };
 
@@ -48,8 +51,8 @@ export class Combobox extends ZagComponent<ComboboxProps, zag.Api> {
     }
 
     render(): void {
-        renderGroups(this);
         super.render();
+        labelGroups(this.hydrator);
         this.#syncHiddenInputs();
     }
 

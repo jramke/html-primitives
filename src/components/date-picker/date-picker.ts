@@ -2,6 +2,8 @@ import * as zag from '@zag-js/date-picker';
 import type { Attrs } from '@zag-js/vanilla';
 import type { BaseProps } from '../../core/component';
 import { mergeProps } from '@zag-js/vanilla';
+import { repeat, type Entry } from '../../core/repeat';
+import { Template } from '../../core/template';
 import { ZagComponent } from '../../core/zag-component';
 
 type DateLike = string | zag.DateValue;
@@ -37,9 +39,10 @@ const GRID_PARTS = new Set(['table', 'tableRow', 'tableHeader']);
 
 /**
  * A DatePicker. Its grid is not in the server's markup: how many weeks a month has, its first day
- * and today depend on the locale and the browser. Render one row with one cell in each table body,
- * and one header cell in the day table's head: the component clones them, with your classes, as
- * often as the view needs. With `inline` the calendar shows in the page, without a trigger.
+ * and today depend on the locale and the browser. Its rows, cells and weekday headers are lists,
+ * see `repeat()`: a `<template>` of the `tableRow` part in each table body, one of the `tableCell`
+ * part in that row, and one of the `tableHeader` part in the head's row. With `inline` the calendar
+ * shows in the page, without a trigger.
  */
 export class DatePicker extends ZagComponent<DatePickerProps, zag.Api> {
     static componentName = 'datePicker';
@@ -93,6 +96,8 @@ export class DatePicker extends ZagComponent<DatePickerProps, zag.Api> {
         for (const table of this.hydrator.queryAll('table')) this.#renderTable(table);
     }
 
+    // The rows and cells are lists, see `repeat()`: a row by its index, a cell by its date or its
+    // value, each cloned from the template of its part, the header cells by weekday.
     #renderTable(table: HTMLElement) {
         const view = (table.dataset.view ?? 'day') as zag.DateView;
         const offset = Number(table.dataset.offset ?? 0);
@@ -104,51 +109,92 @@ export class DatePicker extends ZagComponent<DatePickerProps, zag.Api> {
                 }),
             })
         );
-        const head = this.hydrator.query('tableHead', table);
+        const host = (placed: (el: HTMLElement, entry: Entry) => void) => ({
+            componentName: this.hydrator.componentName,
+            id: this.hydrator.id,
+            clone: (template: HTMLTemplateElement) => new Template(template).root,
+            placed,
+        });
+        const row = (el: HTMLElement) => this.spreadProps(el, this.api.getTableRowProps({ view }));
+
+        const headRow = this.hydrator.query(
+            'tableRow',
+            this.hydrator.query('tableHead', table) ?? table
+        );
+        if (view === 'day' && headRow?.closest('thead')) {
+            row(headRow);
+            repeat(
+                headRow,
+                this.api.weekDays.map((day, index) => ({
+                    part: 'tableHeader',
+                    index,
+                    args: { day },
+                })),
+                host((el, { args }) => {
+                    const { long, narrow } = args!.day as { long: string; narrow: string };
+                    this.spreadProps(
+                        el,
+                        mergeProps(this.api.getTableHeaderProps({ view }), { 'aria-label': long })
+                    );
+                    if (el.textContent !== narrow) el.textContent = narrow;
+                })
+            );
+        }
+
         const body = this.hydrator.query('tableBody', table);
         if (!body) return;
-
+        const cell = (el: HTMLElement, cellProps: Attrs, triggerProps: Attrs, label: string) => {
+            this.spreadProps(el, cellProps);
+            const trigger = this.hydrator.query('tableCellTrigger', el) ?? el;
+            this.spreadProps(trigger, triggerProps);
+            if (trigger.textContent !== label) trigger.textContent = label;
+        };
         if (view === 'day') {
             const { weeks, visibleRange } = this.api.getOffset({ months: offset });
-            if (head) {
-                const [row] = fit(head, 1);
-                this.spreadProps(row, this.api.getTableRowProps({ view }));
-                fit(row, this.api.weekDays.length).forEach((cell, i) => {
-                    const day = this.api.weekDays[i];
-                    this.spreadProps(
-                        cell,
-                        mergeProps(this.api.getTableHeaderProps({ view }), {
-                            'aria-label': day.long,
-                        })
-                    );
-                    if (cell.textContent !== day.narrow) cell.textContent = day.narrow;
-                });
-            }
-            fit(body, weeks.length).forEach((row, w) => {
-                this.spreadProps(row, this.api.getTableRowProps({ view }));
-                fit(row, weeks[w].length).forEach((cell, d) => {
-                    const value = weeks[w][d];
-                    this.#renderCell(
-                        cell,
+            repeat(
+                body,
+                weeks.map((week, index) => ({
+                    part: 'tableRow',
+                    index,
+                    children: week.map(date => ({
+                        part: 'tableCell',
+                        value: date.toString(),
+                        args: { date },
+                    })),
+                })),
+                host((el, { part, args }) => {
+                    if (part === 'tableRow') return row(el);
+                    const value = args!.date as zag.DateValue;
+                    cell(
+                        el,
                         this.api.getDayTableCellProps({ value, visibleRange }),
                         this.api.getDayTableCellTriggerProps({ value, visibleRange }),
                         String(value.day)
                     );
-                });
-            });
+                })
+            );
             return;
         }
-
         const grid =
             view === 'month'
                 ? this.api.getMonthsGrid({ columns: 4, format: 'short' })
                 : this.api.getYearsGrid({ columns: 4 });
-        fit(body, grid.length).forEach((row, r) => {
-            this.spreadProps(row, this.api.getTableRowProps({ view }));
-            fit(row, grid[r].length).forEach((cell, c) => {
-                const item = grid[r][c];
-                this.#renderCell(
-                    cell,
+        repeat(
+            body,
+            grid.map((cells, index) => ({
+                part: 'tableRow',
+                index,
+                children: cells.map(item => ({
+                    part: 'tableCell',
+                    value: String(item.value),
+                    args: { item },
+                })),
+            })),
+            host((el, { part, args }) => {
+                if (part === 'tableRow') return row(el);
+                const item = args!.item as zag.TableCellProps & { label: string };
+                cell(
+                    el,
                     view === 'month'
                         ? this.api.getMonthTableCellProps(item)
                         : this.api.getYearTableCellProps(item),
@@ -157,46 +203,7 @@ export class DatePicker extends ZagComponent<DatePickerProps, zag.Api> {
                         : this.api.getYearTableCellTriggerProps(item),
                     item.label
                 );
-            });
-        });
+            })
+        );
     }
-
-    #renderCell(cell: HTMLElement, cellProps: Attrs, triggerProps: Attrs, label: string) {
-        this.spreadProps(cell, cellProps);
-        const trigger =
-            (cell.firstElementChild as HTMLElement | null) ??
-            cell.appendChild(document.createElement('div'));
-        this.spreadProps(trigger, triggerProps);
-        if (trigger.textContent !== label) trigger.textContent = label;
-    }
-}
-
-/**
- * Makes `parent` hold `count` element children: it keeps the ones there, clones the first for the
- * missing ones, so they get its classes, and removes the rest.
- */
-function fit(parent: Element, count: number): HTMLElement[] {
-    const children = Array.from(parent.children) as HTMLElement[];
-    for (const child of children.slice(count)) child.remove();
-    const pattern = children[0];
-    return Array.from({ length: count }, (_, i) => {
-        if (children[i]) return children[i];
-        const el =
-            (pattern?.cloneNode(true) as HTMLElement | undefined) ?? document.createElement('div');
-        // the classes stay, what the component spreads goes: a copied `data-selected` would stick
-        for (const node of [el, ...el.querySelectorAll('*')]) {
-            for (const { name } of [...node.attributes]) {
-                if (
-                    name.startsWith('data-') ||
-                    name.startsWith('aria-') ||
-                    name === 'id' ||
-                    name === 'tabindex'
-                ) {
-                    node.removeAttribute(name);
-                }
-            }
-        }
-        parent.append(el);
-        return el;
-    });
 }

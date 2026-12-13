@@ -4,7 +4,10 @@ import { Switch } from 'vanilla-primitives/switch';
 const collector = Astro.locals.vanillaPrimitives;
 // the list: a component without a machine, its parts found by their markers
 collector.add('ruleList', { props: { id: 'rules' } });
-const rules = { part: (name: string) => ({ [`data-rule-list-${name}`]: 'rules' }) };
+const rules = {
+    part: (name: string) => ({ [`data-rule-list-${name}`]: 'rules' }),
+    template: (part: string) => ({ 'data-rule-list-template': 'rules', 'data-template-part': part }),
+};
 // rendered once, inside the template: every row the browser adds is a clone of it
 const toggle = Switch.ssr(collector, { id: 'rule-switch', name: 'notify[]' }, { stencil: true });
 ---
@@ -12,36 +15,43 @@ const toggle = Switch.ssr(collector, { id: 'rule-switch', name: 'notify[]' }, { 
 <div class="grid w-75 justify-items-start gap-3">
     <ul {...rules.part('list')} class="grid w-full gap-1.5 text-sm">
         <li {...rules.part('empty')} class="text-neutral-500">No rules yet</li>
+        <template {...rules.template('row')}>
+            <li {...rules.part('row')} class="flex animate-row-in items-center justify-between rounded-lg border border-black/10 px-3 py-2">
+                <span {...rules.part('title')}></span>
+                <label {...toggle.root()} class="inline-flex cursor-pointer items-center gap-2.5">
+                    <input {...toggle.hiddenInput()} />
+                    <span {...toggle.control()} class="inline-flex h-5 w-8.5 rounded-full bg-black/15 p-0.5 transition-colors duration-200 ease-out data-[state=checked]:bg-blue-600"><span {...toggle.thumb()} class="size-4 rounded-full bg-white shadow-sm transition-transform duration-200 ease-out data-[state=checked]:translate-x-3.5"></span></span>
+                    <span {...toggle.label()}>Notify</span>
+                </label>
+            </li>
+        </template>
     </ul>
-    <template {...rules.part('template')}>
-        <li class="flex animate-row-in items-center justify-between rounded-lg border border-black/10 px-3 py-2">
-            <span {...rules.part('title')}></span>
-            <label {...toggle.root()} class="inline-flex cursor-pointer items-center gap-2.5">
-                <input {...toggle.hiddenInput()} />
-                <span {...toggle.control()} class="inline-flex h-5 w-8.5 rounded-full bg-black/15 p-0.5 transition-colors duration-200 ease-out data-[state=checked]:bg-blue-600"><span {...toggle.thumb()} class="size-4 rounded-full bg-white shadow-sm transition-transform duration-200 ease-out data-[state=checked]:translate-x-3.5"></span></span>
-                <span {...toggle.label()}>Notify</span>
-            </label>
-        </li>
-    </template>
     <button {...rules.part('add')} class="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-black/10 bg-white px-3 text-sm font-medium text-neutral-900 shadow-xs transition hover:bg-neutral-50 active:scale-97">Add a rule</button>
 </div>
 
 <script>
-    import { mountAll, Template } from 'vanilla-primitives';
+    import { mountAll, repeat } from 'vanilla-primitives';
     import { Switch } from 'vanilla-primitives/switch';
 
     mountAll('switch', ({ props }) => new Switch(props).init());
 
     mountAll('ruleList', ({ createHydrator }) => {
         const parts = createHydrator();
-        const template = parts.query<HTMLTemplateElement>('template')!;
-        let count = 0;
+        const rules: string[] = [];
         parts.query('add')!.addEventListener('click', () => {
-            // a clone with ids of its own; its switch mounts once it is in the page
-            const row = new Template(template, { value: String(++count) });
-            parts.query('title', row.root)!.textContent = `Rule ${count}`;
+            rules.push(`Rule ${rules.length + 1}`);
             parts.query('empty')?.remove();
-            parts.query('list')!.append(row);
+            // one row per rule, by index: the rows there stay, a new one is a clone of the
+            // template, its switch named notify[<index>] and mounted once it is in the page
+            repeat(
+                parts.query('list')!,
+                rules.map((title, index) => ({ part: 'row', index, args: { title } })),
+                {
+                    componentName: parts.componentName,
+                    id: parts.id,
+                    placed: (row, { args }) => (parts.query('title', row)!.textContent = String(args!.title)),
+                }
+            );
         });
     });
 </script>

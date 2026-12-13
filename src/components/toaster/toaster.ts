@@ -2,6 +2,7 @@ import * as zag from '@zag-js/toast';
 import { normalizeProps } from '@zag-js/vanilla';
 import { Component } from '../../core/component';
 import { Machine } from '../../core/machine';
+import { templateFor } from '../../core/repeat';
 import { Template } from '../../core/template';
 import { Toast } from '../toast/toast';
 
@@ -20,9 +21,10 @@ interface MountedToast {
 
 /**
  * Shows the toasts of a store: `store.create({ title, type })`. Every toast is a clone of a
- * `toastTemplate` in the toaster: the one whose `data-type` is the type of the toast, else the one
- * without. The root of a template is a toast root, marked with any id: the clone carries the id of
- * the toast instead.
+ * `<template>` of the `toast` part in the toaster, `template('toast')` on the server: the one
+ * whose condition fits the toast, `template('toast', { type: 'error' })`, else the one without.
+ * The root of a template is a toast root, marked with any id: the clone carries the id of the
+ * toast instead.
  */
 export class Toaster extends Component<ToasterProps, zag.GroupApi> {
     static componentName = 'toaster';
@@ -37,7 +39,7 @@ export class Toaster extends Component<ToasterProps, zag.GroupApi> {
         // on mount, not with the first toast, which may come long after or on a rare path
         if (!this.#templateFor(undefined)) {
             throw new Error(
-                `[vanilla-primitives] Toaster "${id}" needs a toastTemplate without a data-type, for the toasts of every type without a template of its own.`
+                `[vanilla-primitives] Toaster "${id}" needs a template('toast') without a condition, for the toasts without a template of their own.`
             );
         }
         this.store = zag.createStore(storeProps);
@@ -121,11 +123,8 @@ export class Toaster extends Component<ToasterProps, zag.GroupApi> {
     }
 
     #templateFor(type: string | undefined): HTMLTemplateElement | undefined {
-        const templates = this.hydrator.queryAll<HTMLTemplateElement>('toastTemplate');
-        return (
-            (type && templates.find(template => template.dataset.type === type)) ||
-            templates.find(template => !template.dataset.type)
-        );
+        const templates = this.hydrator.queryAll<HTMLTemplateElement>('template');
+        return templateFor(templates, { part: 'toast', args: { type } });
     }
 
     #clone(template: HTMLTemplateElement, id: string): HTMLElement {
