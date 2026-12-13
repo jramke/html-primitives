@@ -1,0 +1,10 @@
+{% set splitter = component('splitter', {
+    panels: [{ id: 'files', minSize: 20 }, { id: 'editor', minSize: 30 }],
+    defaultSize: [35, 65],
+}) %}
+
+<div {{ splitter.root() }} class="flex h-40 w-full max-w-110 overflow-hidden rounded-xl border border-black/10 bg-white">
+    <div {{ splitter.panel({ id: 'files' }) }} class="grid place-items-center text-sm text-neutral-500">Files</div>
+    <div {{ splitter.resizeTrigger({ id: 'files:editor' }) }} class="w-1.5 cursor-col-resize bg-black/5 transition-colors hover:bg-blue-600 data-dragging:bg-blue-600 data-focus:bg-blue-600"></div>
+    <div {{ splitter.panel({ id: 'editor' }) }} class="grid place-items-center text-sm text-neutral-500">Editor</div>
+</div>

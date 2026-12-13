@@ -23,6 +23,13 @@ export const components: ComponentPage[] = [
         detail: 'Arrow keys move between the triggers, Home and End jump to the ends. Zag measures the content into `--height`, so it animates to its real height.',
     },
     {
+        slug: 'angle-slider',
+        title: 'Angle slider',
+        zag: 'angle-slider',
+        summary: 'An angle, picked on a dial.',
+        detail: 'Drag the thumb around the dial or use the arrow keys; it snaps to `step` and submits through a hidden input.',
+    },
+    {
         slug: 'avatar',
         title: 'Avatar',
         zag: 'avatar',
@@ -205,6 +212,20 @@ export const components: ComponentPage[] = [
         detail: 'The thumbs keep a minimum distance, Page Up and Page Down step by ten, and each thumb submits its own input.',
     },
     {
+        slug: 'splitter',
+        title: 'Splitter',
+        zag: 'splitter',
+        summary: 'Panels you resize by dragging the line between them.',
+        detail: 'Drag or use the arrow keys on the handle; each panel keeps its minimum size.',
+    },
+    {
+        slug: 'steps',
+        title: 'Steps',
+        zag: 'steps',
+        summary: 'A task in steps, one at a time.',
+        detail: 'Back and Next move between the steps, completed ones are marked; `linear: true` keeps the order.',
+    },
+    {
         slug: 'switch',
         title: 'Switch',
         zag: 'switch',
@@ -217,6 +238,13 @@ export const components: ComponentPage[] = [
         zag: 'tabs',
         summary: 'Panels behind a row of tabs.',
         detail: 'Arrow keys move between the tabs and skip the disabled one. The indicator slides to the selected tab.',
+    },
+    {
+        slug: 'timer',
+        title: 'Timer',
+        zag: 'timer',
+        summary: 'A countdown or a stopwatch.',
+        detail: 'It ticks without drift and its actions start, pause, resume and reset it.',
     },
     {
         slug: 'toast',
@@ -246,6 +274,13 @@ export const components: ComponentPage[] = [
         zag: 'toggle-group',
         summary: 'A row of toggles, one or several pressed.',
         detail: 'Tab enters the group once, arrow keys move inside it.',
+    },
+    {
+        slug: 'toolbar',
+        title: 'Toolbar',
+        zag: 'toolbar',
+        summary: 'A row of controls, one tab stop.',
+        detail: 'Tab enters the toolbar once, the arrow keys move inside it, Home and End jump to the ends.',
     },
     {
         slug: 'tooltip',
