@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { Accordion } from '../src/components/accordion/accordion';
+import { Avatar } from '../src/components/avatar/avatar';
+import { FileUpload } from '../src/components/file-upload/file-upload';
+import { Progress } from '../src/components/progress/progress';
+import { RatingGroup } from '../src/components/rating-group/rating-group';
+import { ScrollArea } from '../src/components/scroll-area/scroll-area';
 import { Checkbox } from '../src/components/checkbox/checkbox';
 import { Collapsible } from '../src/components/collapsible/collapsible';
 import { Combobox } from '../src/components/combobox/combobox';
@@ -34,6 +39,7 @@ const foodParts = (extra: Record<string, unknown> = {}) => ({
     list: one,
     empty: one,
     indicator: one,
+    hiddenSelect: one,
     ...Object.fromEntries(
         ['item', 'itemText', 'itemIndicator'].map(part => [part, food.map(item => ({ item }))])
     ),
@@ -66,9 +72,14 @@ const cases: Array<{ Ctor: any; props: Record<string, unknown>; parts: PartArgs 
             itemContent: values({ value: 'a' }, { value: 'b' }),
         },
     },
-    ...[false, true].map(defaultOpen => ({
+    ...[
+        {},
+        { defaultOpen: true },
+        { collapsedHeight: '80px' },
+        { collapsedHeight: 80, defaultOpen: true },
+    ].map(props => ({
         Ctor: Collapsible,
-        props: { defaultOpen },
+        props,
         parts: { root: one, trigger: one, content: one, indicator: one },
     })),
     {
@@ -81,6 +92,11 @@ const cases: Array<{ Ctor: any; props: Record<string, unknown>; parts: PartArgs 
             content: values({ value: 'a' }, { value: 'b' }),
             indicator: one,
         },
+    },
+    {
+        Ctor: Tabs,
+        props: { defaultValue: 'a', orientation: 'vertical' },
+        parts: { trigger: values({ value: 'a' }), indicator: one },
     },
     {
         Ctor: Dialog,
@@ -179,7 +195,7 @@ const cases: Array<{ Ctor: any; props: Record<string, unknown>; parts: PartArgs 
     ...[{ defaultValue: ['a'] }, { defaultValue: ['a', 'c'], multiple: true }].map(props => ({
         Ctor: Combobox,
         props: { collection: { items: food }, ...props },
-        parts: { ...foodParts({ input: one }), indicator: [] },
+        parts: { ...foodParts({ input: one }), indicator: [], hiddenSelect: [] },
     })),
     {
         Ctor: Combobox,
@@ -200,6 +216,50 @@ const cases: Array<{ Ctor: any; props: Record<string, unknown>; parts: PartArgs 
             range: one,
             thumb: props.defaultValue.map((_, index) => ({ index })),
             valueText: one,
+            hiddenInput: props.defaultValue.map((_, index) => ({ index })),
+        },
+    })),
+    ...[
+        { defaultValue: 40 },
+        { defaultValue: 100 },
+        { defaultValue: null },
+        { defaultValue: 0.3, max: 1, locale: 'de-DE' },
+        { value: 30, orientation: 'vertical', formatOptions: { style: 'decimal' } },
+    ].map(props => ({
+        Ctor: Progress,
+        props,
+        parts: { root: one, label: one, track: one, range: one, valueText: one },
+    })),
+    {
+        Ctor: Avatar,
+        props: {},
+        parts: { root: one, image: one, fallback: one },
+    },
+    {
+        Ctor: ScrollArea,
+        props: {},
+        parts: {
+            root: one,
+            viewport: one,
+            content: one,
+            scrollbar: values({ orientation: 'vertical' }, { orientation: 'horizontal' }),
+            thumb: values({ orientation: 'vertical' }, { orientation: 'horizontal' }),
+            corner: one,
+        },
+    },
+    {
+        Ctor: FileUpload,
+        props: {},
+        parts: { root: one, dropzone: one, trigger: one, hiddenInput: one },
+    },
+    ...[{ defaultValue: 3.5, allowHalf: true }, { defaultValue: 2 }, {}].map(props => ({
+        Ctor: RatingGroup,
+        props,
+        parts: {
+            root: one,
+            control: one,
+            item: [1, 2, 3, 4, 5].map(index => ({ index })),
+            hiddenInput: one,
         },
     })),
 ];
@@ -292,4 +352,90 @@ it("leaves an instance the server getters rendered: its attributes are Zag's alr
     document.body.innerHTML = block(true) + markup;
     paintPage(paints);
     expect(document.querySelector<HTMLElement>('[data-tabs-content]')!.hidden).toBe(false);
+});
+
+describe('what only the browser knows', () => {
+    // jsdom has no layout: each element gets a box from its data-box attribute
+    const box = (
+        name: 'offsetLeft' | 'offsetTop' | 'offsetWidth' | 'offsetHeight',
+        index: number
+    ) =>
+        Object.defineProperty(HTMLElement.prototype, name, {
+            configurable: true,
+            get(this: HTMLElement) {
+                return Number(this.dataset.box?.split(' ')[index] ?? 0);
+            },
+        });
+    afterEach(() => {
+        for (const name of [
+            'offsetLeft',
+            'offsetTop',
+            'offsetWidth',
+            'offsetHeight',
+            'offsetParent',
+        ]) {
+            delete (HTMLElement.prototype as any)[name];
+        }
+    });
+
+    it('places the tab indicator where the component puts it, for an instance with state too', async () => {
+        box('offsetLeft', 0);
+        box('offsetTop', 1);
+        box('offsetWidth', 2);
+        box('offsetHeight', 3);
+        Object.defineProperty(HTMLElement.prototype, 'offsetParent', {
+            configurable: true,
+            get(this: HTMLElement) {
+                return this.hasAttribute('data-tabs-list')
+                    ? null
+                    : this.closest('[data-tabs-list]');
+            },
+        });
+        const rendered = renderOnServer(
+            Tabs,
+            { id: 't', defaultValue: 'b' },
+            { list: one, trigger: values({ value: 'a' }, { value: 'b' }), indicator: one }
+        );
+        const [list, a, b, indicator] = rendered.map(({ el }) => el);
+        list.append(a, b, indicator);
+        a.dataset.box = '0 0 40 30';
+        b.dataset.box = '48 0 64 30';
+        // the server getters cannot measure
+        expect(indicator.hidden).toBe(true);
+
+        paintPage(paints);
+        expect(indicator.hidden).toBe(false);
+        const painted = ['--left', '--top', '--width', '--height'].map(name =>
+            indicator.style.getPropertyValue(name)
+        );
+        expect(painted).toEqual(['48px', '0px', '64px', '30px']);
+
+        new Tabs({ id: 't', defaultValue: 'b' }).init();
+        await Promise.resolve();
+        expect(indicator.hidden).toBe(false);
+        expect(
+            ['--left', '--top', '--width', '--height'].map(name =>
+                indicator.style.getPropertyValue(name)
+            )
+        ).toEqual(painted);
+    });
+
+    it('shows the avatar image once it loaded, before the component mounts', () => {
+        const rendered = renderOnServer(Avatar, { id: 'a' }, { image: one, fallback: one });
+        const img = document.createElement('img');
+        for (const name of rendered[0].el.getAttributeNames()) {
+            img.setAttribute(name, rendered[0].el.getAttribute(name)!);
+        }
+        rendered[0].el.replaceWith(img);
+        const fallback = rendered[1].el;
+
+        paintPage(paints);
+        expect([img.hidden, fallback.hidden]).toEqual([true, false]);
+
+        Object.defineProperty(img, 'complete', { value: true });
+        Object.defineProperty(img, 'naturalWidth', { value: 32 });
+        img.dispatchEvent(new Event('load'));
+        expect([img.hidden, fallback.hidden]).toEqual([false, true]);
+        expect(img.dataset.state).toBe('visible');
+    });
 });

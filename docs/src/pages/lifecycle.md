@@ -56,26 +56,36 @@ It comes in pieces, in `dist/paint/` of the package:
 
 - **`runtime.js`**, 1.0 kB gzipped: reads the block, watches the parser, stops once the page is
   parsed.
-- **One snippet per component**, 0.35–0.9 kB: `tabs.js`, `select.js`, …
+- **One snippet per component**, 0.35–1.1 kB: `tabs.js`, `select.js`, …
 
 Inline the runtime and the snippets of the components on the page, which your collector knows:
 `paintScript()` in the [connector](/connectors#paint-before-the-components-mount) does it in PHP.
 Only the runtime has to come first: a snippet that runs after the parser reached its component paints it right away.
-`dist/paint.iife.js` holds everything in one file, 2.7 kB.
+`dist/paint.iife.js` holds everything in one file, 4.4 kB.
 
 ### What it covers
 
-Accordion, Collapsible, Tabs, Select, Combobox, Slider, Switch, Checkbox, Toggle, ToggleGroup,
-RadioGroup, and closed Dialog, Popover, Tooltip and Menu. The library's tests render each of them
-with Zag and with the paint function, and compare every attribute, style and text.
+Accordion, Avatar, Checkbox, Collapsible, Combobox, FileUpload, Progress, RadioGroup, RatingGroup,
+ScrollArea, Select, Slider, Switch, Tabs, Toggle, ToggleGroup, and closed Dialog, Popover, Tooltip
+and Menu. Besides attributes it writes the styles Zag sets: hidden inputs out of sight, a
+scroll area's layout, a collapsed size, a progress bar's width. The library's tests render each
+component with Zag and with the paint function, and compare every attribute, style and text.
 
 - An open Popover, Tooltip, Menu, Select or Combobox waits for its component: its position is only
   known once it mounts.
-- Indicators and Slider's thumbs show once their component measured them, as with the server
-  getters.
+- Slider's thumbs show once their component measured them, as with the server getters.
 - Every other component shows the markup the server wrote until it mounts.
-- A component rendered with state carries `ssr: true` in the block, and the paint script leaves it
-  alone.
+
+### What only the browser knows
+
+Some of the first state depends on layout or the network, so no server can write it: the place of
+the Tabs and RadioGroup indicator, and whether an Avatar's image loaded. Their paint functions
+measure the indicator under the selected item and show the image once it loaded, before the
+component mounts.
+
+A component rendered with state carries `ssr: true` in the block. The paint script leaves its state
+alone and still runs this step. So a server that renders with state inlines the runtime and the
+snippets of these three components, if the page has them.
 
 In development, `debug()` warns when an instance mounting changes how one of its parts looks -
 `hidden`, `data-state`, `aria-expanded`, … - and names the part and the attribute. That catches a

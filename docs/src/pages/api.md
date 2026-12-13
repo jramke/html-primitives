@@ -60,10 +60,11 @@ What `ssr()` returns:
 | `paintPage(paints)`     | Paints every component in the page at once                                    |
 | `accordion`, `tabs`, …  | The paint functions, by component; `paints` holds all of them                 |
 
-A paint function of your own is `{ attributes, styles, texts, paint(context) }`: `paint` gets the
-props, the items, the parts of the instance and the key of an element, and writes the initial state.
-The other fields name what it writes, to test it against Zag. An instance with `ssr: true` in the
-block is left alone.
+A paint function of your own is `{ attributes, styles, texts, paint(context), browser?(context) }`:
+`paint` gets the props, the items, the parts of the instance and the key of an element, and writes
+the initial state. `browser` writes what only the browser knows, such as a measured position, and
+also runs for an instance with `ssr: true` in the block, whose state `paint` leaves alone. The other
+fields name what it writes, to test it against Zag.
 
 ## Define a component
 

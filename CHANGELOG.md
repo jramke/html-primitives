@@ -7,13 +7,19 @@
 - Two ways to render: with state, where the server getters run Zag in Node, and without state,
   where any server writes markers, keys and props, and `vanilla-primitives/paint` writes the
   initial state of each component in the browser before the page shows. `dist/paint.iife.js`
-  (2.7 kB) is the prebuilt script for the head with every component. The targeted one:
+  (4.4 kB) is the prebuilt script for the head with every component. The targeted one:
   `dist/paint/runtime.js` plus a `dist/paint/<component>.js` per component, for a server that
   inlines only the components of the page. It paints Accordion, Collapsible, Tabs, Select,
   Combobox, Slider, Switch, Checkbox, Toggle, ToggleGroup, RadioGroup, and closed Dialog, Popover,
   Tooltip and Menu; the tests hold what it writes against Zag.
 - An instance rendered with `ssr()` carries `ssr: true` in the hydration data, which the paint
   script leaves alone.
+- Paint functions write the styles Zag sets too: hidden inputs out of sight, the layout of a scroll
+  area, a collapsed size. New paint functions for Avatar, FileUpload, Progress, RatingGroup and
+  ScrollArea; Collapsible keeps a `collapsedHeight` content visible.
+- A paint function's `browser(context)` writes what only the browser knows and also runs for an
+  instance rendered with state: Tabs and RadioGroup place their indicator under the selected item,
+  Avatar shows its image once it loaded, so neither pops in when the component mounts.
 - Parts that arrive after their instance mounted render when they arrive.
 - `debug()` warns when an instance mounting changes how one of its parts looks, naming the part and
   the attribute: the page showed it in another state until then.

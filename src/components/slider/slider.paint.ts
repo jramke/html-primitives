@@ -1,8 +1,8 @@
-import { text, type Paint } from '../../paint/runtime';
+import { set, text, type Paint } from '../../paint/runtime';
 
 // The initial state before it mounts, as Zag renders it: tests/paint.test.ts holds it against Zag.
 export const paint: Paint = {
-    attributes: [],
+    attributes: ['hidden'],
     styles: {
         root: [
             '--slider-thumb-offset-0',
@@ -54,5 +54,6 @@ export const paint: Paint = {
             el.style.setProperty(vertical ? 'top' : 'right', 'var(--slider-range-end)');
         }
         for (const el of parts('valueText')) text(el, values.join(', '));
+        for (const el of parts('hiddenInput')) set(el, 'hidden', true);
     },
 };

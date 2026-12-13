@@ -69,3 +69,52 @@ export const COLLECTION_ATTRIBUTES = [
     'hidden',
     'data-empty',
 ];
+
+// Zag's visuallyHiddenStyle, of the hidden inputs: they stay in the form and out of sight
+const VISUALLY_HIDDEN: Record<string, string> = {
+    border: '0',
+    clip: 'rect(0 0 0 0)',
+    height: '1px',
+    margin: '-1px',
+    overflow: 'hidden',
+    padding: '0',
+    position: 'absolute',
+    width: '1px',
+    'white-space': 'nowrap',
+    'word-wrap': 'normal',
+};
+
+/** The style properties `visuallyHidden()` writes. */
+export const VISUALLY_HIDDEN_STYLES = Object.keys(VISUALLY_HIDDEN);
+
+/** Hides an input from sight, as Zag does, and leaves it in the form and the accessibility tree. */
+export function visuallyHidden(el: HTMLElement): void {
+    for (const [name, value] of Object.entries(VISUALLY_HIDDEN)) el.style.setProperty(name, value);
+}
+
+/** Zag's static style of a measured indicator: placed by `--left` or `--top`. */
+export function indicatorStyle(el: HTMLElement, vertical: boolean): void {
+    el.style.position = 'absolute';
+    el.style.setProperty(vertical ? 'top' : 'left', vertical ? 'var(--top)' : 'var(--left)');
+}
+
+/**
+ * Shows an indicator over the element it marks, as the component measures it when it mounts:
+ * `--left`, `--top`, `--width` and `--height`. The rect comes from `measure`, called once the
+ * indicator shows, since its offset parent decides where it sits.
+ */
+export function placeIndicator(
+    indicator: HTMLElement,
+    measure: () => { x: number; y: number; width: number; height: number } | null
+): void {
+    indicator.hidden = false;
+    const rect = measure();
+    if (!rect || (rect.x === 0 && rect.y === 0 && rect.width === 0 && rect.height === 0)) {
+        indicator.hidden = true;
+        return;
+    }
+    indicator.style.setProperty('--left', `${rect.x}px`);
+    indicator.style.setProperty('--top', `${rect.y}px`);
+    indicator.style.setProperty('--width', `${rect.width}px`);
+    indicator.style.setProperty('--height', `${rect.height}px`);
+}

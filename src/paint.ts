@@ -2,13 +2,18 @@
 // src/components/<name>/<name>.paint.ts.
 
 import { paint as accordion } from './components/accordion/accordion.paint';
+import { paint as avatar } from './components/avatar/avatar.paint';
 import { paint as checkbox } from './components/checkbox/checkbox.paint';
 import { paint as collapsible } from './components/collapsible/collapsible.paint';
 import { paint as combobox } from './components/combobox/combobox.paint';
 import { paint as dialog } from './components/dialog/dialog.paint';
+import { paint as fileUpload } from './components/file-upload/file-upload.paint';
 import { paint as menu } from './components/menu/menu.paint';
 import { paint as popover } from './components/popover/popover.paint';
+import { paint as progress } from './components/progress/progress.paint';
 import { paint as radioGroup } from './components/radio-group/radio-group.paint';
+import { paint as ratingGroup } from './components/rating-group/rating-group.paint';
+import { paint as scrollArea } from './components/scroll-area/scroll-area.paint';
 import { paint as select } from './components/select/select.paint';
 import { paint as slider } from './components/slider/slider.paint';
 import { paint as switch_ } from './components/switch/switch.paint';
@@ -21,13 +26,18 @@ import type { Paint } from './paint/runtime';
 /** Every paint function, by component name. */
 export const paints: Record<string, Paint> = {
     accordion,
+    avatar,
     checkbox,
     collapsible,
     combobox,
     dialog,
+    fileUpload,
     menu,
     popover,
+    progress,
     radioGroup,
+    ratingGroup,
+    scrollArea,
     select,
     slider,
     switch: switch_,
@@ -39,13 +49,18 @@ export const paints: Record<string, Paint> = {
 
 export {
     accordion,
+    avatar,
     checkbox,
     collapsible,
     combobox,
     dialog,
+    fileUpload,
     menu,
     popover,
+    progress,
     radioGroup,
+    ratingGroup,
+    scrollArea,
     select,
     slider,
     switch_,

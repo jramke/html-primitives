@@ -176,24 +176,31 @@ helpers in your server language is on the docs site: Write a connector.
 
 ### What the paint step covers
 
-| Component                                         | Paints                                                    |
-| ------------------------------------------------- | --------------------------------------------------------- |
-| Accordion, Collapsible                            | which content shows, the state of triggers and indicators |
-| Tabs                                              | the selected tab and panel, the indicator hidden          |
-| Select, Combobox                                  | the selection, the value text, the input value, the items |
-| Slider                                            | the range and the offsets, the thumbs hidden              |
-| Switch, Checkbox, Toggle, ToggleGroup, RadioGroup | checked and pressed, RadioGroup's indicator hidden        |
-| Dialog, Popover, Tooltip, Menu                    | closed                                                    |
+| Component                             | Paints                                                      |
+| ------------------------------------- | ----------------------------------------------------------- |
+| Accordion, Collapsible                | which content shows, a collapsed size, triggers, indicators |
+| Tabs, RadioGroup                      | the selection, the indicator measured under it              |
+| Select, Combobox                      | the selection, the value text, the input value, the items   |
+| Slider, Progress, RatingGroup         | the value: range, offsets, width, highlighted items         |
+| Switch, Checkbox, Toggle, ToggleGroup | checked and pressed                                         |
+| Avatar                                | the fallback, the image once it loaded                      |
+| ScrollArea                            | the layout: a scrolling viewport, scrollbars over it        |
+| Dialog, Popover, Tooltip, Menu        | closed                                                      |
 
-The tests hold every attribute, style and text a paint function writes against the ones Zag writes
-for the same props. Two limits:
+Hidden inputs, of a Checkbox or a Select, get Zag's styles that keep them out of sight. The tests
+hold every attribute, style and text a paint function writes against the ones Zag writes for the
+same props. Two limits:
 
 - An open Popover, Tooltip, Menu, Select or Combobox stays to its component: its position is only
   known once it mounts.
-- Indicators and Slider's thumbs show once their component measured them, as with the server
-  getters.
+- Slider's thumbs show once their component measured them, as with the server getters.
 
 Every other component shows the markup the server wrote until it mounts.
+
+The indicator of Tabs and RadioGroup and the image of an Avatar depend on layout and the network,
+which no server knows. A paint function's `browser` step writes them, and it also runs for an
+instance rendered with the server getters. So a page rendered with state inlines the runtime and
+the snippets of these three, if it has them.
 
 ### What it costs
 
@@ -212,17 +219,18 @@ Recommended: inline the script.
 `dist/paint/` holds the runtime and one snippet per component, minified classic scripts that need
 no build step:
 
-| File                                             | Gzipped      |
-| ------------------------------------------------ | ------------ |
-| `runtime.js`: reads the data, follows the parser | 1.0 kB       |
-| `accordion.js`                                   | 0.5 kB       |
-| `tabs.js`, `switch.js`, `dialog.js`, …           | 0.35–0.45 kB |
-| `select.js`, `combobox.js`, `slider.js`          | 0.75–0.9 kB  |
-| `dist/paint.iife.js`: everything in one file     | 2.7 kB       |
+| File                                             | Gzipped     |
+| ------------------------------------------------ | ----------- |
+| `runtime.js`: reads the data, follows the parser | 1.0 kB      |
+| `toggle.js`, `dialog.js`, `avatar.js`, …         | 0.35–0.5 kB |
+| `switch.js`, `accordion.js`, `scrollArea.js`, …  | 0.55–0.7 kB |
+| `tabs.js`, `select.js`, `slider.js`, …           | 0.75–1.1 kB |
+| `dist/paint.iife.js`: everything in one file     | 4.4 kB      |
 
 Inline the runtime and the snippets of the components your page renders; your collector knows
 their names, as `paintScript()` in `examples/php/src/Collector.php` does. A component without a paint
-function has no snippet. A page rendered with the server getters needs none of this.
+function has no snippet. A page rendered with the server getters needs only the snippets of Tabs,
+RadioGroup and Avatar.
 
 The order is free, as long as the runtime comes first: a snippet that runs after the parser reached
 its component paints it right away.

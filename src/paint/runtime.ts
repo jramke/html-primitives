@@ -24,7 +24,26 @@ export interface Paint {
     styles?: Record<string, string[]>;
     /** The parts whose text it writes. */
     texts?: string[];
+    /** The state from the props. Skipped for an instance a server rendered with state. */
     paint(context: PaintContext): void;
+    /**
+     * What only the browser knows: a measured position, an image that loaded. Runs after `paint`,
+     * for an instance a server rendered with state too, and again as more of its parts arrive:
+     * its `parts()` are all of them in the document so far.
+     */
+    browser?(context: PaintContext): void;
+}
+
+// the state, unless the server getters wrote it, then what only the browser knows
+function run(
+    paint: Paint,
+    entry: HydrationEntry,
+    arrived: () => PaintContext,
+    all: () => PaintContext
+): void {
+    if (entry.stencil) return;
+    if (!entry.ssr) paint.paint(arrived());
+    paint.browser?.(all());
 }
 
 /** Sets the text of an element, its `data-placeholder` while the text is empty. */
@@ -104,7 +123,8 @@ export function paintPage(paints: Record<string, Paint>, doc: Document = documen
         const paint = paints[name];
         if (!paint) continue;
         for (const [id, entry] of Object.entries(instances)) {
-            if (!entry.stencil && !entry.ssr) paint.paint(context(doc, name, id, entry));
+            const all = () => context(doc, name, id, entry);
+            run(paint, entry, all, all);
         }
     }
 }
@@ -133,8 +153,10 @@ export function startPainting(paints: Record<string, Paint>): void {
             for (const [name, prefix] of prefixes) {
                 const id = el.getAttribute(attr)!;
                 const entry = data[name]?.[id];
-                // the server getters wrote its state already
-                if (!attr.startsWith(prefix) || !entry || entry.ssr) continue;
+                // the server getters wrote its state already, and nothing needs the browser
+                if (!attr.startsWith(prefix) || !entry || (entry.ssr && !paints[name].browser)) {
+                    continue;
+                }
                 const key = `${name}\n${id}`;
                 const elements = found.get(key);
                 if (!elements) found.set(key, [el]);
@@ -158,7 +180,13 @@ export function startPainting(paints: Record<string, Paint>): void {
         // parts painted with an earlier batch stay as they are
         for (const [key, elements] of found) {
             const [name, id] = key.split('\n');
-            paints[name].paint(context(doc, name, id, data[name][id], elements));
+            const entry = data[name][id];
+            run(
+                paints[name],
+                entry,
+                () => context(doc, name, id, entry, elements),
+                () => context(doc, name, id, entry)
+            );
         }
     });
     observer.observe(doc.documentElement, { childList: true, subtree: true });
