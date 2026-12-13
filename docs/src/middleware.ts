@@ -1,5 +1,6 @@
 import { defineMiddleware } from 'astro:middleware';
 import avatar from 'vanilla-primitives/paint/avatar?raw';
+import datePicker from 'vanilla-primitives/paint/datePicker?raw';
 import marquee from 'vanilla-primitives/paint/marquee?raw';
 import radioGroup from 'vanilla-primitives/paint/radioGroup?raw';
 import runtime from 'vanilla-primitives/paint/runtime?raw';
@@ -8,8 +9,16 @@ import tabs from 'vanilla-primitives/paint/tabs?raw';
 import { createCollector } from 'vanilla-primitives/ssr';
 
 // what only the browser knows, for the components rendered with state: where an indicator sits,
-// whether an image loaded, how wide a slider's thumb is, how many copies fill a marquee
-const browserSteps: Record<string, string> = { avatar, marquee, radioGroup, slider, tabs };
+// whether an image loaded, how wide a slider's thumb is, how many copies fill a marquee, the days
+// of an inline calendar
+const browserSteps: Record<string, string> = {
+    avatar,
+    datePicker,
+    marquee,
+    radioGroup,
+    slider,
+    tabs,
+};
 
 // One collector per page, its block into the head once the page rendered, with the paint
 // snippets the page needs after it. The portals go before </body>.

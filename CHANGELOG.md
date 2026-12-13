@@ -70,6 +70,11 @@ _2026-12-12_
 
 The first release: Zag.js components for HTML that a server renders, without a UI framework.
 
+### DatePicker
+
+- The paint step builds the days of an inline DatePicker before the page shows, with every
+  attribute Zag writes on them, held against Zag in five locales. New docs page: Calendar.
+
 ### Core
 
 - `defineComponent(name, zag, { keys, texts })` turns a Zag package into a component class.

@@ -65,11 +65,19 @@ export const components: ComponentPage[] = [
         detail: 'The first match is highlighted and Enter picks it. When nothing matches, the empty part shows.',
     },
     {
+        slug: 'calendar',
+        imports: { name: 'DatePicker', module: 'vanilla-primitives/date-picker' },
+        title: 'Calendar',
+        zag: 'date-picker',
+        summary: 'A DatePicker with `inline: true`: the calendar in the page.',
+        detail: 'The days are a list cloned from the templates of a row and a cell. They depend on today and the first day of the week of the locale, so the browser builds them before the page shows, in the paint step, and the component keeps them when it mounts.',
+    },
+    {
         slug: 'date-picker',
         title: 'Date picker',
         zag: 'date-picker',
         summary: 'A date, typed or picked from a calendar.',
-        detail: 'Type a date in the format of the locale or pick it; the arrow keys move by day and week, Page Up and Page Down by month. The grid is cloned from one row and one cell, so it takes your classes. `inline: true` shows the calendar in the page.',
+        detail: 'Type a date in the format of the locale or pick it; the arrow keys move by day and week, Page Up and Page Down by month. The weeks and days are cloned from the templates of a row and a cell, so they take your classes. `inline: true` shows the calendar in the page, see Calendar.',
     },
     {
         slug: 'dialog',
