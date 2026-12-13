@@ -1,4 +1,5 @@
 import type { Component, ComponentOptions } from './component';
+import { debugInDevelopment } from './debug';
 import { readHydrationDataBlocks } from './hydration';
 import { ComponentHydrator } from './hydrator';
 import { assertComponentName, toKebabCase } from './kebab';
@@ -68,6 +69,7 @@ export function getInstance<C extends Component<any, any> = Component<any, any>>
  */
 export function mountAll(name: string, callback: MountCallback): void {
     assertComponentName(name);
+    debugInDevelopment();
     readHydrationDataBlocks();
     store().mounters[name] = callback;
     observePage();
@@ -91,6 +93,7 @@ export function mount<C extends Component<any, any>>(
     const mounted = getInstance<C>(name, id);
     if (mounted) return mounted;
 
+    debugInDevelopment();
     readHydrationDataBlocks();
     const entry = own(own(store().entries, name), id);
     if (!entry) {

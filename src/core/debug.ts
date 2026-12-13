@@ -26,14 +26,20 @@ declare global {
  * component without a paint function, markup that writes a state of its own, or props in the
  * browser that differ from the ones it was rendered with.
  *
- * Leave it out of production: it exposes the state of every instance to any script of the page.
+ * It turns itself on in development: when your bundler sets `process.env.NODE_ENV` to
+ * `'development'`, as Vite and webpack do in their dev servers, the first `mountAll()` or `mount()`
+ * calls it. `debug(false)` before them keeps it off. Without a bundler, call it yourself.
  *
- * @example
- * ```ts
- * if (import.meta.env.DEV) debug();
- * ```
+ * It exposes the state of every instance to any script of the page: never call it in production.
+ *
+ * @param enabled - `false` turns it off.
  */
-export function debug(): void {
+export function debug(enabled = true): void {
+    if (!enabled) {
+        store().debug = false;
+        delete window.vanillaPrimitives;
+        return;
+    }
     readHydrationDataBlocks();
     store().debug = true;
     window.vanillaPrimitives = {
@@ -44,4 +50,18 @@ export function debug(): void {
             return store().instances;
         },
     };
+}
+
+// Bundlers replace `process.env.NODE_ENV` with a string; without one, `process` does not exist.
+function isDevelopment(): boolean {
+    try {
+        return process.env.NODE_ENV === 'development';
+    } catch {
+        return false;
+    }
+}
+
+/** @internal Turns `debug()` on in development, unless it was turned on or off already. */
+export function debugInDevelopment(): void {
+    if (store().debug === undefined && isDevelopment()) debug();
 }
