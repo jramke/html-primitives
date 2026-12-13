@@ -1,0 +1,35 @@
+---
+import Portal from '../components/ui/Portal.astro';
+import { FloatingPanel } from 'vanilla-primitives/floating-panel';
+
+const panel = FloatingPanel.ssr(Astro.locals.vanillaPrimitives, { defaultSize: { width: 320, height: 220 }, defaultPosition: { x: 120, y: 160 } });
+---
+
+<button {...panel.trigger()} class="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-black/10 bg-white px-3 text-sm font-medium text-neutral-900 shadow-xs transition hover:bg-neutral-50 active:scale-97">Open notes</button>
+<Portal>
+    <div {...panel.positioner()}>
+        <div {...panel.content()} class="flex flex-col overflow-hidden rounded-xl border border-black/10 bg-white shadow-2xl data-[state=closed]:hidden">
+            <div {...panel.dragTrigger()} class="cursor-move">
+                <div {...panel.header()} class="flex items-center justify-between border-b border-black/10 px-3 py-2">
+                    <span {...panel.title()} class="text-sm font-medium text-neutral-900">Notes</span>
+                    <div {...panel.control()} class="flex gap-0.5">
+                        <button {...panel.stageTrigger({ stage: 'minimized' })} class="inline-grid size-8 cursor-pointer place-items-center rounded-lg text-neutral-500 hover:bg-black/5 hover:text-neutral-900 size-7">–</button>
+                        <button {...panel.stageTrigger({ stage: 'default' })} class="inline-grid size-8 cursor-pointer place-items-center rounded-lg text-neutral-500 hover:bg-black/5 hover:text-neutral-900 size-7">▢</button>
+                        <button {...panel.closeTrigger()} class="inline-grid size-8 cursor-pointer place-items-center rounded-lg text-neutral-500 hover:bg-black/5 hover:text-neutral-900 size-7">×</button>
+                    </div>
+                </div>
+            </div>
+            <div {...panel.body()} class="flex-1 p-3 text-sm text-neutral-500">Drag it by its header, resize it from its edges, minimize it.</div>
+                <div {...panel.resizeTrigger({ placement: 'e' })} class="absolute data-[placement=e]:inset-y-0 data-[placement=e]:-right-1 data-[placement=e]:w-2 data-[placement=e]:cursor-e-resize data-[placement=s]:inset-x-0 data-[placement=s]:-bottom-1 data-[placement=s]:h-2 data-[placement=s]:cursor-s-resize data-[placement=se]:-right-1 data-[placement=se]:-bottom-1 data-[placement=se]:size-3 data-[placement=se]:cursor-se-resize"></div>
+                <div {...panel.resizeTrigger({ placement: 's' })} class="absolute data-[placement=e]:inset-y-0 data-[placement=e]:-right-1 data-[placement=e]:w-2 data-[placement=e]:cursor-e-resize data-[placement=s]:inset-x-0 data-[placement=s]:-bottom-1 data-[placement=s]:h-2 data-[placement=s]:cursor-s-resize data-[placement=se]:-right-1 data-[placement=se]:-bottom-1 data-[placement=se]:size-3 data-[placement=se]:cursor-se-resize"></div>
+                <div {...panel.resizeTrigger({ placement: 'se' })} class="absolute data-[placement=e]:inset-y-0 data-[placement=e]:-right-1 data-[placement=e]:w-2 data-[placement=e]:cursor-e-resize data-[placement=s]:inset-x-0 data-[placement=s]:-bottom-1 data-[placement=s]:h-2 data-[placement=s]:cursor-s-resize data-[placement=se]:-right-1 data-[placement=se]:-bottom-1 data-[placement=se]:size-3 data-[placement=se]:cursor-se-resize"></div>
+        </div>
+    </div>
+</Portal>
+
+<script>
+    import { mountAll } from 'vanilla-primitives';
+    import { FloatingPanel } from 'vanilla-primitives/floating-panel';
+
+    mountAll('floatingPanel', ({ props }) => new FloatingPanel(props).init());
+</script>

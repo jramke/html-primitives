@@ -100,6 +100,13 @@ export const components: ComponentPage[] = [
         detail: 'Drop files or pick them. Files that do not match `accept` or exceed `maxFiles` land in a list of their own, with the reason.',
     },
     {
+        slug: 'floating-panel',
+        title: 'Floating panel',
+        zag: 'floating-panel',
+        summary: 'A window you drag, resize and minimize.',
+        detail: 'It keeps inside the viewport, snaps to `gridSize`, and its size and position can be controlled.',
+    },
+    {
         slug: 'hover-card',
         title: 'Hover card',
         zag: 'hover-card',
