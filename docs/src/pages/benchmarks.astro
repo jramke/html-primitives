@@ -58,16 +58,26 @@ Astro.locals.vanillaPrimitives.add('benchmark', { props: { id: 'paint' } });
     </p>
 
     <h2>What it costs</h2>
-    <p>A page with 200 components and about 3000 parts, in Chrome:</p>
+    <p>
+        A page with 45 components of nine kinds rendered without state, measured with
+        <a href="https://github.com/GoogleChrome/web-vitals">web-vitals</a> in Chrome on a slow phone (4x CPU slowdown,
+        150 ms round trip, 1.6 Mbit/s), the median of seven loads. Run it yourself with <code>pnpm bench</code>.
+    </p>
     <table>
-        <thead><tr><th></th><th>Desktop</th><th>Slow phone</th></tr></thead>
+        <thead><tr><th>Paint script</th><th>First contentful paint</th><th>Largest contentful paint</th><th>Layout shift (CLS)</th></tr></thead>
         <tbody>
-            <tr><td>Painting, while the page parses</td><td>25 ms</td><td>55 ms</td></tr>
-            <tr><td>First contentful paint, script inlined</td><td>+20 ms</td><td>+56 ms</td></tr>
-            <tr><td>First contentful paint, script as a file</td><td>+20 ms</td><td>+276 ms, until cached</td></tr>
+            <tr><td>None</td><td>220 ms</td><td>220 ms</td><td>0.663, poor</td></tr>
+            <tr><td>Inlined, 4.6 kB gzipped</td><td>264 ms</td><td>268 ms</td><td>0</td></tr>
+            <tr><td>As a file</td><td>464 ms</td><td>464 ms</td><td>0</td></tr>
         </tbody>
     </table>
-    <p>About 0.1 ms per component on a desktop. Inline the script: a file costs a round trip before the first paint.</p>
+    <p>
+        Without the paint script, every tab panel, accordion item and dialog shows until the components mount, 800 ms in,
+        and then jumps away: a layout shift Google rates poor above 0.25. Inlined, the script costs about 40 ms, most of it
+        the bytes over a slow connection, which is why it stays small. As a file it costs a round trip before the first
+        paint. With nine components of one kind each instead of 45 the numbers barely move: the script grows with the
+        kinds of components on a page, not with how many there are.
+    </p>
 
     <h2>Sizes</h2>
     <p>

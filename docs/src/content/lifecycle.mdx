@@ -103,15 +103,17 @@ browser that differ from the ones in the block.
 
 ### What it costs
 
-A page with 200 components and about 3000 parts, in Chrome:
+A page with 45 components of nine kinds rendered without state, measured with web-vitals in Chrome
+on a slow phone (4x CPU, 150 ms round trip, 1.6 Mbit/s), median of seven loads:
 
-|                                   | Desktop | Slow phone (4x CPU, 150 ms round trip) |
-| --------------------------------- | ------- | -------------------------------------- |
-| Painting, while the page parses   | 25 ms   | 55 ms                                  |
-| First contentful paint, inlined   | +20 ms  | +56 ms                                 |
-| First contentful paint, as a file | +20 ms  | +276 ms until cached: one round trip   |
+| Paint script            | First contentful paint | Layout shift (CLS) |
+| ----------------------- | ---------------------- | ------------------ |
+| None                    | 220 ms                 | 0.663, poor        |
+| Inlined, 4.6 kB gzipped | 264 ms                 | 0                  |
+| As a file               | 464 ms                 | 0                  |
 
-That is about 0.1 ms per component on a desktop. Inline the script.
+Inline the script: it costs about 40 ms, mostly bytes, a file costs a round trip. See
+[Benchmarks](/benchmarks).
 
 ## Hydrate
 

@@ -205,15 +205,17 @@ if it has them.
 
 ### What it costs
 
-A page with 200 components and about 3000 parts, measured in Chrome:
+A page with 45 components of nine kinds rendered without state, measured with web-vitals in Chrome
+on a slow phone (4x CPU, 150 ms round trip, 1.6 Mbit/s), median of seven loads (`pnpm bench`):
 
-|                                   | Desktop | Slow phone (4x CPU, 150 ms round trip) |
-| --------------------------------- | ------- | -------------------------------------- |
-| Painting, while the page parses   | 25 ms   | 55 ms                                  |
-| First contentful paint, inlined   | +20 ms  | +56 ms                                 |
-| First contentful paint, as a file | +20 ms  | +276 ms until cached: one round trip   |
+| Paint script            | FCP    | LCP    | CLS          |
+| ----------------------- | ------ | ------ | ------------ |
+| None                    | 220 ms | 220 ms | 0.663 (poor) |
+| Inlined, 4.6 kB gzipped | 264 ms | 268 ms | 0            |
+| As a file               | 464 ms | 464 ms | 0            |
 
-Recommended: inline the script.
+Without it, the content of closed panels shows until the components mount, 800 ms in, and jumps
+away. Inlined it costs about 40 ms, mostly bytes: inline it, a file costs a round trip.
 
 ### Only what the page uses
 
