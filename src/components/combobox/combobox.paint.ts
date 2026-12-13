@@ -1,9 +1,8 @@
-import { set, type Paint } from '../../paint/runtime';
-import { collection, COLLECTION_ATTRIBUTES } from '../../paint/helpers';
+import { collection, COLLECTION_ATTRIBUTES } from '../../paint/collection';
+import { set, type Paint, type PaintChecks } from '../../paint/runtime';
 
 // The initial state before it mounts, as Zag renders it: tests/paint.test.ts holds it against Zag.
 export const paint: Paint = {
-    attributes: [...COLLECTION_ATTRIBUTES, 'value'],
     paint(context) {
         const { props, parts } = context;
         if (props.open ?? props.defaultOpen) return;
@@ -28,4 +27,8 @@ export const paint: Paint = {
             set(el, 'value', label);
         }
     },
+};
+
+export const checks: PaintChecks = {
+    attributes: [...COLLECTION_ATTRIBUTES, 'value'],
 };

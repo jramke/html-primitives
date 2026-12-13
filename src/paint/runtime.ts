@@ -15,17 +15,8 @@ export interface PaintContext {
     key(el: Element): string | null;
 }
 
-/**
- * Writes the initial state of a component before it is painted: what shows and what does not.
- * `attributes` are the attributes it writes, which the tests hold against the ones Zag writes.
- */
+/** Writes the initial state of a component before it is painted: what shows and what does not. */
 export interface Paint {
-    /** The attributes it writes, on any part. */
-    attributes: string[];
-    /** The style properties it writes, by part. */
-    styles?: Record<string, string[]>;
-    /** The parts whose text it writes. */
-    texts?: string[];
     /** The state from the props. Skipped for an instance a server rendered with state. */
     paint(context: PaintContext): void;
     /**
@@ -34,6 +25,19 @@ export interface Paint {
      * its `parts()` are all of them in the document so far.
      */
     browser?(context: PaintContext): void;
+}
+
+/**
+ * What a paint function writes, which the tests hold against what Zag writes. Exported as `checks`
+ * next to `paint`, so it never ships to the browser.
+ */
+export interface PaintChecks {
+    /** The attributes it writes, on any part. */
+    attributes: string[];
+    /** The style properties it writes, by part. */
+    styles?: Record<string, string[]>;
+    /** The parts whose text it writes. */
+    texts?: string[];
 }
 
 // the state, unless the server getters wrote it, then what only the browser knows
@@ -65,6 +69,9 @@ export function set(el: Element, name: string, value: string | boolean | null): 
     else if (value === false) el.removeAttribute(name);
     else el.setAttribute(name, value === true ? '' : value);
 }
+
+/** `open` or `closed`. */
+export const state = (open: boolean) => (open ? 'open' : 'closed');
 
 const BLOCKS = 'script[type="application/json"][data-vanilla-primitives]';
 
@@ -176,10 +183,13 @@ export function paintPage(paints: Record<string, Paint>, doc: Document = documen
  * until the page is parsed and the components mount. Load it as a classic script in the head,
  * after the hydration data, or inline it there.
  *
- * @param paints - The paint functions, by component name. One added to it later paints from then on.
+ * @param paints - The paint functions, by component name, also `window.vanillaPrimitivesPaint`: one
+ *   added to it later paints what arrives from then on.
  */
 export function startPainting(paints: Record<string, Paint>): void {
     const doc = document;
+    // a paint function of your own joins in a script after this one
+    (window as { vanillaPrimitivesPaint?: Record<string, Paint> }).vanillaPrimitivesPaint = paints;
     const data: HydrationData['components'] = {};
     readBlocks(doc, data);
     // read again when a paint function was added, by a snippet that ran later

@@ -51,16 +51,19 @@ content shows for a `defaultValue`, which item is selected, where a slider's ran
 page parses, it watches the elements the parser adds. For each part of a component, it reads the
 component's props from the block and writes that state - before the browser shows the element.
 
-It comes in pieces, in `dist/paint/` of the package:
+It comes in fragments, `dist/paint/fragments.json` of the package. The collector joins the ones a
+page needs into one inline script: the runtime, 1.3 kB gzipped, the code its components share, once,
+and their paint functions, 0.1–1.5 kB each. A component rendered with state needs only what the
+browser measures, such as the indicator of Tabs, and most need nothing. In Node it is one call:
 
-- **`runtime.js`**, 1.0 kB gzipped: reads the block, watches the parser, stops once the page is
-  parsed.
-- **One snippet per component**, 0.35–1.5 kB: `tabs.js`, `select.js`, …
+```ts
+import fragments from 'vanilla-primitives/paint/fragments.json';
 
-Inline the runtime and the snippets of the components on the page, which your collector knows:
-`paintScript()` in the [connector](/connectors#paint-before-the-components-mount) does it in PHP.
-Only the runtime has to come first: a snippet that runs after the parser reached its component paints it right away.
-`dist/paint.iife.js` holds everything in one file, 5.5 kB.
+const paint = collector.paintScript(fragments); // code, for a <script> in the head
+```
+
+`paintScript()` in the [connector](/connectors#paint-before-the-components-mount) does the same in
+PHP. `dist/paint.iife.js` holds every paint function in one file, for a page without a collector.
 
 ### What it covers
 

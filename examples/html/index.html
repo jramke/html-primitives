@@ -35,11 +35,10 @@
         </script>
         <link rel="stylesheet" href="./dist/styles.css" />
         <!-- Writes the initial state of each component as the parser reaches it, from the data above:
-             the runtime and the snippets of the components on this page. The components mount later
-             and write the same. Inline them in production, a file costs a round trip. -->
-        <script src="./dist/paint/runtime.js"></script>
-        <script src="./dist/paint/accordion.js"></script>
-        <script src="./dist/paint/tabs.js"></script>
+             the runtime and the paint functions of the components on this page, joined by
+             build-paint.js. The components mount later and write the same. Inline it in production,
+             a file costs a round trip. -->
+        <script src="./dist/paint.js"></script>
         <script type="module" src="./dist/main.js"></script>
     </head>
     <body>

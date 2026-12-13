@@ -1,0 +1,68 @@
+// The page script a collector joins from the fragments: built the way `pnpm build` builds them.
+import { afterEach, beforeAll, expect, it } from 'vitest';
+// @ts-expect-error a build script without types
+import { buildFragments } from '../scripts/build-paint.js';
+import { createCollector } from '../src/ssr';
+import type { PaintFragments } from '../src/paint/compose';
+import { resetPage } from './helpers';
+
+afterEach(resetPage);
+
+let fragments: PaintFragments;
+beforeAll(async () => {
+    fragments = await buildFragments();
+}, 30_000);
+
+// the page as the parser delivers it: the script runs, then the markup arrives
+async function load(head: string, body: string, script: string) {
+    document.head.innerHTML = head;
+    new Function(script)();
+    document.body.innerHTML = body;
+    await Promise.resolve();
+}
+
+it('paints the components of a page from one joined script, each shared chunk once', async () => {
+    const collector = createCollector();
+    collector.add('tabs', { props: { id: 't', defaultValue: 'b' } });
+    collector.add('pagination', { props: { id: 'p', count: 50, pageSize: 10, defaultPage: 3 } });
+    collector.add('dialog', { props: { id: 'd' }, stencil: true });
+    const script = collector.paintScript(fragments);
+
+    // what the page needs and nothing else: no dialog, its only instance is a stencil
+    expect(script).not.toContain('dialog:');
+    const chunks = [...script.matchAll(/m\[(\d+)\]=\(/g)].map(match => match[1]);
+    expect(new Set(chunks).size).toBe(chunks.length);
+
+    await load(
+        collector.toScript(),
+        `<div data-tabs-root="t"><div data-tabs-list="t">
+            <button data-tabs-trigger="t" data-value="a">A</button><button data-tabs-trigger="t" data-value="b">B</button></div>
+            <div data-tabs-content="t" data-value="a">A</div><div data-tabs-content="t" data-value="b">B</div></div>
+        <nav data-pagination-root="p"><ul>
+            <template data-pagination-template="p" data-template-part="item"><li><button data-pagination-item="p"></button></li></template>
+            <template data-pagination-template="p" data-template-part="ellipsis"><li><span data-pagination-ellipsis="p">…</span></li></template>
+        </ul></nav>`,
+        script
+    );
+    const contents = [...document.querySelectorAll('[data-tabs-content]')];
+    expect(contents.map(el => el.hasAttribute('hidden'))).toEqual([true, false]);
+    expect([...document.querySelectorAll('li')].map(li => li.textContent)).toEqual([
+        '1',
+        '2',
+        '3',
+        '4',
+        '5',
+    ]);
+});
+
+it('ships only what the browser measures for components the server getters rendered', () => {
+    const collector = createCollector();
+    collector.add('tabs', { props: { id: 't' }, ssr: true });
+    collector.add('accordion', { props: { id: 'a' }, ssr: true });
+    const script = collector.paintScript(fragments);
+    // Tabs measures its indicator, Accordion has nothing left to do
+    expect(script).toContain('tabs:');
+    expect(script).not.toContain('accordion:');
+    expect(script).toContain(fragments.components.tabs.browser!.code);
+    expect(script).not.toContain(fragments.components.tabs.code);
+});

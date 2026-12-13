@@ -1,5 +1,5 @@
-import { controlState, CONTROL_STATE_ATTRIBUTES } from '../../paint/helpers';
-import { set, text, type Paint } from '../../paint/runtime';
+import { controlState, CONTROL_STATE_ATTRIBUTES } from '../../paint/form';
+import { set, text, type Paint, type PaintChecks } from '../../paint/runtime';
 
 // Zag's formatNumber(): with format options through Intl, else the number with the locale's decimal
 function format(props: Record<string, any>): string {
@@ -15,8 +15,6 @@ function format(props: Record<string, any>): string {
 // The initial state before it mounts, as Zag renders it: tests/paint.test.ts holds it against Zag.
 // The value, formatted for the locale, and the state of the control.
 export const paint: Paint = {
-    attributes: ['value', 'aria-disabled', 'aria-invalid', ...CONTROL_STATE_ATTRIBUTES],
-    texts: ['valueText'],
     paint({ props, parts }) {
         const formatted = format(props);
         for (const part of ['root', 'label', 'control', 'input', 'valueText']) {
@@ -47,4 +45,9 @@ export const paint: Paint = {
         }
         for (const el of parts('valueText')) text(el, formatted);
     },
+};
+
+export const checks: PaintChecks = {
+    attributes: ['value', 'aria-disabled', 'aria-invalid', ...CONTROL_STATE_ATTRIBUTES],
+    texts: ['valueText'],
 };

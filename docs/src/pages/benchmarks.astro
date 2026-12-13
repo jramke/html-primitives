@@ -1,21 +1,32 @@
 ---
 // What painting costs and what it saves. The sizes are read from the build of the package, the
 // timings were measured in Chrome, and the benchmark at the end runs in your browser.
-import { readdirSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
+import fragments from 'vanilla-primitives/paint/fragments.json';
+import { composePaint } from 'vanilla-primitives/ssr';
 import Button from '../components/ui/Button.astro';
 import Docs from '../layouts/Docs.astro';
 
-const dist = resolve(process.cwd(), '../dist');
-const gzip = (file: string) => gzipSync(readFileSync(file)).length;
+// what each component adds to the paint script of a page, joined as a collector joins it
+const gzip = (code: string) => gzipSync(code).length;
 const kB = (bytes: number) => `${(bytes / 1024).toFixed(2)} kB`;
-const snippets = readdirSync(`${dist}/paint`)
-    .filter(file => file.endsWith('.js') && file !== 'runtime.js')
-    .map(file => ({ name: file.replace(/\.js$/, ''), size: gzip(`${dist}/paint/${file}`) }))
-    .toSorted((a, b) => a.size - b.size);
-const runtime = gzip(`${dist}/paint/runtime.js`);
-const all = gzip(`${dist}/paint.iife.js`);
+const empty = { paint: [], browser: [] };
+// the runtime: its chunk and the chunks it needs
+const runtimeChunks = new Set<number>();
+const need = (id: number) => {
+    if (runtimeChunks.has(id)) return;
+    fragments.chunks[id].deps.forEach(need);
+    runtimeChunks.add(id);
+};
+need(fragments.runtime.chunk);
+const runtime = gzip([...runtimeChunks].map(id => fragments.chunks[id].code).join(''));
+const sizes = Object.entries(fragments.components)
+    .map(([name, fragment]) => ({
+        name,
+        paint: gzip(composePaint(fragments, { ...empty, paint: [name] })),
+        browser: fragment.browser ? gzip(composePaint(fragments, { ...empty, browser: [name] })) : undefined,
+    }))
+    .toSorted((a, b) => a.paint - b.paint);
 // the benchmark below: a component without a machine, its buttons found by their markers
 Astro.locals.vanillaPrimitives.add('benchmark', { props: { id: 'paint' } });
 ---
@@ -60,17 +71,20 @@ Astro.locals.vanillaPrimitives.add('benchmark', { props: { id: 'paint' } });
 
     <h2>Sizes</h2>
     <p>
-        Gzipped, from the build of this version. A page inlines the runtime, {kB(runtime)}, and the snippets of the
-        components it renders. <code>paint.iife.js</code> holds all of them: {kB(all)}.
+        Gzipped, from the build of this version. The collector joins one script per page: the runtime, about
+        {kB(runtime)}, the code its components share, once, and their paint functions. A component rendered with state
+        needs only what the browser measures, and most need nothing. Each row is the script of a page with only that
+        component; on a page with several, the shared code counts once.
     </p>
     <table>
-        <thead><tr><th>Snippet</th><th>Gzipped</th></tr></thead>
+        <thead><tr><th>Component</th><th>Rendered without state</th><th>With state</th></tr></thead>
         <tbody>
             {
-                snippets.map(({ name, size }) => (
+                sizes.map(({ name, paint, browser }) => (
                     <tr>
-                        <td><code>dist/paint/{name}.js</code></td>
-                        <td>{kB(size)}</td>
+                        <td><code>{name}</code></td>
+                        <td>{kB(paint)}</td>
+                        <td>{browser ? kB(browser) : '–'}</td>
                     </tr>
                 ))
             }

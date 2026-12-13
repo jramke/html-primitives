@@ -23,7 +23,8 @@ import { NavigationMenu } from '../src/components/navigation-menu/navigation-men
 import { NumberInput } from '../src/components/number-input/number-input';
 import { PasswordInput } from '../src/components/password-input/password-input';
 import { Pagination } from '../src/components/pagination/pagination';
-import { paintPage, paints, type Paint } from '../src/paint';
+import { paintPage, paints } from '../src/paint';
+import type { PaintChecks } from '../src/paint/runtime';
 import { Popover } from '../src/components/popover/popover';
 import { RadioGroup } from '../src/components/radio-group/radio-group';
 import { Select } from '../src/components/select/select';
@@ -565,6 +566,12 @@ const IGNORED = new Set([
     'data-indicator-pending',
 ]);
 
+// what a paint function writes, from the `checks` next to it
+const checksOf = async (name: string): Promise<PaintChecks> => {
+    const file = `../src/components/${toKebabCase(name)}/${toKebabCase(name)}.paint.ts`;
+    return (await import(/* @vite-ignore */ new URL(file, import.meta.url).href)).checks;
+};
+
 // what a form sends, so a form sent before the page mounts sends what it would after
 const FORM = new Set(['input', 'select', 'textarea']);
 const SUBMITTED = new Set(['name', 'value', 'type']);
@@ -578,8 +585,9 @@ const read = (el: Element, name: string) => {
 describe('a paint function writes what Zag writes', () => {
     it.each(cases.map(c => [`${c.Ctor.componentName} ${JSON.stringify(c.props)}`, c] as const))(
         '%s',
-        (_name, { Ctor, props: caseProps, parts }) => {
-            const paint: Paint = paints[Ctor.componentName];
+        async (_name, { Ctor, props: caseProps, parts }) => {
+            const paint = paints[Ctor.componentName];
+            const check = await checksOf(Ctor.componentName);
             // a name and a form, which a component without inputs ignores
             const props = { name: 'n', form: 'f', ...caseProps };
             const rendered = renderOnServer(Ctor, props, parts);
@@ -597,18 +605,18 @@ describe('a paint function writes what Zag writes', () => {
             const names = new Map(rendered.map(({ el }) => [el, written(el)]));
             const snapshot = (el: HTMLElement, part: string) => ({
                 ...Object.fromEntries(
-                    [...new Set([...paint.attributes, ...(names.get(el) ?? [])])].map(name => [
+                    [...new Set([...check.attributes, ...(names.get(el) ?? [])])].map(name => [
                         name,
                         read(el, name),
                     ])
                 ),
                 ...Object.fromEntries(
-                    (paint.styles?.[part] ?? []).map(name => [
+                    (check.styles?.[part] ?? []).map(name => [
                         name,
                         el.style.getPropertyValue(name),
                     ])
                 ),
-                ...(paint.texts?.includes(part) ? { text: el.textContent } : {}),
+                ...(check.texts?.includes(part) ? { text: el.textContent } : {}),
             });
             const expected = rendered.map(({ el, part }) => snapshot(el, part));
 
@@ -634,7 +642,7 @@ describe('a paint function writes what Zag writes', () => {
                 }
                 // a property the server getter set on an input, and the text it wrote
                 if (el instanceof HTMLInputElement) el.checked = false;
-                if (paint.texts?.length) el.textContent = '';
+                if (check.texts?.length) el.textContent = '';
             }
 
             // and its hydration data has no `ssr` flag: no server getter rendered it

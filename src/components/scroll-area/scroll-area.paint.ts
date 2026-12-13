@@ -1,4 +1,4 @@
-import { set, type Paint } from '../../paint/runtime';
+import { set, type Paint, type PaintChecks } from '../../paint/runtime';
 
 const styles = (el: HTMLElement, declarations: Record<string, string>) => {
     for (const [name, value] of Object.entries(declarations)) el.style.setProperty(name, value);
@@ -16,23 +16,6 @@ const SCROLLBAR = {
 // The initial state before it mounts, as Zag renders it: tests/paint.test.ts holds it against Zag.
 // Its layout: the viewport scrolls, the scrollbars lie over it instead of below the content.
 export const paint: Paint = {
-    attributes: ['data-at-top', 'data-at-left', 'data-state'],
-    styles: {
-        root: ['position'],
-        viewport: ['overflow'],
-        content: ['min-width'],
-        scrollbar: [
-            'position',
-            'touch-action',
-            'user-select',
-            'top',
-            'bottom',
-            'inset-inline-start',
-            'inset-inline-end',
-        ],
-        thumb: ['width', 'height'],
-        corner: ['position', 'bottom', 'inset-inline-end', 'width', 'height'],
-    },
     paint({ parts }) {
         for (const el of parts('root')) el.style.position = 'relative';
         // scrolled to the start, until the component measured it
@@ -67,5 +50,25 @@ export const paint: Paint = {
                 height: 'var(--corner-height)',
             });
         }
+    },
+};
+
+export const checks: PaintChecks = {
+    attributes: ['data-at-top', 'data-at-left', 'data-state'],
+    styles: {
+        root: ['position'],
+        viewport: ['overflow'],
+        content: ['min-width'],
+        scrollbar: [
+            'position',
+            'touch-action',
+            'user-select',
+            'top',
+            'bottom',
+            'inset-inline-start',
+            'inset-inline-end',
+        ],
+        thumb: ['width', 'height'],
+        corner: ['position', 'bottom', 'inset-inline-end', 'width', 'height'],
     },
 };

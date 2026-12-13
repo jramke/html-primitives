@@ -76,23 +76,42 @@ The full Collector, Component and Twig extension are in
 
 ## Paint before the components mount
 
-`node_modules/vanilla-primitives/dist/paint/` holds a runtime and one snippet per component, named
-after it. Inline the runtime and the snippets of the components the page rendered:
+`node_modules/vanilla-primitives/dist/paint/fragments.json` holds the paint code of every
+component, cut into fragments that share one scope: the runtime, chunks of code several components
+share, and one paint function per component. Join the ones the page needs into one script, each
+chunk once and after the chunks it needs:
 
 ```php
-public function paintScript(string $dir): string
+public function paintScript(string $fragments): string
 {
-    $snippets = [];
-    foreach (array_keys($this->components) as $component) {
-        // a component without a paint function has no snippet
-        if (is_file("$dir/$component.js")) $snippets[] = file_get_contents("$dir/$component.js");
+    $f = json_decode(file_get_contents($fragments), true, flags: JSON_THROW_ON_ERROR);
+    // the components of the page that have a paint function
+    $names = array_values(array_filter(array_keys($this->components), fn ($name) => isset($f['components'][$name])));
+    if ($names === []) return '';
+    sort($names);
+
+    $seen = $chunks = [];
+    $add = function (int $id) use (&$add, &$seen, &$chunks, $f) {
+        if (isset($seen[$id])) return;
+        $seen[$id] = true;
+        foreach ($f['chunks'][$id]['deps'] as $dep) $add($dep);
+        $chunks[] = $f['chunks'][$id]['code'];
+    };
+    $add($f['runtime']['chunk']);
+    $paints = [];
+    foreach ($names as $name) {
+        foreach ($f['components'][$name]['deps'] as $dep) $add($dep);
+        $paints[] = "$name:" . $f['components'][$name]['code'];
     }
-    if ($snippets === []) return '';
-    $code = implode("\n", [file_get_contents("$dir/runtime.js"), ...$snippets]);
+    $code = '(()=>{"use strict";let m=[];' . implode('', $chunks)
+        . sprintf('m[%d].%s({%s})})()', $f['runtime']['chunk'], $f['runtime']['start'], implode(',', $paints));
 
     return '<script>' . str_replace('</script', '<\/script', $code) . '</script>';
 }
 ```
+
+A component without a paint function adds nothing. A page with Tabs and a Select gets about 2.3 kB
+gzipped. Add the `nonce` of your CSP to the element if you have one.
 
 Render the body first and the layout last, so the collector is complete when the head is written:
 

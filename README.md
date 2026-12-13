@@ -150,9 +150,9 @@ The server writes three things, which any template engine can:
 ```html
 <head>
     <script type="application/json" data-vanilla-primitives>{"components":{…}}</script>
-    <!-- the paint runtime and the snippets of the components on the page, inlined -->
+    <!-- the paint script of the page, joined by the collector from dist/paint/fragments.json -->
     <script>
-        /* dist/paint/runtime.js + dist/paint/accordion.js */
+        /* collector.paintScript(fragments) */
     </script>
     <script type="module" src="/build/components.js"></script>
 </head>
@@ -217,28 +217,32 @@ Recommended: inline the script.
 
 ### Only what the page uses
 
-`dist/paint/` holds the runtime and one snippet per component, minified classic scripts that need
-no build step:
+`dist/paint/fragments.json` holds the paint code of every component, cut into fragments that share
+one scope. The collector joins the ones a page needs into one inline script: the runtime, the code
+its components share, once, and their paint functions. A component rendered with state needs only
+what the browser measures, and most need nothing.
 
-| File                                                | Gzipped     |
-| --------------------------------------------------- | ----------- |
-| `runtime.js`: reads the data, follows the parser    | 1.3 kB      |
-| `toggle.js`, `dialog.js`, `avatar.js`, …            | 0.4–0.6 kB  |
-| `switch.js`, `accordion.js`, `scrollArea.js`, …     | 0.65–0.8 kB |
-| `tabs.js`, `select.js`, `slider.js`, …              | 1.0–1.5 kB  |
-| `pagination.js`, `marquee.js`: lists from templates | 2.1 kB      |
-| `datePicker.js`: the days of an inline calendar     | 3.3 kB      |
-| `dist/paint.iife.js`: everything in one file        | 10.3 kB     |
+```ts
+import fragments from 'vanilla-primitives/paint/fragments.json';
 
-`pnpm size` holds each snippet to a budget: 1.5 kB for the runtime, 3.5 kB for a component.
+const paint = collector.paintScript(fragments); // code: <script nonce="…">${paint}</script>
+```
 
-Inline the runtime and the snippets of the components your page renders; your collector knows
-their names, as `paintScript()` in `examples/php/src/Collector.php` does. A component without a paint
-function has no snippet. A page rendered with the server getters needs only the snippets of the
-components that measure: Tabs, RadioGroup, Slider, Avatar, Marquee and an inline DatePicker.
+What a component adds to a page, gzipped:
 
-The order is free, as long as the runtime comes first: a snippet that runs after the parser reached
-its component paints it right away.
+|                                                 | Rendered without state | With state  |
+| ----------------------------------------------- | ---------------------- | ----------- |
+| the runtime: reads the data, follows the parser | 1.3 kB                 | 1.3 kB      |
+| `toggle`, `dialog`, `tooltip`, …                | 0.1–0.2 kB             | –           |
+| `checkbox`, `switch`, `accordion`, `tabs`, …    | 0.4–0.7 kB             | tabs 0.45   |
+| `select`, `radioGroup`, `slider`                | 1.0–1.3 kB             | 0.5–0.75    |
+| `pagination`, `marquee`: lists from templates   | 1.5 kB                 | marquee 1.4 |
+| `datePicker`: the days of an inline calendar    | 2.8 kB                 | 2.5         |
+| `dist/paint.iife.js`: everything, no collector  | 10.3 kB                |             |
+
+A page with Tabs, Collapsible, ScrollArea, Clipboard, Dialog, Tooltip, Select and Pagination gets
+5.1 kB, rendered with state 1.8 kB. `pnpm size` holds the runtime to 1.5 kB and what a component
+adds to 3.5 kB. `examples/php/src/Collector.php` joins the fragments in PHP.
 
 With a bundler, import only what you need instead, and build it as a classic script:
 
@@ -384,16 +388,18 @@ export class Carousel extends defineComponent('carousel', carousel, {
 - A piece of the page without a machine needs no class: a `mountAll()` callback that returns
   nothing runs once per instance, `createHydrator()` finds its parts.
 - Paint it before it mounts with a paint function of your own, a `Paint` from
-  `vanilla-primitives/paint`: pass it to `startPainting()` with the others, or add it next to the
-  snippets of `dist/paint/` with `window.vanillaPrimitivesPaint.add('carousel', paint)`. `debug()`
-  tells you whether it writes what Zag renders.
+  `vanilla-primitives/paint`: pass it to `startPainting()` with the others, or add it in a script
+  after the paint script, `vanillaPrimitivesPaint.carousel = paint`. `debug()` tells you whether it
+  writes what Zag renders.
 
 ## Inside the package
 
 Each component has a folder, `src/components/<name>/`: `<name>.ts` holds the component,
-`<name>.paint.ts` its paint function, if it has one. The paint function imports no Zag, so its
-snippet stays small. `src/paint.ts` lists every paint function, and the build turns each
-`<name>.paint.ts` into `dist/paint/<name>.js`.
+`<name>.paint.ts` its paint function, if it has one, with the `checks` the tests hold against Zag,
+and `<name>.browser.ts` what only the browser measures, if anything. The paint code imports no
+Zag. `src/paint.ts` lists every paint function. `scripts/build-paint.js` builds them all at once
+with code splitting and turns each chunk into a fragment of one shared scope:
+`dist/paint/fragments.json`.
 
 ## Examples
 

@@ -4,6 +4,14 @@
 
 ### Core
 
+- The paint code ships as `dist/paint/fragments.json`: built once with code splitting, cut into
+  fragments of one shared scope. `collector.paintScript(fragments)` joins the ones a page needs
+  into one script, each shared chunk once; a component rendered with state gets only what the
+  browser measures (`<name>.browser.ts`). `composePaint()` and `paintPlan()` do the same for any
+  collector. `dist/paint/runtime.js`, the per-component snippets and
+  `window.vanillaPrimitivesPaint.add()` are gone (breaking): add a paint function of your own with
+  `vanillaPrimitivesPaint.carousel = paint`. A paint function's `attributes`, `styles` and `texts`
+  moved to a `checks` export, which never ships.
 - `getPartProps(part, args, el)` gets the element in the browser, for a part whose getter depends
   on it.
 - `debug()` warns about a `<template>` no entry can use: one without the element of its part, or

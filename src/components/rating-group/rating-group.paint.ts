@@ -1,17 +1,9 @@
-import { field } from '../../paint/helpers';
-import { set, type Paint } from '../../paint/runtime';
+import { field } from '../../paint/form';
+import { set, type Paint, type PaintChecks } from '../../paint/runtime';
 
 // The initial state before it mounts, as Zag renders it: tests/paint.test.ts holds it against Zag.
 // Its items are keyed by `data-index`, from 1.
 export const paint: Paint = {
-    attributes: [
-        'data-highlighted',
-        'data-half',
-        'data-checked',
-        'aria-checked',
-        'aria-disabled',
-        'hidden',
-    ],
     paint({ props, parts }) {
         const value: number = props.value ?? props.defaultValue ?? -1;
         for (const el of parts('item')) {
@@ -28,4 +20,15 @@ export const paint: Paint = {
             field(el, props, 'text', String(value));
         }
     },
+};
+
+export const checks: PaintChecks = {
+    attributes: [
+        'data-highlighted',
+        'data-half',
+        'data-checked',
+        'aria-checked',
+        'aria-disabled',
+        'hidden',
+    ],
 };

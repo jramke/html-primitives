@@ -1,4 +1,4 @@
-import { set, text, type Paint } from '../../paint/runtime';
+import { set, text, type Paint, type PaintChecks } from '../../paint/runtime';
 
 // Zag's getMeterValueState(): where the value sits against low, high and optimum
 function meterState(value: number, low: number, high: number, optimum: number) {
@@ -11,9 +11,6 @@ function meterState(value: number, low: number, high: number, optimum: number) {
 
 // The initial state before it mounts, as Zag renders it: tests/paint.test.ts holds it against Zag.
 export const paint: Paint = {
-    attributes: ['data-state', 'aria-valuenow', 'aria-valuetext'],
-    styles: { indicator: ['width', 'height'] },
-    texts: ['valueText'],
     paint({ props, parts }) {
         const clamp = (n: number, a: number, b: number) => Math.min(Math.max(n, a), b);
         const min: number = props.min ?? 0;
@@ -44,4 +41,10 @@ export const paint: Paint = {
         }
         for (const el of parts('valueText')) text(el, formatted);
     },
+};
+
+export const checks: PaintChecks = {
+    attributes: ['data-state', 'aria-valuenow', 'aria-valuetext'],
+    styles: { indicator: ['width', 'height'] },
+    texts: ['valueText'],
 };

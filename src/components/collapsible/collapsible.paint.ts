@@ -1,23 +1,10 @@
-import { set, type Paint } from '../../paint/runtime';
-import { state } from '../../paint/helpers';
+import { set, type Paint, type PaintChecks, state } from '../../paint/runtime';
 
 const px = (value: unknown) => (typeof value === 'number' ? `${value}px` : (value as string));
 
 // The initial state before it mounts, as Zag renders it: tests/paint.test.ts holds it against Zag.
 // With a collapsed size the closed content stays, cut to that size.
 export const paint: Paint = {
-    attributes: ['data-state', 'aria-expanded', 'hidden', 'data-has-collapsed-size'],
-    styles: {
-        content: [
-            '--collapsed-height',
-            '--collapsed-width',
-            'overflow',
-            'min-height',
-            'max-height',
-            'min-width',
-            'max-width',
-        ],
-    },
     paint({ props, parts }) {
         const isOpen = Boolean(props.open ?? props.defaultOpen);
         const { collapsedHeight: height, collapsedWidth: width } = props;
@@ -43,5 +30,20 @@ export const paint: Paint = {
                 el.style.maxWidth = px(width);
             }
         }
+    },
+};
+
+export const checks: PaintChecks = {
+    attributes: ['data-state', 'aria-expanded', 'hidden', 'data-has-collapsed-size'],
+    styles: {
+        content: [
+            '--collapsed-height',
+            '--collapsed-width',
+            'overflow',
+            'min-height',
+            'max-height',
+            'min-width',
+            'max-width',
+        ],
     },
 };

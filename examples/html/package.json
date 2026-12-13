@@ -3,7 +3,7 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "tsdown"
+        "build": "tsdown && node build-paint.js"
     },
     "dependencies": {
         "vanilla-primitives": "workspace:*"

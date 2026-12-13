@@ -17,7 +17,7 @@ final class TwigExtension extends AbstractExtension
 {
     public function __construct(
         private readonly Collector $collector,
-        private readonly string $paintDir,
+        private readonly string $fragments,
     ) {}
 
     public function getFunctions(): array
@@ -26,7 +26,7 @@ final class TwigExtension extends AbstractExtension
             new TwigFunction('component', $this->component(...)),
             new TwigFunction('hydration_data', $this->collector->toScript(...), ['is_safe' => ['html']]),
             new TwigFunction('portals', $this->collector->portals(...), ['is_safe' => ['html']]),
-            new TwigFunction('paint_script', fn (): string => $this->collector->paintScript($this->paintDir), [
+            new TwigFunction('paint_script', fn (): string => $this->collector->paintScript($this->fragments), [
                 'is_safe' => ['html'],
             ]),
         ];

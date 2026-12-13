@@ -36,13 +36,14 @@
             "types": "./dist/ssr.d.ts",
             "import": "./dist/ssr.js"
         },
+        "./paint/fragments.json": "./dist/paint/fragments.json",
         "./*": {
             "types": "./dist/*.d.ts",
             "import": "./dist/*.js"
         }
     },
     "scripts": {
-        "build": "tsdown",
+        "build": "tsdown && node scripts/build-paint.js",
         "size": "node scripts/paint-size.js",
         "dev": "tsdown --watch",
         "test": "vitest run",
@@ -125,6 +126,7 @@
         "jsdom": "^31.2.0",
         "oxfmt": "^0.82.0",
         "oxlint": "^1.97.0",
+        "rolldown": "1.4.0",
         "tsdown": "^0.23.10",
         "typescript": "^7.0.2",
         "vitest": "^5.1.2"

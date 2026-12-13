@@ -216,6 +216,9 @@ importers:
       oxlint:
         specifier: ^1.97.0
         version: 1.97.0
+      rolldown:
+        specifier: 1.4.0
+        version: 1.4.0
       tsdown:
         specifier: ^0.23.10
         version: 0.23.10(typescript@7.0.2)

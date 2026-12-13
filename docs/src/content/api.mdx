@@ -54,8 +54,8 @@ What `ssr()` returns:
 
 ## Paint
 
-`import { … } from 'vanilla-primitives/paint'`. Prebuilt: `dist/paint/runtime.js` plus
-`dist/paint/<component>.js` per component, or `dist/paint.iife.js` with every paint function.
+`import { … } from 'vanilla-primitives/paint'`. Prebuilt: `dist/paint/fragments.json`, which a
+collector joins into one script per page, or `dist/paint.iife.js` with every paint function.
 
 | Name                    | What it does                                                                  |
 | ----------------------- | ----------------------------------------------------------------------------- |
@@ -63,11 +63,20 @@ What `ssr()` returns:
 | `paintPage(paints)`     | Paints every component in the page at once                                    |
 | `accordion`, `tabs`, …  | The paint functions, by component; `paints` holds all of them                 |
 
-A paint function of your own is `{ attributes, styles, texts, paint(context), browser?(context) }`:
-`paint` gets the props, the items, the parts of the instance (`parts()` of what just arrived,
-`all()` in the document so far) and the key of an element, and writes the initial state. `browser` writes what only the browser knows, such as a measured position, and
-also runs for an instance with `ssr: true` in the block, whose state `paint` leaves alone. The other
-fields name what it writes, to test it against Zag.
+A paint function of your own is `{ paint(context), browser?(context) }`: `paint` gets the props, the
+items, the parts of the instance (`parts()` of what just arrived, `all()` in the document so far)
+and the key of an element, and writes the initial state. `browser` writes what only the browser
+knows, such as a measured position, and also runs for an instance with `ssr: true` in the block,
+whose state `paint` leaves alone. Add it in a script right after the paint script:
+`vanillaPrimitivesPaint.carousel = paint`.
+
+On the server, from `vanilla-primitives/ssr`:
+
+| Name                               | What it does                                                                    |
+| ---------------------------------- | ------------------------------------------------------------------------------- |
+| `collector.paintScript(fragments)` | The paint script of the page, from `vanilla-primitives/paint/fragments.json`    |
+| `paintPlan(data)`                  | What the paint step does for hydration data: paint these, only measure those    |
+| `composePaint(fragments, plan)`    | Joins the fragments of a plan into one script: each shared chunk once, in order |
 
 ## Define a component
 

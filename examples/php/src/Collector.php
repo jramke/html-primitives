@@ -92,25 +92,52 @@ final class Collector
     }
 
     /**
-     * The paint step of the page: the runtime and the snippet of every component it renders, inlined.
-     * A component without a paint function has no snippet and adds nothing.
+     * The paint script of the page, inlined: the runtime, the chunks its components share, each
+     * once, and the paint function of every component it renders, joined from the fragments the
+     * package builds, as `composePaint()` of `vanilla-primitives/ssr` does.
      *
-     * @param string $dir The folder of the snippets, `node_modules/vanilla-primitives/dist/paint`.
+     * @param string $fragments The path of `node_modules/vanilla-primitives/dist/paint/fragments.json`.
      */
-    public function paintScript(string $dir): string
+    public function paintScript(string $fragments): string
     {
-        $snippets = [];
+        /** @var array{runtime: array{chunk: int, start: string}, chunks: array<string, array{code: string, deps: list<int>}>, components: array<string, array{code: string, deps: list<int>}>} $f */
+        $f = json_decode((string) file_get_contents($fragments), true, flags: JSON_THROW_ON_ERROR);
+        $names = [];
         foreach ($this->components as $component => $instances) {
             // inside a <template> only: cloned and mounted later, never painted
             $painted = array_filter($instances, static fn (array $entry): bool => !($entry['stencil'] ?? false));
-            if ($painted !== [] && is_file("$dir/$component.js")) {
-                $snippets[] = file_get_contents("$dir/$component.js");
+            if ($painted !== [] && isset($f['components'][$component])) {
+                $names[] = $component;
             }
         }
-        if ($snippets === []) {
+        if ($names === []) {
             return '';
         }
-        $code = implode("\n", [file_get_contents("$dir/runtime.js"), ...$snippets]);
+        sort($names);
+
+        // every chunk once, after the chunks it needs
+        $seen = [];
+        $chunks = [];
+        $add = static function (int $id) use (&$add, &$seen, &$chunks, $f): void {
+            if (isset($seen[$id])) {
+                return;
+            }
+            $seen[$id] = true;
+            foreach ($f['chunks'][(string) $id]['deps'] as $dep) {
+                $add($dep);
+            }
+            $chunks[] = $f['chunks'][(string) $id]['code'];
+        };
+        $add($f['runtime']['chunk']);
+        $paints = [];
+        foreach ($names as $name) {
+            foreach ($f['components'][$name]['deps'] as $dep) {
+                $add($dep);
+            }
+            $paints[] = $name . ':' . $f['components'][$name]['code'];
+        }
+        $code = '(()=>{"use strict";let m=[];' . implode('', $chunks)
+            . sprintf('m[%d].%s({%s})})()', $f['runtime']['chunk'], $f['runtime']['start'], implode(',', $paints));
 
         return '<script>' . str_replace('</script', '<\/script', $code) . '</script>';
     }

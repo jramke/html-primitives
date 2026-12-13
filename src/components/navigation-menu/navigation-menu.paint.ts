@@ -1,9 +1,8 @@
-import { set, type Paint } from '../../paint/runtime';
+import { set, type Paint, type PaintChecks } from '../../paint/runtime';
 
 // The initial state before it mounts, as Zag renders it: tests/paint.test.ts holds it against Zag.
 // Closed, as a navigation menu starts: its contents and viewport hidden, its triggers collapsed.
 export const paint: Paint = {
-    attributes: ['data-state', 'aria-expanded', 'hidden'],
     paint({ props, parts, key }) {
         const open: string | undefined = props.value ?? props.defaultValue;
         const isOpen = (el: Element) => Boolean(open) && key(el) === open;
@@ -20,4 +19,8 @@ export const paint: Paint = {
             }
         }
     },
+};
+
+export const checks: PaintChecks = {
+    attributes: ['data-state', 'aria-expanded', 'hidden'],
 };

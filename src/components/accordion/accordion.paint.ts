@@ -1,9 +1,7 @@
-import { set, type Paint } from '../../paint/runtime';
-import { state } from '../../paint/helpers';
+import { set, type Paint, type PaintChecks, state } from '../../paint/runtime';
 
 // The initial state before it mounts, as Zag renders it: tests/paint.test.ts holds it against Zag.
 export const paint: Paint = {
-    attributes: ['data-state', 'aria-expanded', 'disabled', 'data-disabled', 'hidden'],
     paint({ props, items, parts, key }) {
         const open = new Set<string>(props.value ?? props.defaultValue ?? []);
         const item = (el: Element) => {
@@ -34,4 +32,8 @@ export const paint: Paint = {
             set(el, 'data-disabled', disabled);
         }
     },
+};
+
+export const checks: PaintChecks = {
+    attributes: ['data-state', 'aria-expanded', 'disabled', 'data-disabled', 'hidden'],
 };

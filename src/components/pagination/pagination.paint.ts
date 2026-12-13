@@ -1,20 +1,11 @@
 import { repeat } from '../../core/repeat';
-import { set, type Paint } from '../../paint/runtime';
+import { set, type Paint, type PaintChecks } from '../../paint/runtime';
 import { getPages, pageEntries } from './pagination.pages';
 
 // The initial state before it mounts, as Zag renders it: tests/paint.test.ts holds it against Zag.
 // Its pages are a list: built from the templates of the `item` and the `ellipsis` part, as the
 // component builds them, which keeps those elements.
 export const paint: Paint = {
-    attributes: [
-        'data-selected',
-        'aria-current',
-        'data-disabled',
-        'disabled',
-        'href',
-        'role',
-        'aria-disabled',
-    ],
     paint({ props, all, parts }) {
         const pageSize: number = props.pageSize ?? props.defaultPageSize ?? 10;
         const totalPages = Math.ceil((props.count ?? 1) / pageSize);
@@ -58,4 +49,16 @@ export const paint: Paint = {
         edge(['nextTrigger'], page >= totalPages, page + 1);
         edge(['lastTrigger'], page >= totalPages, totalPages);
     },
+};
+
+export const checks: PaintChecks = {
+    attributes: [
+        'data-selected',
+        'aria-current',
+        'data-disabled',
+        'disabled',
+        'href',
+        'role',
+        'aria-disabled',
+    ],
 };

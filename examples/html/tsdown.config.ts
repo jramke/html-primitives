@@ -9,9 +9,5 @@ export default defineConfig({
     minify: true,
     deps: { alwaysBundle: [/.*/] },
     // the styles all examples share, next to the script
-    copy: [
-        { from: '../shared/styles.css', to: 'dist' },
-        // the paint runtime and snippets of the library, prebuilt: no build step needed for them
-        { from: 'node_modules/vanilla-primitives/dist/paint', to: 'dist' },
-    ],
+    copy: [{ from: '../shared/styles.css', to: 'dist' }],
 });

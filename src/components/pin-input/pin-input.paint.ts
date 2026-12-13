@@ -1,10 +1,9 @@
-import { field } from '../../paint/helpers';
-import { set, type Paint } from '../../paint/runtime';
+import { field } from '../../paint/form';
+import { set, type Paint, type PaintChecks } from '../../paint/runtime';
 
 // The initial state before it mounts, as Zag renders it: tests/paint.test.ts holds it against Zag.
 // The characters of the value, one per input.
 export const paint: Paint = {
-    attributes: ['data-filled', 'value'],
     paint({ props, parts }) {
         const value: string[] = props.value ?? props.defaultValue ?? [];
         for (const el of parts('input') as HTMLInputElement[]) {
@@ -17,4 +16,8 @@ export const paint: Paint = {
         // what the form submits: the characters joined
         for (const el of parts('hiddenInput')) field(el, props, 'text', value.join(''));
     },
+};
+
+export const checks: PaintChecks = {
+    attributes: ['data-filled', 'value'],
 };

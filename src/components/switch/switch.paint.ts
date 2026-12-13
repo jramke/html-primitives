@@ -5,13 +5,11 @@ import {
     inputState,
     VISUALLY_HIDDEN_STYLES,
     visuallyHidden,
-} from '../../paint/helpers';
-import { set, type Paint } from '../../paint/runtime';
+} from '../../paint/form';
+import { set, type Paint, type PaintChecks } from '../../paint/runtime';
 
 // The initial state before it mounts, as Zag renders it: tests/paint.test.ts holds it against Zag.
 export const paint: Paint = {
-    attributes: ['data-state', 'checked', ...CONTROL_STATE_ATTRIBUTES],
-    styles: { hiddenInput: VISUALLY_HIDDEN_STYLES },
     paint({ props, parts }) {
         const checked = Boolean(props.checked ?? props.defaultChecked);
         for (const part of ['root', 'control', 'thumb', 'label']) {
@@ -27,4 +25,9 @@ export const paint: Paint = {
             visuallyHidden(el);
         }
     },
+};
+
+export const checks: PaintChecks = {
+    attributes: ['data-state', 'checked', ...CONTROL_STATE_ATTRIBUTES],
+    styles: { hiddenInput: VISUALLY_HIDDEN_STYLES },
 };

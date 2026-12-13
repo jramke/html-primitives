@@ -1,23 +1,10 @@
-import { set, text, type Paint } from '../../paint/runtime';
-import {
-    collection,
-    COLLECTION_ATTRIBUTES,
-    field,
-    VISUALLY_HIDDEN_STYLES,
-    visuallyHidden,
-} from '../../paint/helpers';
+import { field, VISUALLY_HIDDEN_STYLES, visuallyHidden } from '../../paint/form';
+import { collection, COLLECTION_ATTRIBUTES } from '../../paint/collection';
+import { set, text, type Paint, type PaintChecks } from '../../paint/runtime';
 
 // The initial state before it mounts, as Zag renders it: tests/paint.test.ts holds it against Zag.
 // An open Select waits for the component: its position is only known once it mounts.
 export const paint: Paint = {
-    attributes: [
-        ...COLLECTION_ATTRIBUTES,
-        'data-placeholder-shown',
-        'aria-invalid',
-        'aria-required',
-    ],
-    styles: { hiddenSelect: VISUALLY_HIDDEN_STYLES },
-    texts: ['valueText'],
     paint(context) {
         const { props, parts } = context;
         for (const el of parts('hiddenSelect')) {
@@ -38,4 +25,15 @@ export const paint: Paint = {
         for (const el of parts('content')) set(el, 'hidden', true);
         for (const el of parts('valueText')) text(el, labels.join(', '));
     },
+};
+
+export const checks: PaintChecks = {
+    attributes: [
+        ...COLLECTION_ATTRIBUTES,
+        'data-placeholder-shown',
+        'aria-invalid',
+        'aria-required',
+    ],
+    styles: { hiddenSelect: VISUALLY_HIDDEN_STYLES },
+    texts: ['valueText'],
 };

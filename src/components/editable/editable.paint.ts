@@ -1,11 +1,9 @@
-import { field } from '../../paint/helpers';
-import { set, text, type Paint } from '../../paint/runtime';
+import { field } from '../../paint/form';
+import { set, text, type Paint, type PaintChecks } from '../../paint/runtime';
 
 // The initial state before it mounts, as Zag renders it: tests/paint.test.ts holds it against Zag.
 // The preview with its text, or the input while it edits.
 export const paint: Paint = {
-    attributes: ['hidden', 'data-placeholder-shown', 'value'],
-    texts: ['preview'],
     paint({ props, parts }) {
         const editing = Boolean(props.edit ?? props.defaultEdit);
         const value: string = props.value ?? props.defaultValue ?? '';
@@ -29,4 +27,9 @@ export const paint: Paint = {
             for (const el of parts(part)) set(el, 'hidden', !editing);
         }
     },
+};
+
+export const checks: PaintChecks = {
+    attributes: ['hidden', 'data-placeholder-shown', 'value'],
+    texts: ['preview'],
 };

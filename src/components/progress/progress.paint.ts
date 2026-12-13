@@ -1,10 +1,7 @@
-import { set, text, type Paint } from '../../paint/runtime';
+import { set, text, type Paint, type PaintChecks } from '../../paint/runtime';
 
 // The initial state before it mounts, as Zag renders it: tests/paint.test.ts holds it against Zag.
 export const paint: Paint = {
-    attributes: ['data-state', 'aria-valuenow', 'aria-valuetext', 'data-max'],
-    styles: { root: ['--percent'], range: ['width', 'height'] },
-    texts: ['valueText'],
     paint({ props, parts }) {
         const min: number = props.min ?? 0;
         const max: number = props.max ?? 100;
@@ -48,4 +45,10 @@ export const paint: Paint = {
         }
         for (const el of parts('valueText')) text(el, formatted);
     },
+};
+
+export const checks: PaintChecks = {
+    attributes: ['data-state', 'aria-valuenow', 'aria-valuetext', 'data-max'],
+    styles: { root: ['--percent'], range: ['width', 'height'] },
+    texts: ['valueText'],
 };
