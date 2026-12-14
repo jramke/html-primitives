@@ -4,6 +4,9 @@
 
 ### Core
 
+- A mounted instance renders again when the page adds a part of it, but not for a part its own
+  `render()` added: a component that writes an element of its own on every render (a hidden input
+  per value) no longer renders in a loop.
 - For a connector on top of the package: `getHydrationData(name, id?)` gives the live hydration
   data (an entry added to it mounts like one from the server), a component has `entryName` and
   `getPeerInstance(id)` (Menu finds its parent with it, also under `ui:menu`), and

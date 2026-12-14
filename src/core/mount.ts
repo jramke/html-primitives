@@ -33,8 +33,8 @@ export type MountCallback<C extends Component<any, any> = Component<any, any>> =
     data: MountData
 ) => C | void;
 
-/** The `data-*` attribute names found in a piece of the page, by their value: an id for a part. */
-type PartAttributes = Map<string, string[]>;
+/** The `data-*` attribute names found in a piece of the page, and their elements, by value: an id for a part. */
+type PartAttributes = Map<string, { names: string[]; elements: Element[] }>;
 
 /**
  * Finds a mounted instance by its component name and id.
@@ -148,9 +148,10 @@ export function mountArrived(elements: Iterable<Element>): void {
         for (const el of [element, ...element.querySelectorAll('*')]) {
             for (const { name, value } of el.attributes) {
                 if (!name.startsWith('data-')) continue;
-                let names = parts.get(value);
-                if (!names) parts.set(value, (names = []));
-                names.push(name);
+                let found = parts.get(value);
+                if (!found) parts.set(value, (found = { names: [], elements: [] }));
+                found.names.push(name);
+                if (found.elements.at(-1) !== el) found.elements.push(el);
             }
         }
     }
@@ -172,7 +173,7 @@ export function mountArrived(elements: Iterable<Element>): void {
  * in it, since the data of markup that left the page stays.
  */
 function mountEntries(name: string, callback: MountCallback, parts?: PartAttributes) {
-    const { entries, instances, states, records } = store();
+    const { entries, instances, states, records, renderers } = store();
     const named = own(entries, name);
     if (!named) return;
 
@@ -189,7 +190,8 @@ function mountEntries(name: string, callback: MountCallback, parts?: PartAttribu
         if (parts) {
             // ponytail: a prefix match, so a part of `toggle-group` counts for a `toggle` of the
             // same id too; match the anatomy's part names if ids ever repeat across components
-            if (!parts.get(id)!.some(attr => attr.startsWith(prefix))) continue;
+            const arrived = parts.get(id)!;
+            if (!arrived.names.some(attr => attr.startsWith(prefix))) continue;
             const existing = own(mounted, id);
             if (existing) {
                 // The next page with the id of an instance whose markup already left: the old
@@ -197,8 +199,11 @@ function mountEntries(name: string, callback: MountCallback, parts?: PartAttribu
                 const record = records.get(existing);
                 if (!record || !existing.isRenderedOnlyInside()) {
                     // more parts of a mounted instance, such as markup the parser reaches after
-                    // the instance mounted: they render now, not with its next state change
-                    existing.refresh();
+                    // the instance mounted: they render now, not with its next state change. Not
+                    // the parts its own render added, which would render again and again.
+                    if (arrived.elements.some(el => !renderers.get(el)?.has(existing))) {
+                        existing.refresh();
+                    }
                     continue;
                 }
                 destroyRecords([record], { forgetHydrationData: false });

@@ -297,3 +297,44 @@ it('reads the items of the entry it was mounted from, also under a namespaced na
     mountAll('ui:tabs', ({ props }) => new Tabs(props).init());
     expect(document.querySelector('[data-value="b"]')!.hasAttribute('data-disabled')).toBe(true);
 });
+
+it('does not render again for a part its own render added, and does for one the page added', async () => {
+    const { Component, Machine } = await import('../src');
+    const { createMachine } = await import('@zag-js/core');
+    const machine = createMachine<any>({ initialState: () => 'idle', states: { idle: {} } });
+    let renders = 0;
+    class Stamper extends Component<{ id?: string }, object> {
+        static componentName = 'stamper';
+        initMachine(props: { id: string }) {
+            return new Machine(machine, props);
+        }
+        initApi() {
+            return {};
+        }
+        render() {
+            renders++;
+            // a hidden input of its own, as a Combobox writes one per value
+            const input = document.createElement('input');
+            this.hydrator.stamp(input, 'hiddenInput');
+            this.spreadProps(input, { type: 'hidden' });
+            this.hydrator.query('root')!.append(input);
+        }
+    }
+    document.head.innerHTML =
+        '<script type="application/json" data-vanilla-primitives>' +
+        JSON.stringify({ components: { stamper: { s: { props: { id: 's' } } } } }) +
+        '</script>';
+    document.body.innerHTML = '<div data-stamper-root="s"></div>';
+    mountAll('stamper', ({ props }) => new Stamper(props).init());
+    const settle = () => new Promise(resolve => setTimeout(resolve));
+    await settle();
+    const mounted = renders;
+    await settle();
+    await settle();
+    expect(renders).toBe(mounted);
+
+    // a part the page adds later renders with the instance
+    document.body.insertAdjacentHTML('beforeend', '<div data-stamper-label="s"></div>');
+    await settle();
+    expect(renders).toBe(mounted + 1);
+});
