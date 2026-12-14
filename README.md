@@ -9,6 +9,15 @@ the markup, Zag runs the behaviour, and this package connects the two.
 your HTML            Astro, any JSX, PHP, Rails, Fluid, a template engine, plain HTML
 ```
 
+## Why Croquis
+
+A croquis is a quick sketch of a live model: a few minutes, a few lines, and the pose and proportions
+are on the paper before any detail. That is what this package does to a page. Your server draws the
+lines, the markup with a marker on every part. While the page loads, a small paint script lays down
+the first state of every component from its props, so the right tab shows and closed content stays
+hidden from the first frame. Then Zag's machines arrive and finish the picture: focus, keyboard,
+everything that moves.
+
 ## Two ways to render
 
 The browser shows HTML as it arrives, long before a module script runs. So the HTML of a component
