@@ -278,3 +278,22 @@ it('mounts a namespaced name with levels, finding its parts by the markers of it
     expect(found).toEqual(['g g']);
     expect(() => mountAll('app:checkbox-group', () => {})).toThrow(/camelCase/);
 });
+
+it('reads the items of the entry it was mounted from, also under a namespaced name', async () => {
+    const { Tabs } = await import('../src/components/tabs/tabs');
+    document.head.innerHTML =
+        '<script type="application/json" data-vanilla-primitives>' +
+        JSON.stringify({
+            components: {
+                'ui:tabs': {
+                    t: { props: { id: 't', defaultValue: 'a' }, items: { b: { disabled: true } } },
+                },
+            },
+        }) +
+        '</script>';
+    document.body.innerHTML =
+        '<div data-tabs-root="t"><div data-tabs-list="t"><button data-tabs-trigger="t" data-value="a"></button>' +
+        '<button data-tabs-trigger="t" data-value="b"></button></div></div>';
+    mountAll('ui:tabs', ({ props }) => new Tabs(props).init());
+    expect(document.querySelector('[data-value="b"]')!.hasAttribute('data-disabled')).toBe(true);
+});

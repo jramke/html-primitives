@@ -68,8 +68,11 @@ export abstract class Component<Props extends BaseProps = any, Api = any> {
      * them in the hydration data of this instance.
      */
     get items(): NonNullable<HydrationEntry['items']> {
-        return own(own(store().entries, this.getName()), this.id)?.items ?? {};
+        return own(own(store().entries, this.#entryName), this.id)?.items ?? {};
     }
+
+    // the name of its hydration data: the one it was mounted with, `ui:tabs` for a Tabs
+    #entryName = '';
 
     /** Created by `init()`: reading it earlier throws. */
     get machine(): Machine<any> {
@@ -130,6 +133,7 @@ export abstract class Component<Props extends BaseProps = any, Api = any> {
         const props = this.transformProps(this.#initialProps);
         if (!props.id) throw new Error(`${this.getName()}: the \`id\` prop is required.`);
         this.#userProps = props as Props & { id: string };
+        this.#entryName = store().mounting ?? this.getName();
         this.#hydrator = new Hydrator(this.getName(), props.id, this.#options.document);
         this.#machine = this.initMachine(this.#userProps);
         this.#api = this.initApi();

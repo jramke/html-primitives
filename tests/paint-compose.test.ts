@@ -66,3 +66,24 @@ it('ships only what the browser measures for components the server getters rende
     expect(script).toContain(fragments.components.tabs.browser!.code);
     expect(script).not.toContain(fragments.components.tabs.code);
 });
+
+it('paints a namespaced component as the component of its path', async () => {
+    const script = (await import('../src/paint/compose')).composePaint(fragments, {
+        paint: ['ui:tabs', 'ui:tocExamples.collapsible'],
+        browser: [],
+    });
+    expect(script).toContain(`"ui:tabs":${fragments.components.tabs.code}`);
+    expect(script).not.toContain('tocExamples');
+    await load(
+        '<script type="application/json" data-vanilla-primitives>' +
+            JSON.stringify({
+                components: { 'ui:tabs': { t: { props: { id: 't', defaultValue: 'b' } } } },
+            }) +
+            '</script>',
+        '<div data-tabs-root="t"><div data-tabs-content="t" data-value="a"></div><div data-tabs-content="t" data-value="b"></div></div>',
+        script
+    );
+    expect(
+        [...document.querySelectorAll('[data-tabs-content]')].map(el => el.hasAttribute('hidden'))
+    ).toEqual([true, false]);
+});

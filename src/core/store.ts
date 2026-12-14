@@ -47,6 +47,8 @@ interface Store {
     renderers: WeakMap<Element, Set<Component<any, any>>>;
     /** Set by `debug()`. */
     debug?: boolean;
+    /** The name of the entry whose mount callback runs: an instance built in it is that entry's. */
+    mounting?: string;
 }
 
 const KEY = Symbol.for('vanilla-primitives');

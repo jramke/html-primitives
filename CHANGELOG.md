@@ -4,6 +4,9 @@
 
 ### Core
 
+- An instance built in a mount callback reads the hydration data of the entry it was mounted
+  from, so `mountAll('ui:tabs', …)` finds the `items` of `ui:tabs`. `composePaint()` paints a
+  namespaced name as the component of its path: `ui:tabs` as Tabs.
 - A component name can have a namespace and levels: `app:card`, `molecules.checkboxGroup`. Entries
   are keyed by the whole name, so two collections with a `card` stay apart; the markers use the
   path only, a dot as a dash: `data-molecules-checkbox-group-root`.

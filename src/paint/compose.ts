@@ -34,21 +34,27 @@ export interface PaintPlan {
 }
 
 /**
- * One classic script that paints the components of `plan`: the runtime, every chunk they share
- * once, and their paint functions. Empty when there is nothing to paint. Inline it in the head,
+ * One classic script that paints the components of `plan`. A name with a namespace, `ui:tabs`,
+ * gets the paint function of its path, `tabs`: a component of a collection of your own that is
+ * named like one of the package paints as it, so name one that is something else differently.
+ * The script holds the runtime, every chunk the components
+ * share once, and their paint functions. Empty when there is nothing to paint. Inline it in the head,
  * after the hydration data, with the `nonce` of your CSP if you have one.
  *
  * @param fragments - The contents of `vanilla-primitives/paint/fragments.json`.
  * @param plan - The camelCase names of the components, e.g. `datePicker`, see `paintPlan()`.
  */
 export function composePaint(fragments: PaintFragments, plan: PaintPlan): string {
-    const full = new Set(plan.paint.filter(name => Object.hasOwn(fragments.components, name)));
-    const measured = plan.browser.filter(
-        name => !full.has(name) && fragments.components[name]?.browser
-    );
+    // `ui:tabs`, a component of a collection, paints as the Tabs of the package
+    const fragmentOf = (name: string) => {
+        const path = name.slice(name.indexOf(':') + 1);
+        return Object.hasOwn(fragments.components, path) ? fragments.components[path] : undefined;
+    };
+    const full = new Set(plan.paint.filter(name => fragmentOf(name)));
+    const measured = plan.browser.filter(name => !full.has(name) && fragmentOf(name)?.browser);
     const used = [
-        ...[...full].map(name => [name, fragments.components[name]] as const),
-        ...measured.map(name => [name, fragments.components[name].browser!] as const),
+        ...[...full].map(name => [name, fragmentOf(name)!] as const),
+        ...measured.map(name => [name, fragmentOf(name)!.browser!] as const),
     ].sort(([a], [b]) => a.localeCompare(b));
     if (used.length === 0) return '';
     const chunks: string[] = [];
@@ -61,7 +67,12 @@ export function composePaint(fragments: PaintFragments, plan: PaintPlan): string
     };
     add(fragments.runtime.chunk);
     for (const [, fragment] of used) fragment.deps.forEach(add);
-    const paints = used.map(([name, fragment]) => `${name}:${fragment.code}`).join(',');
+    const paints = used
+        .map(
+            ([name, fragment]) =>
+                `${/^\w+$/.test(name) ? name : JSON.stringify(name)}:${fragment.code}`
+        )
+        .join(',');
     const { chunk, start } = fragments.runtime;
     const code = `(()=>{"use strict";let m=[];${chunks.join('')}m[${chunk}].${start}({${paints}})})()`;
     // in a string of the code, `<\/script` is the same text and cannot end the script element

@@ -201,12 +201,19 @@ function mountEntry(name: string, id: string, entry: HydrationEntry, callback: M
     const { instances, states, records, debug } = store();
     const before = debug ? snapshotParts(name, id) : undefined;
     if (debug) warnAboutTemplates(name, id);
-    const instance = callback({
-        id,
-        props: entry.props,
-        autoMount: entry.autoMount !== false,
-        createHydrator: () => new Hydrator(name, id),
-    });
+    const outer = store().mounting;
+    store().mounting = name;
+    let instance;
+    try {
+        instance = callback({
+            id,
+            props: entry.props,
+            autoMount: entry.autoMount !== false,
+            createHydrator: () => new Hydrator(name, id),
+        });
+    } finally {
+        store().mounting = outer;
+    }
     states.set(entry, 'mounted');
     // what the next frame shows: after Zag's deferred first updates, such as a measured indicator
     if (before) {
