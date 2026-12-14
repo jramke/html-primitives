@@ -38,6 +38,9 @@ const Fragment = (
     typeof DocumentFragment === 'undefined' ? Object : DocumentFragment
 ) as typeof DocumentFragment;
 
+/** @internal The entries of clones: their markup is the stencil's, and it mounts before a frame shows it. */
+export const clones = new WeakSet<HydrationEntry>();
+
 export class Template extends Fragment {
     /** The one root element of the clone. */
     readonly root: HTMLElement;
@@ -101,7 +104,9 @@ function prepareClone(root: HTMLElement, value: string | undefined) {
             props.name = props.name.replace('[]', () => `[${value}]`);
         }
         const { stencil, ...copy } = entry;
-        bucket(entries, name)[newId] = { ...copy, props };
+        const clone = { ...copy, props };
+        clones.add(clone);
+        bucket(entries, name)[newId] = clone;
     }
 
     if (value !== undefined) ownerParts.forEach(el => el.setAttribute('data-value', value));

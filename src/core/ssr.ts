@@ -5,7 +5,7 @@ import { markerName, toKebabCase } from './kebab';
 import { templateAttr } from './repeat';
 import type { ComponentClass } from './mount';
 import type { HydrationEntry } from './store';
-import { partsOf, type ZagComponent } from './zag-component';
+import { partsOf, type FieldContext, type ZagComponent } from './zag-component';
 
 /** Attributes as HTML has them: every value a string. */
 export type HtmlAttrs = Record<string, string>;
@@ -42,6 +42,8 @@ export type SsrResult<Api> = PartGetters<Api> & {
     readonly id: string;
     /** The api of the machine in its initial state, e.g. `api.valueAsString`. */
     readonly api: Api;
+    /** What a component rendered `inside` it takes, for a Field or a group: see `SsrOptions.inside`. */
+    readonly field?: FieldContext;
 };
 
 /**
@@ -93,6 +95,11 @@ export interface SsrOptions {
      * of it gets a copy with an id of its own.
      */
     stencil?: boolean;
+    /**
+     * The Field or group the component is rendered in, its `ssr()` result: the component takes its
+     * state from it, as it does once mounted, see `FieldContext`.
+     */
+    inside?: { field?: FieldContext };
 }
 
 /**
@@ -120,19 +127,22 @@ export function createSsr<C extends ZagComponent<any, any>>(
     Ctor: ComponentClass<C>,
     collector: Collector,
     props: Record<string, unknown>,
-    { autoMount, stencil }: SsrOptions = {}
+    { autoMount, stencil, inside }: SsrOptions = {}
 ): SsrResult<any> {
     for (const [key, value] of Object.entries(props)) assertJson(value, key);
     const id = typeof props.id === 'string' ? props.id : collector.nextId(Ctor.componentName);
     const entry: HydrationEntry = { props: { ...props, id }, ssr: true };
     if (autoMount === false) entry.autoMount = false;
     if (stencil) entry.stencil = true;
-    const instance = new Ctor(entry.props).build();
+    const instance = new Ctor(entry.props);
+    if (inside?.field) instance.takeField(inside.field);
+    instance.build();
     collector.add(Ctor.componentName, entry);
 
     const result: Record<string, unknown> = {
         id,
         api: instance.api,
+        field: instance.fieldContext?.(),
         text: (part: string, placeholder = '') => instance.textOf(part) || placeholder,
         template: (part: string, when: Record<string, unknown> = {}) => {
             const html: HtmlAttrs = {

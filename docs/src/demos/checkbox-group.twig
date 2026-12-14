@@ -1,0 +1,18 @@
+{# the field names and describes the group, the group gives its checkboxes their state #}
+{% set field = component('field', { name: 'toppings' }) %}
+{% set group = component('checkboxGroup', { defaultValue: ['basil'], maxSelectedValues: 2 }) %}
+
+<div {{ field.root() }} class="grid gap-2">
+    <span {{ field.label() }} class="text-sm font-medium text-neutral-900">Toppings</span>
+    <div {{ group.root() }} class="grid gap-2.5">
+        {% for topping in [{ value: 'basil', label: 'Basil' }, { value: 'olives', label: 'Olives' }, { value: 'chili', label: 'Chili' }] %}
+            {% set checkbox = component('checkbox', { value: topping.value }) %}
+            <label {{ checkbox.root() }} class="inline-flex cursor-pointer items-center gap-2.5 text-sm text-neutral-900 data-disabled:cursor-default">
+                <input {{ checkbox.hiddenInput() }} />
+                <span {{ checkbox.control() }} class="grid size-4 place-items-center rounded border border-black/25 bg-white text-white transition-colors duration-100 data-[state=checked]:border-blue-600 data-[state=checked]:bg-blue-600 data-disabled:opacity-40 data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-blue-600"><span {{ checkbox.indicator() }}><svg class="size-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 8.5 2.5 2.5 5.5-6" /></svg></span></span>
+                <span {{ checkbox.label() }} class="in-data-disabled:text-neutral-400">{{ topping.label }}</span>
+            </label>
+        {% endfor %}
+    </div>
+    <p {{ field.helperText() }} class="text-xs text-neutral-500">Pick up to two.</p>
+</div>

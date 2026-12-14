@@ -60,7 +60,8 @@ export const machine = createMachine({
                 defaultValue: false,
                 value: prop('dirty'),
             })),
-            filled: bindable<boolean>(() => ({ defaultValue: false })),
+            // the server knows it from the value it rendered, the browser reads the control
+            filled: bindable<boolean>(() => ({ defaultValue: isFilled(prop('defaultValue')) })),
             focused: bindable<boolean>(() => ({ defaultValue: false })),
             validating: bindable<boolean>(() => ({ defaultValue: false })),
             errors: bindable<string[]>(() => ({ defaultValue: [] })),
@@ -618,4 +619,8 @@ function isChoiceInput(target: EventTarget | null) {
         target instanceof HTMLInputElement &&
         (target.type === 'checkbox' || target.type === 'radio')
     );
+}
+
+function isFilled(value: unknown): boolean {
+    return Array.isArray(value) ? value.length > 0 : value != null && value !== '';
 }

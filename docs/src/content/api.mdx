@@ -7,20 +7,21 @@ description: The functions and classes of Croquis.
 
 `import { … } from '@croquis/ui'`
 
-| Name                                         | What it does                                                                                                    |
-| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `mountAll(name, callback)`                   | Mounts every instance of a component, and follows the page as markup arrives and leaves                         |
-| `mount(name, id, callback)`                  | Mounts one instance, also one rendered with `{ autoMount: false }`                                              |
-| `getInstance(name, id)`                      | The mounted instance                                                                                            |
-| `mountWithin(el)`, `destroyWithin(el)`       | Mounts or destroys what is inside an element right away                                                         |
-| `new Template(templateEl, { value })`        | Clones a `<template>` for an item from client state                                                             |
-| `repeat(parent, entries, host)`              | Keeps a list to its entries: keeps the elements there by part and key, clones the others from templates         |
-| `templateFor(templates, entry)`              | The template of an entry: the one of its part whose conditions fit best                                         |
-| `new Hydrator(name, id)`                     | Finds the parts of an instance: `query()`, `queryAll()`, `selector()`                                           |
-| `toListCollection(wire)`                     | Turns the wire shape of a collection into Zag's `ListCollection`                                                |
-| `startPainting(paints)`, `paintPage(paints)` | From `@croquis/ui/paint`: write the initial state before mounting, while the page parses or at once             |
-| `debug()`                                    | Puts the hydration data and the instances on `window.croquis`, and warns when mounting changes how a part looks |
-|                                              | or about a template no entry can use                                                                            |
+| Name                                                   | What it does                                                                                                    |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| `mountAll(name, callback)`                             | Mounts every instance of a component, and follows the page as markup arrives and leaves                         |
+| `mount(name, id, callback)`                            | Mounts one instance, also one rendered with `{ autoMount: false }`                                              |
+| `getInstance(name, id)`                                | The mounted instance                                                                                            |
+| `mountWithin(el)`, `destroyWithin(el)`                 | Mounts or destroys what is inside an element right away                                                         |
+| `new Template(templateEl, { value })`                  | Clones a `<template>` for an item from client state                                                             |
+| `repeat(parent, entries, host)`                        | Keeps a list to its entries: keeps the elements there by part and key, clones the others from templates         |
+| `templateFor(templates, entry)`                        | The template of an entry: the one of its part whose conditions fit best                                         |
+| `new Hydrator(name, id)`                               | Finds the parts of an instance: `query()`, `queryAll()`, `selector()`                                           |
+| `toListCollection(wire)`                               | Turns the wire shape of a collection into Zag's `ListCollection`                                                |
+| `startPainting(paints)`, `paintPage(paints)`           | From `@croquis/ui/paint`: write the initial state before mounting, while the page parses or at once             |
+| `debug()`                                              | Puts the hydration data and the instances on `window.croquis`, and warns when mounting changes how a part looks |
+| `provide(el, key, value)`, `inject(el, key, listener)` | Hands a value to the components inside an element, whichever mounts first, see Fields below                     |
+|                                                        | or about a template no entry can use                                                                            |
 
 The callback of `mountAll()` gets `{ id, props, autoMount, createHydrator }` and returns the
 instance. One that returns nothing runs once per instance, for a piece of the page without a class.
@@ -41,13 +42,14 @@ An instance has `api` (Zag's), `machine`, `hydrator`, `updateProps(props)`, `ref
 
 What `ssr()` returns:
 
-| Member                    | What it is                                                               |
-| ------------------------- | ------------------------------------------------------------------------ |
-| `trigger(args)`, …        | The attributes of a part, for the arguments of Zag's `getTriggerProps()` |
-| `text(part, placeholder)` | The text of a part that shows one, such as a value text                  |
-| `part(name, keys)`        | The marker of a part that is no Zag getter                               |
-| `template(part, when)`    | The marker of the `<template>` of a part in a list, see Derived markup   |
-| `id`, `api`               | The id of the instance and Zag's api in its initial state                |
+| Member                    | What it is                                                                 |
+| ------------------------- | -------------------------------------------------------------------------- |
+| `trigger(args)`, …        | The attributes of a part, for the arguments of Zag's `getTriggerProps()`   |
+| `text(part, placeholder)` | The text of a part that shows one, such as a value text                    |
+| `part(name, keys)`        | The marker of a part that is no Zag getter                                 |
+| `template(part, when)`    | The marker of the `<template>` of a part in a list, see Derived markup     |
+| `field`                   | What a component rendered `{ inside: this }` takes, for a Field or a group |
+| `id`, `api`               | The id of the instance and Zag's api in its initial state                  |
 
 `options` takes `autoMount: false` (mount it with `mount()`) and `stencil: true` (inside a
 `<template>`). Props must be JSON: functions and class instances are passed in the browser.
@@ -110,6 +112,33 @@ defineComponent('pagination', pagination, {
 });
 ```
 
+- `control`: the part a surrounding Field labels and describes, the element that takes the input,
+  see Fields below.
+
 To change what a part gets, override `getPartArgs(part, el)`, `getPartProps(part, args)` or
 `ssrPartProps(part, args)`. For a machine of your own, extend `Component` and write
 `initMachine()`, `initApi()` and `render()`.
+
+## Fields
+
+A component with a `control` part takes `disabled`, `readOnly`, `required`, `invalid` and `name`
+from the closest [Field](/components/field) around it, where it sets none itself, and its control
+is described by the Field's helper and error texts. It follows the Field's changes, in whichever
+order the two mount, and takes its own props back when the Field leaves. The checkboxes of a
+[Checkbox group](/components/checkbox-group) take their state from the group the same way.
+
+A component of your own that holds others implements `fieldContext()`, which returns a
+`FieldContext`: the props a component inside takes (`props(component)`), the attributes of its
+control (`attrs`) and what runs once it mounted (`mounted(component)`). `init()` provides it to
+the components inside and again on every change.
+
+On the server, pass what the component is rendered in, so it renders the state it gets in the
+browser, and its paint function says the same with `control: true` and `provides(props, control)`:
+
+```astro
+---
+const field = Field.ssr(collector, { name: 'toppings' });
+const group = CheckboxGroup.ssr(collector, { defaultValue: ['basil'] }, { inside: field });
+const basil = Checkbox.ssr(collector, { value: 'basil' }, { inside: group });
+---
+```

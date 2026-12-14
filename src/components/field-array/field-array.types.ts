@@ -81,6 +81,8 @@ export interface FieldArrayApiActions {
 }
 
 export interface FieldArrayApiProps {
+    /** The props of the root, the element around the rows and the triggers. */
+    getRootProps: () => PropTypes['element'];
     getAddTriggerProps(): PropTypes['button'];
     getRemoveTriggerProps(index: number): PropTypes['button'];
 }

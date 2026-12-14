@@ -1,0 +1,13 @@
+{% set fieldset = component('fieldset') %}
+
+<fieldset {{ fieldset.root() }} class="grid w-72 gap-3">
+    <legend {{ fieldset.legend() }} class="mb-1 text-sm font-semibold text-neutral-900">Delivery address</legend>
+    {% for item in [{ name: 'street', label: 'Street' }, { name: 'city', label: 'City' }] %}
+        {% set field = component('field', { name: item.name }) %}
+        <div {{ field.root() }} class="grid gap-1.5">
+            <label {{ field.label() }} class="text-sm font-medium text-neutral-900">{{ item.label }}</label>
+            <input {{ field.control() }} class="h-9 w-full rounded-lg border border-black/15 bg-white px-3 text-sm text-neutral-900 shadow-xs outline-none transition-colors focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 data-invalid:border-red-600 data-disabled:opacity-50" />
+        </div>
+    {% endfor %}
+    <p {{ fieldset.helperText() }} class="text-xs text-neutral-500">We deliver within the city only.</p>
+</fieldset>

@@ -27,6 +27,10 @@ export const paint: Paint = {
         for (const el of parts('control')) {
             set(el, 'disabled', Boolean(props.disabled));
             set(el, 'required', Boolean(props.required));
+            // what a form sent before the page mounts reads from it
+            if (['input', 'textarea', 'select'].includes(el.localName) && props.name) {
+                set(el, 'name', props.name);
+            }
             if (el.localName === 'input' || el.localName === 'textarea') {
                 set(el, 'readonly', Boolean(props.readOnly));
             }

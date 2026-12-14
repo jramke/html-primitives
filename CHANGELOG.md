@@ -13,6 +13,11 @@
   their checked state from it. Underneath, `provide()` and `inject()` hand a value to the
   components inside an element, in any order of mounting; implement `FieldContext` for a group of
   your own. The paint step does the same with a paint function's `provides` and `control`.
+  A provider implements `fieldContext()`; on the server, `ssr(collector, props, { inside })`
+  renders a component with the state of the Field or group it is in.
+- A Template clone is no longer held to the first-paint check of `debug()`: it mounts before a
+  frame shows it. `debug()` no longer reports `aria-describedby` and `aria-labelledby`, which Zag
+  sets once it found the parts they point to.
 - `buildPaintFragments()` from `@croquis/ui/build` builds the paint functions of your own components
   into fragments, and `composePaint()` and `collector.paintScript()` take several sets:
   `paintScript([fragments, yours])`. The guide Custom components shows a component with a machine of

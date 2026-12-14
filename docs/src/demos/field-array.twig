@@ -1,0 +1,23 @@
+{% set guests = component('fieldArray', { name: 'guests', minItems: 1, maxItems: 4 }) %}
+{% macro row(guests, field, index, name) %}
+    <li {{ guests.item(index is null ? {} : { value: index }) }} class="flex animate-row-in items-start gap-2">
+        <div {{ field.root() }} class="grid flex-1 gap-1">
+            <input {{ field.control() }} value="{{ name }}" required aria-label="Guest name" class="h-9 w-full rounded-lg border border-black/15 bg-white px-3 text-sm text-neutral-900 shadow-xs outline-none transition-colors focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 data-invalid:border-red-600 data-invalid:focus:ring-red-600/20" />
+            <p {{ field.errorText({ match: 'valueMissing' }) }} class="text-xs text-red-600">Enter a name.</p>
+        </div>
+        <button {{ guests.removeTrigger(index is null ? {} : { value: index }) }} type="button" class="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-black/10 bg-white px-3 text-sm font-medium text-neutral-900 shadow-xs transition hover:bg-neutral-50 active:scale-97 aria-disabled:cursor-default aria-disabled:opacity-40">Remove</button>
+    </li>
+{% endmacro %}
+
+<div {{ guests.root() }} class="grid w-80 gap-3">
+    <ul {{ guests.itemGroup() }} class="grid gap-2">
+        {% for name in ['Ada', 'Grace'] %}
+            {{ _self.row(guests, component('field', { name: 'guests[' ~ loop.index0 ~ '][name]', required: true }), loop.index0, name) }}
+        {% endfor %}
+        {# rendered once, inside the template: a new row is a clone of it, [] becomes its index #}
+        <template {{ guests.itemTemplate() }}>
+            {{ _self.row(guests, component('field', { name: 'guests[][name]', required: true }, { stencil: true }), null, '') }}
+        </template>
+    </ul>
+    <button {{ guests.addTrigger() }} type="button" class="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-black/10 bg-white px-3 text-sm font-medium text-neutral-900 shadow-xs transition hover:bg-neutral-50 active:scale-97 aria-disabled:cursor-default aria-disabled:opacity-40 justify-self-start">Add a guest</button>
+</div>

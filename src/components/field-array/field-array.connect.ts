@@ -31,6 +31,7 @@ export function connect<T extends PropTypes>(
     };
 
     const props: FieldArrayApiProps = {
+        getRootProps: () => normalize.element({ ...parts.root.attrs(component.machine.scope.id) }),
         getAddTriggerProps: () => {
             const disabled = !actions.canAppend();
             return normalize.button({
@@ -61,6 +62,8 @@ export function connect<T extends PropTypes>(
 }
 
 function getRows(component: FieldArray): { index: number }[] {
+    // on the server: the rows are in the markup, the paint step counts them
+    if (typeof document === 'undefined') return [];
     return component.hydrator
         .queryAll<HTMLElement>('item')
         .map(el => ({ index: Number(el.dataset.value) }))
@@ -69,11 +72,13 @@ function getRows(component: FieldArray): { index: number }[] {
 }
 
 function canAppend(component: FieldArray): boolean {
+    if (typeof document === 'undefined') return true;
     const maxItems = component.machine.prop('maxItems');
     return maxItems == null || getRows(component).length < maxItems;
 }
 
 function canRemove(component: FieldArray): boolean {
+    if (typeof document === 'undefined') return true;
     const minItems = component.machine.prop('minItems') ?? 0;
     return getRows(component).length > minItems;
 }

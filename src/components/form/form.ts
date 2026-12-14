@@ -31,7 +31,10 @@ export class Form extends ZagComponent<FormProps, FormApi> {
     initMachine(props: FormProps & { id: string }): Machine<any> {
         const [machineProps] = splitProps(props);
         const created = new Machine(machine, machineProps);
-        registerFormMachine(this.hydrator.query<HTMLFormElement>('root'), created);
+        // in the browser: its fields find it there
+        if (typeof document !== 'undefined') {
+            registerFormMachine(this.hydrator.query<HTMLFormElement>('root'), created);
+        }
         return created;
     }
 
@@ -71,8 +74,9 @@ export class Form extends ZagComponent<FormProps, FormApi> {
 }
 
 // the text the server rendered stays the default, a status text replaces it while there is one
+const defaults = new WeakMap<HTMLElement, string>();
 function statusText(el: HTMLElement, text: string | null) {
-    el.dataset.defaultText ??= el.textContent ?? '';
-    const next = text ?? el.dataset.defaultText;
+    if (!defaults.has(el)) defaults.set(el, el.textContent ?? '');
+    const next = text ?? defaults.get(el)!;
     if (el.textContent !== next) el.textContent = next;
 }

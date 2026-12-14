@@ -170,3 +170,17 @@ it('the paint step gives a component what its Field and its group give it once m
     await tick();
     expect(inputs()).toEqual(painted);
 });
+
+it('a component rendered on the server inside a group takes its state from it', () => {
+    const collector = createCollector();
+    const field = Field.ssr(collector, { name: 'toppings', disabled: true });
+    const group = CheckboxGroup.ssr(collector, { defaultValue: ['b'] }, { inside: field });
+    const input = (value: string) =>
+        Checkbox.ssr(collector, { value }, { inside: group }).hiddenInput();
+    expect(
+        [input('a'), input('b')].map(({ name, checked, disabled }) => [name, checked, disabled])
+    ).toEqual([
+        ['toppings', undefined, 'disabled'],
+        ['toppings', 'checked', 'disabled'],
+    ]);
+});

@@ -1,21 +1,10 @@
-import { set, type Paint, type PaintChecks } from '../../paint/runtime';
+import type { Paint, PaintChecks } from '../../paint/runtime';
+import { browser } from './field-array.browser';
 
-// The initial state before it mounts: the triggers at the bounds, the empty state.
+// Everything it paints depends on the rows in the page, see the browser step.
 export const paint: Paint = {
-    paint({ props, parts, all }) {
-        const rows = all('item').length;
-        const full = props.maxItems != null && rows >= props.maxItems;
-        const least = rows <= (props.minItems ?? 0);
-        for (const el of parts('addTrigger')) {
-            set(el, 'aria-disabled', full ? true : null);
-            set(el, 'data-disabled', full);
-        }
-        for (const el of parts('removeTrigger')) {
-            set(el, 'aria-disabled', least ? true : null);
-            set(el, 'data-disabled', least);
-        }
-        for (const el of parts('emptyState')) set(el, 'hidden', rows > 0);
-    },
+    paint() {},
+    browser,
 };
 
 export const checks: PaintChecks = { attributes: ['aria-disabled', 'data-disabled', 'hidden'] };

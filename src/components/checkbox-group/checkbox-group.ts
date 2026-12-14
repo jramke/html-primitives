@@ -1,5 +1,4 @@
 import { normalizeProps } from '@zag-js/vanilla';
-import { provide, type Provision } from '../../core/context';
 import { ZagComponent, type FieldContext } from '../../core/zag-component';
 import { connect } from './checkbox-group.connect';
 import { machine } from './checkbox-group.machine';
@@ -18,28 +17,11 @@ export class CheckboxGroup extends ZagComponent<CheckboxGroupProps, CheckboxGrou
     static zag = { machine, connect, splitProps };
     static control = 'root';
 
-    #provision: Provision<FieldContext> | undefined;
-
-    init(): this {
-        super.init();
-        const rootEl = this.hydrator.query('root');
-        if (rootEl) {
-            this.#provision = provide(rootEl, 'field', this.#context());
-            this.machine.subscribe(() => this.#provision?.update(this.#context()));
-        }
-        return this;
-    }
-
     initApi(): CheckboxGroupApi {
         return connect(this.machine.service, normalizeProps);
     }
 
-    destroy(): void {
-        this.#provision?.remove();
-        super.destroy();
-    }
-
-    #context(): FieldContext {
+    fieldContext(): FieldContext {
         const api = this.api;
         return {
             props: component => {

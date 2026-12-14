@@ -2,7 +2,7 @@ import type { Machine as MachineDefinition } from '@zag-js/core';
 import { mergeProps, normalizeProps, type Attrs } from '@zag-js/vanilla';
 import type { Collector } from './collector';
 import { Component, type BaseProps } from './component';
-import { inject } from './context';
+import { inject, provide } from './context';
 import { assertComponentName, toKebabCase } from './kebab';
 import { Machine } from './machine';
 import { repeat, type Entry } from './repeat';
@@ -159,6 +159,7 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
     #fieldProvider: Element | undefined;
     #own: Record<string, unknown> = {};
     #stopField?: () => void;
+    #stopProviding?: () => void;
     #started = false;
 
     // the arguments of each element a list placed, for its getter and its text
@@ -174,22 +175,43 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
         const machine = new Machine(this.zag.machine, machineProps);
         this.#own = { ...props } as unknown as Record<string, unknown>;
         const control = (this.constructor as typeof ZagComponent).control;
-        const el = control && (this.hydrator.query('root') ?? this.hydrator.query(control));
+        // on the server there is no field around it: a connector passes what it gives as props
+        const el =
+            control &&
+            typeof document !== 'undefined' &&
+            (this.hydrator.query('root') ?? this.hydrator.query(control));
         if (el) {
             this.#stopField = inject<FieldContext>(el, 'field', (field, provider) =>
                 this.#takeField(field, provider)
             );
-            // read on every render, after the props you passed and before the ones you change later
-            machine.updateProps(() => this.#fieldProps());
         }
+        // read on every render, after the props you passed and before the ones you change later
+        if (control) machine.updateProps(() => this.#fieldProps());
         return machine;
     }
+
+    /**
+     * What the components inside this one take from it, for a Field or a group: implement it, and
+     * `init()` provides it to them, again on every change, see `FieldContext`.
+     */
+    fieldContext?(): FieldContext;
 
     init(): this {
         super.init();
         this.#started = true;
         this.#field?.mounted?.(this);
+        const rootEl = this.fieldContext && this.hydrator.query('root');
+        if (rootEl) {
+            const provision = provide(rootEl, 'field', this.fieldContext!());
+            this.machine.subscribe(() => provision.update(this.fieldContext!()));
+            this.#stopProviding = () => provision.remove();
+        }
         return this;
+    }
+
+    /** @internal The context of the Field around it, set before `build()` on the server. */
+    takeField(field: FieldContext): void {
+        this.#field = field;
     }
 
     updateProps(newProps: Partial<Props>): void {
@@ -199,6 +221,7 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
 
     destroy(): void {
         this.#stopField?.();
+        this.#stopProviding?.();
         super.destroy();
     }
 

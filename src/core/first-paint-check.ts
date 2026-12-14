@@ -21,9 +21,11 @@ const SHOWN = [
     'disabled',
 ];
 
-// What Zag measures once it mounts, such as a scroll position, or what an effect of another
-// component sets, such as the `inert` of a collapsed Collapsible: no server and no paint step knows it.
-const MEASURED = /^(data-at-|data-overflow-|data-indicator-pending$|inert$)/;
+// What Zag measures once it mounts, such as a scroll position, what an effect of another component
+// sets, such as the `inert` of a collapsed Collapsible, or what it finds by looking for a part, such
+// as the helper text a Field's control is described by: no server and no paint step knows it.
+const MEASURED =
+    /^(data-at-|data-overflow-|data-indicator-pending$|inert$|aria-describedby$|aria-labelledby$)/;
 const MEASURED_PARTS: Record<string, true | string[]> = {
     'data-scroll-area-corner': true,
     // focusable once it overflows

@@ -1,4 +1,3 @@
-import { provide, type Provision } from '../../core/context';
 import { Machine } from '../../core/machine';
 import { ZagComponent, type FieldContext } from '../../core/zag-component';
 import { getFieldMessages } from '../form/form.fields';
@@ -55,7 +54,6 @@ export class Field extends ZagComponent<FieldProps, FieldClientApi> {
     #cleanups: Array<() => void> = [];
     #cancelDeferredRender: (() => void) | undefined;
     #deferring = false;
-    #provision: Provision<FieldContext> | undefined;
     #control: ZagComponent | undefined;
 
     get fieldMachine(): FieldMachine {
@@ -69,9 +67,12 @@ export class Field extends ZagComponent<FieldProps, FieldClientApi> {
             ...machineProps,
             validate: details => this.#validate(details),
         });
-        const rootEl = this.hydrator.query('root');
-        registerFieldMachine(rootEl, created);
-        registerFieldMachineForForm(rootEl, created);
+        // in the browser: its form and the components inside find it there
+        if (typeof document !== 'undefined') {
+            const rootEl = this.hydrator.query('root');
+            registerFieldMachine(rootEl, created);
+            registerFieldMachineForForm(rootEl, created);
+        }
         return created;
     }
 
@@ -81,11 +82,6 @@ export class Field extends ZagComponent<FieldProps, FieldClientApi> {
 
     init(): this {
         super.init();
-        const rootEl = this.hydrator.query('root');
-        if (rootEl) {
-            this.#provision = provide(rootEl, 'field', this.#context());
-            this.machine.subscribe(() => this.#provision?.update(this.#context()));
-        }
         this.#listenToDependencies();
         return this;
     }
@@ -134,13 +130,12 @@ export class Field extends ZagComponent<FieldProps, FieldClientApi> {
         const rootEl = this.fieldMachine.refs.get('rootEl');
         if (rootEl) unregisterFieldMachine(rootEl);
         unregisterFieldMachineForForm(rootEl, this.fieldMachine);
-        this.#provision?.remove();
         this.#cancelDeferredRender?.();
         for (const cleanup of this.#cleanups.splice(0)) cleanup();
         super.destroy();
     }
 
-    #context(): FieldContext {
+    fieldContext(): FieldContext {
         const api = this.api;
         return {
             props: () => ({

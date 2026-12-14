@@ -27,10 +27,20 @@ const importPath = page.imports?.module ?? `@croquis/ui/${page.slug}`;
 
     <p><Inline text={page.detail} /></p>
 
-    <p>
-        <code>{`import { ${className} } from '${importPath}'`}</code>. Its props and api are Zag's, listed below from{' '}
-        <a href={`https://zagjs.com/components/react/${page.zag}`}>the Zag.js docs</a>.
-    </p>
-
-    <ZagTables zag={page.zag} />
+    {
+        page.zag ? (
+            <>
+                <p>
+                    <code>{`import { ${className} } from '${importPath}'`}</code>. Its props and api are Zag's, listed below from{' '}
+                    <a href={`https://zagjs.com/components/react/${page.zag}`}>the Zag.js docs</a>.
+                </p>
+                <ZagTables zag={page.zag} />
+            </>
+        ) : (
+            <p>
+                <code>{`import { ${className} } from '${importPath}'`}</code>. Its machine is this package's, not Zag's: its props and api
+                are typed there, see <code>{`${className}Props`}</code> and <code>{`${className}Api`}</code>.
+            </p>
+        )
+    }
 </Docs>

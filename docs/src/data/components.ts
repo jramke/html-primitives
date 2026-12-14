@@ -7,7 +7,8 @@ export interface ComponentPage {
     /** The class and the module the demo imports, when it is not the component's own. */
     imports?: { name: string; module: string };
     title: string;
-    zag: string;
+    /** The Zag package; none for a machine of this package. */
+    zag?: string;
     /** One line under the title. */
     summary: string;
     /** What the demo shows that a hand-written script rarely gets right. */
@@ -42,6 +43,12 @@ export const components: ComponentPage[] = [
         zag: 'checkbox',
         summary: 'A checkbox you style, with a real input for forms.',
         detail: 'A parent turns indeterminate while only some of its children are checked, and checks all of them on click.',
+    },
+    {
+        slug: 'checkbox-group',
+        title: 'Checkbox group',
+        summary: 'Checkboxes that make one value, a list.',
+        detail: 'Each checkbox takes its checked state and name from the group, and the others turn disabled once `maxSelectedValues` are checked. A Field around the group names and describes it.',
     },
     {
         slug: 'clipboard',
@@ -108,6 +115,25 @@ export const components: ComponentPage[] = [
         detail: 'Double-click the text or press Rename; Enter saves, Escape restores what it was.',
     },
     {
+        slug: 'field',
+        title: 'Field',
+        summary: 'A label, a control, a helper text and the errors of its value.',
+        detail: 'An error text shows once you leave the field after an edit, or submit, each for the constraint it names; while one shows, the field validates again as you type. A component inside it, a Select or a Checkbox, takes its `disabled`, `required` and `name`.',
+    },
+    {
+        slug: 'field-array',
+        title: 'Field array',
+        summary: 'Rows of fields the user adds and removes.',
+        detail: 'A new row is a clone of the template, `[]` in its names becomes its index. Removing a row moves the later ones up, names included, and keeps the focus on a remove trigger. Screen readers hear each change.',
+    },
+    {
+        slug: 'fieldset',
+        title: 'Fieldset',
+        zag: 'fieldset',
+        summary: 'A group of fields under a legend.',
+        detail: 'Disabled, it disables every field inside. Its helper and error text describe each of them.',
+    },
+    {
         slug: 'file-upload',
         title: 'File upload',
         zag: 'file-upload',
@@ -120,6 +146,12 @@ export const components: ComponentPage[] = [
         zag: 'floating-panel',
         summary: 'A window you drag, resize and minimize.',
         detail: 'It keeps inside the viewport, snaps to `gridSize`, and its size and position can be controlled.',
+    },
+    {
+        slug: 'form',
+        title: 'Form',
+        summary: 'Validates its fields together and shows what came of a submit.',
+        detail: "A submit with invalid fields focuses the first. `onSubmit` gets the values and returns success, an error, or a server's messages by field path, which the fields show until their value changes.",
     },
     {
         slug: 'gridlist',

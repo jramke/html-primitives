@@ -71,7 +71,11 @@ export function connect<T extends PropTypes>(
                 'data-disabled': disabled ? '' : undefined,
                 'data-readonly': readOnly ? '' : undefined,
                 'data-invalid': invalid ? '' : undefined,
-                'aria-labelledby': dom.getLabelEl(scope) ? dom.getLabelId(scope) : undefined,
+                // the server cannot look: the browser adds it once it mounted
+                'aria-labelledby':
+                    typeof document !== 'undefined' && dom.getLabelEl(scope)
+                        ? dom.getLabelId(scope)
+                        : undefined,
                 'aria-disabled': disabled || undefined,
                 'aria-invalid': invalid || undefined,
                 'aria-required': required || undefined,
