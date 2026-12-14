@@ -1,5 +1,5 @@
 import { readHydrationDataBlocks } from './hydration';
-import { toKebabCase } from './kebab';
+import { markerName } from './kebab';
 import { bucket, own, store, type HydrationEntry } from './store';
 
 /** The options of a `Template`. */
@@ -72,7 +72,7 @@ interface StencilRemap {
 function prepareClone(root: HTMLElement, value: string | undefined) {
     readHydrationDataBlocks(root.ownerDocument);
     const { entries } = store();
-    const prefixes = Object.keys(entries).map(name => [`data-${toKebabCase(name)}-`, name]);
+    const prefixes = Object.keys(entries).map(name => [`data-${markerName(name)}-`, name]);
     const stencils = new Map<string, { name: string; entry: HydrationEntry }>();
     const ownerParts = new Set<Element>();
 

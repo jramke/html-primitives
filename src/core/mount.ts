@@ -2,7 +2,7 @@ import type { Component, ComponentOptions } from './component';
 import { debugInDevelopment } from './debug';
 import { readHydrationDataBlocks } from './hydration';
 import { Hydrator } from './hydrator';
-import { assertComponentName, toKebabCase } from './kebab';
+import { assertComponentName, markerName } from './kebab';
 import { instancesRenderedInside, observePage } from './observe';
 import { snapshotParts, warnAboutChangedParts, warnAboutTemplates } from './first-paint-check';
 import { bucket, own, store, type HydrationEntry, type MountRecord } from './store';
@@ -161,7 +161,7 @@ function mountEntries(name: string, callback: MountCallback, parts?: PartAttribu
     if (!named) return;
 
     const mounted = bucket(instances, name);
-    const prefix = `data-${toKebabCase(name)}-`;
+    const prefix = `data-${markerName(name)}-`;
     const ids = parts
         ? [...parts.keys()].filter(id => Object.hasOwn(named, id))
         : Object.keys(named);

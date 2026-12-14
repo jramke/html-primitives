@@ -4,6 +4,9 @@
 
 ### Core
 
+- A component name can have a namespace and levels: `app:card`, `molecules.checkboxGroup`. Entries
+  are keyed by the whole name, so two collections with a `card` stay apart; the markers use the
+  path only, a dot as a dash: `data-molecules-checkbox-group-root`.
 - New components: Listbox, GridList (`gridlist`, Zag's name), TagsInput (its tags a list from
   templates), ColorPicker (colors as strings), QrCode and SignaturePad, with docs pages.
 - A part inside a list entry gets the entry's arguments also when a part on the way carries the

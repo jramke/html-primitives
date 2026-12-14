@@ -1,5 +1,5 @@
 import { composePaint, paintPlan, type PaintFragments } from '../paint/compose';
-import { assertComponentName, toKebabCase } from './kebab';
+import { assertComponentName, markerName } from './kebab';
 import type { HydrationData, HydrationEntry } from './store';
 
 /**
@@ -45,7 +45,7 @@ export function createCollector(): Collector {
         get written() {
             return written;
         },
-        nextId: name => `${toKebabCase(name)}-${seed}${++count}`,
+        nextId: name => `${markerName(name)}-${seed}${++count}`,
         add(name, entry) {
             assertComponentName(name);
             const instances = (data.components[name] ??= {});

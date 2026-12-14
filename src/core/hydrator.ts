@@ -1,4 +1,4 @@
-import { toKebabCase } from './kebab';
+import { markerName, toKebabCase } from './kebab';
 
 /**
  * Finds the parts of one instance. Every part carries `data-<component>-<part>="<id>"`, so a lookup
@@ -36,7 +36,7 @@ export class Hydrator {
 
     /** The attribute that marks `part`, e.g. `data-toggle-group-item`. */
     attr(part: string): string {
-        return `data-${toKebabCase(this.componentName)}-${toKebabCase(part)}`;
+        return `data-${markerName(this.componentName)}-${toKebabCase(part)}`;
     }
 
     /** The CSS selector of every element of `part` that belongs to this instance. */
@@ -73,7 +73,7 @@ export class Hydrator {
 
     /** Whether `el` is a part of this instance, not one of another component it also belongs to. */
     isPart(el: Element): boolean {
-        const prefix = `data-${toKebabCase(this.componentName)}-`;
+        const prefix = `data-${markerName(this.componentName)}-`;
         return el
             .getAttributeNames()
             .some(name => name.startsWith(prefix) && el.getAttribute(name) === this.id);

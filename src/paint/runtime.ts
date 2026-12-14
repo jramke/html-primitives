@@ -1,4 +1,4 @@
-import { toKebabCase } from '../core/kebab';
+import { markerName, toKebabCase } from '../core/kebab';
 import type { HydrationData, HydrationEntry } from '../core/store';
 
 /** What a paint function gets for one instance. */
@@ -99,7 +99,7 @@ function context(
     entry: HydrationEntry,
     arrived?: Element[]
 ): PaintContext {
-    const prefix = `data-${toKebabCase(name)}-`;
+    const prefix = `data-${markerName(name)}-`;
     const isPart = (el: Element) =>
         el
             .getAttributeNames()
@@ -137,7 +137,7 @@ function filer(
     data: HydrationData['components'],
     missing?: () => void
 ) {
-    const prefixes = Object.keys(paints).map(name => [name, `data-${toKebabCase(name)}-`] as const);
+    const prefixes = Object.keys(paints).map(name => [name, `data-${markerName(name)}-`] as const);
     return (el: Element, found: Map<string, Element[]>) => {
         for (const attr of el.getAttributeNames()) {
             if (!attr.startsWith('data-')) continue;

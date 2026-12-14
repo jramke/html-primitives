@@ -1,7 +1,7 @@
 import type { Attrs } from '@zag-js/vanilla';
 import { toStyleString } from '@zag-js/vanilla';
 import type { Collector } from './collector';
-import { toKebabCase } from './kebab';
+import { markerName, toKebabCase } from './kebab';
 import { templateAttr } from './repeat';
 import type { ComponentClass } from './mount';
 import type { HydrationEntry } from './store';
@@ -152,7 +152,7 @@ export function createSsr<C extends ZagComponent<any, any>>(
             return html;
         },
     };
-    const ownMarker = `data-${toKebabCase(Ctor.componentName)}-`;
+    const ownMarker = `data-${markerName(Ctor.componentName)}-`;
     for (const part of partsOf(instance.api)) {
         result[part] = (args: Record<string, unknown> = {}) => {
             if (recordItem(entry, args) && collector.written) {

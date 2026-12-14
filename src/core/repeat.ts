@@ -1,7 +1,7 @@
 // Lists of parts whose entries Zag derives: one element per entry, built from the `<template>` of
 // its part. No Zag import: the paint step runs it too.
 
-import { toKebabCase } from './kebab';
+import { markerName, toKebabCase } from './kebab';
 
 /** One entry of a list: a part, its key, the arguments of its getter and the entries inside it. */
 export interface Entry {
@@ -49,7 +49,7 @@ const elementKey = (el: Element) =>
 
 /** The marker of a template: `data-<component>-template="<id>"`. */
 export function templateAttr(componentName: string): string {
-    return `data-${toKebabCase(componentName)}-template`;
+    return `data-${markerName(componentName)}-template`;
 }
 
 /**
@@ -124,7 +124,7 @@ export function templateFor(
  * @returns The element of the part of each top-level entry, in order.
  */
 export function repeat(parent: Element, entries: Entry[], host: RepeatHost): HTMLElement[] {
-    const prefix = `data-${toKebabCase(host.componentName)}-`;
+    const prefix = `data-${markerName(host.componentName)}-`;
     const marker = (part: string) => `${prefix}${toKebabCase(part)}`;
     const isOwn = (el: Element) =>
         el

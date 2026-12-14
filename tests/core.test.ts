@@ -255,3 +255,26 @@ describe('every component', () => {
         }
     });
 });
+
+it('mounts a namespaced name with levels, finding its parts by the markers of its path', () => {
+    document.head.innerHTML =
+        '<script type="application/json" data-vanilla-primitives>' +
+        JSON.stringify({
+            components: {
+                'app:molecules.checkboxGroup': { g: { props: { id: 'g' } } },
+                'shop:molecules.checkboxGroup': { h: { props: { id: 'h' } } },
+            },
+        }) +
+        '</script>';
+    document.body.innerHTML =
+        '<div data-molecules-checkbox-group-root="g"></div><div data-molecules-checkbox-group-root="h"></div>';
+    const found: string[] = [];
+    mountAll('app:molecules.checkboxGroup', ({ id, createHydrator }) => {
+        found.push(
+            `${id} ${createHydrator().query('root')?.getAttribute('data-molecules-checkbox-group-root')}`
+        );
+    });
+    // the other collection's entry is its own
+    expect(found).toEqual(['g g']);
+    expect(() => mountAll('app:checkbox-group', () => {})).toThrow(/camelCase/);
+});

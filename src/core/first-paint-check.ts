@@ -1,4 +1,4 @@
-import { toKebabCase } from './kebab';
+import { markerName, toKebabCase } from './kebab';
 
 // What decides how a part looks before and after it mounts. `style` is left out: the browser may
 // serialize the same properties in another order.
@@ -34,7 +34,7 @@ type Snapshot = Map<Element, Map<string, string | null>>;
 
 /** @internal The attributes of every part of an instance, before it mounts. */
 export function snapshotParts(name: string, id: string): Snapshot {
-    const prefix = `data-${toKebabCase(name)}-`;
+    const prefix = `data-${markerName(name)}-`;
     const snapshot: Snapshot = new Map();
     // ponytail: scans the whole document per instance, debug only
     for (const el of document.querySelectorAll('*')) {
@@ -68,7 +68,7 @@ export function warnAboutChangedParts(
     for (const [el, attributes] of before) {
         const part = el
             .getAttributeNames()
-            .find(attr => attr.startsWith(`data-${toKebabCase(name)}-`));
+            .find(attr => attr.startsWith(`data-${markerName(name)}-`));
         const measured = part ? MEASURED_PARTS[part] : undefined;
         if (measured === true) continue;
         const names = withState
@@ -109,7 +109,7 @@ const show = (value: string | null) => (value === null ? '(none)' : JSON.stringi
  * part and conditions as an earlier one in the same list, which never wins.
  */
 export function warnAboutTemplates(name: string, id: string): void {
-    const kebab = toKebabCase(name);
+    const kebab = markerName(name);
     const seen = new Map<Element | null, Set<string>>();
     const problems: string[] = [];
     for (const template of document.querySelectorAll<HTMLTemplateElement>(
