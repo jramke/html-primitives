@@ -200,9 +200,6 @@ importers:
       '@zag-js/vanilla':
         specifier: 2.0.0-next.4
         version: 2.0.0-next.4
-      tree-view@2.0.0-next.4:
-        specifier: 'link: @zag-js/angle-slider@2.0.0-next.4 @zag-js/carousel@2.0.0-next.4 @zag-js/cascade-select@2.0.0-next.4 @zag-js/color-picker@2.0.0-next.4 @zag-js/date-input@2.0.0-next.4 @zag-js/drawer@2.0.0-next.4 @zag-js/editable@2.0.0-next.4 @zag-js/floating-panel@2.0.0-next.4 @zag-js/gridlist@2.0.0-next.4 @zag-js/hover-card@2.0.0-next.4 @zag-js/image-cropper@2.0.0-next.4 @zag-js/listbox@2.0.0-next.4 @zag-js/menubar@2.0.0-next.4 @zag-js/meter@2.0.0-next.4 @zag-js/number-flow@2.0.0-next.4 @zag-js/pin-input@2.0.0-next.4 @zag-js/qr-code@2.0.0-next.4 @zag-js/scheduler@2.0.0-next.4 @zag-js/signature-pad@2.0.0-next.4 @zag-js/splitter@2.0.0-next.4 @zag-js/steps@2.0.0-next.4 @zag-js/tags-input@2.0.0-next.4 @zag-js/timer@2.0.0-next.4 @zag-js/toolbar@2.0.0-next.4 @zag-js/tour@2.0.0-next.4 @zag-js/tree-view@2.0.0-next.4'
-        version: 'link: @zag-js/angle-slider@2.0.0-next.4 @zag-js/carousel@2.0.0-next.4 @zag-js/cascade-select@2.0.0-next.4 @zag-js/color-picker@2.0.0-next.4 @zag-js/date-input@2.0.0-next.4 @zag-js/drawer@2.0.0-next.4 @zag-js/editable@2.0.0-next.4 @zag-js/floating-panel@2.0.0-next.4 @zag-js/gridlist@2.0.0-next.4 @zag-js/hover-card@2.0.0-next.4 @zag-js/image-cropper@2.0.0-next.4 @zag-js/listbox@2.0.0-next.4 @zag-js/menubar@2.0.0-next.4 @zag-js/meter@2.0.0-next.4 @zag-js/number-flow@2.0.0-next.4 @zag-js/pin-input@2.0.0-next.4 @zag-js/qr-code@2.0.0-next.4 @zag-js/scheduler@2.0.0-next.4 @zag-js/signature-pad@2.0.0-next.4 @zag-js/splitter@2.0.0-next.4 @zag-js/steps@2.0.0-next.4 @zag-js/tags-input@2.0.0-next.4 @zag-js/timer@2.0.0-next.4 @zag-js/toolbar@2.0.0-next.4 @zag-js/tour@2.0.0-next.4 @zag-js/tree-view@2.0.0-next.4'
     devDependencies:
       '@types/node':
         specifier: ^24.0.0
