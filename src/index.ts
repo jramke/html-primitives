@@ -7,7 +7,14 @@ export type { BaseProps, ComponentOptions } from './core/component';
 export { toListCollection } from './core/list-collection';
 export type { CollectionWire } from './core/list-collection';
 export { Machine } from './core/machine';
-export { destroyWithin, getInstance, mount, mountAll, mountWithin } from './core/mount';
+export {
+    destroyWithin,
+    getHydrationData,
+    getInstance,
+    mount,
+    mountAll,
+    mountWithin,
+} from './core/mount';
 export type { ComponentClass, MountCallback, MountData } from './core/mount';
 export { spreadProps, spreadTextControlProps } from './core/spread-props';
 export type { HydrationData, HydrationEntry } from './core/store';

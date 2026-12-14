@@ -2,7 +2,7 @@ import type { Attrs } from '@zag-js/vanilla';
 import { trackRenderedElement, untrackRenderedElement } from './observe';
 import { Hydrator } from './hydrator';
 import type { Machine } from './machine';
-import { forgetInstance } from './mount';
+import { forgetInstance, getInstance } from './mount';
 import { spreadProps, spreadTextControlProps } from './spread-props';
 import { own, store, type HydrationEntry } from './store';
 
@@ -71,8 +71,31 @@ export abstract class Component<Props extends BaseProps = any, Api = any> {
         return own(own(store().entries, this.#entryName), this.id)?.items ?? {};
     }
 
-    // the name of its hydration data: the one it was mounted with, `ui:tabs` for a Tabs
     #entryName = '';
+
+    /**
+     * The name of its hydration data: the one it was mounted with, `ui:tabs` for a Tabs of a
+     * collection, else its `componentName`. Set by `init()`.
+     */
+    get entryName(): string {
+        return this.#entryName || this.getName();
+    }
+
+    /**
+     * Another mounted instance of the same component, by id: for a component that composes
+     * instances of itself, such as the submenus of a Menu.
+     */
+    protected getPeerInstance<C extends Component<any, any>>(id: string): C | undefined {
+        return getInstance<C>(this.entryName, id);
+    }
+
+    /**
+     * Creates the hydrator that finds the parts of the instance. Override it to give it one of your
+     * own, with more lookups.
+     */
+    protected initHydrator(id: string, doc?: Document): Hydrator {
+        return new Hydrator(this.getName(), id, doc);
+    }
 
     /** Created by `init()`: reading it earlier throws. */
     get machine(): Machine<any> {
@@ -134,7 +157,7 @@ export abstract class Component<Props extends BaseProps = any, Api = any> {
         if (!props.id) throw new Error(`${this.getName()}: the \`id\` prop is required.`);
         this.#userProps = props as Props & { id: string };
         this.#entryName = store().mounting ?? this.getName();
-        this.#hydrator = new Hydrator(this.getName(), props.id, this.#options.document);
+        this.#hydrator = this.initHydrator(props.id, this.#options.document);
         this.#machine = this.initMachine(this.#userProps);
         this.#api = this.initApi();
         return this;

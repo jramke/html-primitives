@@ -4,6 +4,10 @@
 
 ### Core
 
+- For a connector on top of the package: `getHydrationData(name, id?)` gives the live hydration
+  data (an entry added to it mounts like one from the server), a component has `entryName` and
+  `getPeerInstance(id)` (Menu finds its parent with it, also under `ui:menu`), and
+  `initHydrator(id, doc)` creates its hydrator, to override with one of your own.
 - An instance built in a mount callback reads the hydration data of the entry it was mounted
   from, so `mountAll('ui:tabs', …)` finds the `items` of `ui:tabs`. `composePaint()` paints a
   namespaced name as the component of its path: `ui:tabs` as Tabs.

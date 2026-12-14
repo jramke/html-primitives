@@ -2,7 +2,6 @@ import { createFilter } from '@zag-js/i18n-utils';
 import * as zag from '@zag-js/menu';
 import type { Attrs } from '@zag-js/vanilla';
 import type { BaseProps } from '../../core/component';
-import { getInstance } from '../../core/mount';
 import { ZagComponent } from '../../core/zag-component';
 
 /** The props of a Menu: Zag's, and what composes and fills it in the browser. */
@@ -136,7 +135,7 @@ export class Menu extends ZagComponent<MenuProps, zag.Api> {
         const { parentId } = this.userProps;
         if (!parentId) return;
         setTimeout(() => {
-            const parent = getInstance<Menu>('menu', parentId);
+            const parent = this.getPeerInstance<Menu>(parentId);
             if (!parent) return;
             parent.#submenus.add(this);
             parent.api.setChild(this.machine.service);
@@ -207,7 +206,7 @@ export class Menu extends ZagComponent<MenuProps, zag.Api> {
 
     destroy(): void {
         const { parentId } = this.userProps;
-        const parent = parentId ? getInstance<Menu>('menu', parentId) : undefined;
+        const parent = parentId ? this.getPeerInstance<Menu>(parentId) : undefined;
         if (parent) parent.#forget(this);
         // a later mount on the same markup finds it unfiltered
         this.#resetFilter();

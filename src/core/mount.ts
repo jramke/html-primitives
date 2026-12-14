@@ -110,6 +110,22 @@ export function mount<C extends Component<any, any>>(
 }
 
 /**
+ * The hydration data of a component, by instance id, or of one instance: read from the blocks of
+ * the page. The record is the live one, an entry you add to it mounts like one from the server,
+ * as for the components inside markup you clone.
+ *
+ * @param name - The name of the component, e.g. `tabs` or `ui:tabs`.
+ * @param id - The id of one instance.
+ */
+export function getHydrationData(name: string): Record<string, HydrationEntry>;
+export function getHydrationData(name: string, id: string): HydrationEntry | undefined;
+export function getHydrationData(name: string, id?: string) {
+    readHydrationDataBlocks();
+    const entries = bucket(store().entries, name);
+    return id === undefined ? entries : own(entries, id);
+}
+
+/**
  * Mounts the components inside `element` right away and reads the hydration data blocks that
  * arrived with them. `mountAll()` mounts them anyway, a microtask after the markup arrived, so call
  * it only when you need the instances on your next line.
