@@ -1,8 +1,8 @@
 ---
-import { Menu } from 'vanilla-primitives/menu';
+import { Menu } from '@croquis/ui/menu';
 
-const actions = Menu.ssr(Astro.locals.vanillaPrimitives, { id: 'actions' });
-const share = Menu.ssr(Astro.locals.vanillaPrimitives, { id: 'share', parentId: 'actions' });
+const actions = Menu.ssr(Astro.locals.croquis, { id: 'actions' });
+const share = Menu.ssr(Astro.locals.croquis, { id: 'share', parentId: 'actions' });
 const wrap = { type: 'checkbox', value: 'wrap', checked: true } as const;
 const alignments = ['left', 'right'].map(value => ({
     type: 'radio' as const,
@@ -39,8 +39,8 @@ const alignments = ['left', 'right'].map(value => ({
 </div>
 
 <script>
-    import { mountAll } from 'vanilla-primitives';
-    import { Menu } from 'vanilla-primitives/menu';
+    import { mountAll } from '@croquis/ui';
+    import { Menu } from '@croquis/ui/menu';
 
     mountAll('menu', ({ props }) => new Menu(props).init());
 </script>

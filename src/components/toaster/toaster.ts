@@ -39,7 +39,7 @@ export class Toaster extends Component<ToasterProps, zag.GroupApi> {
         // on mount, not with the first toast, which may come long after or on a rare path
         if (!this.#templateFor(undefined)) {
             throw new Error(
-                `[vanilla-primitives] Toaster "${id}" needs a template('toast') without a condition, for the toasts without a template of their own.`
+                `[croquis] Toaster "${id}" needs a template('toast') without a condition, for the toasts without a template of their own.`
             );
         }
         this.store = zag.createStore(storeProps);
@@ -132,7 +132,7 @@ export class Toaster extends Component<ToasterProps, zag.GroupApi> {
         const stencilId = root.getAttribute('data-toast-root');
         if (!stencilId) {
             throw new Error(
-                '[vanilla-primitives] Toaster: the root of a toast template has to be a toast root.'
+                '[croquis] Toaster: the root of a toast template has to be a toast root.'
             );
         }
         // the parts of the clone carry the id of the template, the toast finds them by its own

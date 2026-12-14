@@ -2,8 +2,8 @@
 // What painting costs and what it saves. The sizes are read from the build of the package, the
 // timings were measured in Chrome, and the benchmark at the end runs in your browser.
 import { gzipSync } from 'node:zlib';
-import fragments from 'vanilla-primitives/paint/fragments.json';
-import { composePaint } from 'vanilla-primitives/ssr';
+import fragments from '@croquis/ui/paint/fragments.json';
+import { composePaint } from '@croquis/ui/ssr';
 import Button from '../components/ui/Button.astro';
 import Docs from '../layouts/Docs.astro';
 
@@ -28,7 +28,7 @@ const sizes = Object.entries(fragments.components)
     }))
     .toSorted((a, b) => a.paint - b.paint);
 // the benchmark below: a component without a machine, its buttons found by their markers
-Astro.locals.vanillaPrimitives.add('benchmark', { props: { id: 'paint' } });
+Astro.locals.croquis.add('benchmark', { props: { id: 'paint' } });
 ---
 
 <Docs title="Benchmarks" description="What the paint step costs, and what it saves.">
@@ -117,8 +117,8 @@ Astro.locals.vanillaPrimitives.add('benchmark', { props: { id: 'paint' } });
 </Docs>
 
 <script>
-    import { mountAll } from 'vanilla-primitives';
-    import { paintPage, paints } from 'vanilla-primitives/paint';
+    import { mountAll } from '@croquis/ui';
+    import { paintPage, paints } from '@croquis/ui/paint';
 
     // an accordion of three items, or tabs with three panels: 13 and 8 parts
     function page(count: number) {
@@ -145,7 +145,7 @@ Astro.locals.vanillaPrimitives.add('benchmark', { props: { id: 'paint' } });
                 parts += 8;
             }
         }
-        const block = `<script type="application/json" data-vanilla-primitives>${JSON.stringify({ components })}${'<'}/script>`;
+        const block = `<script type="application/json" data-croquis>${JSON.stringify({ components })}${'<'}/script>`;
         return { html: block + html, parts };
     }
 

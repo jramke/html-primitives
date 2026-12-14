@@ -1,26 +1,26 @@
 ---
 title: API
-description: The functions and classes of vanilla-primitives.
+description: The functions and classes of Croquis.
 ---
 
 ## In the browser
 
-`import { … } from 'vanilla-primitives'`
+`import { … } from '@croquis/ui'`
 
-| Name                                         | What it does                                                                                                              |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `mountAll(name, callback)`                   | Mounts every instance of a component, and follows the page as markup arrives and leaves                                   |
-| `mount(name, id, callback)`                  | Mounts one instance, also one rendered with `{ autoMount: false }`                                                        |
-| `getInstance(name, id)`                      | The mounted instance                                                                                                      |
-| `mountWithin(el)`, `destroyWithin(el)`       | Mounts or destroys what is inside an element right away                                                                   |
-| `new Template(templateEl, { value })`        | Clones a `<template>` for an item from client state                                                                       |
-| `repeat(parent, entries, host)`              | Keeps a list to its entries: keeps the elements there by part and key, clones the others from templates                   |
-| `templateFor(templates, entry)`              | The template of an entry: the one of its part whose conditions fit best                                                   |
-| `new Hydrator(name, id)`                     | Finds the parts of an instance: `query()`, `queryAll()`, `selector()`                                                     |
-| `toListCollection(wire)`                     | Turns the wire shape of a collection into Zag's `ListCollection`                                                          |
-| `startPainting(paints)`, `paintPage(paints)` | From `vanilla-primitives/paint`: write the initial state before mounting, while the page parses or at once                |
-| `debug()`                                    | Puts the hydration data and the instances on `window.vanillaPrimitives`, and warns when mounting changes how a part looks |
-|                                              | or about a template no entry can use                                                                                      |
+| Name                                         | What it does                                                                                                    |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `mountAll(name, callback)`                   | Mounts every instance of a component, and follows the page as markup arrives and leaves                         |
+| `mount(name, id, callback)`                  | Mounts one instance, also one rendered with `{ autoMount: false }`                                              |
+| `getInstance(name, id)`                      | The mounted instance                                                                                            |
+| `mountWithin(el)`, `destroyWithin(el)`       | Mounts or destroys what is inside an element right away                                                         |
+| `new Template(templateEl, { value })`        | Clones a `<template>` for an item from client state                                                             |
+| `repeat(parent, entries, host)`              | Keeps a list to its entries: keeps the elements there by part and key, clones the others from templates         |
+| `templateFor(templates, entry)`              | The template of an entry: the one of its part whose conditions fit best                                         |
+| `new Hydrator(name, id)`                     | Finds the parts of an instance: `query()`, `queryAll()`, `selector()`                                           |
+| `toListCollection(wire)`                     | Turns the wire shape of a collection into Zag's `ListCollection`                                                |
+| `startPainting(paints)`, `paintPage(paints)` | From `@croquis/ui/paint`: write the initial state before mounting, while the page parses or at once             |
+| `debug()`                                    | Puts the hydration data and the instances on `window.croquis`, and warns when mounting changes how a part looks |
+|                                              | or about a template no entry can use                                                                            |
 
 The callback of `mountAll()` gets `{ id, props, autoMount, createHydrator }` and returns the
 instance. One that returns nothing runs once per instance, for a piece of the page without a class.
@@ -30,7 +30,7 @@ An instance has `api` (Zag's), `machine`, `hydrator`, `updateProps(props)`, `ref
 
 ## On the server
 
-`import { createCollector } from 'vanilla-primitives/ssr'`
+`import { createCollector } from '@croquis/ui/ssr'`
 
 | Name                                  | What it does                                                       |
 | ------------------------------------- | ------------------------------------------------------------------ |
@@ -54,7 +54,7 @@ What `ssr()` returns:
 
 ## Paint
 
-`import { … } from 'vanilla-primitives/paint'`. Prebuilt: `dist/paint/fragments.json`, which a
+`import { … } from '@croquis/ui/paint'`. Prebuilt: `dist/paint/fragments.json`, which a
 collector joins into one script per page, or `dist/paint.iife.js` with every paint function.
 
 | Name                    | What it does                                                                  |
@@ -68,13 +68,13 @@ items, the parts of the instance (`parts()` of what just arrived, `all()` in the
 and the key of an element, and writes the initial state. `browser` writes what only the browser
 knows, such as a measured position, and also runs for an instance with `ssr: true` in the block,
 whose state `paint` leaves alone. Add it in a script right after the paint script:
-`vanillaPrimitivesPaint.carousel = paint`.
+`croquisPaint.carousel = paint`.
 
-On the server, from `vanilla-primitives/ssr`:
+On the server, from `@croquis/ui/ssr`:
 
 | Name                               | What it does                                                                    |
 | ---------------------------------- | ------------------------------------------------------------------------------- |
-| `collector.paintScript(fragments)` | The paint script of the page, from `vanilla-primitives/paint/fragments.json`    |
+| `collector.paintScript(fragments)` | The paint script of the page, from `@croquis/ui/paint/fragments.json`           |
 | `paintPlan(data)`                  | What the paint step does for hydration data: paint these, only measure those    |
 | `composePaint(fragments, plan)`    | Joins the fragments of a plan into one script: each shared chunk once, in order |
 
@@ -82,7 +82,7 @@ On the server, from `vanilla-primitives/ssr`:
 
 ```ts
 import * as carousel from '@zag-js/carousel';
-import { defineComponent } from 'vanilla-primitives';
+import { defineComponent } from '@croquis/ui';
 
 export class Carousel extends defineComponent('carousel', carousel) {}
 ```

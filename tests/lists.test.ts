@@ -15,7 +15,7 @@ afterEach(() => {
 
 const tick = () => new Promise(resolve => setTimeout(resolve));
 const block = (components: Record<string, unknown>) =>
-    `<script type="application/json" data-vanilla-primitives>${JSON.stringify({ components })}</script>`;
+    `<script type="application/json" data-croquis>${JSON.stringify({ components })}</script>`;
 
 const shown = () =>
     [...document.querySelectorAll<HTMLElement>('ul > li > *')].map(el =>
@@ -195,7 +195,7 @@ it('puts the flat items of a Select into groups cloned from its template, as the
         },
     };
     document.head.innerHTML =
-        '<script type="application/json" data-vanilla-primitives>' +
+        '<script type="application/json" data-croquis>' +
         JSON.stringify({ components: { select: { s: { props } } } }) +
         '</script>';
     document.body.innerHTML = `

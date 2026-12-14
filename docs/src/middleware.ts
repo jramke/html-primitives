@@ -1,12 +1,12 @@
 import { defineMiddleware } from 'astro:middleware';
-import fragments from 'vanilla-primitives/paint/fragments.json';
-import { createCollector } from 'vanilla-primitives/ssr';
+import fragments from '@croquis/ui/paint/fragments.json';
+import { createCollector } from '@croquis/ui/ssr';
 
 // One collector per page, its block into the head once the page rendered, with the paint script
 // of the page after it. The portals go before </body>.
 export const onRequest = defineMiddleware(async (context, next) => {
     const collector = createCollector();
-    context.locals.vanillaPrimitives = collector;
+    context.locals.croquis = collector;
     context.locals.portals = [];
     const response = await next();
     if (!response.headers.get('content-type')?.includes('text/html')) return response;

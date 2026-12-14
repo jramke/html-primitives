@@ -237,6 +237,9 @@ importers:
       '@astrojs/mdx':
         specifier: ^8.2.0
         version: 8.2.0(@astrojs/markdown-satteri@0.5.0)(astro@7.5.1(@types/node@24.19.5)(jiti@2.7.0)(yaml@2.9.1))
+      '@croquis/ui':
+        specifier: workspace:*
+        version: link:..
       '@fontsource-variable/inter':
         specifier: ^5.2.8
         version: 5.3.1
@@ -246,9 +249,6 @@ importers:
       torph:
         specifier: 0.2.0
         version: 0.2.0
-      vanilla-primitives:
-        specifier: workspace:*
-        version: link:..
     devDependencies:
       '@tailwindcss/vite':
         specifier: ^4.3.5
@@ -262,16 +262,16 @@ importers:
 
   examples/astro:
     dependencies:
+      '@croquis/ui':
+        specifier: workspace:*
+        version: link:../..
       astro:
         specifier: ^7.5.1
         version: 7.5.1(@types/node@24.19.5)(jiti@2.7.0)(yaml@2.9.1)
-      vanilla-primitives:
-        specifier: workspace:*
-        version: link:../..
 
   examples/html:
     dependencies:
-      vanilla-primitives:
+      '@croquis/ui':
         specifier: workspace:*
         version: link:../..
     devDependencies:
@@ -281,7 +281,7 @@ importers:
 
   examples/php:
     dependencies:
-      vanilla-primitives:
+      '@croquis/ui':
         specifier: workspace:*
         version: link:../..
     devDependencies:

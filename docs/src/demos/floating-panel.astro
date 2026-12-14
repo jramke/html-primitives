@@ -1,8 +1,8 @@
 ---
 import Portal from '../components/ui/Portal.astro';
-import { FloatingPanel } from 'vanilla-primitives/floating-panel';
+import { FloatingPanel } from '@croquis/ui/floating-panel';
 
-const panel = FloatingPanel.ssr(Astro.locals.vanillaPrimitives, { defaultSize: { width: 320, height: 220 }, defaultPosition: { x: 120, y: 160 } });
+const panel = FloatingPanel.ssr(Astro.locals.croquis, { defaultSize: { width: 320, height: 220 }, defaultPosition: { x: 120, y: 160 } });
 ---
 
 <button {...panel.trigger()} class="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-black/10 bg-white px-3 text-sm font-medium text-neutral-900 shadow-xs transition hover:bg-neutral-50 active:scale-97">Open notes</button>
@@ -28,8 +28,8 @@ const panel = FloatingPanel.ssr(Astro.locals.vanillaPrimitives, { defaultSize: {
 </Portal>
 
 <script>
-    import { mountAll } from 'vanilla-primitives';
-    import { FloatingPanel } from 'vanilla-primitives/floating-panel';
+    import { mountAll } from '@croquis/ui';
+    import { FloatingPanel } from '@croquis/ui/floating-panel';
 
     mountAll('floatingPanel', ({ props }) => new FloatingPanel(props).init());
 </script>

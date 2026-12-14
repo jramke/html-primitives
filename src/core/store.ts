@@ -51,7 +51,7 @@ interface Store {
     mounting?: string;
 }
 
-const KEY = Symbol.for('vanilla-primitives');
+const KEY = Symbol.for('croquis');
 
 // On globalThis, not in module state: a page can hold two copies of this module.
 /** @internal */

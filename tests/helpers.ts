@@ -7,8 +7,8 @@ export function resetPage(): void {
     destroyWithin(document);
     document.head.innerHTML = '';
     document.body.innerHTML = '';
-    delete (globalThis as Record<symbol, unknown>)[Symbol.for('vanilla-primitives')];
-    delete window.vanillaPrimitives;
+    delete (globalThis as Record<symbol, unknown>)[Symbol.for('croquis')];
+    delete window.croquis;
 }
 
 export type PartArgs = Record<string, Array<Record<string, unknown> | undefined>>;

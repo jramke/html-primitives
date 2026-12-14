@@ -1,7 +1,7 @@
 ---
-import { Splitter } from 'vanilla-primitives/splitter';
+import { Splitter } from '@croquis/ui/splitter';
 
-const splitter = Splitter.ssr(Astro.locals.vanillaPrimitives, {
+const splitter = Splitter.ssr(Astro.locals.croquis, {
     panels: [{ id: 'files', minSize: 20 }, { id: 'editor', minSize: 30 }],
     defaultSize: [35, 65],
 });
@@ -14,8 +14,8 @@ const splitter = Splitter.ssr(Astro.locals.vanillaPrimitives, {
 </div>
 
 <script>
-    import { mountAll } from 'vanilla-primitives';
-    import { Splitter } from 'vanilla-primitives/splitter';
+    import { mountAll } from '@croquis/ui';
+    import { Splitter } from '@croquis/ui/splitter';
 
     mountAll('splitter', ({ props }) => new Splitter(props).init());
 </script>

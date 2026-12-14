@@ -6,7 +6,7 @@ description: 'One package, two ways to render: with state where JavaScript runs 
 ## Install the package
 
 ```sh
-npm install vanilla-primitives
+npm install @croquis/ui
 ```
 
 The `@zag-js` packages come with it, at one exact version.
@@ -20,11 +20,11 @@ fits any JSX or template renderer:
 ```ts
 // src/middleware.ts
 import { defineMiddleware } from 'astro:middleware';
-import { createCollector } from 'vanilla-primitives/ssr';
+import { createCollector } from '@croquis/ui/ssr';
 
 export const onRequest = defineMiddleware(async (context, next) => {
     const collector = createCollector();
-    context.locals.vanillaPrimitives = collector;
+    context.locals.croquis = collector;
     const response = await next();
     if (!response.headers.get('content-type')?.includes('text/html')) return response;
 
@@ -42,7 +42,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 // src/env.d.ts
 declare namespace App {
     interface Locals {
-        vanillaPrimitives: import('vanilla-primitives/ssr').Collector;
+        croquis: import('@croquis/ui/ssr').Collector;
     }
 }
 ```
@@ -51,9 +51,9 @@ Render a component and mount it:
 
 ```astro
 ---
-import { Tabs } from 'vanilla-primitives/tabs';
+import { Tabs } from '@croquis/ui/tabs';
 
-const tabs = Tabs.ssr(Astro.locals.vanillaPrimitives, { defaultValue: 'one' });
+const tabs = Tabs.ssr(Astro.locals.croquis, { defaultValue: 'one' });
 ---
 
 <div {...tabs.root()}>
@@ -66,8 +66,8 @@ const tabs = Tabs.ssr(Astro.locals.vanillaPrimitives, { defaultValue: 'one' });
 </div>
 
 <script>
-    import { mountAll } from 'vanilla-primitives';
-    import { Tabs } from 'vanilla-primitives/tabs';
+    import { mountAll } from '@croquis/ui';
+    import { Tabs } from '@croquis/ui/tabs';
 
     mountAll('tabs', ({ props }) => new Tabs(props).init());
 </script>
@@ -113,5 +113,5 @@ The head gets the props and the paint script, your bundle the same `mountAll()` 
 ## While you develop
 
 In a dev server that sets `process.env.NODE_ENV` to `development` - Vite, Astro, webpack - `debug()`
-turns itself on: the hydration data and the instances are on `window.vanillaPrimitives`, and a
+turns itself on: the hydration data and the instances are on `window.croquis`, and a
 component that looked different before it mounted gets a warning with the part and the attribute.

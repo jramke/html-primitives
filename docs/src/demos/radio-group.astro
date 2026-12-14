@@ -1,12 +1,12 @@
 ---
-import { RadioGroup } from 'vanilla-primitives/radio-group';
+import { RadioGroup } from '@croquis/ui/radio-group';
 
 const plans = [
     { value: 'hobby', label: 'Hobby', price: 'Free' },
     { value: 'pro', label: 'Pro', price: '€12 a month' },
     { value: 'team', label: 'Team', price: '€40 a month' },
 ];
-const group = RadioGroup.ssr(Astro.locals.vanillaPrimitives, { name: 'plan', defaultValue: 'pro' });
+const group = RadioGroup.ssr(Astro.locals.croquis, { name: 'plan', defaultValue: 'pro' });
 ---
 
 <div {...group.root()} class="relative grid w-65 gap-0.5">
@@ -25,8 +25,8 @@ const group = RadioGroup.ssr(Astro.locals.vanillaPrimitives, { name: 'plan', def
 </div>
 
 <script>
-    import { mountAll } from 'vanilla-primitives';
-    import { RadioGroup } from 'vanilla-primitives/radio-group';
+    import { mountAll } from '@croquis/ui';
+    import { RadioGroup } from '@croquis/ui/radio-group';
 
     mountAll('radioGroup', ({ props }) => new RadioGroup(props).init());
 </script>

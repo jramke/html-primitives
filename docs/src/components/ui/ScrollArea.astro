@@ -1,7 +1,7 @@
 ---
 // A ScrollArea of the docs site: its own scrollbars, shown while you scroll or hover. The slot is
 // its content.
-import { ScrollArea } from 'vanilla-primitives/scroll-area';
+import { ScrollArea } from '@croquis/ui/scroll-area';
 
 interface Props {
     id?: string;
@@ -14,7 +14,7 @@ interface Props {
 }
 
 const { id, class: className, viewportClass, contentClass, orientation = 'vertical', autoMount = true } = Astro.props;
-const area = ScrollArea.ssr(Astro.locals.vanillaPrimitives, { id }, { autoMount });
+const area = ScrollArea.ssr(Astro.locals.croquis, { id }, { autoMount });
 ---
 
 <div {...area.root()} class:list={['group/scroll', className]}>
@@ -33,8 +33,8 @@ const area = ScrollArea.ssr(Astro.locals.vanillaPrimitives, { id }, { autoMount 
 </div>
 
 <script>
-    import { mountAll } from 'vanilla-primitives';
-    import { ScrollArea } from 'vanilla-primitives/scroll-area';
+    import { mountAll } from '@croquis/ui';
+    import { ScrollArea } from '@croquis/ui/scroll-area';
 
     mountAll('scrollArea', ({ props }) => new ScrollArea(props).init());
 </script>

@@ -1,5 +1,5 @@
 {
-    "name": "vanilla-primitives-example-php",
+    "name": "croquis-example-php",
     "private": true,
     "type": "module",
     "scripts": {
@@ -7,7 +7,7 @@
         "serve": "php -S localhost:4331"
     },
     "dependencies": {
-        "vanilla-primitives": "workspace:*"
+        "@croquis/ui": "workspace:*"
     },
     "devDependencies": {
         "tsdown": "^0.23.10"

@@ -2,7 +2,7 @@ import type { Component } from './component';
 import { readHydrationDataBlocks } from './hydration';
 import { store, type HydrationEntry } from './store';
 
-/** What `debug()` puts on `window.vanillaPrimitives`: live, so later data shows up too. */
+/** What `debug()` puts on `window.croquis`: live, so later data shows up too. */
 export interface DebugView {
     /** The hydration data read so far, by component name and id. */
     readonly hydrationData: Record<string, Record<string, HydrationEntry>>;
@@ -13,12 +13,12 @@ export interface DebugView {
 declare global {
     interface Window {
         /** Set by `debug()`. */
-        vanillaPrimitives?: DebugView;
+        croquis?: DebugView;
     }
 }
 
 /**
- * Puts the hydration data and the mounted instances on `window.vanillaPrimitives`, to look at them
+ * Puts the hydration data and the mounted instances on `window.croquis`, to look at them
  * in the console. The blocks are removed from the page once read, so this is where the data is.
  *
  * It also warns when an instance mounting changes how one of its parts looks - `hidden`,
@@ -37,12 +37,12 @@ declare global {
 export function debug(enabled = true): void {
     if (!enabled) {
         store().debug = false;
-        delete window.vanillaPrimitives;
+        delete window.croquis;
         return;
     }
     readHydrationDataBlocks();
     store().debug = true;
-    window.vanillaPrimitives = {
+    window.croquis = {
         get hydrationData() {
             return store().entries;
         },

@@ -301,7 +301,7 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
      * @example
      * ```astro
      * ---
-     * const tabs = Tabs.ssr(Astro.locals.vanillaPrimitives, { defaultValue: 'one' });
+     * const tabs = Tabs.ssr(Astro.locals.croquis, { defaultValue: 'one' });
      * ---
      * <div {...tabs.root()}>
      *     <button {...tabs.trigger({ value: 'one' })}>One</button>

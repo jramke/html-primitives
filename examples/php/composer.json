@@ -1,6 +1,6 @@
 {
-    "name": "vanilla-primitives/example-php",
-    "description": "vanilla-primitives in a page that PHP renders with Twig",
+    "name": "croquis/example-php",
+    "description": "Croquis in a page that PHP renders with Twig",
     "type": "project",
     "license": "MIT",
     "require": {
@@ -9,7 +9,7 @@
     },
     "autoload": {
         "psr-4": {
-            "VanillaPrimitives\\Example\\": "src/"
+            "Croquis\\Example\\": "src/"
         }
     }
 }

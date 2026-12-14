@@ -1,8 +1,8 @@
 ---
 import Portal from '../components/ui/Portal.astro';
-import { HoverCard } from 'vanilla-primitives/hover-card';
+import { HoverCard } from '@croquis/ui/hover-card';
 
-const card = HoverCard.ssr(Astro.locals.vanillaPrimitives, { openDelay: 300 });
+const card = HoverCard.ssr(Astro.locals.croquis, { openDelay: 300 });
 ---
 
 <p class="text-sm text-neutral-500">
@@ -20,8 +20,8 @@ const card = HoverCard.ssr(Astro.locals.vanillaPrimitives, { openDelay: 300 });
 </Portal>
 
 <script>
-    import { mountAll } from 'vanilla-primitives';
-    import { HoverCard } from 'vanilla-primitives/hover-card';
+    import { mountAll } from '@croquis/ui';
+    import { HoverCard } from '@croquis/ui/hover-card';
 
     mountAll('hoverCard', ({ props }) => new HoverCard(props).init());
 </script>

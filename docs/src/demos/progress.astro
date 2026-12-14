@@ -1,7 +1,7 @@
 ---
-import { Progress } from 'vanilla-primitives/progress';
+import { Progress } from '@croquis/ui/progress';
 
-const progress = Progress.ssr(Astro.locals.vanillaPrimitives, { defaultValue: 0.62, max: 1, locale: 'de-DE' });
+const progress = Progress.ssr(Astro.locals.croquis, { defaultValue: 0.62, max: 1, locale: 'de-DE' });
 ---
 
 <div {...progress.root()} class="grid w-75 justify-items-start gap-2.5">
@@ -16,8 +16,8 @@ const progress = Progress.ssr(Astro.locals.vanillaPrimitives, { defaultValue: 0.
 </div>
 
 <script>
-    import { mountAll } from 'vanilla-primitives';
-    import { Progress } from 'vanilla-primitives/progress';
+    import { mountAll } from '@croquis/ui';
+    import { Progress } from '@croquis/ui/progress';
 
     mountAll('progress', ({ props }) => {
         const progress = new Progress(props).init();

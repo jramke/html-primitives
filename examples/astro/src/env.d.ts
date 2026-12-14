@@ -1,5 +1,5 @@
 declare namespace App {
     interface Locals {
-        vanillaPrimitives: import('vanilla-primitives/ssr').Collector;
+        croquis: import('@croquis/ui/ssr').Collector;
     }
 }

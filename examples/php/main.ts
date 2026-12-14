@@ -1,8 +1,8 @@
-import { debug, mountAll } from 'vanilla-primitives';
-import { Accordion } from 'vanilla-primitives/accordion';
-import { Tabs } from 'vanilla-primitives/tabs';
+import { debug, mountAll } from '@croquis/ui';
+import { Accordion } from '@croquis/ui/accordion';
+import { Tabs } from '@croquis/ui/tabs';
 
-// the hydration data and instances on window.vanillaPrimitives, for the console
+// the hydration data and instances on window.croquis, for the console
 debug();
 
 mountAll('accordion', ({ props }) => new Accordion(props).init());

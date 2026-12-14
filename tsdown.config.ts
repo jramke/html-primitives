@@ -4,7 +4,7 @@ import { defineConfig } from 'tsdown';
 const components = readdirSync('src/components');
 
 export default defineConfig([
-    // The entries of the package, served by the `./*` export: `vanilla-primitives/tabs` is
+    // The entries of the package, served by the `./*` export: `@croquis/ui/tabs` is
     // src/components/tabs/tabs.ts, so a new component needs no entry here.
     {
         entry: {

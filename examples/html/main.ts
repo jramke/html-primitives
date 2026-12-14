@@ -1,11 +1,11 @@
-import { debug, mountAll, Template } from 'vanilla-primitives';
-import { Accordion } from 'vanilla-primitives/accordion';
-import { FileUpload } from 'vanilla-primitives/file-upload';
-import { Switch } from 'vanilla-primitives/switch';
-import { Tabs } from 'vanilla-primitives/tabs';
-import { Toaster } from 'vanilla-primitives/toaster';
+import { debug, mountAll, Template } from '@croquis/ui';
+import { Accordion } from '@croquis/ui/accordion';
+import { FileUpload } from '@croquis/ui/file-upload';
+import { Switch } from '@croquis/ui/switch';
+import { Tabs } from '@croquis/ui/tabs';
+import { Toaster } from '@croquis/ui/toaster';
 
-// the hydration data and instances on window.vanillaPrimitives, for the console
+// the hydration data and instances on window.croquis, for the console
 debug();
 
 mountAll('accordion', ({ props }) => new Accordion(props).init());

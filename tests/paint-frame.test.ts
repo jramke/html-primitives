@@ -12,7 +12,7 @@ afterEach(() => {
 
 const tick = () => new Promise(resolve => setTimeout(resolve));
 const block =
-    '<script type="application/json" data-vanilla-primitives>' +
+    '<script type="application/json" data-croquis>' +
     '{"components":{"tabs":{"t":{"props":{"id":"t","defaultValue":"a"}}}}}</script>';
 const panel = (value: string) => `<div data-tabs-content="t" data-value="${value}">${value}</div>`;
 

@@ -11,7 +11,7 @@ afterEach(resetPage);
 it('builds the weeks of an inline calendar from the templates of its rows and cells', async () => {
     const props = { id: 'd', inline: true, defaultValue: ['2026-12-24'], locale: 'en-US' };
     document.head.innerHTML =
-        '<script type="application/json" data-vanilla-primitives>' +
+        '<script type="application/json" data-croquis>' +
         JSON.stringify({ components: { datePicker: { d: { props } } } }) +
         '</script>';
     document.body.innerHTML = `
@@ -76,7 +76,7 @@ describe('the day grid without Zag', () => {
 describe('the grid of an inline calendar, built before it mounts', () => {
     const grid = (props: Record<string, unknown>) => {
         document.head.innerHTML =
-            '<script type="application/json" data-vanilla-primitives>' +
+            '<script type="application/json" data-croquis>' +
             JSON.stringify({ components: { datePicker: { d: { props } } } }) +
             '</script>';
         const tables = Array.from(

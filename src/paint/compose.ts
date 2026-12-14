@@ -10,7 +10,7 @@ export interface PaintFragment {
 
 /**
  * The paint code of the package, cut into fragments that share one scope:
- * `vanilla-primitives/paint/fragments.json`. A collector of any language joins the ones a page
+ * `@croquis/ui/paint/fragments.json`. A collector of any language joins the ones a page
  * needs, each once, see `composePaint()`.
  */
 export interface PaintFragments {
@@ -41,7 +41,7 @@ export interface PaintPlan {
  * share once, and their paint functions. Empty when there is nothing to paint. Inline it in the head,
  * after the hydration data, with the `nonce` of your CSP if you have one.
  *
- * @param fragments - The contents of `vanilla-primitives/paint/fragments.json`.
+ * @param fragments - The contents of `@croquis/ui/paint/fragments.json`.
  * @param plan - The camelCase names of the components, e.g. `datePicker`, see `paintPlan()`.
  */
 export function composePaint(fragments: PaintFragments, plan: PaintPlan): string {

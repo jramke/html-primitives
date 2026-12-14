@@ -1,7 +1,7 @@
 ---
-import { Dialog } from 'vanilla-primitives/dialog';
+import { Dialog } from '@croquis/ui/dialog';
 
-const dialog = Dialog.ssr(Astro.locals.vanillaPrimitives, {});
+const dialog = Dialog.ssr(Astro.locals.croquis, {});
 ---
 
 <button {...dialog.trigger()}>Contact</button>
@@ -15,8 +15,8 @@ const dialog = Dialog.ssr(Astro.locals.vanillaPrimitives, {});
 </div>
 
 <script>
-    import { mountAll } from 'vanilla-primitives';
-    import { Dialog } from 'vanilla-primitives/dialog';
+    import { mountAll } from '@croquis/ui';
+    import { Dialog } from '@croquis/ui/dialog';
 
     mountAll('dialog', ({ props }) => new Dialog(props).init());
 </script>

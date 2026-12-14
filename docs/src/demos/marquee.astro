@@ -1,9 +1,9 @@
 ---
-import { Marquee } from 'vanilla-primitives/marquee';
+import { Marquee } from '@croquis/ui/marquee';
 
 const languages = ['PHP', 'Ruby', 'Python', 'Go', 'Node', 'Java', 'Elixir', 'C#'];
 // as many copies as fill the root: measured in the browser, before the component mounts
-const marquee = Marquee.ssr(Astro.locals.vanillaPrimitives, { autoFill: true, pauseOnInteraction: true, speed: 40, spacing: '0.75rem' });
+const marquee = Marquee.ssr(Astro.locals.croquis, { autoFill: true, pauseOnInteraction: true, speed: 40, spacing: '0.75rem' });
 ---
 
 <div {...marquee.root()} class="w-full max-w-120 rounded-xl border border-black/10 bg-white py-3">
@@ -27,8 +27,8 @@ const marquee = Marquee.ssr(Astro.locals.vanillaPrimitives, { autoFill: true, pa
 </div>
 
 <script>
-    import { mountAll } from 'vanilla-primitives';
-    import { Marquee } from 'vanilla-primitives/marquee';
+    import { mountAll } from '@croquis/ui';
+    import { Marquee } from '@croquis/ui/marquee';
 
     mountAll('marquee', ({ props }) => new Marquee(props).init());
 </script>

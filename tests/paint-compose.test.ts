@@ -75,7 +75,7 @@ it('paints a namespaced component as the component of its path', async () => {
     expect(script).toContain(`"ui:tabs":${fragments.components.tabs.code}`);
     expect(script).not.toContain('tocExamples');
     await load(
-        '<script type="application/json" data-vanilla-primitives>' +
+        '<script type="application/json" data-croquis>' +
             JSON.stringify({
                 components: { 'ui:tabs': { t: { props: { id: 't', defaultValue: 'b' } } } },
             }) +

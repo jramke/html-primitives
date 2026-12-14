@@ -1,6 +1,6 @@
 ---
 import Portal from '../components/ui/Portal.astro';
-import { Select } from 'vanilla-primitives/select';
+import { Select } from '@croquis/ui/select';
 
 const frameworks = [
     { value: 'astro', label: 'Astro', language: 'JavaScript' },
@@ -10,7 +10,7 @@ const frameworks = [
     { value: 'wordpress', label: 'WordPress', language: 'PHP', disabled: true },
     { value: 'rails', label: 'Rails', language: 'Ruby' },
 ];
-const select = Select.ssr(Astro.locals.vanillaPrimitives, {
+const select = Select.ssr(Astro.locals.croquis, {
     name: 'framework',
     collection: { items: frameworks, groupByKey: 'language' },
     defaultValue: ['rails'],
@@ -57,8 +57,8 @@ const select = Select.ssr(Astro.locals.vanillaPrimitives, {
 </div>
 
 <script>
-    import { mountAll } from 'vanilla-primitives';
-    import { Select } from 'vanilla-primitives/select';
+    import { mountAll } from '@croquis/ui';
+    import { Select } from '@croquis/ui/select';
 
     mountAll('select', ({ props }) => new Select(props).init());
 </script>

@@ -26,7 +26,7 @@ export interface Collector {
      * server getters rendered. Code without the `<script>` element, so you can give it the
      * `nonce` of your CSP. Empty when nothing needs painting.
      *
-     * @param fragments - The contents of `vanilla-primitives/paint/fragments.json`.
+     * @param fragments - The contents of `@croquis/ui/paint/fragments.json`.
      */
     paintScript(fragments: PaintFragments): string;
 }
@@ -51,7 +51,7 @@ export function createCollector(): Collector {
             const instances = (data.components[name] ??= {});
             if (Object.hasOwn(instances, entry.props.id)) {
                 console.warn(
-                    `[vanilla-primitives] Two ${name} instances have the id "${entry.props.id}". Ids must be unique within a page.`
+                    `[croquis] Two ${name} instances have the id "${entry.props.id}". Ids must be unique within a page.`
                 );
             }
             instances[entry.props.id] = entry;
@@ -61,7 +61,7 @@ export function createCollector(): Collector {
             if (Object.keys(data.components).length === 0) return '';
             // `<` escaped, so a prop can never close the script element or open a comment
             const json = JSON.stringify(data).replaceAll('<', '\\u003c');
-            return `<script type="application/json" data-vanilla-primitives>${json}</script>`;
+            return `<script type="application/json" data-croquis>${json}</script>`;
         },
         paintScript: fragments => composePaint(fragments, paintPlan(data)),
     };

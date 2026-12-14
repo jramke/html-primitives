@@ -1,11 +1,11 @@
-# vanilla-primitives
+# Croquis
 
 Zag.js components for HTML a server renders, in any language, without a UI framework. You write
 the markup, Zag runs the behaviour, and this package connects the two.
 
 ```
 @zag-js/*            behaviour: state machines
-vanilla-primitives   collects the props, paints the first state, hydrates the parts
+@croquis/ui          collects the props, paints the first state, hydrates the parts
 your HTML            Astro, any JSX, PHP, Rails, Fluid, a template engine, plain HTML
 ```
 
@@ -43,7 +43,7 @@ Components for HTML a server renders are not new. What is new is the combination
 - **Ark UI and Chakra** run the same Zag machines as this package, for React, Vue, Solid and
   Svelte only.
 
-vanilla-primitives takes the behaviour from Zag, leaves the markup and the styles to you, and makes
+Croquis takes the behaviour from Zag, leaves the markup and the styles to you, and makes
 the initial state no one's job: Zag writes it on a JavaScript server, the paint step everywhere
 else, both tested against the machine. One contract - markers, one block of props - lets a
 connector for any template engine stay three small helpers.
@@ -51,12 +51,12 @@ connector for any template engine stay three small helpers.
 ## Install
 
 ```sh
-npm install vanilla-primitives
+npm install @croquis/ui
 ```
 
 The `@zag-js` packages come with it, at one exact version. The package is ESM, with a file per
-component: `vanilla-primitives/tabs`, `vanilla-primitives/select`, `vanilla-primitives/ssr` for the
-server getters, and `vanilla-primitives/paint` for the paint step.
+component: `@croquis/ui/tabs`, `@croquis/ui/select`, `@croquis/ui/ssr` for the
+server getters, and `@croquis/ui/paint` for the paint step.
 
 ## Render with state: Astro and Node
 
@@ -66,11 +66,11 @@ the components in its slot, so a middleware writes the block once the page rende
 ```ts
 // src/middleware.ts
 import { defineMiddleware } from 'astro:middleware';
-import { createCollector } from 'vanilla-primitives/ssr';
+import { createCollector } from '@croquis/ui/ssr';
 
 export const onRequest = defineMiddleware(async (context, next) => {
     const collector = createCollector();
-    context.locals.vanillaPrimitives = collector;
+    context.locals.croquis = collector;
     const response = await next();
     if (!response.headers.get('content-type')?.includes('text/html')) return response;
 
@@ -89,7 +89,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 // src/env.d.ts
 declare namespace App {
     interface Locals {
-        vanillaPrimitives: import('vanilla-primitives/ssr').Collector;
+        croquis: import('@croquis/ui/ssr').Collector;
     }
 }
 ```
@@ -98,9 +98,9 @@ Then render a component with its parts and mount it:
 
 ```astro
 ---
-import { Accordion } from 'vanilla-primitives/accordion';
+import { Accordion } from '@croquis/ui/accordion';
 
-const accordion = Accordion.ssr(Astro.locals.vanillaPrimitives, { defaultValue: ['one'] });
+const accordion = Accordion.ssr(Astro.locals.croquis, { defaultValue: ['one'] });
 ---
 
 <div {...accordion.root()}>
@@ -115,8 +115,8 @@ const accordion = Accordion.ssr(Astro.locals.vanillaPrimitives, { defaultValue: 
 </div>
 
 <script>
-    import { mountAll } from 'vanilla-primitives';
-    import { Accordion } from 'vanilla-primitives/accordion';
+    import { mountAll } from '@croquis/ui';
+    import { Accordion } from '@croquis/ui/accordion';
 
     mountAll('accordion', ({ props }) => new Accordion(props).init());
 </script>
@@ -144,12 +144,12 @@ The server writes three things, which any template engine can:
 1. **The marker of every part**, `data-<component>-<part>="<id>"`, and the key of a part that
    exists once per item, its `data-value` (or `data-index`).
 2. **The props of every instance**, in one block in the head:
-   `<script type="application/json" data-vanilla-primitives>{"components":{"accordion":{"faq":{"props":{"id":"faq","defaultValue":["one"]}}}}}</script>`.
+   `<script type="application/json" data-croquis>{"components":{"accordion":{"faq":{"props":{"id":"faq","defaultValue":["one"]}}}}}</script>`.
 3. **The paint script** after the block, then your components as a module:
 
 ```html
 <head>
-    <script type="application/json" data-vanilla-primitives>{"components":{…}}</script>
+    <script type="application/json" data-croquis>{"components":{…}}</script>
     <!-- the paint script of the page, joined by the collector from dist/paint/fragments.json -->
     <script>
         /* collector.paintScript(fragments) */
@@ -225,7 +225,7 @@ its components share, once, and their paint functions. A component rendered with
 what the browser measures, and most need nothing.
 
 ```ts
-import fragments from 'vanilla-primitives/paint/fragments.json';
+import fragments from '@croquis/ui/paint/fragments.json';
 
 const paint = collector.paintScript(fragments); // code: <script nonce="…">${paint}</script>
 ```
@@ -249,7 +249,7 @@ adds to 3.5 kB. `examples/php/src/Collector.php` joins the fragments in PHP.
 With a bundler, import only what you need instead, and build it as a classic script:
 
 ```ts
-import { accordion, startPainting, tabs } from 'vanilla-primitives/paint';
+import { accordion, startPainting, tabs } from '@croquis/ui/paint';
 
 startPainting({ accordion, tabs });
 ```
@@ -276,7 +276,7 @@ startPainting({ accordion, tabs });
 
 `getInstance('tabs', id)` finds a mounted instance, `mount('dialog', id, callback)` mounts one by
 its id, also one rendered with `{ autoMount: false }`. `debug()` puts the hydration data and the
-instances on `window.vanillaPrimitives`, for the console, and warns when an instance mounting
+instances on `window.croquis`, for the console, and warns when an instance mounting
 changes how one of its parts looks: the page showed it in another state until then. It turns
 itself on in a dev server that sets `process.env.NODE_ENV` to `development` (Vite, webpack);
 `debug(false)` keeps it off. Component names are camelCase:
@@ -364,7 +364,7 @@ Render one item into a `<template>`, its components with `{ stencil: true }`, an
 browser:
 
 ```ts
-import { Template } from 'vanilla-primitives';
+import { Template } from '@croquis/ui';
 
 list.append(new Template(templateElement, { value: String(index) }));
 ```
@@ -376,7 +376,7 @@ mount once the clone is in the page. A `[]` in their `name` prop becomes `[value
 
 ```ts
 import * as carousel from '@zag-js/carousel';
-import { defineComponent } from 'vanilla-primitives';
+import { defineComponent } from '@croquis/ui';
 
 export class Carousel extends defineComponent('carousel', carousel, {
     keys: { indicator: ['index'] }, // the arguments that tell the elements of a part apart
@@ -390,8 +390,8 @@ export class Carousel extends defineComponent('carousel', carousel, {
 - A piece of the page without a machine needs no class: a `mountAll()` callback that returns
   nothing runs once per instance, `createHydrator()` finds its parts.
 - Paint it before it mounts with a paint function of your own, a `Paint` from
-  `vanilla-primitives/paint`: pass it to `startPainting()` with the others, or add it in a script
-  after the paint script, `vanillaPrimitivesPaint.carousel = paint`. `debug()` tells you whether it
+  `@croquis/ui/paint`: pass it to `startPainting()` with the others, or add it in a script
+  after the paint script, `croquisPaint.carousel = paint`. `debug()` tells you whether it
   writes what Zag renders.
 
 ## Inside the package

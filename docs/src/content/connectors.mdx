@@ -1,6 +1,6 @@
 ---
 title: Write a connector
-description: A few helpers bring vanilla-primitives to Twig, Blade, Rails or any template engine.
+description: A few helpers bring Croquis to Twig, Blade, Rails or any template engine.
 ---
 
 A connector does three things in your server language: collect the props of each component, write
@@ -68,15 +68,15 @@ final class Component
 - Component names are camelCase: `toggleGroup`, the attributes kebab-case: `data-toggle-group-item`.
 - A part without a value takes it from the closest part around it: an item's trigger needs none.
 - `Collector::toScript()` writes `{"components":{"tabs":{"<id>":{"props":{…},"items":{…}}}}}` as a
-  `<script type="application/json" data-vanilla-primitives>`. Encode with `JSON_HEX_TAG`, so no prop
+  `<script type="application/json" data-croquis>`. Encode with `JSON_HEX_TAG`, so no prop
   can close the element.
 
 The full Collector, Component and Twig extension are in
-[`examples/php/src`](https://github.com/jramke/vanilla-primitives/tree/main/examples/php/src).
+[`examples/php/src`](https://github.com/jramke/croquis/tree/main/examples/php/src).
 
 ## Paint before the components mount
 
-`node_modules/vanilla-primitives/dist/paint/fragments.json` holds the paint code of every
+`node_modules/@croquis/ui/dist/paint/fragments.json` holds the paint code of every
 component, cut into fragments that share one scope: the runtime, chunks of code several components
 share, and one paint function per component. Join the ones the page needs into one script, each
 chunk once and after the chunks it needs:
@@ -148,8 +148,8 @@ and the paint step builds the list before the page shows, with the same code as 
 ## Mount in the browser
 
 ```ts
-import { mountAll } from 'vanilla-primitives';
-import { Tabs } from 'vanilla-primitives/tabs';
+import { mountAll } from '@croquis/ui';
+import { Tabs } from '@croquis/ui/tabs';
 
 mountAll('tabs', ({ props }) => new Tabs(props).init());
 ```

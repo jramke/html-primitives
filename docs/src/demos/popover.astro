@@ -1,8 +1,8 @@
 ---
 import Portal from '../components/ui/Portal.astro';
-import { Popover } from 'vanilla-primitives/popover';
+import { Popover } from '@croquis/ui/popover';
 
-const popover = Popover.ssr(Astro.locals.vanillaPrimitives, { positioning: { placement: 'bottom' } });
+const popover = Popover.ssr(Astro.locals.croquis, { positioning: { placement: 'bottom' } });
 ---
 
 <button {...popover.trigger()} class="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-black/10 bg-white px-3 text-sm font-medium text-neutral-900 shadow-xs transition hover:bg-neutral-50 active:scale-97">Share</button>
@@ -19,8 +19,8 @@ const popover = Popover.ssr(Astro.locals.vanillaPrimitives, { positioning: { pla
 </Portal>
 
 <script>
-    import { mountAll } from 'vanilla-primitives';
-    import { Popover } from 'vanilla-primitives/popover';
+    import { mountAll } from '@croquis/ui';
+    import { Popover } from '@croquis/ui/popover';
 
     mountAll('popover', ({ props }) => new Popover(props).init());
 </script>

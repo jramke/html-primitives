@@ -12,6 +12,6 @@ export default defineConfig({
     copy: [
         { from: '../shared/styles.css', to: 'dist' },
         // the paint fragments of the library: the collector joins what a page needs
-        { from: 'node_modules/vanilla-primitives/dist/paint', to: 'dist' },
+        { from: 'node_modules/@croquis/ui/dist/paint', to: 'dist' },
     ],
 });

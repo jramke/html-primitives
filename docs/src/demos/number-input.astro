@@ -1,7 +1,7 @@
 ---
-import { NumberInput } from 'vanilla-primitives/number-input';
+import { NumberInput } from '@croquis/ui/number-input';
 
-const input = NumberInput.ssr(Astro.locals.vanillaPrimitives, {
+const input = NumberInput.ssr(Astro.locals.croquis, {
     name: 'budget',
     defaultValue: '1250',
     min: 0,
@@ -22,8 +22,8 @@ const input = NumberInput.ssr(Astro.locals.vanillaPrimitives, {
 </div>
 
 <script>
-    import { mountAll } from 'vanilla-primitives';
-    import { NumberInput } from 'vanilla-primitives/number-input';
+    import { mountAll } from '@croquis/ui';
+    import { NumberInput } from '@croquis/ui/number-input';
 
     mountAll('numberInput', ({ props }) => new NumberInput(props).init());
 </script>

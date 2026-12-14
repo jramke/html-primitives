@@ -1,7 +1,7 @@
 ---
-import { Meter } from 'vanilla-primitives/meter';
+import { Meter } from '@croquis/ui/meter';
 
-const meter = Meter.ssr(Astro.locals.vanillaPrimitives, { defaultValue: 72, max: 100, locale: 'en-US', formatOptions: { style: 'percent' } });
+const meter = Meter.ssr(Astro.locals.croquis, { defaultValue: 72, max: 100, locale: 'en-US', formatOptions: { style: 'percent' } });
 ---
 
 <div {...meter.root()} class="grid w-75 gap-2">
@@ -15,8 +15,8 @@ const meter = Meter.ssr(Astro.locals.vanillaPrimitives, { defaultValue: 72, max:
 </div>
 
 <script>
-    import { mountAll } from 'vanilla-primitives';
-    import { Meter } from 'vanilla-primitives/meter';
+    import { mountAll } from '@croquis/ui';
+    import { Meter } from '@croquis/ui/meter';
 
     mountAll('meter', ({ props }) => new Meter(props).init());
 </script>

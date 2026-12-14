@@ -91,7 +91,7 @@ export function warnAboutChangedParts(
     }
     if (changes.length === 0) return;
     console.warn(
-        `[vanilla-primitives] ${name} "${id}" ` +
+        `[croquis] ${name} "${id}" ` +
             (withState
                 ? `changed when it mounted, though the server rendered its state. An attribute of the template that Zag overwrites, or props that differ in the browser:\n  `
                 : `looked different before it mounted. Render it with ssr(), or add its paint function, so the page shows the same from the start:\n  `) +
@@ -137,5 +137,5 @@ export function warnAboutTemplates(name: string, id: string): void {
         seen.set(template.parentElement, list.add(label));
     }
     if (problems.length === 0) return;
-    console.warn(`[vanilla-primitives] ${name} "${id}":\n  ${problems.join('\n  ')}`);
+    console.warn(`[croquis] ${name} "${id}":\n  ${problems.join('\n  ')}`);
 }

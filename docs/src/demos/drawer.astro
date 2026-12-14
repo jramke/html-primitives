@@ -1,8 +1,8 @@
 ---
 import Portal from '../components/ui/Portal.astro';
-import { Drawer } from 'vanilla-primitives/drawer';
+import { Drawer } from '@croquis/ui/drawer';
 
-const drawer = Drawer.ssr(Astro.locals.vanillaPrimitives, {});
+const drawer = Drawer.ssr(Astro.locals.croquis, {});
 ---
 
 <button {...drawer.trigger()} class="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-black/10 bg-white px-3 text-sm font-medium text-neutral-900 shadow-xs transition hover:bg-neutral-50 active:scale-97">Open drawer</button>
@@ -19,8 +19,8 @@ const drawer = Drawer.ssr(Astro.locals.vanillaPrimitives, {});
 </Portal>
 
 <script>
-    import { mountAll } from 'vanilla-primitives';
-    import { Drawer } from 'vanilla-primitives/drawer';
+    import { mountAll } from '@croquis/ui';
+    import { Drawer } from '@croquis/ui/drawer';
 
     mountAll('drawer', ({ props }) => new Drawer(props).init());
 </script>

@@ -1,7 +1,7 @@
 ---
-import { Toggle } from 'vanilla-primitives/toggle';
+import { Toggle } from '@croquis/ui/toggle';
 
-const toggle = Toggle.ssr(Astro.locals.vanillaPrimitives, { defaultPressed: true });
+const toggle = Toggle.ssr(Astro.locals.croquis, { defaultPressed: true });
 ---
 
 <button {...toggle.root()} class="inline-grid size-9 cursor-pointer place-items-center rounded-lg text-neutral-500 transition-colors hover:bg-black/5 aria-pressed:bg-blue-50 aria-pressed:text-blue-600" aria-label="Favorite">
@@ -11,8 +11,8 @@ const toggle = Toggle.ssr(Astro.locals.vanillaPrimitives, { defaultPressed: true
 </button>
 
 <script>
-    import { mountAll } from 'vanilla-primitives';
-    import { Toggle } from 'vanilla-primitives/toggle';
+    import { mountAll } from '@croquis/ui';
+    import { Toggle } from '@croquis/ui/toggle';
 
     mountAll('toggle', ({ props }) => new Toggle(props).init());
 </script>

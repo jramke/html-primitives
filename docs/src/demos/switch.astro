@@ -1,7 +1,7 @@
 ---
-import { Switch } from 'vanilla-primitives/switch';
+import { Switch } from '@croquis/ui/switch';
 
-const toggle = Switch.ssr(Astro.locals.vanillaPrimitives, { name: 'releases', defaultChecked: true });
+const toggle = Switch.ssr(Astro.locals.croquis, { name: 'releases', defaultChecked: true });
 ---
 
 <label {...toggle.root()} class="inline-flex cursor-pointer items-center gap-2.5 text-sm text-neutral-900">
@@ -11,8 +11,8 @@ const toggle = Switch.ssr(Astro.locals.vanillaPrimitives, { name: 'releases', de
 </label>
 
 <script>
-    import { mountAll } from 'vanilla-primitives';
-    import { Switch } from 'vanilla-primitives/switch';
+    import { mountAll } from '@croquis/ui';
+    import { Switch } from '@croquis/ui/switch';
 
     mountAll('switch', ({ props }) => new Switch(props).init());
 </script>

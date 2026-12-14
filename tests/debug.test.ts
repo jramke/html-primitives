@@ -10,16 +10,16 @@ afterEach(() => {
 it('turns debug() on in development, and debug(false) keeps it off', () => {
     vi.stubEnv('NODE_ENV', 'development');
     mountAll('tabs', () => {});
-    expect(window.vanillaPrimitives).toBeDefined();
+    expect(window.croquis).toBeDefined();
 
     resetPage();
     debug(false);
     mountAll('tabs', () => {});
-    expect(window.vanillaPrimitives).toBeUndefined();
+    expect(window.croquis).toBeUndefined();
 });
 
 it('stays off outside development', () => {
     vi.stubEnv('NODE_ENV', 'production');
     mountAll('tabs', () => {});
-    expect(window.vanillaPrimitives).toBeUndefined();
+    expect(window.croquis).toBeUndefined();
 });

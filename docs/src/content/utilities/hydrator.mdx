@@ -8,7 +8,7 @@ for one instance. Each component has one as `this.hydrator`, and a `mountAll()` 
 callback gets one from `createHydrator()`, also for a component without a machine.
 
 ```ts
-import { mountAll } from 'vanilla-primitives';
+import { mountAll } from '@croquis/ui';
 
 // <ul data-rule-list-list="rules">, <button data-rule-list-add="rules">
 mountAll('ruleList', ({ createHydrator }) => {

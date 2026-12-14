@@ -10,7 +10,7 @@ afterEach(resetPage);
 
 const tick = () => new Promise(resolve => setTimeout(resolve));
 const block = (components: Record<string, unknown>) =>
-    `<script type="application/json" data-vanilla-primitives>${JSON.stringify({ components })}</script>`;
+    `<script type="application/json" data-croquis>${JSON.stringify({ components })}</script>`;
 
 it('adds a tag from the template of the item, keeps the tags there, removes a deleted one', async () => {
     document.head.innerHTML = block({

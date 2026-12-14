@@ -1,9 +1,9 @@
 ---
-import { DatePicker } from 'vanilla-primitives/date-picker';
+import { DatePicker } from '@croquis/ui/date-picker';
 
 // inline: the calendar in the page, without an input or a trigger; the browser builds its days
 // before the page shows, where it knows today and the first day of the week of the locale
-const picker = DatePicker.ssr(Astro.locals.vanillaPrimitives, { inline: true, name: 'day', defaultValue: ['2026-12-24'], locale: 'en-US' });
+const picker = DatePicker.ssr(Astro.locals.croquis, { inline: true, name: 'day', defaultValue: ['2026-12-24'], locale: 'en-US' });
 ---
 
 <div {...picker.root()} class="rounded-xl border border-black/10 bg-white p-3">
@@ -36,8 +36,8 @@ const picker = DatePicker.ssr(Astro.locals.vanillaPrimitives, { inline: true, na
 </div>
 
 <script>
-    import { mountAll } from 'vanilla-primitives';
-    import { DatePicker } from 'vanilla-primitives/date-picker';
+    import { mountAll } from '@croquis/ui';
+    import { DatePicker } from '@croquis/ui/date-picker';
 
     mountAll('datePicker', ({ props }) => new DatePicker(props).init());
 </script>

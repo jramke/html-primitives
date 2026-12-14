@@ -1,12 +1,12 @@
 ---
-import { Steps } from 'vanilla-primitives/steps';
+import { Steps } from '@croquis/ui/steps';
 
 const items = [
     { value: 'account', label: 'Account', text: 'Who you are.' },
     { value: 'plan', label: 'Plan', text: 'What you need.' },
     { value: 'pay', label: 'Payment', text: 'How you pay.' },
 ];
-const steps = Steps.ssr(Astro.locals.vanillaPrimitives, { items: items.map(({ value }) => ({ value })), defaultValue: 'plan', defaultCompletedValues: ['account'] });
+const steps = Steps.ssr(Astro.locals.croquis, { items: items.map(({ value }) => ({ value })), defaultValue: 'plan', defaultCompletedValues: ['account'] });
 ---
 
 <div {...steps.root()} class="w-full max-w-110">
@@ -31,8 +31,8 @@ const steps = Steps.ssr(Astro.locals.vanillaPrimitives, { items: items.map(({ va
 </div>
 
 <script>
-    import { mountAll } from 'vanilla-primitives';
-    import { Steps } from 'vanilla-primitives/steps';
+    import { mountAll } from '@croquis/ui';
+    import { Steps } from '@croquis/ui/steps';
 
     mountAll('steps', ({ props }) => new Steps(props).init());
 </script>

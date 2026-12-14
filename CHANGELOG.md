@@ -28,8 +28,8 @@
   into one script, each shared chunk once; a component rendered with state gets only what the
   browser measures (`<name>.browser.ts`). `composePaint()` and `paintPlan()` do the same for any
   collector. `dist/paint/runtime.js`, the per-component snippets and
-  `window.vanillaPrimitivesPaint.add()` are gone (breaking): add a paint function of your own with
-  `vanillaPrimitivesPaint.carousel = paint`. A paint function's `attributes`, `styles` and `texts`
+  `window.croquisPaint.add()` are gone (breaking): add a paint function of your own with
+  `croquisPaint.carousel = paint`. A paint function's `attributes`, `styles` and `texts`
   moved to a `checks` export, which never ships.
 - `getPartProps(part, args, el)` gets the element in the browser, for a part whose getter depends
   on it.
@@ -69,7 +69,7 @@
 - `debug()` reports any attribute the mount adds or changes on an instance rendered with state:
   an attribute of the template that Zag overwrites, or props that differ in the browser.
 - Two ways to render: with state, where the server getters run Zag in Node, and without state,
-  where any server writes markers, keys and props, and `vanilla-primitives/paint` writes the
+  where any server writes markers, keys and props, and `@croquis/ui/paint` writes the
   initial state of each component in the browser before the page shows. `dist/paint.iife.js`
   (5.5 kB) is the prebuilt script for the head with every component. The targeted one:
   `dist/paint/runtime.js` plus a `dist/paint/<component>.js` per component, for a server that
@@ -127,7 +127,7 @@ The first release: Zag.js components for HTML that a server renders, without a U
   same instance) and the items of the hydration data.
 - `ComponentHydrator` finds the parts of an instance, `Template` clones a `<template>`,
   `toListCollection()` reads the wire shape of a collection, `debug()` exposes the hydration
-  data on `window.vanillaPrimitives`.
+  data on `window.croquis`.
 
 ### Components
 

@@ -20,7 +20,7 @@ it('reads a block whose text arrived in pieces, as when the server flushed in be
     // the parser adds the element, then its text in two chunks
     const script = document.createElement('script');
     script.type = 'application/json';
-    script.setAttribute('data-vanilla-primitives', '');
+    script.setAttribute('data-croquis', '');
     script.append('{"components":{"tabs":{"t":');
     document.head.append(script);
     await tick();

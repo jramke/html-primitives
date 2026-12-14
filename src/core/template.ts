@@ -51,7 +51,7 @@ export class Template extends Fragment {
         const content = template.content.cloneNode(true) as DocumentFragment;
         if (content.children.length !== 1) {
             throw new Error(
-                `[vanilla-primitives] A Template needs exactly one root element, found ${content.children.length}.`
+                `[croquis] A Template needs exactly one root element, found ${content.children.length}.`
             );
         }
         this.append(content);

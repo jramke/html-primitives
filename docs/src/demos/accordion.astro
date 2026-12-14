@@ -1,12 +1,12 @@
 ---
-import { Accordion } from 'vanilla-primitives/accordion';
+import { Accordion } from '@croquis/ui/accordion';
 
 const items = [
     { value: 'server', title: 'Rendered on the server', body: 'Every attribute is in the HTML before a script runs.' },
     { value: 'client', title: 'Hydrated in the browser', body: 'The same Zag machine takes over the markup it finds.' },
     { value: 'later', title: 'Not yet', body: 'A disabled item.', disabled: true },
 ];
-const accordion = Accordion.ssr(Astro.locals.vanillaPrimitives, { defaultValue: ['server'], multiple: true });
+const accordion = Accordion.ssr(Astro.locals.croquis, { defaultValue: ['server'], multiple: true });
 ---
 
 <div {...accordion.root()} class="w-full max-w-95">
@@ -36,8 +36,8 @@ const accordion = Accordion.ssr(Astro.locals.vanillaPrimitives, { defaultValue: 
 </div>
 
 <script>
-    import { mountAll } from 'vanilla-primitives';
-    import { Accordion } from 'vanilla-primitives/accordion';
+    import { mountAll } from '@croquis/ui';
+    import { Accordion } from '@croquis/ui/accordion';
 
     mountAll('accordion', ({ props }) => new Accordion(props).init());
 </script>

@@ -1,7 +1,7 @@
 ---
 import Portal from '../components/ui/Portal.astro';
 // A toaster is no Zag machine of one element: register its props yourself.
-Astro.locals.vanillaPrimitives.add('toaster', { props: { id: 'toaster', placement: 'bottom-end', overlap: true, gap: 12 } });
+Astro.locals.croquis.add('toaster', { props: { id: 'toaster', placement: 'bottom-end', overlap: true, gap: 12 } });
 ---
 
 <div class="flex gap-2">
@@ -28,8 +28,8 @@ Astro.locals.vanillaPrimitives.add('toaster', { props: { id: 'toaster', placemen
 </Portal>
 
 <script>
-    import { mountAll } from 'vanilla-primitives';
-    import { Toaster } from 'vanilla-primitives/toaster';
+    import { mountAll } from '@croquis/ui';
+    import { Toaster } from '@croquis/ui/toaster';
 
     mountAll('toaster', ({ props }) => {
         const toaster = new Toaster(props).init();

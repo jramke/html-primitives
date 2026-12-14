@@ -1,5 +1,5 @@
-import { mountAll } from 'vanilla-primitives';
-import { Clipboard } from 'vanilla-primitives/clipboard';
+import { mountAll } from '@croquis/ui';
+import { Clipboard } from '@croquis/ui/clipboard';
 import { TextMorph } from 'torph';
 
 // Every Clipboard of the site. The `data-copy-label` text in its trigger morphs into its

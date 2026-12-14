@@ -1,7 +1,7 @@
 ---
-import { Slider } from 'vanilla-primitives/slider';
+import { Slider } from '@croquis/ui/slider';
 
-const slider = Slider.ssr(Astro.locals.vanillaPrimitives, {
+const slider = Slider.ssr(Astro.locals.croquis, {
     name: 'price',
     min: 0,
     max: 200,
@@ -30,8 +30,8 @@ const slider = Slider.ssr(Astro.locals.vanillaPrimitives, {
 </div>
 
 <script>
-    import { mountAll } from 'vanilla-primitives';
-    import { Slider } from 'vanilla-primitives/slider';
+    import { mountAll } from '@croquis/ui';
+    import { Slider } from '@croquis/ui/slider';
 
     mountAll('slider', ({ props }) => new Slider(props).init());
 </script>

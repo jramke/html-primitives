@@ -73,7 +73,7 @@ export const components: ComponentPage[] = [
     },
     {
         slug: 'calendar',
-        imports: { name: 'DatePicker', module: 'vanilla-primitives/date-picker' },
+        imports: { name: 'DatePicker', module: '@croquis/ui/date-picker' },
         title: 'Calendar',
         zag: 'date-picker',
         summary: 'A DatePicker with `inline: true`: the calendar in the page.',
@@ -306,7 +306,7 @@ export const components: ComponentPage[] = [
     {
         slug: 'toast',
         title: 'Toast',
-        imports: { name: 'Toaster', module: 'vanilla-primitives/toaster' },
+        imports: { name: 'Toaster', module: '@croquis/ui/toaster' },
         zag: 'toast',
         summary: 'Short messages that come and go.',
         detail: 'Toasts stack and pause while you hover them or the window is hidden.',

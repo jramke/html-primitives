@@ -11,7 +11,7 @@ afterEach(() => {
 
 const page = (defaultValue: string) => {
     document.head.innerHTML =
-        '<script type="application/json" data-vanilla-primitives>' +
+        '<script type="application/json" data-croquis>' +
         `{"components":{"tabs":{"t":{"props":{"id":"t","defaultValue":"${defaultValue}"}}}}}</script>`;
     document.body.innerHTML = `
         <div data-tabs-root="t">
@@ -70,7 +70,7 @@ it('reports any attribute the mount adds to an instance rendered with state', as
 it('warns in debug mode about a template no entry can use, and not about a usable one', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     document.head.innerHTML =
-        '<script type="application/json" data-vanilla-primitives>' +
+        '<script type="application/json" data-croquis>' +
         '{"components":{"pagination":{"p":{"props":{"id":"p","count":30}}}}}</script>';
     const template = (when: string, inner: string) =>
         `<template data-pagination-template="p" data-template-part="item"${when}>${inner}</template>`;

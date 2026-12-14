@@ -73,7 +73,7 @@ export function set(el: Element, name: string, value: string | boolean | null): 
 /** `open` or `closed`. */
 export const state = (open: boolean) => (open ? 'open' : 'closed');
 
-const BLOCKS = 'script[type="application/json"][data-vanilla-primitives]';
+const BLOCKS = 'script[type="application/json"][data-croquis]';
 
 // the blocks stay: the components read and remove them when they mount
 function readBlocks(doc: Document, data: HydrationData['components']) {
@@ -183,13 +183,13 @@ export function paintPage(paints: Record<string, Paint>, doc: Document = documen
  * until the page is parsed and the components mount. Load it as a classic script in the head,
  * after the hydration data, or inline it there.
  *
- * @param paints - The paint functions, by component name, also `window.vanillaPrimitivesPaint`: one
+ * @param paints - The paint functions, by component name, also `window.croquisPaint`: one
  *   added to it later paints what arrives from then on.
  */
 export function startPainting(paints: Record<string, Paint>): void {
     const doc = document;
     // a paint function of your own joins in a script after this one
-    (window as { vanillaPrimitivesPaint?: Record<string, Paint> }).vanillaPrimitivesPaint = paints;
+    (window as { croquisPaint?: Record<string, Paint> }).croquisPaint = paints;
     const data: HydrationData['components'] = {};
     readBlocks(doc, data);
     // read again when a paint function was added, by a snippet that ran later
@@ -209,7 +209,7 @@ export function startPainting(paints: Record<string, Paint>): void {
     const pending = new Set<string>();
     // a mounted instance belongs to its component, which measures for itself
     const mounted = (name: string, id: string) =>
-        Boolean((globalThis as any)[Symbol.for('vanilla-primitives')]?.instances?.[name]?.[id]);
+        Boolean((globalThis as any)[Symbol.for('croquis')]?.instances?.[name]?.[id]);
     const measure = (keys: Iterable<string>) => {
         for (const key of keys) {
             const [name, id] = key.split('\n');

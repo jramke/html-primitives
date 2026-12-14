@@ -646,7 +646,7 @@ describe('a paint function writes what Zag writes', () => {
             }
 
             // and its hydration data has no `ssr` flag: no server getter rendered it
-            const block = document.querySelector('script[data-vanilla-primitives]')!;
+            const block = document.querySelector('script[data-croquis]')!;
             block.textContent = block.textContent!.replaceAll('"ssr":true', '"ssr":false');
 
             paintPage({ [Ctor.componentName]: paint });
@@ -678,7 +678,7 @@ it('a paint function leaves an open overlay to the component', () => {
 
 it("leaves an instance the server getters rendered: its attributes are Zag's already", () => {
     const block = (ssr: boolean) =>
-        '<script type="application/json" data-vanilla-primitives>' +
+        '<script type="application/json" data-croquis>' +
         JSON.stringify({
             components: { tabs: { t: { props: { id: 't', defaultValue: 'a' }, ssr } } },
         }) +
@@ -790,7 +790,7 @@ describe('what only the browser knows', () => {
 it('builds the pages of a Pagination from its templates, which the component keeps', async () => {
     const props = { id: 'p', count: 240, pageSize: 10, defaultPage: 7 };
     document.head.innerHTML =
-        '<script type="application/json" data-vanilla-primitives>' +
+        '<script type="application/json" data-croquis>' +
         JSON.stringify({ components: { pagination: { p: { props } } } }) +
         '</script>';
     document.body.innerHTML = `

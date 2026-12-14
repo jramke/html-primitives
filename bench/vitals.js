@@ -84,7 +84,7 @@ const app = output[0].code;
 const style = `<style>body{font:16px/1.5 system-ui;max-width:40rem;margin:2rem auto}[data-slider-control]{position:relative;height:1rem}[data-slider-track]{height:4px;background:#ddd}[data-progress-track]{height:4px;background:#ddd}[data-progress-range]{height:4px;background:#36f}</style>`;
 const page = variant =>
     `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">${style}` +
-    `<script type="application/json" data-vanilla-primitives>${JSON.stringify(data)}</script>` +
+    `<script type="application/json" data-croquis>${JSON.stringify(data)}</script>` +
     (variant === 'inline'
         ? `<script>${paint}</script>`
         : variant === 'file'
@@ -132,7 +132,7 @@ for (let run = 0; run < runs; run++) {
         await tab.goto(`${origin}/${variant}`, { waitUntil: 'load' });
         await tab.waitForFunction(
             n =>
-                Object.values(globalThis[Symbol.for('vanilla-primitives')]?.instances ?? {}).reduce(
+                Object.values(globalThis[Symbol.for('croquis')]?.instances ?? {}).reduce(
                     (s, i) => s + Object.keys(i).length,
                     0
                 ) >= n,

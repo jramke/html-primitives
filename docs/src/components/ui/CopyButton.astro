@@ -1,6 +1,6 @@
 ---
 // Copies `value`, with the Clipboard of this library. Zag labels the button, its text morphs.
-import { Clipboard } from 'vanilla-primitives/clipboard';
+import { Clipboard } from '@croquis/ui/clipboard';
 import Button from './Button.astro';
 
 interface Props {
@@ -10,7 +10,7 @@ interface Props {
 }
 
 const { id, value, class: className } = Astro.props;
-const copy = Clipboard.ssr(Astro.locals.vanillaPrimitives, { id, value });
+const copy = Clipboard.ssr(Astro.locals.croquis, { id, value });
 const icon = 'size-4 sm:hidden';
 ---
 

@@ -1,9 +1,9 @@
 ---
-import { ColorPicker } from 'vanilla-primitives/color-picker';
+import { ColorPicker } from '@croquis/ui/color-picker';
 
 const swatches = ['#2563eb', '#16a34a', '#f59e0b', '#dc2626', '#7c3aed'];
 // colors as strings; inline: the picker in the page, without a trigger
-const picker = ColorPicker.ssr(Astro.locals.vanillaPrimitives, { inline: true, name: 'color', defaultValue: '#2563eb', format: 'hsla' });
+const picker = ColorPicker.ssr(Astro.locals.croquis, { inline: true, name: 'color', defaultValue: '#2563eb', format: 'hsla' });
 ---
 
 <div {...picker.root()} class="grid w-62 gap-3">
@@ -34,8 +34,8 @@ const picker = ColorPicker.ssr(Astro.locals.vanillaPrimitives, { inline: true, n
 </div>
 
 <script>
-    import { mountAll } from 'vanilla-primitives';
-    import { ColorPicker } from 'vanilla-primitives/color-picker';
+    import { mountAll } from '@croquis/ui';
+    import { ColorPicker } from '@croquis/ui/color-picker';
 
     mountAll('colorPicker', ({ props }) => new ColorPicker(props).init());
 </script>

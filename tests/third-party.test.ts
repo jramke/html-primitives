@@ -28,7 +28,7 @@ function translate(root: Element, word: (text: string) => string = text => text)
 
 it('keeps a list working when a translator replaced its text nodes and an extension added an element', async () => {
     document.head.innerHTML =
-        '<script type="application/json" data-vanilla-primitives>' +
+        '<script type="application/json" data-croquis>' +
         JSON.stringify({
             components: { pagination: { p: { props: { id: 'p', count: 100, pageSize: 10 } } } },
         }) +

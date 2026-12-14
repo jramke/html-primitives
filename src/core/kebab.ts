@@ -34,7 +34,7 @@ export function markerName(name: string): string {
 export function assertComponentName(name: string): void {
     if (!/^(?:[a-zA-Z][\w-]*:)?[a-z][a-zA-Z0-9]*(?:\.[a-z][a-zA-Z0-9]*)*$/.test(name)) {
         throw new Error(
-            `[vanilla-primitives] "${name}" is no camelCase component name, write it like "toggleGroup", "app:card" or "molecules.checkboxGroup".`
+            `[croquis] "${name}" is no camelCase component name, write it like "toggleGroup", "app:card" or "molecules.checkboxGroup".`
         );
     }
 }

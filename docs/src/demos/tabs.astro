@@ -1,5 +1,5 @@
 ---
-import { Tabs } from 'vanilla-primitives/tabs';
+import { Tabs } from '@croquis/ui/tabs';
 
 const panels = [
     { value: 'node', label: 'Node', text: 'Spread the server getters on your elements.' },
@@ -7,7 +7,7 @@ const panels = [
     { value: 'rails', label: 'Rails', text: 'Coming once someone writes the helper.', disabled: true },
     { value: 'html', label: 'HTML', text: 'Write the markers by hand.' },
 ];
-const tabs = Tabs.ssr(Astro.locals.vanillaPrimitives, { defaultValue: 'node' });
+const tabs = Tabs.ssr(Astro.locals.croquis, { defaultValue: 'node' });
 ---
 
 <div {...tabs.root()} class="w-full max-w-100">
@@ -19,8 +19,8 @@ const tabs = Tabs.ssr(Astro.locals.vanillaPrimitives, { defaultValue: 'node' });
 </div>
 
 <script>
-    import { mountAll } from 'vanilla-primitives';
-    import { Tabs } from 'vanilla-primitives/tabs';
+    import { mountAll } from '@croquis/ui';
+    import { Tabs } from '@croquis/ui/tabs';
 
     mountAll('tabs', ({ props }) => new Tabs(props).init());
 </script>

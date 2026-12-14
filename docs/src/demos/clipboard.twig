@@ -1,9 +1,9 @@
-{% set clipboard = component('clipboard', { value: 'https://vanilla-primitives.dev', timeout: 1500 }) %}
+{% set clipboard = component('clipboard', { value: 'https://croquis.dev', timeout: 1500 }) %}
 
 <div {{ clipboard.root() }} class="w-65">
     <label {{ clipboard.label() }} class="mb-1.5 block text-sm font-medium text-neutral-900">Share link</label>
     <div {{ clipboard.control() }} class="flex gap-1.5">
-        <input {{ clipboard.input() }} value="https://vanilla-primitives.dev" readonly class="h-9 w-full rounded-lg border border-black/10 bg-white px-2.5 text-sm text-neutral-900 outline-blue-600 focus:outline-2 focus:-outline-offset-1" />
+        <input {{ clipboard.input() }} value="https://croquis.dev" readonly class="h-9 w-full rounded-lg border border-black/10 bg-white px-2.5 text-sm text-neutral-900 outline-blue-600 focus:outline-2 focus:-outline-offset-1" />
         <button {{ clipboard.trigger() }} class="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-black/10 bg-white px-3 text-sm font-medium text-neutral-900 shadow-xs transition hover:bg-neutral-50 active:scale-97">
             <span {{ clipboard.indicator({ copied: false }) }}>Copy</span>
             <span {{ clipboard.indicator({ copied: true }) }} hidden>Copied</span>

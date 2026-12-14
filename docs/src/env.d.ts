@@ -1,6 +1,6 @@
 declare namespace App {
     interface Locals {
-        vanillaPrimitives: import('vanilla-primitives/ssr').Collector;
+        croquis: import('@croquis/ui/ssr').Collector;
         /** The HTML of every `<Portal>`, written before `</body>` once the page rendered. */
         portals: string[];
     }

@@ -1,5 +1,5 @@
 {
-    "name": "vanilla-primitives",
+    "name": "@croquis/ui",
     "version": "0.0.1",
     "description": "Zag.js components for server-rendered HTML, without a UI framework.",
     "keywords": [
@@ -12,15 +12,15 @@
         "zag",
         "zagjs"
     ],
-    "homepage": "https://github.com/jramke/vanilla-primitives#readme",
+    "homepage": "https://github.com/jramke/croquis#readme",
     "bugs": {
-        "url": "https://github.com/jramke/vanilla-primitives/issues"
+        "url": "https://github.com/jramke/croquis/issues"
     },
     "license": "MIT",
     "author": "Joost Ramke <hey@joostramke.com>",
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/jramke/vanilla-primitives.git"
+        "url": "git+https://github.com/jramke/croquis.git"
     },
     "files": [
         "./dist"

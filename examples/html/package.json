@@ -1,12 +1,12 @@
 {
-    "name": "vanilla-primitives-example-html",
+    "name": "croquis-example-html",
     "private": true,
     "type": "module",
     "scripts": {
         "build": "tsdown && node build-paint.js"
     },
     "dependencies": {
-        "vanilla-primitives": "workspace:*"
+        "@croquis/ui": "workspace:*"
     },
     "devDependencies": {
         "tsdown": "^0.23.10"

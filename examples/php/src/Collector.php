@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace VanillaPrimitives\Example;
+namespace Croquis\Example;
 
 /**
  * Collects the hydration data of one page while it renders, and writes it as the block the browser
@@ -88,15 +88,15 @@ final class Collector
         // JSON_HEX_TAG: `<` and `>` escaped, so no prop can close the script element
         $json = json_encode(['components' => $components], JSON_HEX_TAG | JSON_HEX_AMP | JSON_THROW_ON_ERROR);
 
-        return '<script type="application/json" data-vanilla-primitives>' . $json . '</script>';
+        return '<script type="application/json" data-croquis>' . $json . '</script>';
     }
 
     /**
      * The paint script of the page, inlined: the runtime, the chunks its components share, each
      * once, and the paint function of every component it renders, joined from the fragments the
-     * package builds, as `composePaint()` of `vanilla-primitives/ssr` does.
+     * package builds, as `composePaint()` of `@croquis/ui/ssr` does.
      *
-     * @param string $fragments The path of `node_modules/vanilla-primitives/dist/paint/fragments.json`.
+     * @param string $fragments The path of `node_modules/@croquis/ui/dist/paint/fragments.json`.
      */
     public function paintScript(string $fragments): string
     {

@@ -1,7 +1,7 @@
 ---
-import { Clipboard } from 'vanilla-primitives/clipboard';
+import { Clipboard } from '@croquis/ui/clipboard';
 
-const clipboard = Clipboard.ssr(Astro.locals.vanillaPrimitives, { value: 'https://vanilla-primitives.dev', timeout: 1500 });
+const clipboard = Clipboard.ssr(Astro.locals.croquis, { value: 'https://croquis.dev', timeout: 1500 });
 ---
 
 <div {...clipboard.root()} class="w-65">
@@ -16,8 +16,8 @@ const clipboard = Clipboard.ssr(Astro.locals.vanillaPrimitives, { value: 'https:
 </div>
 
 <script>
-    import { mountAll } from 'vanilla-primitives';
-    import { Clipboard } from 'vanilla-primitives/clipboard';
+    import { mountAll } from '@croquis/ui';
+    import { Clipboard } from '@croquis/ui/clipboard';
 
     mountAll('clipboard', ({ props }) => new Clipboard(props).init());
 </script>

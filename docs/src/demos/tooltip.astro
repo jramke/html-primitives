@@ -1,6 +1,6 @@
 ---
 import Portal from '../components/ui/Portal.astro';
-import { Tooltip } from 'vanilla-primitives/tooltip';
+import { Tooltip } from '@croquis/ui/tooltip';
 
 const actions = [
     { label: 'Bold', icon: 'M5 3h4.5a2.5 2.5 0 0 1 0 5H5zm0 5h5a2.5 2.5 0 0 1 0 5H5z' },
@@ -8,7 +8,7 @@ const actions = [
     { label: 'Underline', icon: 'M4.5 3v4.5a3.5 3.5 0 0 0 7 0V3M4 13.5h8' },
 ];
 // one tooltip per button: moving between them skips the delay
-const tooltips = actions.map(() => Tooltip.ssr(Astro.locals.vanillaPrimitives, { openDelay: 400, positioning: { placement: 'top' } }));
+const tooltips = actions.map(() => Tooltip.ssr(Astro.locals.croquis, { openDelay: 400, positioning: { placement: 'top' } }));
 ---
 
 <div class="flex gap-0.5 rounded-xl border border-black/10 bg-white p-0.75">
@@ -32,8 +32,8 @@ const tooltips = actions.map(() => Tooltip.ssr(Astro.locals.vanillaPrimitives, {
 </div>
 
 <script>
-    import { mountAll } from 'vanilla-primitives';
-    import { Tooltip } from 'vanilla-primitives/tooltip';
+    import { mountAll } from '@croquis/ui';
+    import { Tooltip } from '@croquis/ui/tooltip';
 
     mountAll('tooltip', ({ props }) => new Tooltip(props).init());
 </script>

@@ -17,7 +17,7 @@ const { page } = Astro.props as { page: ComponentPage };
 const file = `../../demos/${page.slug}`;
 const Demo = demos[`${file}.astro`].default;
 const className = page.imports?.name ?? page.slug.replace(/(^|-)([a-z])/g, (_, __, char: string) => char.toUpperCase());
-const importPath = page.imports?.module ?? `vanilla-primitives/${page.slug}`;
+const importPath = page.imports?.module ?? `@croquis/ui/${page.slug}`;
 ---
 
 <Docs title={page.title} description={page.summary}>
