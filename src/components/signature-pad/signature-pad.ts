@@ -8,7 +8,7 @@ const SVG = 'http://www.w3.org/2000/svg';
  * segment, an `<svg>`, so they take its `fill`. A `<template>` inside an `<svg>` is not inert,
  * which is why there is none.
  */
-export class SignaturePad extends defineComponent('signaturePad', zag) {
+export class SignaturePad extends defineComponent('signaturePad', zag, { control: 'control' }) {
     getPartArgs(part: string, el: HTMLElement): Record<string, unknown> | null {
         return part === 'segmentPath' ? null : super.getPartArgs(part, el);
     }

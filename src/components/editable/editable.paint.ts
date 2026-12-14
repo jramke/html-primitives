@@ -4,6 +4,7 @@ import { set, text, type Paint, type PaintChecks } from '../../paint/runtime';
 // The initial state before it mounts, as Zag renders it: tests/paint.test.ts holds it against Zag.
 // The preview with its text, or the input while it edits.
 export const paint: Paint = {
+    control: true,
     paint({ props, parts }) {
         const editing = Boolean(props.edit ?? props.defaultEdit);
         const value: string = props.value ?? props.defaultValue ?? '';

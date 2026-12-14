@@ -17,6 +17,7 @@ const color = (value: string | zag.Color | undefined) =>
  * `data-orientation`, a swatch by its `data-value`.
  */
 export class ColorPicker extends defineComponent('colorPicker', zag, {
+    control: 'trigger',
     keys: {
         area: ['xChannel', 'yChannel'],
         areaBackground: ['xChannel', 'yChannel'],

@@ -25,6 +25,37 @@ export interface Paint {
      * its `parts()` are all of them in the document so far.
      */
     browser?(context: PaintContext): void;
+    /**
+     * For a component that holds controls, such as a Field: the props a control inside its root
+     * takes where it sets none itself, as the mounted component gives them, see `FieldContext`.
+     */
+    provides?(props: Record<string, any>, control: Record<string, any>): Record<string, any>;
+    /** For a component with a `control` part: it takes props from the closest `provides` around it. */
+    control?: boolean;
+}
+
+// the root of every painted component that provides, and what a control inside it takes
+const providers = new WeakMap<Element, (control: Record<string, any>) => Record<string, any>>();
+
+function inherit(props: Record<string, any>, el: Element | undefined): Record<string, any> {
+    for (let node = el?.parentElement; node; node = node.parentElement) {
+        const provides = providers.get(node);
+        if (!provides) continue;
+        const merged = { ...props };
+        for (const [key, value] of Object.entries(provides(props))) merged[key] ??= value;
+        return merged;
+    }
+    return props;
+}
+
+// paints one instance, and files its root when it provides
+function paintOne(paint: Paint, entry: HydrationEntry, ctx: PaintContext): void {
+    if (!entry.ssr) paint.paint(ctx);
+    if (paint.provides) {
+        for (const el of ctx.parts('root')) {
+            providers.set(el, control => paint.provides!(ctx.props, control));
+        }
+    }
 }
 
 /**
@@ -48,7 +79,7 @@ function run(
     all: () => PaintContext
 ): void {
     if (entry.stencil) return;
-    if (!entry.ssr) paint.paint(arrived());
+    paintOne(paint, entry, arrived());
     paint.browser?.(all());
 }
 
@@ -97,7 +128,8 @@ function context(
     name: string,
     id: string,
     entry: HydrationEntry,
-    arrived?: Element[]
+    arrived?: Element[],
+    control?: boolean
 ): PaintContext {
     const prefix = `data-${markerName(name)}-`;
     const isPart = (el: Element) =>
@@ -114,7 +146,7 @@ function context(
             doc.querySelectorAll<HTMLElement>(`[${prefix}${toKebabCase(part)}="${CSS.escape(id)}"]`)
         );
     return {
-        props: entry.props,
+        props: control && arrived ? inherit(entry.props, arrived[0]) : entry.props,
         items: entry.items ?? {},
         parts: part => (arrived ? filter(arrived, part) : all(part)),
         all,
@@ -173,7 +205,7 @@ export function paintPage(paints: Record<string, Paint>, doc: Document = documen
         const [name, id] = key.split('\n');
         const entry = data[name][id];
         // every part of the instance: the browser step gets them all as well
-        const ctx = () => context(doc, name, id, entry, elements);
+        const ctx = () => context(doc, name, id, entry, elements, paints[name].control);
         run(paints[name], entry, ctx, ctx);
     }
 }
@@ -243,7 +275,11 @@ export function startPainting(paints: Record<string, Paint>): void {
         for (const [key, elements] of found) {
             const [name, id] = key.split('\n');
             const entry = data[name][id];
-            if (!entry.ssr) paints[name].paint(context(doc, name, id, entry, elements));
+            paintOne(
+                paints[name],
+                entry,
+                context(doc, name, id, entry, elements, paints[name].control)
+            );
             if (paints[name].browser) {
                 pending.add(key);
                 measured.add(key);

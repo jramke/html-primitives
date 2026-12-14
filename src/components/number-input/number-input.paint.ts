@@ -15,6 +15,7 @@ function format(props: Record<string, any>): string {
 // The initial state before it mounts, as Zag renders it: tests/paint.test.ts holds it against Zag.
 // The value, formatted for the locale, and the state of the control.
 export const paint: Paint = {
+    control: true,
     paint({ props, parts }) {
         const formatted = format(props);
         for (const part of ['root', 'label', 'control', 'input', 'valueText']) {

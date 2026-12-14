@@ -33,6 +33,11 @@ import { paint as hoverCard } from './components/hover-card/hover-card.paint';
 import { paint as editable } from './components/editable/editable.paint';
 import { paint as meter } from './components/meter/meter.paint';
 import { paint as pinInput } from './components/pin-input/pin-input.paint';
+import { paint as checkboxGroup } from './components/checkbox-group/checkbox-group.paint';
+import { paint as field } from './components/field/field.paint';
+import { paint as fieldArray } from './components/field-array/field-array.paint';
+import { paint as fieldset } from './components/fieldset/fieldset.paint';
+import { paint as form } from './components/form/form.paint';
 import type { Paint } from './paint/runtime';
 
 /** Every paint function, by component name. */
@@ -40,6 +45,11 @@ export const paints: Record<string, Paint> = {
     accordion,
     avatar,
     checkbox,
+    checkboxGroup,
+    field,
+    fieldArray,
+    fieldset,
+    form,
     collapsible,
     combobox,
     dialog,

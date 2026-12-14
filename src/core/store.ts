@@ -1,4 +1,5 @@
 import type { Component } from './component';
+import type { ContextStore } from './context';
 import type { MountCallback } from './mount';
 
 /** What the server rendered for one instance: its props, and the getter arguments of its items. */
@@ -45,6 +46,8 @@ interface Store {
     states: WeakMap<HydrationEntry, 'mounted' | 'left'>;
     records: WeakMap<Component<any, any>, MountRecord>;
     renderers: WeakMap<Element, Set<Component<any, any>>>;
+    /** Set by `provide()` and `inject()`. */
+    context?: ContextStore;
     /** Set by `debug()`. */
     debug?: boolean;
     /** The name of the entry whose mount callback runs: an instance built in it is that entry's. */

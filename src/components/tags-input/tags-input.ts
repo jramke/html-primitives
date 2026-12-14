@@ -7,6 +7,7 @@ import { defineComponent } from '../../core/zag-component';
  * browser is cloned. A tag is keyed by its value.
  */
 export class TagsInput extends defineComponent('tagsInput', zag, {
+    control: 'input',
     lists: {
         items: {
             in: 'control',

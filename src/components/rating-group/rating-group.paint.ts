@@ -4,6 +4,7 @@ import { set, type Paint, type PaintChecks } from '../../paint/runtime';
 // The initial state before it mounts, as Zag renders it: tests/paint.test.ts holds it against Zag.
 // Its items are keyed by `data-index`, from 1.
 export const paint: Paint = {
+    control: true,
     paint({ props, parts }) {
         const value: number = props.value ?? props.defaultValue ?? -1;
         for (const el of parts('item')) {

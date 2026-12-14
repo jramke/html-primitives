@@ -10,6 +10,7 @@ import { set, type Paint, type PaintChecks } from '../../paint/runtime';
 
 // The initial state before it mounts, as Zag renders it: tests/paint.test.ts holds it against Zag.
 export const paint: Paint = {
+    control: true,
     paint({ props, parts }) {
         const checked = Boolean(props.checked ?? props.defaultChecked);
         for (const part of ['root', 'control', 'thumb', 'label']) {

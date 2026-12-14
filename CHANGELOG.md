@@ -4,6 +4,15 @@
 
 ### Core
 
+- New components for forms: Field, Form, FieldArray, Fieldset and CheckboxGroup, ported from
+  Fluid Primitives. A Form's `onSubmit` returns `true`, `false`, the errors by field name, or a
+  server's messages by field path (`{ "user.email": ["Taken."] }`, under `objectName`).
+- A component with a `control` part (`defineComponent(name, zag, { control: 'hiddenInput' })`)
+  takes `disabled`, `readOnly`, `required`, `invalid` and `name` from the closest Field, where it
+  sets none itself, and is described by the Field's texts. The checkboxes of a CheckboxGroup take
+  their checked state from it. Underneath, `provide()` and `inject()` hand a value to the
+  components inside an element, in any order of mounting; implement `FieldContext` for a group of
+  your own. The paint step does the same with a paint function's `provides` and `control`.
 - `buildPaintFragments()` from `@croquis/ui/build` builds the paint functions of your own components
   into fragments, and `composePaint()` and `collector.paintScript()` take several sets:
   `paintScript([fragments, yours])`. The guide Custom components shows a component with a machine of

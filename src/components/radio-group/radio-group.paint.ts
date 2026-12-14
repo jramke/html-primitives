@@ -12,6 +12,7 @@ import { browser } from './radio-group.browser';
 
 // The initial state before it mounts, as Zag renders it: tests/paint.test.ts holds it against Zag.
 export const paint: Paint = {
+    control: true,
     paint({ props, parts, key, items }) {
         const selected = props.value ?? props.defaultValue;
         // an item is disabled with the group, or on its own

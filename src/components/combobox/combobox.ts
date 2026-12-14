@@ -22,6 +22,7 @@ export type ComboboxProps<T extends CollectionItem = CollectionItem> = Partial<
 export class Combobox extends ZagComponent<ComboboxProps, zag.Api> {
     static componentName = 'combobox';
     static zag = zag;
+    static control = 'input';
     static lists = {
         items: { in: 'list', entries: (api: zag.Api) => collectionEntries(api.collection) },
     };

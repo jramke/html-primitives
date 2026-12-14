@@ -1,0 +1,78 @@
+import { Machine } from '../../core/machine';
+import { ZagComponent } from '../../core/zag-component';
+import { connect } from './form.connect';
+import { machine } from './form.machine';
+import { splitProps } from './form.props';
+import { getFieldMachinesFor, registerFormMachine, type FieldMachine } from './form.registry';
+import type { FormApi, FormProps, FormState } from './form.types';
+
+export type {
+    FormApi,
+    FormErrors,
+    FormProps,
+    FormSubmitResult,
+    FormValidation,
+    FormValueLeaf,
+    FormValues,
+    FormValuesObject,
+    FormValueTree,
+} from './form.types';
+
+/**
+ * A `<form>` that validates its Fields together, submits its values to your `onSubmit` and shows
+ * what came of it: a state, an indicator per state, an error and a success text.
+ */
+export class Form extends ZagComponent<FormProps, FormApi> {
+    static componentName = 'form';
+    static zag = { machine, connect, splitProps };
+
+    #fieldSubscriptions = new Map<FieldMachine, () => void>();
+
+    initMachine(props: FormProps & { id: string }): Machine<any> {
+        const [machineProps] = splitProps(props);
+        const created = new Machine(machine, machineProps);
+        registerFormMachine(this.hydrator.query<HTMLFormElement>('root'), created);
+        return created;
+    }
+
+    getPartProps(part: string, args: Record<string, unknown>, el?: HTMLElement) {
+        if (part === 'indicator') return this.api.getIndicatorProps(args.value as FormState);
+        return super.getPartProps(part, args, el);
+    }
+
+    render(): void {
+        const formEl = this.hydrator.query<HTMLFormElement>('root');
+        if (formEl) this.#subscribeToFields(formEl);
+        super.render();
+        for (const el of this.hydrator.queryAll('errorText'))
+            statusText(el, this.api.getErrorText());
+        for (const el of this.hydrator.queryAll('successText')) {
+            statusText(el, this.api.getSuccessText());
+        }
+        this.api._userRenderFn?.(this);
+    }
+
+    destroy(): void {
+        for (const unsubscribe of this.#fieldSubscriptions.values()) unsubscribe();
+        this.#fieldSubscriptions.clear();
+        super.destroy();
+    }
+
+    #subscribeToFields(formEl: HTMLFormElement) {
+        for (const fieldMachine of getFieldMachinesFor(formEl).values()) {
+            if (this.#fieldSubscriptions.has(fieldMachine)) continue;
+            const unsubscribe = fieldMachine.subscribe(() => {
+                this.machine.send({ type: 'FIELDS_CHANGED' });
+                this.refresh();
+            });
+            this.#fieldSubscriptions.set(fieldMachine, unsubscribe);
+        }
+    }
+}
+
+// the text the server rendered stays the default, a status text replaces it while there is one
+function statusText(el: HTMLElement, text: string | null) {
+    el.dataset.defaultText ??= el.textContent ?? '';
+    const next = text ?? el.dataset.defaultText;
+    if (el.textContent !== next) el.textContent = next;
+}

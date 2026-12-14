@@ -5,6 +5,7 @@ import { set, text, type Paint, type PaintChecks } from '../../paint/runtime';
 // The initial state before it mounts, as Zag renders it: tests/paint.test.ts holds it against Zag.
 // An open Select waits for the component: its position is only known once it mounts.
 export const paint: Paint = {
+    control: true,
     paint(context) {
         const { props, parts } = context;
         for (const el of parts('hiddenSelect')) {

@@ -4,6 +4,7 @@ import { browser } from './date-picker.browser';
 // The initial state before it mounts, as Zag renders it: tests/paint.test.ts holds it against Zag.
 // A popup calendar starts closed, an inline one open. The days of an inline one are built in the
 export const paint: Paint = {
+    control: true,
     paint({ props, parts }) {
         const open = Boolean(props.inline || (props.open ?? props.defaultOpen));
         const empty = (props.value ?? props.defaultValue ?? []).length === 0;

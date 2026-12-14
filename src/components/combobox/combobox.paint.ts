@@ -3,6 +3,7 @@ import { set, type Paint, type PaintChecks } from '../../paint/runtime';
 
 // The initial state before it mounts, as Zag renders it: tests/paint.test.ts holds it against Zag.
 export const paint: Paint = {
+    control: true,
     paint(context) {
         const { props, parts } = context;
         if (props.open ?? props.defaultOpen) return;

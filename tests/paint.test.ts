@@ -6,6 +6,10 @@ import { Progress } from '../src/components/progress/progress';
 import { RatingGroup } from '../src/components/rating-group/rating-group';
 import { ScrollArea } from '../src/components/scroll-area/scroll-area';
 import { Checkbox } from '../src/components/checkbox/checkbox';
+import { CheckboxGroup } from '../src/components/checkbox-group/checkbox-group';
+import { Field } from '../src/components/field/field';
+import { Fieldset } from '../src/components/fieldset/fieldset';
+import { Form } from '../src/components/form/form';
 import { Collapsible } from '../src/components/collapsible/collapsible';
 import { Combobox } from '../src/components/combobox/combobox';
 import { toKebabCase } from '../src/core/kebab';
@@ -65,8 +69,41 @@ const accordionItems = values(
     { value: 'c', disabled: true }
 );
 
+const fieldParts = {
+    root: one,
+    label: one,
+    control: one,
+    helperText: one,
+    errorText: one,
+    indicator: values({ type: 'required' }, { type: 'invalid' }),
+};
+
 // Every paint function, in the states a page starts in.
 const cases: Array<{ Ctor: any; props: Record<string, unknown>; parts: PartArgs }> = [
+    { Ctor: Field, props: {}, parts: fieldParts },
+    { Ctor: Field, props: { required: true, invalid: true, readOnly: true }, parts: fieldParts },
+    { Ctor: Field, props: { disabled: true, invalid: true }, parts: fieldParts },
+    {
+        Ctor: Fieldset,
+        props: { invalid: true, disabled: true },
+        parts: { root: one, legend: one, helperText: one, errorText: one },
+    },
+    {
+        Ctor: CheckboxGroup,
+        props: { invalid: true, readOnly: true },
+        parts: { root: one, label: one },
+    },
+    {
+        Ctor: Form,
+        props: {},
+        parts: {
+            root: one,
+            content: one,
+            errorText: one,
+            successText: one,
+            indicator: values({ value: 'ready' }, { value: 'submitting' }),
+        },
+    },
     {
         Ctor: Accordion,
         props: { defaultValue: ['a', 'c'] },

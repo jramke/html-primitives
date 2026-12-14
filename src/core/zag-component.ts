@@ -1,7 +1,8 @@
 import type { Machine as MachineDefinition } from '@zag-js/core';
-import { normalizeProps, type Attrs } from '@zag-js/vanilla';
+import { mergeProps, normalizeProps, type Attrs } from '@zag-js/vanilla';
 import type { Collector } from './collector';
 import { Component, type BaseProps } from './component';
+import { inject } from './context';
 import { assertComponentName, toKebabCase } from './kebab';
 import { Machine } from './machine';
 import { repeat, type Entry } from './repeat';
@@ -79,6 +80,30 @@ export interface DefineComponentOptions<Api> {
      * ones from the `<template>` of their part.
      */
     lists?: Record<string, ListOf<Api>>;
+    /**
+     * The part a surrounding Field labels and describes, the element that takes the input: e.g.
+     * `hiddenInput` for a Checkbox, `trigger` for a Select. A component with one takes `disabled`,
+     * `readOnly`, `required`, `invalid` and `name` from the closest Field where it sets none itself,
+     * see `FieldContext`.
+     */
+    control?: PartName<Api>;
+}
+
+/**
+ * What a Field gives the component inside it that has a `control` part: `provide(el, 'field', …)`.
+ * A component of your own that holds others, such as a group of checkboxes, provides one too, and
+ * its components take the state from it and not from the Field around it.
+ */
+export interface FieldContext {
+    /**
+     * The props the component takes where it sets none itself, e.g. `disabled` and `name`. `ids` are
+     * merged with its own, and a callback runs before the component's own one.
+     */
+    props(component: ZagComponent): Record<string, unknown>;
+    /** Attributes for the `control` part, such as the field's `aria-describedby`. */
+    attrs?: Attrs;
+    /** Runs when the component mounted inside, or when the context reached a mounted one. */
+    mounted?(component: ZagComponent): void;
 }
 
 /** The keys every part has. */
@@ -127,6 +152,14 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
     > = {};
     /** The lists of parts it derives, see `ListOf`. */
     static lists: Record<string, ListOf<any>> = {};
+    /** The part a surrounding Field labels and describes, see `DefineComponentOptions.control`. */
+    static control?: string;
+
+    #field: FieldContext | undefined;
+    #fieldProvider: Element | undefined;
+    #own: Record<string, unknown> = {};
+    #stopField?: () => void;
+    #started = false;
 
     // the arguments of each element a list placed, for its getter and its text
     #entryArgs = new WeakMap<Element, Record<string, unknown>>();
@@ -138,7 +171,58 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
 
     initMachine(props: Props & { id: string }): Machine<any> {
         const [machineProps] = this.zag.splitProps?.(props) ?? [props];
-        return new Machine(this.zag.machine, machineProps);
+        const machine = new Machine(this.zag.machine, machineProps);
+        this.#own = { ...props } as unknown as Record<string, unknown>;
+        const control = (this.constructor as typeof ZagComponent).control;
+        const el = control && (this.hydrator.query('root') ?? this.hydrator.query(control));
+        if (el) {
+            this.#stopField = inject<FieldContext>(el, 'field', (field, provider) =>
+                this.#takeField(field, provider)
+            );
+            // read on every render, after the props you passed and before the ones you change later
+            machine.updateProps(() => this.#fieldProps());
+        }
+        return machine;
+    }
+
+    init(): this {
+        super.init();
+        this.#started = true;
+        this.#field?.mounted?.(this);
+        return this;
+    }
+
+    updateProps(newProps: Partial<Props>): void {
+        Object.assign(this.#own, newProps);
+        super.updateProps(newProps);
+    }
+
+    destroy(): void {
+        this.#stopField?.();
+        super.destroy();
+    }
+
+    // the props of the field the component does not set itself
+    #fieldProps(): Record<string, unknown> {
+        const props: Record<string, unknown> = {};
+        for (const [key, value] of Object.entries(this.#field?.props(this) ?? {})) {
+            const own = this.#own[key];
+            if (key === 'ids') props.ids = { ...(value as object), ...(own as object) };
+            // a callback of both runs both, the component's own last
+            else if (typeof own === 'function' && typeof value === 'function') {
+                props[key] = (...args: unknown[]) => (value(...args), own(...args));
+            } else if (own === undefined) props[key] = value;
+        }
+        return props;
+    }
+
+    #takeField(field: FieldContext | undefined, provider: Element | undefined) {
+        const arrived = field && provider !== this.#fieldProvider;
+        this.#field = field;
+        this.#fieldProvider = provider;
+        if (!this.#started) return;
+        this.machine.notify();
+        if (arrived) field.mounted?.(this);
     }
 
     initApi(): Api {
@@ -278,7 +362,11 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
         _el?: HTMLElement
     ): Attrs | undefined {
         const getter = (this.api as Record<string, unknown>)[getterName(part)];
-        return typeof getter === 'function' ? getter(args) : undefined;
+        const props = typeof getter === 'function' ? getter(args) : undefined;
+        const attrs = this.#field?.attrs;
+        return props && attrs && part === (this.constructor as typeof ZagComponent).control
+            ? mergeProps(props, attrs)
+            : props;
     }
 
     /**
@@ -349,5 +437,6 @@ export function defineComponent<Z extends ZagModule>(
             ((api: any, args: Record<string, unknown>) => string) | undefined
         >;
         static lists = (options.lists ?? {}) as Record<string, ListOf<any>>;
+        static control = options.control as string | undefined;
     };
 }

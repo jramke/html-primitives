@@ -24,6 +24,7 @@ export type SelectProps<T extends CollectionItem = CollectionItem> = Partial<
 export class Select extends ZagComponent<SelectProps, zag.Api> {
     static componentName = 'select';
     static zag = zag;
+    static control = 'trigger';
     static lists = {
         items: { in: 'list', entries: (api: zag.Api) => collectionEntries(api.collection) },
     };

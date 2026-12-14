@@ -1,5 +1,7 @@
 export { mergeProps, normalizeProps } from '@zag-js/vanilla';
 export { Component } from './core/component';
+export { inject, provide } from './core/context';
+export type { Provision } from './core/context';
 export { debug } from './core/debug';
 export { Hydrator } from './core/hydrator';
 export type { DebugView } from './core/debug';
@@ -27,6 +29,7 @@ export { uid } from './core/uid';
 export { defineComponent, ZagComponent } from './core/zag-component';
 export type {
     DefineComponentOptions,
+    FieldContext,
     ListOf,
     PartKeys,
     PartName,

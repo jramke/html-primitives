@@ -47,6 +47,7 @@ function fileExtension(name: string): string {
  * while it has no item.
  */
 export class FileUpload extends defineComponent('fileUpload', zag, {
+    control: 'hiddenInput',
     keys: { itemGroup: ['type'] },
 }) {
     #previewCleanups = new Map<Element, () => void>();
