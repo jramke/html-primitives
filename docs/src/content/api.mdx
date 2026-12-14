@@ -72,11 +72,12 @@ whose state `paint` leaves alone. Add it in a script right after the paint scrip
 
 On the server, from `@croquis/ui/ssr`:
 
-| Name                               | What it does                                                                    |
-| ---------------------------------- | ------------------------------------------------------------------------------- |
-| `collector.paintScript(fragments)` | The paint script of the page, from `@croquis/ui/paint/fragments.json`           |
-| `paintPlan(data)`                  | What the paint step does for hydration data: paint these, only measure those    |
-| `composePaint(fragments, plan)`    | Joins the fragments of a plan into one script: each shared chunk once, in order |
+| Name                               | What it does                                                                                                     |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `collector.paintScript(fragments)` | The paint script of the page, from `@croquis/ui/paint/fragments.json`                                            |
+| `paintPlan(data)`                  | What the paint step does for hydration data: paint these, only measure those                                     |
+| `composePaint(fragments, plan)`    | Joins the fragments of a plan into one script: each shared chunk once, in order                                  |
+| `buildPaintFragments(options)`     | From `@croquis/ui/build`: the fragments of your own paint functions, see [Custom components](/custom-components) |
 
 ## Define a component
 

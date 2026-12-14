@@ -247,6 +247,11 @@
         @apply w-[32%];
     }
 
+    /* a long path in a sentence breaks instead of widening the page */
+    .prose :not(pre) > code {
+        @apply wrap-break-word;
+    }
+
     .prose table.reference td,
     .prose table.reference code {
         @apply whitespace-normal wrap-anywhere;

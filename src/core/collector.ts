@@ -26,9 +26,10 @@ export interface Collector {
      * server getters rendered. Code without the `<script>` element, so you can give it the
      * `nonce` of your CSP. Empty when nothing needs painting.
      *
-     * @param fragments - The contents of `@croquis/ui/paint/fragments.json`.
+     * @param fragments - The contents of `@croquis/ui/paint/fragments.json`, or that and the
+     *   fragments of your own components from `buildPaintFragments()`: `[packageFragments, yours]`.
      */
-    paintScript(fragments: PaintFragments): string;
+    paintScript(fragments: PaintFragments | PaintFragments[]): string;
 }
 
 /** Creates a collector, see `Collector`. */

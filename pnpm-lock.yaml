@@ -243,9 +243,21 @@ importers:
       '@fontsource-variable/inter':
         specifier: ^5.2.8
         version: 5.3.1
+      '@zag-js/anatomy':
+        specifier: 2.0.0-next.4
+        version: 2.0.0-next.4
+      '@zag-js/core':
+        specifier: 2.0.0-next.4
+        version: 2.0.0-next.4
+      '@zag-js/types':
+        specifier: 2.0.0-next.4
+        version: 2.0.0-next.4
       astro:
         specifier: ^7.5.1
         version: 7.5.1(@types/node@24.19.5)(jiti@2.7.0)(yaml@2.9.1)
+      rolldown:
+        specifier: 1.4.0
+        version: 1.4.0
       torph:
         specifier: 0.2.0
         version: 0.2.0

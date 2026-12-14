@@ -1,7 +1,8 @@
 // The page script a collector joins from the fragments: built the way `pnpm build` builds them.
 import { afterEach, beforeAll, expect, it } from 'vitest';
-// @ts-expect-error a build script without types
-import { buildFragments } from '../scripts/build-paint.js';
+// @ts-expect-error a script without types
+import { packagePaints } from '../scripts/package-paints.js';
+import { buildPaintFragments } from '../src/build';
 import { createCollector } from '../src/ssr';
 import type { PaintFragments } from '../src/paint/compose';
 import { resetPage } from './helpers';
@@ -10,7 +11,10 @@ afterEach(resetPage);
 
 let fragments: PaintFragments;
 beforeAll(async () => {
-    fragments = await buildFragments();
+    fragments = await buildPaintFragments({
+        components: packagePaints(),
+        runtime: 'src/paint/page.ts',
+    });
 }, 30_000);
 
 // the page as the parser delivers it: the script runs, then the markup arrives
@@ -86,4 +90,42 @@ it('paints a namespaced component as the component of its path', async () => {
     expect(
         [...document.querySelectorAll('[data-tabs-content]')].map(el => el.hasAttribute('hidden'))
     ).toEqual([true, false]);
+});
+
+it("joins the fragments of your own components with the package's, and paints what they render", async () => {
+    const { mountAll } = await import('../src');
+    const { Counter } = await import('../docs/src/demos/counter/counter');
+    const own = await buildPaintFragments({
+        components: { counter: 'docs/src/demos/counter/counter.paint.ts' },
+    });
+    expect(own.runtime).toBeUndefined();
+    const collector = createCollector();
+    collector.add('counter', { props: { id: 'c', defaultValue: 5, min: 0, max: 5 } });
+    collector.add('tabs', { props: { id: 't', defaultValue: 'b' } });
+
+    await load(
+        collector.toScript(),
+        `<div data-counter-root="c"><button data-counter-decrement-trigger="c"></button>
+        <span data-counter-value="c"></span><button data-counter-increment-trigger="c"></button></div>
+        <div data-tabs-content="t" data-value="a"></div><div data-tabs-content="t" data-value="b"></div>`,
+        collector.paintScript([fragments, own])
+    );
+    const parts = () =>
+        ['value', 'decrement-trigger', 'increment-trigger'].map(part => {
+            const el = document.querySelector(`[data-counter-${part}]`)!;
+            return [el.textContent, el.hasAttribute('disabled'), el.hasAttribute('data-disabled')];
+        });
+    const painted = parts();
+    expect(painted).toEqual([
+        ['5', false, false],
+        ['', false, false],
+        ['', true, true],
+    ]);
+    expect(
+        document.querySelector('[data-tabs-content][data-value="a"]')!.hasAttribute('hidden')
+    ).toBe(true);
+
+    // the docs import the package from dist, the tests from src: another Component class
+    mountAll('counter', ({ props }) => new Counter(props).init() as never);
+    expect(parts()).toEqual(painted);
 });

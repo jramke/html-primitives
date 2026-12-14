@@ -96,48 +96,72 @@ final class Collector
      * once, and the paint function of every component it renders, joined from the fragments the
      * package builds, as `composePaint()` of `@croquis/ui/ssr` does.
      *
-     * @param string $fragments The path of `node_modules/@croquis/ui/dist/paint/fragments.json`.
+     * @param string ...$files The path of `node_modules/@croquis/ui/dist/paint/fragments.json`, and of the
+     *   fragments of your own components.
      */
-    public function paintScript(string $fragments): string
+    public function paintScript(string ...$files): string
     {
-        /** @var array{runtime: array{chunk: int, start: string}, chunks: array<string, array{code: string, deps: list<int>}>, components: array<string, array{code: string, deps: list<int>}>} $f */
-        $f = json_decode((string) file_get_contents($fragments), true, flags: JSON_THROW_ON_ERROR);
-        $names = [];
+        // the package's fragments and those of your own components, built by buildPaintFragments()
+        $sets = array_map(
+            static fn (string $file): array => json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR),
+            $files,
+        );
+        // a component takes its paint function from the last set that has one
+        $used = [];
         foreach ($this->components as $component => $instances) {
             // inside a <template> only: cloned and mounted later, never painted
             $painted = array_filter($instances, static fn (array $entry): bool => !($entry['stencil'] ?? false));
-            if ($painted !== [] && isset($f['components'][$component])) {
-                $names[] = $component;
+            for ($set = count($sets) - 1; $painted !== [] && $set >= 0; $set--) {
+                if (isset($sets[$set]['components'][$component])) {
+                    $used[$set][$component] = $sets[$set]['components'][$component];
+                    break;
+                }
             }
         }
-        if ($names === []) {
+        $owner = array_key_first(array_filter($sets, static fn (array $set): bool => isset($set['runtime'])));
+        if ($used === [] || $owner === null) {
             return '';
         }
-        sort($names);
 
-        // every chunk once, after the chunks it needs
-        $seen = [];
-        $chunks = [];
-        $add = static function (int $id) use (&$add, &$seen, &$chunks, $f): void {
-            if (isset($seen[$id])) {
-                return;
+        // one scope per set, each chunk once and after the chunks it needs; the paint functions gather in p
+        $scope = static function (int $index) use ($sets, $used, $owner): array {
+            $set = $sets[$index];
+            $seen = [];
+            $chunks = [];
+            $add = static function (int $id) use (&$add, &$seen, &$chunks, $set): void {
+                if (isset($seen[$id])) {
+                    return;
+                }
+                $seen[$id] = true;
+                foreach ($set['chunks'][(string) $id]['deps'] as $dep) {
+                    $add($dep);
+                }
+                $chunks[] = $set['chunks'][(string) $id]['code'];
+            };
+            if ($index === $owner) {
+                $add($set['runtime']['chunk']);
             }
-            $seen[$id] = true;
-            foreach ($f['chunks'][(string) $id]['deps'] as $dep) {
-                $add($dep);
+            $paints = [];
+            $own = $used[$index] ?? [];
+            ksort($own);
+            foreach ($own as $name => $fragment) {
+                foreach ($fragment['deps'] as $dep) {
+                    $add($dep);
+                }
+                $paints[] = $name . ':' . $fragment['code'];
             }
-            $chunks[] = $f['chunks'][(string) $id]['code'];
+
+            return [implode('', $chunks), implode(',', $paints)];
         };
-        $add($f['runtime']['chunk']);
-        $paints = [];
-        foreach ($names as $name) {
-            foreach ($f['components'][$name]['deps'] as $dep) {
-                $add($dep);
+        [$chunks, $paints] = $scope($owner);
+        $code = '(()=>{"use strict";let m=[];' . $chunks . 'let p={' . $paints . '};';
+        foreach (array_keys($used) as $index) {
+            if ($index !== $owner) {
+                [$chunks, $paints] = $scope($index);
+                $code .= '(m=>{' . $chunks . 'Object.assign(p,{' . $paints . '})})([]);';
             }
-            $paints[] = $name . ':' . $f['components'][$name]['code'];
         }
-        $code = '(()=>{"use strict";let m=[];' . implode('', $chunks)
-            . sprintf('m[%d].%s({%s})})()', $f['runtime']['chunk'], $f['runtime']['start'], implode(',', $paints));
+        $code .= sprintf('m[%d].%s(p)})()', $sets[$owner]['runtime']['chunk'], $sets[$owner]['runtime']['start']);
 
         return '<script>' . str_replace('</script', '<\/script', $code) . '</script>';
     }

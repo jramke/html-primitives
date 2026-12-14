@@ -36,6 +36,10 @@
             "types": "./dist/ssr.d.ts",
             "import": "./dist/ssr.js"
         },
+        "./build": {
+            "types": "./dist/build.d.ts",
+            "import": "./dist/build.js"
+        },
         "./paint/fragments.json": "./dist/paint/fragments.json",
         "./*": {
             "types": "./dist/*.d.ts",
@@ -132,6 +136,14 @@
         "typescript": "^7.0.2",
         "vitest": "^5.1.2",
         "web-vitals": "^6.2.3"
+    },
+    "peerDependencies": {
+        "rolldown": "^1.4.0"
+    },
+    "peerDependenciesMeta": {
+        "rolldown": {
+            "optional": true
+        }
     },
     "packageManager": "pnpm@10.7.0"
 }

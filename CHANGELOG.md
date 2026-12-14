@@ -4,6 +4,10 @@
 
 ### Core
 
+- `buildPaintFragments()` from `@croquis/ui/build` builds the paint functions of your own components
+  into fragments, and `composePaint()` and `collector.paintScript()` take several sets:
+  `paintScript([fragments, yours])`. The guide Custom components shows a component with a machine of
+  its own, rendered, painted and mounted. `rolldown` is an optional peer dependency for it.
 - A mounted instance renders again when the page adds a part of it, but not for a part its own
   `render()` added: a component that writes an element of its own on every render (a hidden input
   per value) no longer renders in a loop.

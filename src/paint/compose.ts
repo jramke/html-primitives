@@ -9,13 +9,13 @@ export interface PaintFragment {
 }
 
 /**
- * The paint code of the package, cut into fragments that share one scope:
- * `@croquis/ui/paint/fragments.json`. A collector of any language joins the ones a page
- * needs, each once, see `composePaint()`.
+ * Paint code cut into fragments that share one scope: the package's own in
+ * `@croquis/ui/paint/fragments.json`, yours from `buildPaintFragments()`. A collector of any language
+ * joins the ones a page needs, each once, see `composePaint()`.
  */
 export interface PaintFragments {
-    /** The chunk of the runtime, and the name of its `start(paints)` there. */
-    runtime: { chunk: number; start: string };
+    /** The chunk of the runtime, and the name of its `start(paints)` there: only in the package's. */
+    runtime?: { chunk: number; start: string };
     /** Code several paint functions share, by id. */
     chunks: Record<string, PaintFragment>;
     /**
@@ -34,47 +34,83 @@ export interface PaintPlan {
 }
 
 /**
- * One classic script that paints the components of `plan`. A name with a namespace, `ui:tabs`,
- * gets the paint function of its path, `tabs`: a component of a collection of your own that is
- * named like one of the package paints as it, so name one that is something else differently.
- * The script holds the runtime, every chunk the components
- * share once, and their paint functions. Empty when there is nothing to paint. Inline it in the head,
- * after the hydration data, with the `nonce` of your CSP if you have one.
+ * One classic script that paints the components of `plan`: the runtime, every chunk the components
+ * share once, and their paint functions. Empty when there is nothing to paint. Inline it in the
+ * head, after the hydration data, with the `nonce` of your CSP if you have one.
  *
- * @param fragments - The contents of `@croquis/ui/paint/fragments.json`.
+ * A name with a namespace, `ui:tabs`, gets the paint function of its path, `tabs`: a component of
+ * a collection of your own that is named like one of the package paints as it, so name one that
+ * is something else differently. With several sets of fragments, the package's and yours, a
+ * component takes its paint function from the last set that has one.
+ *
+ * @param fragments - The contents of `@croquis/ui/paint/fragments.json`, or that and the fragments
+ *   of your own components: `[packageFragments, yourFragments]`.
  * @param plan - The camelCase names of the components, e.g. `datePicker`, see `paintPlan()`.
  */
-export function composePaint(fragments: PaintFragments, plan: PaintPlan): string {
+export function composePaint(
+    fragments: PaintFragments | PaintFragments[],
+    plan: PaintPlan
+): string {
+    const sets = Array.isArray(fragments) ? fragments : [fragments];
     // `ui:tabs`, a component of a collection, paints as the Tabs of the package
     const fragmentOf = (name: string) => {
         const path = name.slice(name.indexOf(':') + 1);
-        return Object.hasOwn(fragments.components, path) ? fragments.components[path] : undefined;
+        for (let set = sets.length - 1; set >= 0; set--) {
+            if (Object.hasOwn(sets[set].components, path)) {
+                return { set, fragment: sets[set].components[path] };
+            }
+        }
+        return undefined;
     };
     const full = new Set(plan.paint.filter(name => fragmentOf(name)));
-    const measured = plan.browser.filter(name => !full.has(name) && fragmentOf(name)?.browser);
+    const measured = plan.browser.filter(
+        name => !full.has(name) && fragmentOf(name)?.fragment.browser
+    );
     const used = [
         ...[...full].map(name => [name, fragmentOf(name)!] as const),
-        ...measured.map(name => [name, fragmentOf(name)!.browser!] as const),
+        ...measured.map(name => {
+            const { set, fragment } = fragmentOf(name)!;
+            return [name, { set, fragment: fragment.browser! }] as const;
+        }),
     ].sort(([a], [b]) => a.localeCompare(b));
     if (used.length === 0) return '';
-    const chunks: string[] = [];
-    const seen = new Set<number>();
-    const add = (id: number) => {
-        if (seen.has(id)) return;
-        seen.add(id);
-        fragments.chunks[id].deps.forEach(add);
-        chunks.push(fragments.chunks[id].code);
+
+    const owner = sets.findIndex(set => set.runtime);
+    if (owner === -1)
+        throw new Error(
+            "[croquis] composePaint(): no fragments with the runtime, pass the package's."
+        );
+    const { chunk, start } = sets[owner].runtime!;
+    // each set in a scope of its own, `m` its chunks; the paint functions gather in `p`
+    const scopeOf = (index: number) => {
+        const set = sets[index];
+        const chunks: string[] = [];
+        const seen = new Set<number>();
+        const add = (id: number) => {
+            if (seen.has(id)) return;
+            seen.add(id);
+            set.chunks[id].deps.forEach(add);
+            chunks.push(set.chunks[id].code);
+        };
+        if (index === owner) add(chunk);
+        const own = used.filter(([, found]) => found.set === index);
+        for (const [, { fragment }] of own) fragment.deps.forEach(add);
+        const paints = own
+            .map(
+                ([name, { fragment }]) =>
+                    `${/^\w+$/.test(name) ? name : JSON.stringify(name)}:${fragment.code}`
+            )
+            .join(',');
+        return { chunks: chunks.join(''), paints };
     };
-    add(fragments.runtime.chunk);
-    for (const [, fragment] of used) fragment.deps.forEach(add);
-    const paints = used
-        .map(
-            ([name, fragment]) =>
-                `${/^\w+$/.test(name) ? name : JSON.stringify(name)}:${fragment.code}`
-        )
-        .join(',');
-    const { chunk, start } = fragments.runtime;
-    const code = `(()=>{"use strict";let m=[];${chunks.join('')}m[${chunk}].${start}({${paints}})})()`;
+    const main = scopeOf(owner);
+    let code = `(()=>{"use strict";let m=[];${main.chunks}let p={${main.paints}};`;
+    sets.forEach((_, index) => {
+        if (index === owner || !used.some(([, found]) => found.set === index)) return;
+        const scope = scopeOf(index);
+        code += `(m=>{${scope.chunks}Object.assign(p,{${scope.paints}})})([]);`;
+    });
+    code += `m[${chunk}].${start}(p)})()`;
     // in a string of the code, `<\/script` is the same text and cannot end the script element
     return code.replaceAll('</script', '<\\/script');
 }

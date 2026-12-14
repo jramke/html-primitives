@@ -1,5 +1,6 @@
 import { defineMiddleware } from 'astro:middleware';
 import fragments from '@croquis/ui/paint/fragments.json';
+import own from './generated/paint.json';
 import { createCollector } from '@croquis/ui/ssr';
 
 // One collector per page, its block into the head once the page rendered, with the paint script
@@ -12,7 +13,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
     if (!response.headers.get('content-type')?.includes('text/html')) return response;
 
     // what the browser measures for the components rendered with state, the paint step for the rest
-    const code = collector.paintScript(fragments);
+    const code = collector.paintScript([fragments, own]);
     const paint = code ? `<script>${code}</script>` : '';
 
     const html = await response.text();
