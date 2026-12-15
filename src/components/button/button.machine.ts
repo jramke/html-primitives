@@ -1,4 +1,5 @@
 import { createMachine } from '@zag-js/core';
+import { store } from '../../core/store';
 import * as dom from './button.dom';
 import type { ButtonSchema } from './button.types';
 
@@ -21,10 +22,11 @@ export const machine = createMachine<ButtonSchema>({
 
             const buttonEl = dom.getRootEl(scope);
             if (buttonEl && scope.isActiveElement(buttonEl)) {
-                console.warn(
-                    '[croquis] A focused Button was disabled, so it loses focus. Set `focusableWhenDisabled` to keep it.',
-                    buttonEl
-                );
+                if (store().debug)
+                    console.warn(
+                        '[croquis] A focused Button was disabled, so it loses focus. Set `focusableWhenDisabled` to keep it.',
+                        buttonEl
+                    );
             }
         });
     },

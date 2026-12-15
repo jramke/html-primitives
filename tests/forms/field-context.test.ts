@@ -1,13 +1,13 @@
 import { afterEach, expect, it } from 'vitest';
-import { getInstance, mountAll } from '../src';
-import { paintPage, paints } from '../src/paint';
-import { Checkbox } from '../src/components/checkbox/checkbox';
-import { CheckboxGroup } from '../src/components/checkbox-group/checkbox-group';
-import { Field, type FieldProps } from '../src/components/field/field';
-import { Form } from '../src/components/form/form';
-import { Input } from '../src/components/input/input';
-import { createCollector } from '../src/ssr';
-import { resetPage } from './helpers';
+import { getInstance, mountAll } from '../../src';
+import { paintPage, paints } from '../../src/paint';
+import { Checkbox } from '../../src/components/checkbox/checkbox';
+import { CheckboxGroup } from '../../src/components/checkbox-group/checkbox-group';
+import { Field, type FieldProps } from '../../src/components/field/field';
+import { Form } from '../../src/components/form/form';
+import { Input } from '../../src/components/input/input';
+import { createCollector } from '../../src/ssr';
+import { resetPage } from '../helpers';
 
 afterEach(resetPage);
 

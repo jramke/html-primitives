@@ -98,6 +98,7 @@ function append(component: FieldArray): void {
 
     const index = nextIndex(component);
     const clone = new Template(templateEl, { value: String(index) });
+    setRowIndex(component, clone.root, index);
 
     itemGroupEl.appendChild(clone);
     mountWithin(clone.root);
@@ -161,6 +162,13 @@ function findFocusTargetAfterRemoval(
     );
 }
 
+// on the row and the parts of the array in it, such as its remove trigger
+function setRowIndex(component: FieldArray, rowEl: HTMLElement, index: number): void {
+    for (const el of [rowEl, ...rowEl.querySelectorAll('*')]) {
+        if (component.hydrator.isPart(el)) el.setAttribute('data-value', String(index));
+    }
+}
+
 function nextIndex(component: FieldArray): number {
     const rows = getRows(component);
     return rows.length > 0 ? Math.max(...rows.map(row => row.index)) + 1 : 0;
@@ -185,12 +193,7 @@ function reindexRowsAfter(component: FieldArray, removedIndex: number): void {
             renameFieldMachineByRoot(fieldRootEl, oldName.replace(`[${index}]`, `[${newIndex}]`));
         });
 
-        // the row and the parts of the array in it, such as its remove trigger
-        for (const el of [rowEl, ...rowEl.querySelectorAll('*')]) {
-            if (el === rowEl || component.hydrator.isPart(el)) {
-                el.setAttribute('data-value', String(newIndex));
-            }
-        }
+        setRowIndex(component, rowEl, newIndex);
     }
 }
 

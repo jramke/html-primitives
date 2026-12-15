@@ -406,7 +406,8 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
         _el?: HTMLElement
     ): Attrs | undefined {
         const getter = (this.api as Record<string, unknown>)[getterName(part)];
-        const props = typeof getter === 'function' ? getter(args) : undefined;
+        // on the api: the Form hands itself to `onSubmit` from there
+        const props = typeof getter === 'function' ? getter.call(this.api, args) : undefined;
         const attrs = this.#field?.attrs;
         return props && attrs && part === (this.constructor as typeof ZagComponent).control
             ? mergeProps(props, attrs)

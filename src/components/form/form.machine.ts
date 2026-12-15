@@ -1,5 +1,6 @@
 import { createMachine } from '@zag-js/core';
 import { nextTick } from '@zag-js/dom-query';
+import { store } from '../../core/store';
 import * as dom from './form.dom';
 import {
     focusField,
@@ -106,9 +107,10 @@ export const machine = createMachine<FormSchema>({
 
                     const onSubmit = prop('onSubmit');
                     if (!onSubmit) {
-                        console.warn(
-                            '[croquis] Form has no onSubmit: a valid submit is only prevented and shown as success. Pass onSubmit to send the values.'
-                        );
+                        if (store().debug)
+                            console.warn(
+                                '[croquis] Form has no onSubmit: a valid submit is only prevented and shown as success. Pass onSubmit to send the values.'
+                            );
                         send({ type: 'SUCCESS' });
                         return;
                     }
