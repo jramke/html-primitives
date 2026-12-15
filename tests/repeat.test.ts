@@ -1,4 +1,5 @@
 import { afterEach, expect, it } from 'vitest';
+import { repeat } from '../src';
 import { fitsCondition, repeatParts } from '../src/core/repeat';
 import { resetPage } from './helpers';
 
@@ -131,4 +132,25 @@ it('moves items rendered flat into the groups it clones for them', () => {
     );
     expect(shape).toEqual(['JS: astro', 'PHP: laravel', 'Ruby: rails']);
     expect(ul.querySelector('[data-value="astro"]')).toBe(astro);
+});
+
+it('keeps one element per entry when two entries have the same key', () => {
+    const ul = list(template('item', '<li data-demo-item="d"></li>'));
+    const entries = ['a', 'a', 'b'].map(value => ({ part: 'item', value, text: value }));
+    const first = repeatParts(ul, entries, host);
+    expect(repeatParts(ul, entries, host)).toEqual(first);
+    expect(texts()).toEqual(['a', 'a', 'b']);
+    repeatParts(ul, entries.slice(1), host);
+    expect(texts()).toEqual(['a', 'b']);
+});
+
+it('keeps the rows of a list of your own, keyed by index, and their focus', () => {
+    document.head.innerHTML =
+        '<script type="application/json" data-croquis>{"components":{"demo":{"d":{"props":{"id":"d"}}}}}</script>';
+    const ul = list(template('row', '<li data-demo-row="d"><input></li>'));
+    const entries = [0, 1].map(index => ({ part: 'row', index }));
+    const [row] = repeat(ul, entries, host);
+    row.querySelector('input')!.focus();
+    expect(repeat(ul, entries, host)[0]).toBe(row);
+    expect(document.activeElement).toBe(row.querySelector('input'));
 });

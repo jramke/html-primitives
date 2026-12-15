@@ -33,19 +33,20 @@ export interface RepeatHost {
     placed?(el: HTMLElement, entry: Entry): void;
 }
 
-const keyOf = (entry: Entry) =>
-    entry.value !== undefined
-        ? `v:${entry.value}`
-        : entry.index !== undefined
-          ? `i:${entry.index}`
-          : '';
+// an element can have a value and an index, an entry is found by its value, else its index
+const keysOf = (part: string, value?: string | null, index?: number | string | null) => {
+    const keys: string[] = [];
+    if (value != null) keys.push(`${part}\nv:${value}`);
+    if (index != null) keys.push(`${part}\ni:${index}`);
+    return keys.length ? keys : [part];
+};
 
-const elementKey = (el: Element) =>
-    el.hasAttribute('data-value')
-        ? `v:${el.getAttribute('data-value')}`
-        : el.hasAttribute('data-index')
-          ? `i:${el.getAttribute('data-index')}`
-          : '';
+/** The element of an entry's part, and what is moved for it: the element itself or a wrapper around it. */
+interface Placed {
+    part: string;
+    unit: Element;
+    el: HTMLElement;
+}
 
 /** The marker of a template: `data-<component>-template="<id>"`. */
 export function templateAttr(componentName: string): string {
@@ -119,7 +120,8 @@ export function templateFor(
  * - an element whose entry is gone is removed, or hidden when no template could make it again, so
  *   what the server rendered is never lost.
  *
- * Keys are unique per part across the whole list: give a nested entry a value, such as a date.
+ * A part and its key name an element across the whole list, so give a nested entry a value, such as a
+ * date. Entries with the same key get the elements with that key in their order.
  *
  * @returns The element of the part of each top-level entry, in order.
  */
@@ -155,13 +157,21 @@ export function repeatParts(parent: Element, entries: Entry[], host: RepeatHost)
     )) {
         parts.add(template.getAttribute('data-template-part') ?? '');
     }
-    const pool = new Map<string, { unit: Element; el: HTMLElement }>();
+    // the elements there that no entry took yet, and every one of them by its keys
+    const left = new Set<Placed>();
+    const byKey = new Map<string, Placed[]>();
     for (const part of parts) {
         for (const el of parent.querySelectorAll<HTMLElement>(
             `[${marker(part)}="${CSS.escape(host.id)}"]`
         )) {
             if (el.closest('template')) continue;
-            pool.set(`${part}\n${elementKey(el)}`, { unit: unitOf(el), el });
+            const found: Placed = { part, unit: unitOf(el), el };
+            left.add(found);
+            const [value, index] = [el.getAttribute('data-value'), el.getAttribute('data-index')];
+            for (const key of keysOf(part, value, index)) {
+                if (!byKey.has(key)) byKey.set(key, []);
+                byKey.get(key)!.push(found);
+            }
         }
     }
 
@@ -170,11 +180,10 @@ export function repeatParts(parent: Element, entries: Entry[], host: RepeatHost)
         const templates = [
             ...container.querySelectorAll<HTMLTemplateElement>(`:scope > template${own}`),
         ];
-        const placed: Array<{ unit: Element; el: HTMLElement; entry: Entry }> = [];
+        const placed: Array<Placed & { entry: Entry }> = [];
         for (const entry of list) {
-            const id = `${entry.part}\n${keyOf(entry)}`;
-            let found = pool.get(id);
-            pool.delete(id);
+            const [key] = keysOf(entry.part, entry.value, entry.index);
+            let found = byKey.get(key)?.find(candidate => left.delete(candidate));
             if (!found) {
                 const template = templateFor(templates, entry);
                 if (!template?.content.firstElementChild) continue;
@@ -187,7 +196,7 @@ export function repeatParts(parent: Element, entries: Entry[], host: RepeatHost)
                 else if (entry.index !== undefined)
                     el.setAttribute('data-index', String(entry.index));
                 if (entry.text !== undefined) el.textContent = entry.text;
-                found = { unit, el };
+                found = { part: entry.part, unit, el };
             }
             // shown again, if an earlier call hid it
             found.unit.removeAttribute('hidden');
@@ -224,8 +233,8 @@ export function repeatParts(parent: Element, entries: Entry[], host: RepeatHost)
             ),
         ].map(t => t.getAttribute('data-template-part'))
     );
-    for (const [id, { unit }] of pool) {
-        if (templateParts.has(id.split('\n')[0])) unit.remove();
+    for (const { part, unit } of left) {
+        if (templateParts.has(part)) unit.remove();
         else unit.setAttribute('hidden', '');
     }
     return result;
