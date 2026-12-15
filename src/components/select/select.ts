@@ -42,8 +42,19 @@ export class Select extends ZagComponent<SelectProps, zag.Api> {
     }
 
     render(): void {
+        const valueText = this.hydrator.query('valueText');
+        const before = valueText?.textContent;
         super.render();
         labelGroups(this.hydrator);
+        if (!valueText || valueText.textContent === before) return;
+        // Safari keeps the old text in its accessibility tree and reads it when the trigger gets the
+        // focus, until the element is another one: https://github.com/chakra-ui/zag/issues/3099
+        queueMicrotask(() => {
+            if (!valueText.isConnected) return;
+            const copy = valueText.cloneNode(true) as HTMLElement;
+            valueText.replaceWith(copy);
+            copy.replaceWith(valueText);
+        });
     }
 
     getPartProps(part: string, args: Record<string, unknown>): Attrs | undefined {

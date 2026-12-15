@@ -5,6 +5,7 @@ import { collectionEntries, collectionPartProps, labelGroups } from '../../core/
 import type { BaseProps } from '../../core/component';
 import { toListCollection, type CollectionWire } from '../../core/list-collection';
 import { ZagComponent } from '../../core/zag-component';
+import { dispatchChange } from '../../core/dispatch-change';
 
 /** The props of a Combobox: Zag's, with a `collection` that can also be its wire shape. */
 export type ComboboxProps<T extends CollectionItem = CollectionItem> = Partial<
@@ -30,7 +31,16 @@ export class Combobox extends ZagComponent<ComboboxProps, zag.Api> {
     static keys = { trigger: ['focusable'] };
 
     transformProps(props: ComboboxProps): ComboboxProps {
-        return { ...props, collection: toListCollection(props.collection ?? { items: [] }) };
+        return {
+            ...props,
+            collection: toListCollection(props.collection ?? { items: [] }),
+            // Zag writes the label of the selected item without an event, which a Field and a form
+            // learn of a change from. Not `input`: that would open the list again.
+            onSelect: details => {
+                dispatchChange(this.hydrator.query('input'));
+                props.onSelect?.(details);
+            },
+        };
     }
 
     /** Changes props at runtime. A `collection` can be its wire shape here too. */

@@ -146,7 +146,11 @@ export class Field extends ZagComponent<FieldProps, FieldClientApi> {
                 invalid: api.invalid,
                 name: api.name,
             }),
-            attrs: { 'aria-describedby': api.ariaDescribedby },
+            attrs: {
+                'aria-describedby': api.ariaDescribedby,
+                // the parts Zag leaves without one, such as the root of a RadioGroup
+                'aria-invalid': api.invalid || undefined,
+            },
             constrain: constraint =>
                 createFieldHandleExtras(this.fieldMachine).setConstraint(
                     constraint as FieldConstraint | null

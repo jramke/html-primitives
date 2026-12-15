@@ -221,6 +221,11 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
         return this;
     }
 
+    /** What the Field or group around the component gives it, see `FieldContext`. */
+    protected get field(): FieldContext | undefined {
+        return this.#field;
+    }
+
     /** @internal The context of the Field around it, set before `build()` on the server. */
     takeField(field: FieldContext): void {
         this.#field = field;

@@ -4,6 +4,13 @@
 
 ### Core
 
+- The Field and the form around a NumberInput, Combobox or DatePicker learn of a change Zag makes
+  without an event (a stepper, a picked item or date) from a `change` event on the input. The
+  dropzone and the trigger of a FileUpload are described by the Field, and its invalid state reaches
+  the control as `aria-invalid`.
+- A Form passes its api to `onSubmit`, which got `undefined`. A FieldArray has `createRow()` and
+  `destroyRow()` to override, and the Select's value text is announced by Safari after a change.
+- Slider writes the text of its `draggingIndicator`.
 - New components Input, Textarea (a word count, and a soft `maxLength`: `maxLengthBehavior`
   `block`, `warn` or `invalid`) and Button (a loading state, `focusableWhenDisabled`), ported from
   Fluid Primitives. A component's `fieldConstraint()` gives the Field around it a rule of its own,

@@ -1,8 +1,10 @@
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { getInstance, mountAll } from '../../src';
 import { paintPage, paints } from '../../src/paint';
 import { Checkbox } from '../../src/components/checkbox/checkbox';
 import { CheckboxGroup } from '../../src/components/checkbox-group/checkbox-group';
+import { Combobox } from '../../src/components/combobox/combobox';
+import { FileUpload } from '../../src/components/file-upload/file-upload';
 import { Field, type FieldProps } from '../../src/components/field/field';
 import { Form } from '../../src/components/form/form';
 import { Input } from '../../src/components/input/input';
@@ -212,4 +214,51 @@ it("a control's own rule, a soft maxLength, makes the Field around it invalid", 
     field.api.validate();
     await tick();
     expect(field.api.invalid).toBe(false);
+});
+
+it('a change Zag makes without an event reaches the Field: an item picked in a Combobox', async () => {
+    page(
+        `<div data-field-root="f"><div data-combobox-root="c"><input data-combobox-input="c"></div></div>`,
+        [
+            ['field', { id: 'f', name: 'city' }],
+            ['combobox', { id: 'c', collection: { items: [{ value: 'ber', label: 'Berlin' }] } }],
+        ]
+    );
+    mountField();
+    mountAll('combobox', ({ props }) => new Combobox(props).init());
+    const changes = vi.fn<(event: Event) => void>();
+    document.querySelector('[data-field-root]')!.addEventListener('change', changes);
+
+    getInstance<Combobox>('combobox', 'c')!.api.selectValue('ber');
+    await tick();
+
+    expect(changes).toHaveBeenCalledOnce();
+    expect((changes.mock.calls[0][0].target as Element).matches('[data-combobox-input]')).toBe(
+        true
+    );
+});
+
+it('the parts of a FileUpload that take the focus are described by its Field', async () => {
+    page(
+        `<div data-field-root="f">
+            <div data-file-upload-root="u">
+                <div data-file-upload-dropzone="u"></div><button data-file-upload-trigger="u"></button>
+                <input data-file-upload-hidden-input="u">
+            </div>
+            <p data-field-helper-text="f">PDF only.</p>
+        </div>`,
+        [
+            ['field', { id: 'f', name: 'cv' }],
+            ['fileUpload', { id: 'u' }],
+        ]
+    );
+    mountField();
+    mountAll('fileUpload', ({ props }) => new FileUpload(props).init());
+    await tick();
+
+    const helperId = document.querySelector('[data-field-helper-text]')!.id;
+    for (const part of ['dropzone', 'trigger']) {
+        const el = document.querySelector(`[data-file-upload-${part}]`)!;
+        expect(el.getAttribute('aria-describedby')).toBe(helperId);
+    }
 });

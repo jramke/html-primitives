@@ -1,6 +1,6 @@
 import * as zag from '@zag-js/file-upload';
 import { isValidFileType } from '@zag-js/file-utils';
-import type { Attrs } from '@zag-js/vanilla';
+import { mergeProps, type Attrs } from '@zag-js/vanilla';
 import { repeat } from '../../core/repeat';
 import { Template } from '../../core/template';
 import { defineComponent } from '../../core/zag-component';
@@ -55,6 +55,13 @@ export class FileUpload extends defineComponent('fileUpload', zag, {
     getPartArgs(part: string, el: HTMLElement): Record<string, unknown> | null {
         if (FILE_PARTS.has(part)) return null;
         return super.getPartArgs(part, el);
+    }
+
+    getPartProps(part: string, args: Record<string, unknown>, el?: HTMLElement) {
+        const props = super.getPartProps(part, args, el);
+        if (!props || (part !== 'dropzone' && part !== 'trigger')) return props;
+        // these take the focus, the hidden input is hidden from assistive technology too
+        return mergeProps(props, { 'aria-describedby': this.field?.attrs?.['aria-describedby'] });
     }
 
     render(): void {

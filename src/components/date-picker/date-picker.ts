@@ -5,6 +5,7 @@ import { mergeProps } from '@zag-js/vanilla';
 import { repeat, type Entry } from '../../core/repeat';
 import { Template } from '../../core/template';
 import { ZagComponent } from '../../core/zag-component';
+import { dispatchChange } from '../../core/dispatch-change';
 
 type DateLike = string | zag.DateValue;
 
@@ -69,6 +70,12 @@ export class DatePicker extends ZagComponent<DatePickerProps, zag.Api> {
             defaultFocusedValue: parse(props.defaultFocusedValue),
             // today for the person looking at it, not in UTC
             timeZone: props.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
+            // Zag writes a date picked in the calendar into the input without an event, which a
+            // Field and a form learn of a change from
+            onValueChange: details => {
+                dispatchChange(this.hydrator.query('input'));
+                props.onValueChange?.(details);
+            },
         };
     }
 
