@@ -103,7 +103,7 @@ export class Toaster extends Component<ToasterProps, zag.GroupApi> {
      * Creates the `Toast` of one toast, once its element is in the page. Override it to use a
      * `Toast` of your own.
      */
-    protected createToast(props: zag.Props & { id: string }): Toast {
+    protected createToast(props: zag.Props): Toast {
         return new Toast(props).init();
     }
 
@@ -116,9 +116,7 @@ export class Toaster extends Component<ToasterProps, zag.GroupApi> {
             ...props,
             id,
             parent: this.machine.service,
-        } as zag.Props & {
-            id: string;
-        });
+        } as zag.Props);
         return { toast, props, el, template };
     }
 

@@ -27,7 +27,7 @@ function hasContent(nodes: Node[]) {
  * A type change can swap every part except the root for the ones of another template (see
  * `replaceContent()`), so a subclass queries its parts in `render()` and keeps none.
  */
-export class Toast extends Component<zag.Props & { id: string }, zag.Api> {
+export class Toast extends Component<zag.Props, zag.Api> {
     static componentName = 'toast';
 
     #ghosts?: [HTMLElement, HTMLElement];
