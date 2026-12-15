@@ -2,12 +2,9 @@ import type { InputProps, Machine as MachineDefinition, MachineSchema } from '@z
 import { VanillaMachine } from '@zag-js/vanilla';
 
 /**
- * The Zag machine runtime that components run on. It takes `Partial` props: the `id` that Zag
- * requires is guaranteed at runtime by `Component.initHydrator()`.
+ * The Zag machine runtime that components run on. It takes `Partial` props, as `splitProps()` returns
+ * them: `Component.build()` checks the `id` Zag requires.
  */
-// every caller passes what `splitProps()` returns, typed `Partial`, and `updateProps` is typed the
-// same way: it merges, so callers only pass what changed.
-
 export class Machine<T extends MachineSchema> extends VanillaMachine<T> {
     constructor(machine: MachineDefinition<T>, userProps?: Partial<NonNullable<T['props']>>) {
         super(machine, userProps as InputProps<T>);

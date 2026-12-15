@@ -162,7 +162,8 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
 
     #field: FieldContext | undefined;
     #fieldProvider: Element | undefined;
-    #own: Record<string, unknown> = {};
+    // props the server took from the Field: not the component's own until you change them
+    #inherited = new Set<string>();
     #stopField?: () => void;
     #stopProviding?: () => void;
     #started = false;
@@ -179,8 +180,7 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
     initMachine(props: Props & { id: string }): Machine<any> {
         const [machineProps] = this.zag.splitProps?.(props) ?? [props];
         const machine = new Machine(this.zag.machine, machineProps);
-        this.#own = { ...props } as unknown as Record<string, unknown>;
-        for (const key of this.inherited) delete this.#own[key];
+        this.#inherited = new Set(this.inherited);
         const control = (this.constructor as typeof ZagComponent).control;
         // on the server there is no field around it: a connector passes what it gives as props
         const el =
@@ -236,7 +236,7 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
 
     /** Changes props at runtime. Only the ones you pass change, and win over those of a Field. */
     updateProps(newProps: Partial<Props>): void {
-        Object.assign(this.#own, newProps);
+        for (const key of Object.keys(newProps)) this.#inherited.delete(key);
         super.updateProps(newProps);
     }
 
@@ -251,8 +251,9 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
     // the props of the field the component does not set itself
     #fieldProps(): Record<string, unknown> {
         const props: Record<string, unknown> = {};
+        const ownProps = this.userProps as unknown as Record<string, unknown>;
         for (const [key, value] of Object.entries(this.#field?.props(this) ?? {})) {
-            const own = this.#own[key];
+            const own = this.#inherited.has(key) ? undefined : ownProps[key];
             if (key === 'ids') props.ids = { ...(value as object), ...(own as object) };
             // a callback of both runs both, the component's own last
             else if (typeof own === 'function' && typeof value === 'function') {

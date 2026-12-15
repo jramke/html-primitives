@@ -55,11 +55,12 @@ export abstract class Component<Props extends BaseProps = any, Api = any> {
     #hydrator?: Hydrator;
     #api?: Api;
     #userProps?: Props & { id: string };
-    readonly #initialProps: Props;
+    // as you passed them, before `transformProps()`
+    #props: Props;
     readonly #options: ComponentOptions;
 
     constructor(props: Props, options: ComponentOptions = {}) {
-        this.#initialProps = props;
+        this.#props = props;
         this.#options = options;
     }
 
@@ -121,7 +122,10 @@ export abstract class Component<Props extends BaseProps = any, Api = any> {
         return this.#requireInit(this.#hydrator, 'hydrator');
     }
 
-    /** What `transformProps()` made of the props. Created by `init()`: reading it earlier throws. */
+    /**
+     * What `transformProps()` made of the props, the ones `updateProps()` changed included. Created
+     * by `init()`: reading it earlier throws.
+     */
     get userProps(): Props & { id: string } {
         return this.#requireInit(this.#userProps, 'userProps');
     }
@@ -149,7 +153,7 @@ export abstract class Component<Props extends BaseProps = any, Api = any> {
 
     /**
      * Override to adjust the props before anything else sees them, e.g. to wrap a callback prop.
-     * Runs once, first in `init()`.
+     * Runs first in `init()` and on every `updateProps()`, each time with all props.
      */
     transformProps(props: Props): Props {
         return props;
@@ -162,7 +166,7 @@ export abstract class Component<Props extends BaseProps = any, Api = any> {
      * the server.
      */
     build(): this {
-        const props = this.transformProps(this.#initialProps);
+        const props = this.transformProps(this.#props);
         if (!props.id) throw new Error(`${this.getName()}: the \`id\` prop is required.`);
         this.#userProps = props as Props & { id: string };
         this.#entryName = store().mounting ?? this.getName();
@@ -199,7 +203,15 @@ export abstract class Component<Props extends BaseProps = any, Api = any> {
 
     /** Changes props at runtime. Only the ones you pass change, the others stay. */
     updateProps(newProps: Partial<Props>): void {
-        this.machine.updateProps(newProps);
+        const previous = this.userProps as unknown as Record<string, unknown>;
+        this.#props = { ...this.#props, ...newProps };
+        this.#userProps = this.transformProps(this.#props) as Props & { id: string };
+        // what you passed and what `transformProps()` derives from it: the machine keeps the rest,
+        // which its api may have changed since
+        const changed = Object.entries(this.#userProps).filter(
+            ([key, value]) => key in newProps || previous[key] !== value
+        );
+        this.machine.updateProps(Object.fromEntries(changed));
     }
 
     /** Stops the machine and forgets the instance: `mount()` mounts its id again. */
