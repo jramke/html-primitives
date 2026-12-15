@@ -36,6 +36,9 @@ export interface HydrationData {
     components: Record<string, Record<string, HydrationEntry>>;
 }
 
+/** @internal The selector of a hydration data block. */
+export const BLOCK_SELECTOR = 'script[type="application/json"][data-croquis]';
+
 /** @internal */
 export interface MountRecord {
     name: string;

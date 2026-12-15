@@ -1,4 +1,4 @@
-import { markerName, toKebabCase } from './kebab';
+import { hasMarker, markerPrefix, toKebabCase } from './kebab';
 
 // What decides how a part looks before and after it mounts. `style` is left out: the browser may
 // serialize the same properties in another order.
@@ -36,14 +36,13 @@ type Snapshot = Map<Element, Map<string, string | null>>;
 
 /** @internal The attributes of every part of an instance, before it mounts. */
 export function snapshotParts(name: string, id: string): Snapshot {
-    const prefix = `data-${markerName(name)}-`;
+    const prefix = markerPrefix(name);
     const snapshot: Snapshot = new Map();
     // ponytail: scans the whole document per instance, debug only
     for (const el of document.querySelectorAll('*')) {
-        const names = el.getAttributeNames();
-        if (!names.some(attr => attr.startsWith(prefix) && el.getAttribute(attr) === id)) continue;
+        if (!hasMarker(el, prefix, id)) continue;
         const attributes = new Map<string, string | null>();
-        for (const attr of new Set([...names, ...SHOWN])) {
+        for (const attr of new Set([...el.getAttributeNames(), ...SHOWN])) {
             if (attr !== 'style') attributes.set(attr, el.getAttribute(attr));
         }
         snapshot.set(el, attributes);
@@ -68,9 +67,7 @@ export function warnAboutChangedParts(
 ): void {
     const changes: string[] = [];
     for (const [el, attributes] of before) {
-        const part = el
-            .getAttributeNames()
-            .find(attr => attr.startsWith(`data-${markerName(name)}-`));
+        const part = el.getAttributeNames().find(attr => attr.startsWith(markerPrefix(name)));
         const measured = part ? MEASURED_PARTS[part] : undefined;
         if (measured === true) continue;
         const names = withState
@@ -111,11 +108,11 @@ const show = (value: string | null) => (value === null ? '(none)' : JSON.stringi
  * part and conditions as an earlier one in the same list, which never wins.
  */
 export function warnAboutTemplates(name: string, id: string): void {
-    const kebab = markerName(name);
+    const prefix = markerPrefix(name);
     const seen = new Map<Element | null, Set<string>>();
     const problems: string[] = [];
     for (const template of document.querySelectorAll<HTMLTemplateElement>(
-        `template[data-${kebab}-template="${CSS.escape(id)}"]`
+        `template[${prefix}template="${CSS.escape(id)}"]`
     )) {
         const part = template.getAttribute('data-template-part') ?? '';
         const when = template
@@ -126,11 +123,7 @@ export function warnAboutTemplates(name: string, id: string): void {
             .join(', ');
         const label = `template('${part}'${when ? `, { ${when} }` : ''})`;
         const kebabPart = toKebabCase(part);
-        if (
-            !template.content.querySelector(
-                `[data-${kebab}-${kebabPart}], [data-${kebabPart}-root]`
-            )
-        ) {
+        if (!template.content.querySelector(`[${prefix}${kebabPart}], [data-${kebabPart}-root]`)) {
             problems.push(`${label} has no element of the ${part} part in it`);
         }
         // a list per parent: every row of a calendar holds a template of its cells

@@ -1,7 +1,7 @@
 // Lists of parts whose entries Zag derives: one element per entry, built from the `<template>` of
 // its part. No Zag import: the paint step runs it too.
 
-import { markerName, toKebabCase } from './kebab';
+import { hasMarker, markerPrefix, toKebabCase } from './kebab';
 
 /** One entry of a list: a part, its key, the arguments of its getter and the entries inside it. */
 export interface Entry {
@@ -49,7 +49,7 @@ const elementKey = (el: Element) =>
 
 /** The marker of a template: `data-<component>-template="<id>"`. */
 export function templateAttr(componentName: string): string {
-    return `data-${markerName(componentName)}-template`;
+    return `${markerPrefix(componentName)}template`;
 }
 
 /**
@@ -124,12 +124,8 @@ export function templateFor(
  * @returns The element of the part of each top-level entry, in order.
  */
 export function repeat(parent: Element, entries: Entry[], host: RepeatHost): HTMLElement[] {
-    const prefix = `data-${markerName(host.componentName)}-`;
+    const prefix = markerPrefix(host.componentName);
     const marker = (part: string) => `${prefix}${toKebabCase(part)}`;
-    const isOwn = (el: Element) =>
-        el
-            .getAttributeNames()
-            .some(name => name.startsWith(prefix) && el.getAttribute(name) === host.id);
     const find = (root: Element, part: string): HTMLElement | null =>
         (root.getAttribute(marker(part)) === host.id
             ? root
@@ -139,7 +135,11 @@ export function repeat(parent: Element, entries: Entry[], host: RepeatHost): HTM
     // what is placed for an element: itself, or its wrapper up to the list or a part around it
     const unitOf = (el: Element) => {
         let unit = el;
-        while (unit.parentElement && unit.parentElement !== parent && !isOwn(unit.parentElement)) {
+        while (
+            unit.parentElement &&
+            unit.parentElement !== parent &&
+            !hasMarker(unit.parentElement, prefix, host.id)
+        ) {
             unit = unit.parentElement;
         }
         return unit;

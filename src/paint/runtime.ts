@@ -1,5 +1,5 @@
-import { markerName, toKebabCase } from '../core/kebab';
-import type { HydrationData, HydrationEntry } from '../core/store';
+import { hasMarker, markerPrefix, toKebabCase } from '../core/kebab';
+import { BLOCK_SELECTOR, type HydrationData, type HydrationEntry } from '../core/store';
 
 /** What a paint function gets for one instance. */
 export interface PaintContext {
@@ -104,11 +104,9 @@ export function set(el: Element, name: string, value: string | boolean | null): 
 /** `open` or `closed`. */
 export const state = (open: boolean) => (open ? 'open' : 'closed');
 
-const BLOCKS = 'script[type="application/json"][data-croquis]';
-
 // the blocks stay: the components read and remove them when they mount
 function readBlocks(doc: Document, data: HydrationData['components']) {
-    for (const block of doc.querySelectorAll(BLOCKS)) {
+    for (const block of doc.querySelectorAll(BLOCK_SELECTOR)) {
         try {
             const { components = {} } = JSON.parse(
                 block.textContent || '{}'
@@ -131,11 +129,7 @@ function context(
     arrived?: Element[],
     control?: boolean
 ): PaintContext {
-    const prefix = `data-${markerName(name)}-`;
-    const isPart = (el: Element) =>
-        el
-            .getAttributeNames()
-            .some(attr => attr.startsWith(prefix) && el.getAttribute(attr) === id);
+    const prefix = markerPrefix(name);
     const filter = (elements: Element[], part: string) => {
         const attr = `${prefix}${toKebabCase(part)}`;
         return elements.filter(el => el.getAttribute(attr) === id) as HTMLElement[];
@@ -152,7 +146,10 @@ function context(
         all,
         key: el => {
             for (let node: Element | null = el; node; node = node.parentElement) {
-                if (node.hasAttribute('data-value') && (node === el || isPart(node))) {
+                if (
+                    node.hasAttribute('data-value') &&
+                    (node === el || hasMarker(node, prefix, id))
+                ) {
                     return node.getAttribute('data-value');
                 }
             }
@@ -169,7 +166,7 @@ function filer(
     data: HydrationData['components'],
     missing?: () => void
 ) {
-    const prefixes = Object.keys(paints).map(name => [name, `data-${markerName(name)}-`] as const);
+    const prefixes = Object.keys(paints).map(name => [name, markerPrefix(name)] as const);
     return (el: Element, found: Map<string, Element[]>) => {
         for (const attr of el.getAttributeNames()) {
             if (!attr.startsWith('data-')) continue;
@@ -265,7 +262,7 @@ export function startPainting(paints: Record<string, Paint>): void {
         for (const record of records) {
             for (const node of record.addedNodes) {
                 if (!(node instanceof Element)) continue;
-                if (node.matches(BLOCKS)) readBlocks(doc, data);
+                if (node.matches(BLOCK_SELECTOR)) readBlocks(doc, data);
                 file(node, found);
                 node.querySelectorAll('*').forEach(el => file(el, found));
             }

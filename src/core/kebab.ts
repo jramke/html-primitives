@@ -23,6 +23,18 @@ export function markerName(name: string): string {
     return toKebabCase(name.slice(name.indexOf(':') + 1)).replaceAll('.', '-');
 }
 
+/** @internal What every part marker of a component starts with: `data-toggle-group-`. */
+export function markerPrefix(name: string): string {
+    return `data-${markerName(name)}-`;
+}
+
+/** @internal Whether `el` is a part of the instance `id` of the component with this `markerPrefix()`. */
+export function hasMarker(el: Element, prefix: string, id: string): boolean {
+    return el
+        .getAttributeNames()
+        .some(name => name.startsWith(prefix) && el.getAttribute(name) === id);
+}
+
 /**
  * @internal
  *

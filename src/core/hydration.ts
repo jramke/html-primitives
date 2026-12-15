@@ -1,7 +1,4 @@
-import { bucket, store, type HydrationData } from './store';
-
-/** @internal The selector of a hydration data block. */
-export const BLOCK_SELECTOR = 'script[type="application/json"][data-croquis]';
+import { BLOCK_SELECTOR, bucket, store, type HydrationData } from './store';
 
 /**
  * @internal
