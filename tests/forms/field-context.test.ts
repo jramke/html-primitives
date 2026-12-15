@@ -1,6 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { getInstance, mountAll } from '../../src';
-import { paintPage, paints } from '../../src/paint';
 import { Checkbox } from '../../src/components/checkbox/checkbox';
 import { CheckboxGroup } from '../../src/components/checkbox-group/checkbox-group';
 import { Combobox } from '../../src/components/combobox/combobox';
@@ -135,43 +134,6 @@ it('a Form shows the messages a server returned for its fields and for itself', 
     expect(document.querySelector('[data-form-error-text]')!.textContent).toBe(
         'The server is busy.'
     );
-});
-
-it('the paint step gives a component what its Field and its group give it once mounted', async () => {
-    page(
-        `<div data-field-root="f">
-            <div data-checkbox-group-root="g">
-                ${['a', 'b']
-                    .map(
-                        value => `<label data-checkbox-root="${value}"><div data-checkbox-control="${value}"></div>
-                        <input data-checkbox-hidden-input="${value}"></label>`
-                    )
-                    .join('')}
-            </div>
-        </div>`,
-        [
-            ['field', { id: 'f', name: 'toppings', disabled: true }],
-            ['checkboxGroup', { id: 'g', defaultValue: ['b'] }],
-            ['checkbox', { id: 'a', value: 'a' }],
-            ['checkbox', { id: 'b', value: 'b' }],
-        ]
-    );
-    paintPage(paints);
-    const inputs = () =>
-        [...document.querySelectorAll<HTMLInputElement>('[data-checkbox-hidden-input]')].map(
-            input => [input.checked, input.disabled, input.name]
-        );
-    const painted = inputs();
-    expect(painted).toEqual([
-        [false, true, 'toppings'],
-        [true, true, 'toppings'],
-    ]);
-
-    mountField();
-    mountAll('checkboxGroup', ({ props }) => new CheckboxGroup(props).init());
-    mountCheckbox();
-    await tick();
-    expect(inputs()).toEqual(painted);
 });
 
 it('a component rendered on the server inside a group takes its state from it', () => {

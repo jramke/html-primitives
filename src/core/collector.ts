@@ -1,4 +1,3 @@
-import { composePaint, paintPlan, type PaintFragments } from '../paint/compose';
 import { assertComponentName, markerName } from './kebab';
 import type { HydrationData, HydrationEntry } from './store';
 
@@ -20,16 +19,6 @@ export interface Collector {
      * nothing was collected. Put it anywhere in the page, the head is the usual place.
      */
     toScript(): string;
-    /**
-     * The paint script of what was collected: the runtime and the paint functions of these
-     * components, each shared piece once, or only what the browser measures for an instance the
-     * server getters rendered. Code without the `<script>` element, so you can give it the
-     * `nonce` of your CSP. Empty when nothing needs painting.
-     *
-     * @param fragments - The contents of `@croquis/ui/paint/fragments.json`, or that and the
-     *   fragments of your own components from `buildPaintFragments()`: `[packageFragments, yours]`.
-     */
-    paintScript(fragments: PaintFragments | PaintFragments[]): string;
 }
 
 /** Creates a collector, see `Collector`. */
@@ -64,6 +53,5 @@ export function createCollector(): Collector {
             const json = JSON.stringify(data).replaceAll('<', '\\u003c');
             return `<script type="application/json" data-croquis>${json}</script>`;
         },
-        paintScript: fragments => composePaint(fragments, paintPlan(data)),
     };
 }

@@ -61,7 +61,7 @@ export function connect<T extends PropTypes>(
 }
 
 function getRows(component: FieldArray): { index: number }[] {
-    // on the server: the rows are in the markup, the paint step counts them
+    // on the server: the rows are in the markup, the component counts them once it mounts
     if (typeof document === 'undefined') return [];
     return component.hydrator
         .queryAll<HTMLElement>('item')

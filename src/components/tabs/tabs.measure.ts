@@ -1,6 +1,5 @@
-// What only the browser knows before tabs mounts: a page rendered with state ships only this.
-import { placeIndicator } from '../../paint/indicator';
-import { set, type PaintContext } from '../../paint/runtime';
+import { flag, placeIndicator } from '../../measure/dom';
+import type { Measure } from '../../measure/page';
 
 // Zag's getTriggerRect(): the trigger's offset from the indicator's offset parent, scroll and
 // borders on the way included
@@ -30,14 +29,19 @@ function triggerRect(indicator: HTMLElement, trigger: HTMLElement) {
     return { x, y, width: trigger.offsetWidth, height: trigger.offsetHeight };
 }
 
-// over the selected trigger, where the component puts it once it mounts
-export function browser({ props, parts }: PaintContext): void {
+/** The indicator over the selected trigger. */
+export const measure: Measure = (parts, props) => {
     const selected = props.value ?? props.defaultValue;
-    const trigger = parts('trigger').find(el => el.getAttribute('data-value') === selected);
-    const placed = parts('indicator').map(indicator =>
-        placeIndicator(indicator, () => (trigger ? triggerRect(indicator, trigger) : null))
-    );
+    const triggers = parts.queryAll('trigger');
+    const trigger = triggers.find(el => el.dataset.value === selected);
+    const placed = parts
+        .queryAll('indicator')
+        .map(indicator =>
+            placeIndicator(indicator, props.orientation === 'vertical', () =>
+                trigger ? triggerRect(indicator, trigger) : null
+            )
+        );
     // while an indicator could not be measured, to style the selected tab in its place
     const pending = placed.length > 0 && !placed.includes(true);
-    for (const el of parts('trigger')) set(el, 'data-indicator-pending', pending);
-}
+    for (const el of triggers) flag(el, 'data-indicator-pending', pending);
+};

@@ -135,7 +135,7 @@ export function createSsr<C extends ZagComponent<any, any>>(
 ): SsrResult<any> {
     for (const [key, value] of Object.entries(props)) assertJson(value, key);
     const id = typeof props.id === 'string' ? props.id : collector.nextId(Ctor.componentName);
-    const entry: HydrationEntry = { props: { ...props, id }, ssr: true };
+    const entry: HydrationEntry = { props: { ...props, id } };
     if (autoMount === false) entry.autoMount = false;
     if (stencil) entry.stencil = true;
     const instance = new Ctor(entry.props);

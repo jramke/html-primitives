@@ -1,9 +1,8 @@
-// What scripts the page does not own do to the markup before and after it mounts: a translator
+// What scripts the page does not own do to the markup of a mounted component: a translator
 // replaces text nodes, an extension adds elements and attributes.
 import { afterEach, expect, it } from 'vitest';
 import { getInstance, mountAll } from '../src';
 import { Pagination } from '../src/components/pagination/pagination';
-import { paintPage, paints } from '../src/paint';
 import { resetPage } from './helpers';
 
 afterEach(resetPage);
@@ -38,7 +37,7 @@ it('keeps a list working when a translator replaced its text nodes and an extens
             <template data-pagination-template="p" data-template-part="item"><li><button data-pagination-item="p"></button></li></template>
             <template data-pagination-template="p" data-template-part="ellipsis"><li><span data-pagination-ellipsis="p">…</span></li></template>
         </ul></nav>`;
-    paintPage(paints);
+    mountAll('pagination', ({ props }) => new Pagination(props).init());
     const list = document.querySelector('ul')!;
     translate(document.body);
     // an extension's badge between two pages, and an attribute of its own on one
@@ -47,7 +46,6 @@ it('keeps a list working when a translator replaced its text nodes and an extens
     );
     list.querySelector('button')!.setAttribute('fdprocessedid', 'x1');
 
-    mountAll('pagination', ({ props }) => new Pagination(props).init());
     getInstance<Pagination>('pagination', 'p')!.api.setPage(6);
     await tick();
 

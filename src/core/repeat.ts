@@ -1,5 +1,5 @@
 // Lists of parts whose entries Zag derives: one element per entry, built from the `<template>` of
-// its part. No Zag import: the paint step runs it too.
+// its part. No Zag import: the measuring script runs it too.
 
 import { hasMarker, markerPrefix, toKebabCase } from './kebab';
 

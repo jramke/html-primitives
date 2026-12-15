@@ -1,4 +1,4 @@
-// The contents of a Marquee as a list, shared by the component and its paint function. No Zag import.
+// The contents of a Marquee as a list, shared by the component and the measuring script. No Zag import.
 
 import type { Entry } from '../../core/repeat';
 

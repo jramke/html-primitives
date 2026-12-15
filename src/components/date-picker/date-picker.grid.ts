@@ -1,4 +1,4 @@
-// The day grid of a DatePicker without Zag, for the paint step: the weeks of the visible month for
+// The day grid of a DatePicker without Zag, for the measuring script: the weeks of the visible month for
 // the locale's first day of the week, the names of the weekdays and the month. Held against Zag's
 // api in tests/date-picker.test.ts.
 
@@ -60,7 +60,7 @@ export function dayGrid(props: Record<string, any>, today: string, offset = 0): 
     const [min, max] = [isoOf(props.min), isoOf(props.max)];
     let focused =
         isoOf(props.focusedValue ?? props.defaultFocusedValue) ??
-        [...(props.value ?? props.defaultValue ?? [])].map(isoOf).sort()[0] ??
+        [...(props.value ?? props.defaultValue ?? [])].map(isoOf).toSorted()[0] ??
         today;
     if (min && focused < min) focused = min;
     if (max && focused > max) focused = max;
@@ -96,90 +96,44 @@ export function dayGrid(props: Record<string, any>, today: string, offset = 0): 
     };
 }
 
-type Attributes = Record<string, string | boolean | null>;
-
 /**
  * @internal
  *
- * The attributes Zag writes on the cell of a day and on its trigger, before anyone hovers or picks
- * a date. A day is unavailable only outside `min` and `max`: an `isDateUnavailable` function does
- * not come with the props.
+ * What a stylesheet reads from a day, before anyone hovers or picks a date: the bare attributes Zag
+ * writes on its trigger that are on. A day is unavailable only outside `min` and `max`: an
+ * `isDateUnavailable` function does not come with the props.
  */
-export function dayCells(
+export function dayFlags(
     props: Record<string, any>,
     grid: DayGrid,
     today: string
-): (day: GridDay) => { cell: Attributes; trigger: Attributes } {
-    const locale: string = props.locale ?? 'en-US';
-    const weekend = weekInfo(locale)?.weekend ?? [6, 7];
+): (day: GridDay) => Record<string, boolean> {
+    const weekend = weekInfo(props.locale ?? 'en-US')?.weekend ?? [6, 7];
     const range = props.selectionMode === 'range';
-    const values = [...(props.value ?? props.defaultValue ?? [])].map(isoOf).sort();
+    const values = [...(props.value ?? props.defaultValue ?? [])].map(isoOf).toSorted();
     const [min, max] = [isoOf(props.min), isoOf(props.max)];
     const full =
         props.selectionMode === 'multiple' &&
         props.maxSelectedDates != null &&
         values.length >= props.maxSelectedDates;
-    const format = new Intl.DateTimeFormat(locale, {
-        weekday: 'long',
-        month: 'long',
-        year: 'numeric',
-        day: 'numeric',
-        timeZone: 'UTC',
-    });
     return ({ iso, outside }) => {
-        const date = new Date(`${iso}T00:00:00Z`);
-        const invalid = Boolean((min && iso < min) || (max && iso > max));
+        const unavailable = Boolean((min && iso < min) || (max && iso > max));
         const selected = values.includes(iso);
-        const first = range && values[0] === iso;
-        const last = range && values[1] === iso;
-        const inRange =
-            range && values.length > 1 && values[0]! <= iso && iso <= values[values.length - 1]!;
-        const disabled = (!props.outsideDaySelectable && outside) || invalid || (full && !selected);
-        const selectable = !disabled && !invalid;
-        const focused = iso === grid.focused && (!outside || Boolean(props.outsideDaySelectable));
-        const text = format.format(date);
-        const label = invalid
-            ? `Not available. ${text}`
-            : first
-              ? `Starting range from ${text}`
-              : last
-                ? `Range ending at ${text}`
-                : inRange
-                  ? `In range. ${text}`
-                  : selected
-                    ? `Selected date. ${text}`
-                    : `Choose ${text}`;
+        const disabled =
+            unavailable || (outside && !props.outsideDaySelectable) || (full && !selected);
         return {
-            cell: {
-                role: 'gridcell',
-                'aria-disabled': !selectable || null,
-                'aria-selected': selected || inRange,
-                'aria-invalid': invalid || null,
-                'aria-current': iso === today ? 'date' : null,
-                'data-value': iso,
-            },
-            trigger: {
-                id: `${props.id}:cell-trigger:${iso}`,
-                role: 'button',
-                dir: props.dir ?? 'ltr',
-                tabindex: !props.disabled && focused ? '0' : '-1',
-                'aria-label': label,
-                'aria-disabled': !selectable || null,
-                'aria-invalid': invalid || null,
-                'data-disabled': !selectable,
-                'data-selectable': selectable,
-                'data-selected': selected,
-                'data-value': iso,
-                'data-view': 'day',
-                'data-today': iso === today,
-                'data-focus': focused,
-                'data-unavailable': invalid,
-                'data-range-start': first,
-                'data-range-end': last,
-                'data-in-range': inRange,
-                'data-outside-range': outside,
-                'data-weekend': weekend.includes(date.getUTCDay() || 7),
-            },
+            'data-today': iso === today,
+            'data-selected': selected,
+            'data-disabled': disabled,
+            'data-selectable': !disabled,
+            'data-unavailable': unavailable,
+            'data-outside-range': outside,
+            'data-focus': iso === grid.focused && (!outside || Boolean(props.outsideDaySelectable)),
+            'data-range-start': range && values[0] === iso,
+            'data-range-end': range && values[1] === iso,
+            'data-in-range':
+                range && values.length > 1 && values[0]! <= iso && iso <= values.at(-1)!,
+            'data-weekend': weekend.includes(new Date(`${iso}T00:00:00Z`).getUTCDay() || 7),
         };
     };
 }

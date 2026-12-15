@@ -37,20 +37,14 @@
             "types": "./dist/ssr.d.ts",
             "import": "./dist/ssr.js"
         },
-        "./build": {
-            "types": "./dist/build.d.ts",
-            "import": "./dist/build.js"
-        },
-        "./paint/fragments.json": "./dist/paint/fragments.json",
+        "./measure.iife.js": "./dist/measure.iife.js",
         "./*": {
             "types": "./dist/*.d.ts",
             "import": "./dist/*.js"
         }
     },
     "scripts": {
-        "build": "tsdown && node scripts/build-paint.js",
-        "size": "node scripts/paint-size.js",
-        "bench": "node bench/vitals.js",
+        "build": "tsdown",
         "dev": "tsdown --watch",
         "test": "vitest run",
         "types": "tsc --noEmit",
@@ -126,22 +120,11 @@
         "jsdom": "^31.2.0",
         "oxfmt": "^0.82.0",
         "oxlint": "^1.97.0",
-        "playwright-core": "^1.66.0",
-        "rolldown": "1.4.0",
         "tsdown": "^0.23.10",
         "typescript": "^7.0.2",
         "valibot": "^1.6.0",
         "vitest": "^5.1.2",
-        "web-vitals": "^6.2.3",
         "zod": "^4.6.7"
-    },
-    "peerDependencies": {
-        "rolldown": "^1.4.0"
-    },
-    "peerDependenciesMeta": {
-        "rolldown": {
-            "optional": true
-        }
     },
     "packageManager": "pnpm@10.7.0"
 }
