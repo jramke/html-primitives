@@ -15,16 +15,11 @@ interface Props {
     name?: string;
     /** The Astro source of the demo, imported with `?raw`. */
     astro?: string;
-    /** The same demo as a Twig template. */
-    twig?: string;
 }
 
-const { id, name = id, astro, twig } = Astro.props;
+const { id, name = id, astro } = Astro.props;
 const collector = Astro.locals.croquis;
-const files = [
-    { value: 'astro', lang: 'astro', code: astro?.trim() },
-    { value: 'twig', lang: 'twig', code: twig?.trim() },
-]
+const files = [{ value: 'astro', lang: 'astro', code: astro?.trim() }]
     .filter((file): file is { value: string; lang: string; code: string } => Boolean(file.code))
     .map(file => ({ ...file, label: `${name}.${file.value}` }));
 

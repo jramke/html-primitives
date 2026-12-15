@@ -11,7 +11,6 @@ export function getStaticPaths() {
 
 const demos = import.meta.glob<{ default: any }>('../../demos/*.astro', { eager: true });
 const astroSources = import.meta.glob<string>('../../demos/*.astro', { eager: true, query: '?raw', import: 'default' });
-const twigSources = import.meta.glob<string>('../../demos/*.twig', { eager: true, query: '?raw', import: 'default' });
 
 const { page } = Astro.props as { page: ComponentPage };
 const file = `../../demos/${page.slug}`;
@@ -21,7 +20,7 @@ const importPath = page.imports?.module ?? `@croquis/ui/${page.slug}`;
 ---
 
 <Docs title={page.title} description={page.summary}>
-    <Example id={page.slug} astro={astroSources[`${file}.astro`]} twig={twigSources[`${file}.twig`]}>
+    <Example id={page.slug} astro={astroSources[`${file}.astro`]}>
         <Demo />
     </Example>
 

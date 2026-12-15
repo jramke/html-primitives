@@ -1,9 +1,9 @@
 ---
-// The model in one loop: any server writes markers and props, the paint step writes the initial
-// state while the page parses, then Zag hydrates and takes over. 10 s, CSS only.
+// The model in one loop: a server writes the markup with its first state, then Zag hydrates it and
+// takes over. 10 s, CSS only.
 ---
 
-<figure class="flow" aria-label="A server renders the markup, the paint step writes its first state while the page parses, Zag hydrates it">
+<figure class="flow" aria-label="A server renders the markup in its first state, Zag hydrates it">
     <svg viewBox="6 16 588 218" role="img" aria-hidden="true">
         <!-- the server -->
         <g class="flow-server">
@@ -14,7 +14,7 @@
             <rect x="34" y="114" width="110" height="7" rx="3.5" class="flow-code" />
             <rect x="34" y="128" width="92" height="7" rx="3.5" class="flow-code" />
             <rect x="24" y="142" width="60" height="7" rx="3.5" class="flow-code" />
-            <text x="24" y="178" class="flow-muted">markers + props, no state</text>
+            <text x="24" y="178" class="flow-muted">markers, props, first state</text>
         </g>
 
         <!-- what it sends -->
@@ -64,9 +64,8 @@
     </svg>
 
     <ol class="flow-steps">
-        <li class="flow-step-1"><strong>Render</strong> markers and props</li>
-        <li class="flow-step-2"><strong>Paint</strong> the first state, 1–2 kB</li>
-        <li class="flow-step-3"><strong>Hydrate</strong> with Zag</li>
+        <li class="flow-step-1"><strong>Render</strong> the first state</li>
+        <li class="flow-step-2"><strong>Hydrate</strong> with Zag</li>
     </ol>
 </figure>
 
@@ -205,7 +204,6 @@
         .flow-pointer { animation: pointer var(--duration) infinite; }
         .flow-step-1 { animation: step1 var(--duration) infinite; }
         .flow-step-2 { animation: step2 var(--duration) infinite; }
-        .flow-step-3 { animation: step3 var(--duration) infinite; }
     }
 
     @keyframes packet {
@@ -215,7 +213,7 @@
         17%, 100% { transform: translateX(44px); opacity: 0; }
     }
 
-    /* the rows arrive one after the other, each painted in its first state at once */
+    /* the rows arrive one after the other, each in its first state at once */
     @keyframes row { 0%, 16% { opacity: 0; } 19%, 92% { opacity: 1; } 98%, 100% { opacity: 0; } }
     @keyframes row2 { 0%, 21% { opacity: 0; } 24%, 92% { opacity: 1; } 98%, 100% { opacity: 0; } }
     @keyframes row3 { 0%, 26% { opacity: 0; } 29%, 92% { opacity: 1; } 98%, 100% { opacity: 0; } }
@@ -243,9 +241,8 @@
         94%, 100% { transform: translate(470px, 130px); opacity: 0; }
     }
 
-    @keyframes step1 { 0%, 15% { color: var(--color-strong); } 17%, 100% { color: var(--color-faint); } }
-    @keyframes step2 { 0%, 15% { color: var(--color-faint); } 17%, 34% { color: var(--color-strong); } 36%, 100% { color: var(--color-faint); } }
-    @keyframes step3 { 0%, 34% { color: var(--color-faint); } 36%, 92% { color: var(--color-strong); } 96%, 100% { color: var(--color-faint); } }
+    @keyframes step1 { 0%, 34% { color: var(--color-strong); } 36%, 100% { color: var(--color-faint); } }
+    @keyframes step2 { 0%, 34% { color: var(--color-faint); } 36%, 92% { color: var(--color-strong); } 96%, 100% { color: var(--color-faint); } }
 
     @media (prefers-reduced-motion: reduce) {
         .flow-pointer, .flow-packet { display: none; }

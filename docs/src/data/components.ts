@@ -1,5 +1,4 @@
-// The component pages: one demo each, rendered with state in Node (an Astro file) and the same as
-// a Twig template, rendered without state.
+// The component pages, one demo each.
 // `zag` names the package of @zag-js/docs whose tables the page shows.
 
 export interface ComponentPage {
@@ -90,7 +89,7 @@ export const components: ComponentPage[] = [
         title: 'Calendar',
         zag: 'date-picker',
         summary: 'A DatePicker with `inline: true`: the calendar in the page.',
-        detail: 'The days are a list cloned from the templates of a row and a cell. They depend on today and the first day of the week of the locale, so the browser builds them before the page shows, in the paint step, and the component keeps them when it mounts.',
+        detail: 'The days are a list cloned from the templates of a row and a cell. They depend on today and the first day of the week of the locale, so the browser builds them: before the page shows with the measuring script, else when the component mounts.',
     },
     {
         slug: 'date-picker',

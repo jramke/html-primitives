@@ -1,7 +1,0 @@
-{# it keeps the focus while it loads, a screen reader hears it as disabled #}
-{% set button = component('button', { focusableWhenDisabled: true }) %}
-
-<button {{ button.root() }} type="button" class="inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-lg bg-neutral-900 px-4 text-sm font-medium text-white transition hover:bg-neutral-800 active:scale-97 data-disabled:cursor-default data-disabled:opacity-60">
-    <span {{ button.indicator({ value: 'loading' }) }} class="size-3.5 animate-spin rounded-full border-2 border-white/30 border-t-white"></span>
-    Save changes
-</button>

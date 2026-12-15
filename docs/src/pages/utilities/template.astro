@@ -2,12 +2,11 @@
 import Example from '../../components/Example.astro';
 import Demo from '../../demos/template.astro';
 import source from '../../demos/template.astro?raw';
-import twig from '../../demos/template.twig?raw';
 import Docs from '../../layouts/Docs.astro';
 ---
 
 <Docs title="Template" description="Items the browser adds, with components inside.">
-    <Example id="template" name="template" astro={source} twig={twig}>
+    <Example id="template" name="template" astro={source}>
         <Demo />
     </Example>
 
@@ -47,8 +46,7 @@ import Docs from '../../layouts/Docs.astro';
 
     <h2>Render the stencil</h2>
     <p>
-        With state: <code>Switch.ssr(collector, props, {'{ stencil: true }'})</code>. Without state:
-        <code>{"component('switch', props, { stencil: true })"}</code> in the connector. The paint script leaves a stencil
-        alone, it is never shown.
+        In Node, <code>Switch.ssr(collector, props, {'{ stencil: true }'})</code>. In another language, the
+        <a href="/connectors">connector</a> writes <code>"stencil": true</code> into the entry of the instance.
     </p>
 </Docs>
