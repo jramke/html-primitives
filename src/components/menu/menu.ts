@@ -145,10 +145,6 @@ export class Menu extends ZagComponent<MenuProps, zag.Api> {
         });
     }
 
-    #forget(child: Menu) {
-        this.#submenus.delete(child);
-    }
-
     #filterOnInput = (event: Event) => {
         this.filterItems((event.target as HTMLInputElement).value);
     };
@@ -207,7 +203,7 @@ export class Menu extends ZagComponent<MenuProps, zag.Api> {
     destroy(): void {
         const { parentId } = this.userProps;
         const parent = parentId ? this.getPeerInstance<Menu>(parentId) : undefined;
-        if (parent) parent.#forget(this);
+        if (parent) parent.#submenus.delete(this);
         // a later mount on the same markup finds it unfiltered
         this.#resetFilter();
         this.hydrator.query('input')?.removeEventListener('input', this.#filterOnInput);

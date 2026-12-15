@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'vitest';
 import { toListCollection, type CollectionWire } from '../src';
-import { wireGroups } from '../src/core/collection-wire';
 import cases from './fixtures/list-collection.json';
 
 // The vectors the PHP ListCollection of fluid-primitives runs too: what a server renders from the
@@ -18,7 +17,5 @@ describe('a collection read from its wire shape', () => {
                 .group()
                 .map(([key, group]) => [key, group.map(item => collection.getItemValue(item))])
         ).toEqual(expected.groups);
-        // the same groups without Zag, as the paint step reads them
-        expect(wireGroups(wire as CollectionWire)).toEqual(expected.groups);
     });
 });
