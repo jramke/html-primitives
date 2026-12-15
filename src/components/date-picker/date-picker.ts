@@ -1,9 +1,6 @@
 import * as zag from '@zag-js/date-picker';
-import type { Attrs } from '@zag-js/vanilla';
+import { mergeProps, type Attrs } from '@zag-js/vanilla';
 import type { BaseProps } from '../../core/component';
-import { mergeProps } from '@zag-js/vanilla';
-import { repeat, type Entry } from '../../core/repeat';
-import { Template } from '../../core/template';
 import { ZagComponent } from '../../core/zag-component';
 import { dispatchChange } from '../../core/dispatch-change';
 
@@ -117,12 +114,6 @@ export class DatePicker extends ZagComponent<DatePickerProps, zag.Api> {
                 }),
             })
         );
-        const host = (placed: (el: HTMLElement, entry: Entry) => void) => ({
-            componentName: this.hydrator.componentName,
-            id: this.hydrator.id,
-            clone: (template: HTMLTemplateElement) => new Template(template).root,
-            placed,
-        });
         const row = (el: HTMLElement) => this.spreadProps(el, this.api.getTableRowProps({ view }));
 
         const headRow = this.hydrator.query(
@@ -131,21 +122,21 @@ export class DatePicker extends ZagComponent<DatePickerProps, zag.Api> {
         );
         if (view === 'day' && headRow?.closest('thead')) {
             row(headRow);
-            repeat(
+            this.renderList(
                 headRow,
                 this.api.weekDays.map((day, index) => ({
                     part: 'tableHeader',
                     index,
                     args: { day },
                 })),
-                host((el, { args }) => {
+                (el, { args }) => {
                     const { long, narrow } = args!.day as { long: string; narrow: string };
                     this.spreadProps(
                         el,
                         mergeProps(this.api.getTableHeaderProps({ view }), { 'aria-label': long })
                     );
                     if (el.textContent !== narrow) el.textContent = narrow;
-                })
+                }
             );
         }
 
@@ -159,7 +150,7 @@ export class DatePicker extends ZagComponent<DatePickerProps, zag.Api> {
         };
         if (view === 'day') {
             const { weeks, visibleRange } = this.api.getOffset({ months: offset });
-            repeat(
+            this.renderList(
                 body,
                 weeks.map((week, index) => ({
                     part: 'tableRow',
@@ -170,7 +161,7 @@ export class DatePicker extends ZagComponent<DatePickerProps, zag.Api> {
                         args: { date },
                     })),
                 })),
-                host((el, { part, args }) => {
+                (el, { part, args }) => {
                     if (part === 'tableRow') return row(el);
                     const value = args!.date as zag.DateValue;
                     cell(
@@ -179,7 +170,7 @@ export class DatePicker extends ZagComponent<DatePickerProps, zag.Api> {
                         this.api.getDayTableCellTriggerProps({ value, visibleRange }),
                         String(value.day)
                     );
-                })
+                }
             );
             return;
         }
@@ -187,7 +178,7 @@ export class DatePicker extends ZagComponent<DatePickerProps, zag.Api> {
             view === 'month'
                 ? this.api.getMonthsGrid({ columns: 4, format: 'short' })
                 : this.api.getYearsGrid({ columns: 4 });
-        repeat(
+        this.renderList(
             body,
             grid.map((cells, index) => ({
                 part: 'tableRow',
@@ -198,7 +189,7 @@ export class DatePicker extends ZagComponent<DatePickerProps, zag.Api> {
                     args: { item },
                 })),
             })),
-            host((el, { part, args }) => {
+            (el, { part, args }) => {
                 if (part === 'tableRow') return row(el);
                 const item = args!.item as zag.TableCellProps & { label: string };
                 cell(
@@ -211,7 +202,7 @@ export class DatePicker extends ZagComponent<DatePickerProps, zag.Api> {
                         : this.api.getYearTableCellTriggerProps(item),
                     item.label
                 );
-            })
+            }
         );
     }
 }

@@ -1,6 +1,6 @@
 // What only the browser knows before marquee mounts: a page rendered with state ships only this.
 import { type PaintContext } from '../../paint/runtime';
-import { repeat } from '../../core/repeat';
+import { repeatParts } from '../../core/repeat';
 import { contentCount, contentEntries } from './marquee.copies';
 
 const styles = (el: HTMLElement, declarations: Record<string, string>) => {
@@ -50,7 +50,7 @@ export function browser(context: PaintContext): void {
     const count = contentCount(Boolean(props.autoFill), rootSize, contentSize);
     const [viewport] = all('viewport');
     if (viewport)
-        repeat(viewport, contentEntries(count), { componentName: 'marquee', id: props.id });
+        repeatParts(viewport, contentEntries(count), { componentName: 'marquee', id: props.id });
     const speed = Math.max(0.001, props.speed ?? 50);
     layout(context, props.autoFill ? (contentSize * (count - 1)) / speed : contentSize / speed);
 }

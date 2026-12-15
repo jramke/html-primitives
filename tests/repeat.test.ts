@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from 'vitest';
-import { fitsCondition, repeat as repeatParts } from '../src/core/repeat';
+import { fitsCondition, repeatParts } from '../src/core/repeat';
 import { resetPage } from './helpers';
 
 afterEach(resetPage);

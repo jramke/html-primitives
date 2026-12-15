@@ -1,4 +1,4 @@
-import { repeat } from '../../core/repeat';
+import { repeatParts } from '../../core/repeat';
 import { set, type Paint, type PaintChecks } from '../../paint/runtime';
 import { getPages, pageEntries } from './pagination.pages';
 
@@ -21,7 +21,7 @@ export const paint: Paint = {
                 props.siblingCount ?? 1,
                 props.boundaryCount ?? 1
             );
-            repeat(list, pageEntries(pages), { componentName: 'pagination', id: props.id });
+            repeatParts(list, pageEntries(pages), { componentName: 'pagination', id: props.id });
         }
 
         for (const el of all('item')) {

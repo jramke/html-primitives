@@ -1,4 +1,4 @@
-import { repeat as repeatParts, type Entry, type RepeatHost } from './repeat';
+import { repeatParts, type Entry, type RepeatHost } from './repeat';
 import { Template } from './template';
 
 /**

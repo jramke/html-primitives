@@ -5,7 +5,7 @@ import { Component, type BaseProps } from './component';
 import { inject, provide } from './context';
 import { assertComponentName, toKebabCase } from './kebab';
 import { Machine } from './machine';
-import { repeat, type Entry } from './repeat';
+import { repeatParts, type Entry } from './repeat';
 import { Template } from './template';
 import type { ComponentClass } from './mount';
 import { createSsr, type SsrOptions, type SsrResult } from './ssr';
@@ -127,6 +127,9 @@ function decodeKey(key: string, raw: string): unknown {
 
 type PropsOf<C> = C extends Component<infer P, any> ? P : never;
 type ApiOf<C> = C extends Component<any, infer A> ? A : never;
+
+const cloneEntry = (template: HTMLTemplateElement, { value }: Entry) =>
+    new Template(template, { value }).root;
 
 const getterName = (part: string) => `get${part[0].toUpperCase()}${part.slice(1)}Props`;
 
@@ -331,13 +334,24 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
                     ? this.#listParent(entries)
                     : this.hydrator.query(list.in);
             if (!parent) continue;
-            repeat(parent, entries, {
-                componentName: this.hydrator.componentName,
-                id: this.hydrator.id,
-                clone: (template, entry) => new Template(template, { value: entry.value }).root,
-                placed: (el, entry) => this.#entryArgs.set(el, entry.args ?? {}),
-            });
+            this.renderList(parent, entries, (el, entry) =>
+                this.#entryArgs.set(el, entry.args ?? {})
+            );
         }
+    }
+
+    /**
+     * `repeat()` for parts of this instance, for a list whose elements `render()` fills itself.
+     *
+     * @param placed - Gets the element of every entry, new or kept.
+     */
+    protected renderList(
+        parent: Element,
+        entries: Entry[],
+        placed: (el: HTMLElement, entry: Entry) => void
+    ): void {
+        const { componentName, id } = this.hydrator;
+        repeatParts(parent, entries, { componentName, id, clone: cloneEntry, placed });
     }
 
     // where a list without `in` lives: around its templates, or around its first element

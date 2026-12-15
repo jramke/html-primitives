@@ -1,5 +1,5 @@
 import { set, type Paint, type PaintChecks } from '../../paint/runtime';
-import { repeat } from '../../core/repeat';
+import { repeatParts } from '../../core/repeat';
 import { contentEntries } from './marquee.copies';
 import { browser, layout } from './marquee.browser';
 
@@ -19,7 +19,7 @@ export const paint: Paint = {
             set(el, 'data-clone', el.getAttribute('data-index') !== '0');
         const [viewport] = all('viewport');
         if (!props.autoFill && viewport) {
-            repeat(viewport, contentEntries(2), { componentName: 'marquee', id: props.id });
+            repeatParts(viewport, contentEntries(2), { componentName: 'marquee', id: props.id });
         }
     },
     browser,

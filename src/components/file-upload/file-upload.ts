@@ -1,8 +1,6 @@
 import * as zag from '@zag-js/file-upload';
 import { isValidFileType } from '@zag-js/file-utils';
 import { mergeProps, type Attrs } from '@zag-js/vanilla';
-import { repeat } from '../../core/repeat';
-import { Template } from '../../core/template';
 import { defineComponent } from '../../core/zag-component';
 
 type ItemArgs = { file: File; type: zag.ItemType; errors: string[] };
@@ -73,20 +71,15 @@ export class FileUpload extends defineComponent('fileUpload', zag, {
                 type === 'rejected'
                     ? rejectedFiles.map(({ file, errors }) => ({ file, errors }))
                     : acceptedFiles.map(file => ({ file, errors: [] as string[] }));
-            // a list, see repeat(): a file keeps its element while it stays, by its value
-            repeat(
+            // a file keeps its element while it stays, by its value
+            this.renderList(
                 group,
                 files.map(({ file, errors }) => ({
                     part: 'item',
                     value: fileValue(file),
                     args: { file, type, errors },
                 })),
-                {
-                    componentName: this.hydrator.componentName,
-                    id: this.hydrator.id,
-                    clone: (template, entry) => new Template(template, { value: entry.value }).root,
-                    placed: (item, entry) => this.#renderItem(item, entry.args as ItemArgs),
-                }
+                (item, entry) => this.#renderItem(item, entry.args as ItemArgs)
             );
             const empty = this.hydrator.query('emptyState', group);
             if (empty) empty.hidden = this.hydrator.queryAll('item', group).length > 0;

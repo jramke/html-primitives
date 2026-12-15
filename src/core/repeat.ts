@@ -123,7 +123,7 @@ export function templateFor(
  *
  * @returns The element of the part of each top-level entry, in order.
  */
-export function repeat(parent: Element, entries: Entry[], host: RepeatHost): HTMLElement[] {
+export function repeatParts(parent: Element, entries: Entry[], host: RepeatHost): HTMLElement[] {
     const prefix = markerPrefix(host.componentName);
     const marker = (part: string) => `${prefix}${toKebabCase(part)}`;
     const find = (root: Element, part: string): HTMLElement | null =>

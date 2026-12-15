@@ -1,5 +1,5 @@
 // What only the browser knows before date-picker mounts: a page rendered with state ships only this.
-import { repeat } from '../../core/repeat';
+import { repeatParts } from '../../core/repeat';
 import { set, text, type PaintContext } from '../../paint/runtime';
 import { dayCells, dayGrid, todayIn } from './date-picker.grid';
 
@@ -25,7 +25,7 @@ export function browser({ props, all }: PaintContext): void {
         const headRow = table.querySelector('thead [data-date-picker-table-row]');
         if (headRow) {
             row(headRow);
-            repeat(
+            repeatParts(
                 headRow,
                 grid.weekDays.map((day, index) => ({ part: 'tableHeader', index, args: day })),
                 {
@@ -45,7 +45,7 @@ export function browser({ props, all }: PaintContext): void {
         const body = table.querySelector('[data-date-picker-table-body]');
         if (!body) continue;
         const cells = dayCells(props, grid, today);
-        repeat(
+        repeatParts(
             body,
             grid.weeks.map((week, index) => ({
                 part: 'tableRow',
