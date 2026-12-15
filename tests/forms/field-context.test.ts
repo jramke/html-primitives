@@ -262,3 +262,27 @@ it('the parts of a FileUpload that take the focus are described by its Field', a
         expect(el.getAttribute('aria-describedby')).toBe(helperId);
     }
 });
+
+it('a prop the server took from the Field follows the Field, not the hydration data', async () => {
+    const collector = createCollector();
+    collector.add('field', { props: { id: 'f', name: 'rows[1][ok]', disabled: true } });
+    collector.add('checkbox', {
+        props: { id: 'c', name: 'rows[1][ok]', disabled: true, required: true },
+        inherited: ['name', 'disabled'],
+    });
+    document.head.innerHTML = collector.toScript();
+    document.body.innerHTML = fieldWithCheckbox;
+    const input = document.querySelector<HTMLInputElement>('[data-checkbox-hidden-input]')!;
+
+    // without a mounted Field the props of the server hold
+    mountCheckbox();
+    expect([input.name, input.disabled]).toEqual(['rows[1][ok]', true]);
+
+    mountField();
+    const field = getInstance<Field>('field', 'f')!;
+    field.updateProps({ name: 'rows[0][ok]', disabled: false, required: false });
+    await tick();
+    expect([input.name, input.disabled]).toEqual(['rows[0][ok]', false]);
+    // the checkbox's own
+    expect(input.required).toBe(true);
+});

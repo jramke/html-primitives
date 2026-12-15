@@ -11,6 +11,11 @@ export interface HydrationEntry {
      * `{ "two": { "disabled": true } }`.
      */
     items?: Record<string, Record<string, unknown>>;
+    /**
+     * The names of the `props` the server took from the Field or group around the instance, which
+     * keeps deciding them: without the list they count as the instance's own and win over it.
+     */
+    inherited?: string[];
     /** `false` keeps `mountAll()` from mounting the instance, `mount()` still does. */
     autoMount?: boolean;
     /**

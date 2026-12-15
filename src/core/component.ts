@@ -71,6 +71,15 @@ export abstract class Component<Props extends BaseProps = any, Api = any> {
         return own(own(store().entries, this.#entryName), this.id)?.items ?? {};
     }
 
+    /**
+     * @internal
+     *
+     * The props the server took from the Field around it, see `HydrationEntry.inherited`.
+     */
+    get inherited(): string[] {
+        return own(own(store().entries, this.#entryName), this.id)?.inherited ?? [];
+    }
+
     #entryName = '';
 
     /**

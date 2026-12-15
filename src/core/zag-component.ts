@@ -179,6 +179,7 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
         const [machineProps] = this.zag.splitProps?.(props) ?? [props];
         const machine = new Machine(this.zag.machine, machineProps);
         this.#own = { ...props } as unknown as Record<string, unknown>;
+        for (const key of this.inherited) delete this.#own[key];
         const control = (this.constructor as typeof ZagComponent).control;
         // on the server there is no field around it: a connector passes what it gives as props
         const el =
