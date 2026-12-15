@@ -10,6 +10,9 @@ import { CheckboxGroup } from '../src/components/checkbox-group/checkbox-group';
 import { Field } from '../src/components/field/field';
 import { Fieldset } from '../src/components/fieldset/fieldset';
 import { Form } from '../src/components/form/form';
+import { Button } from '../src/components/button/button';
+import { Input } from '../src/components/input/input';
+import { Textarea } from '../src/components/textarea/textarea';
 import { Collapsible } from '../src/components/collapsible/collapsible';
 import { Combobox } from '../src/components/combobox/combobox';
 import { toKebabCase } from '../src/core/kebab';
@@ -81,6 +84,35 @@ const fieldParts = {
 // Every paint function, in the states a page starts in.
 const cases: Array<{ Ctor: any; props: Record<string, unknown>; parts: PartArgs }> = [
     { Ctor: Field, props: {}, parts: fieldParts },
+    ...[Input, Textarea].flatMap(Ctor => {
+        const control = Ctor === Input ? 'input' : 'textarea';
+        const parts = { root: one, label: one, [control]: one, wordCount: one };
+        const translations = { wordCount: '%count% of %max%', wordCountOver: '%over% too many' };
+        return [
+            { Ctor, props: {}, parts },
+            { Ctor, props: { maxLength: 4, defaultValue: 'abcd', translations }, parts },
+            {
+                Ctor,
+                props: {
+                    maxLength: 2,
+                    maxLengthBehavior: 'invalid',
+                    defaultValue: 'abc',
+                    translations,
+                    required: true,
+                },
+                parts,
+            },
+            { Ctor, props: { disabled: true, readOnly: true, invalid: true }, parts },
+        ];
+    }),
+    ...[{}, { loading: true }, { disabled: true, focusableWhenDisabled: true }].map(props => ({
+        Ctor: Button,
+        props,
+        parts: {
+            root: one,
+            indicator: values({ value: 'idle' }, { value: 'loading' }, { value: 'disabled' }),
+        },
+    })),
     { Ctor: Field, props: { required: true, invalid: true, readOnly: true }, parts: fieldParts },
     { Ctor: Field, props: { disabled: true, invalid: true }, parts: fieldParts },
     {

@@ -38,6 +38,12 @@ export const components: ComponentPage[] = [
         detail: 'The fallback shows until the image loaded and stays when it fails to load: no broken image icon, no flash.',
     },
     {
+        slug: 'button',
+        title: 'Button',
+        summary: 'A button with a loading state.',
+        detail: 'While it loads it is disabled and its spinner shows. With `focusableWhenDisabled` it keeps the focus and uses `aria-disabled`, so a screen reader still finds it.',
+    },
+    {
         slug: 'checkbox',
         title: 'Checkbox',
         zag: 'checkbox',
@@ -166,6 +172,12 @@ export const components: ComponentPage[] = [
         zag: 'hover-card',
         summary: 'A preview of a link, on hover and focus.',
         detail: 'It opens after a delay and stays while the pointer moves from the link into the card.',
+    },
+    {
+        slug: 'input',
+        title: 'Input',
+        summary: 'A text input with a word count.',
+        detail: "With `maxLengthBehavior: 'warn'` the input lets you go over `maxLength` and the count says by how much; `invalid` makes a Field around it invalid, `block` leaves it to the browser. Screen readers hear the count as you type.",
     },
     {
         slug: 'listbox',
@@ -327,6 +339,12 @@ export const components: ComponentPage[] = [
         zag: 'tags-input',
         summary: 'Tags, typed and removed.',
         detail: 'Enter or a comma adds a tag, Backspace highlights and removes the last. A new tag is a clone of the `<template>` of the item, keyed by its value.',
+    },
+    {
+        slug: 'textarea',
+        title: 'Textarea',
+        summary: 'A text area with a word count.',
+        detail: 'Past `maxLength` it turns invalid and the count says by how much. Screen readers hear the count as you type, after a pause.',
     },
     {
         slug: 'timer',

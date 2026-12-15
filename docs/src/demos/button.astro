@@ -1,0 +1,26 @@
+---
+import { Button } from '@croquis/ui/button';
+
+// it keeps the focus while it loads, a screen reader hears it as disabled
+const button = Button.ssr(Astro.locals.croquis, { focusableWhenDisabled: true });
+---
+
+<button {...button.root()} type="button" class="inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-lg bg-neutral-900 px-4 text-sm font-medium text-white transition hover:bg-neutral-800 active:scale-97 data-disabled:cursor-default data-disabled:opacity-60">
+    <span {...button.indicator({ value: 'loading' })} class="size-3.5 animate-spin rounded-full border-2 border-white/30 border-t-white"></span>
+    Save changes
+</button>
+
+<script>
+    import { mountAll } from '@croquis/ui';
+    import { Button } from '@croquis/ui/button';
+
+    // loading for a moment, as while a request runs: disabled, and the spinner shows
+    mountAll('button', ({ props }) => {
+        const button = new Button(props).init();
+        button.api.addEventListener('click', () => {
+            button.updateProps({ loading: true });
+            setTimeout(() => button.updateProps({ loading: false }), 1500);
+        });
+        return button;
+    });
+</script>

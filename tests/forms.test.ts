@@ -5,6 +5,7 @@ import { Checkbox } from '../src/components/checkbox/checkbox';
 import { CheckboxGroup } from '../src/components/checkbox-group/checkbox-group';
 import { Field, type FieldProps } from '../src/components/field/field';
 import { Form } from '../src/components/form/form';
+import { Input } from '../src/components/input/input';
 import { createCollector } from '../src/ssr';
 import { resetPage } from './helpers';
 
@@ -183,4 +184,32 @@ it('a component rendered on the server inside a group takes its state from it', 
         ['toppings', undefined, 'disabled'],
         ['toppings', 'checked', 'disabled'],
     ]);
+});
+
+it("a control's own rule, a soft maxLength, makes the Field around it invalid", async () => {
+    page(
+        `<div data-field-root="f">
+            <input data-input-input="i" value="toolong">
+            <p data-field-error-text="f" data-match="tooLong"></p>
+        </div>`,
+        [
+            ['field', { id: 'f', name: 'title', validationMode: 'onChange' }],
+            ['input', { id: 'i', maxLength: 3, maxLengthBehavior: 'invalid' }],
+        ]
+    );
+    mountAll('input', ({ props }) => new Input(props).init());
+    mountField();
+    await tick();
+    const field = getInstance<Field>('field', 'f')!;
+    field.api.validate();
+    await tick();
+    expect(field.api.invalid).toBe(true);
+    expect(field.api.validity?.tooLong).toBe(true);
+    expect(document.querySelector('input')!.hasAttribute('data-over-limit')).toBe(true);
+
+    // without the input the rule goes with it
+    getInstance<Input>('input', 'i')!.destroy();
+    field.api.validate();
+    await tick();
+    expect(field.api.invalid).toBe(false);
 });

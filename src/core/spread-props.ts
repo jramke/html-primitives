@@ -41,7 +41,9 @@ export function spreadTextControlProps(
 
     if (!lastValues.has(node) || lastValues.get(node) !== value) {
         const next = value == null ? '' : String(value);
-        if (node.value !== next) node.value = next;
+        // the first render keeps what the page holds, which the machine reads when it starts: a
+        // value the server rendered, or one the browser restored
+        if (node.value !== next && (lastValues.has(node) || next !== '')) node.value = next;
     }
     lastValues.set(node, value);
 

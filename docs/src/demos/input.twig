@@ -1,0 +1,12 @@
+{% set input = component('input', {
+    name: 'title',
+    maxLength: 30,
+    maxLengthBehavior: 'warn',
+    translations: { wordCount: '%count%/%max%', wordCountOver: '%over% over the limit' },
+}) %}
+
+<div {{ input.root() }} class="grid w-72 gap-1.5">
+    <label {{ input.label() }} class="text-sm font-medium text-neutral-900">Title</label>
+    <input {{ input.input() }} class="h-9 w-full rounded-lg border border-black/15 bg-white px-3 text-sm text-neutral-900 shadow-xs outline-none transition-colors focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 data-over-limit:border-amber-500" />
+    <span {{ input.wordCount() }} class="justify-self-end text-xs text-neutral-500 tabular-nums data-at-limit:text-neutral-900 data-over-limit:text-amber-600 data-[max-length-behavior=invalid]:data-over-limit:text-red-600"></span>
+</div>

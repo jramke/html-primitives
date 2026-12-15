@@ -104,6 +104,11 @@ export interface FieldContext {
     attrs?: Attrs;
     /** Runs when the component mounted inside, or when the context reached a mounted one. */
     mounted?(component: ZagComponent): void;
+    /**
+     * Takes a rule only the component knows, such as a soft `maxLength`: the Field runs it on every
+     * validation, see `ZagComponent.fieldConstraint()`. `null` takes it back.
+     */
+    constrain?(constraint: ((value: string) => unknown) | null): void;
 }
 
 /** The keys every part has. */
@@ -196,10 +201,17 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
      */
     fieldContext?(): FieldContext;
 
+    /**
+     * A rule of the value only this component knows, such as a soft `maxLength`, which the Field
+     * around it runs on every validation: implement it for a control with one, see
+     * `FieldContext.constrain`.
+     */
+    fieldConstraint?(): ((value: string) => unknown) | undefined;
+
     init(): this {
         super.init();
         this.#started = true;
-        this.#field?.mounted?.(this);
+        this.#joinField(this.#field);
         const rootEl = this.fieldContext && this.hydrator.query('root');
         if (rootEl) {
             const provision = provide(rootEl, 'field', this.fieldContext!());
@@ -220,6 +232,7 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
     }
 
     destroy(): void {
+        this.#field?.constrain?.(null);
         this.#stopField?.();
         this.#stopProviding?.();
         super.destroy();
@@ -240,12 +253,20 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
     }
 
     #takeField(field: FieldContext | undefined, provider: Element | undefined) {
-        const arrived = field && provider !== this.#fieldProvider;
+        const changed = provider !== this.#fieldProvider;
+        if (changed) this.#field?.constrain?.(null);
         this.#field = field;
         this.#fieldProvider = provider;
         if (!this.#started) return;
         this.machine.notify();
-        if (arrived) field.mounted?.(this);
+        if (changed) this.#joinField(field);
+    }
+
+    #joinField(field: FieldContext | undefined) {
+        if (!field) return;
+        field.mounted?.(this);
+        const constraint = this.fieldConstraint?.();
+        if (constraint) field.constrain?.(constraint);
     }
 
     initApi(): Api {

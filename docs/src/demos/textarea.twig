@@ -1,0 +1,12 @@
+{% set textarea = component('textarea', {
+    name: 'bio',
+    maxLength: 80,
+    maxLengthBehavior: 'invalid',
+    translations: { wordCount: '%count% of %max%', wordCountOver: '%over% too many' },
+}) %}
+
+<div {{ textarea.root() }} class="grid w-80 gap-1.5">
+    <label {{ textarea.label() }} class="text-sm font-medium text-neutral-900">Bio</label>
+    <textarea {{ textarea.textarea() }} class="min-h-24 w-full resize-y rounded-lg border border-black/15 bg-white px-3 py-2 text-sm text-neutral-900 shadow-xs outline-none transition-colors focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 data-invalid:border-red-600"></textarea>
+    <span {{ textarea.wordCount() }} class="justify-self-end text-xs text-neutral-500 tabular-nums data-at-limit:text-neutral-900 data-over-limit:text-amber-600 data-[max-length-behavior=invalid]:data-over-limit:text-red-600"></span>
+</div>

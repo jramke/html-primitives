@@ -38,18 +38,24 @@ import { paint as field } from './components/field/field.paint';
 import { paint as fieldArray } from './components/field-array/field-array.paint';
 import { paint as fieldset } from './components/fieldset/fieldset.paint';
 import { paint as form } from './components/form/form.paint';
+import { paint as button } from './components/button/button.paint';
+import { paint as input } from './components/input/input.paint';
+import { paint as textarea } from './components/textarea/textarea.paint';
 import type { Paint } from './paint/runtime';
 
 /** Every paint function, by component name. */
 export const paints: Record<string, Paint> = {
     accordion,
     avatar,
+    button,
     checkbox,
     checkboxGroup,
     field,
     fieldArray,
     fieldset,
     form,
+    input,
+    textarea,
     collapsible,
     combobox,
     dialog,
@@ -84,6 +90,7 @@ export const paints: Record<string, Paint> = {
 export {
     accordion,
     avatar,
+    button,
     checkbox,
     collapsible,
     combobox,

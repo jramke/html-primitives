@@ -4,6 +4,12 @@
 
 ### Core
 
+- New components Input, Textarea (a word count, and a soft `maxLength`: `maxLengthBehavior`
+  `block`, `warn` or `invalid`) and Button (a loading state, `focusableWhenDisabled`), ported from
+  Fluid Primitives. A component's `fieldConstraint()` gives the Field around it a rule of its own,
+  through `FieldContext.constrain`.
+- `spreadTextControlProps()` keeps the value a control holds on its first render while the machine
+  has none yet: the value the server rendered or the browser restored stays.
 - New components for forms: Field, Form, FieldArray, Fieldset and CheckboxGroup, ported from
   Fluid Primitives. A Form's `onSubmit` returns `true`, `false`, the errors by field name, or a
   server's messages by field path (`{ "user.email": ["Taken."] }`, under `objectName`).

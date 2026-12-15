@@ -14,6 +14,7 @@ import { FIELD_VALUE_CHANGE_EVENT } from './field.dom';
 import {
     FIELD_DEPENDENCY_CHANGE_EVENT,
     connectField,
+    createFieldHandleExtras,
     type FieldClientApi,
     type FieldDependencyChangeDetail,
 } from './field.handle';
@@ -21,7 +22,7 @@ import { machine } from './field.machine';
 import { isPointerPressed, whenPointerReleased } from './field.pointer';
 import { splitProps } from './field.props';
 import { registerFieldMachine, unregisterFieldMachine, type FieldMachine } from './field.registry';
-import type { FieldProps, ValidateDetails, ValidateResult } from './field.types';
+import type { FieldConstraint, FieldProps, ValidateDetails, ValidateResult } from './field.types';
 import { toErrorArray } from './field.utils';
 import { getComparableFieldValue, getCurrentFieldValue, type FieldValue } from './field.value';
 
@@ -146,6 +147,10 @@ export class Field extends ZagComponent<FieldProps, FieldClientApi> {
                 name: api.name,
             }),
             attrs: { 'aria-describedby': api.ariaDescribedby },
+            constrain: constraint =>
+                createFieldHandleExtras(this.fieldMachine).setConstraint(
+                    constraint as FieldConstraint | null
+                ),
             mounted: component => {
                 this.#control = component;
                 // the field read its first value from the server's markup, the component may have
