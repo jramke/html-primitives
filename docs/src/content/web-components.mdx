@@ -1,6 +1,6 @@
 ---
 title: Why not web components
-description: The contract is three attributes any template engine writes.
+description: The contract is a few attributes any template engine writes.
 ---
 
 Custom elements are a fine way to ship a widget into pages you do not control. Croquis is
@@ -29,8 +29,7 @@ anywhere: the content of a dialog at the end of the body, a trigger far from its
 ## The first paint is the final markup
 
 An element waits for its definition to run, and until then it renders as an unknown element. Here the
-server or the paint script in the head wrote the attributes of the initial state before the page
-showed, so hydration changes nothing you can see.
+server wrote the first state into the markup, so hydration changes nothing you can see.
 
 ## Forms just work
 

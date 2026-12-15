@@ -4,6 +4,18 @@
 
 ### Core
 
+- The package is called `html-primitives`, `@croquis/ui` before (breaking): the block is
+  `data-html-primitives`, the events start with `html-primitives:`, `debug()` fills
+  `window.htmlPrimitives`.
+- The paint step is gone (breaking), with `@croquis/ui/paint`, `@croquis/ui/build`,
+  `collector.paintScript()` and the `ssr` flag of the hydration data. A server writes the first state:
+  `ssr()` in Node, the template anywhere else, `hidden` on what is closed. No paint function for a
+  component of your own any more.
+- `html-primitives/measure.iife.js` writes what no server knows before the page shows: the indicator of
+  Tabs and RadioGroup, the thumbs of a Slider, an Avatar that loaded, the days of an inline DatePicker and
+  the copies of a Marquee. Optional, 4.7 kB gzipped, inline in the head.
+- `debug()` tells a template which state it left out. It takes a missing state and one that says off,
+  such as `aria-selected="false"`, as the same.
 - The Field and the form around a NumberInput, Combobox or DatePicker learn of a change Zag makes
   without an event (a stepper, a picked item or date) from a `change` event on the input. The
   dropzone and the trigger of a FileUpload are described by the Field, and its invalid state reaches
@@ -11,6 +23,19 @@
 - A Form passes its api to `onSubmit`, which got `undefined`. A FieldArray has `createRow()` and
   `destroyRow()` to override, and the Select's value text is announced by Safari after a change.
 - Slider writes the text of its `draggingIndicator`.
+- `updateProps()` takes the same props as the constructor: `transformProps()` runs again with all
+  props, and the machine gets what changed. A DatePicker takes ISO strings and a ColorPicker color
+  strings there too (both threw), a Pagination new `pageUrls` and a Menu a new `onCheckedChange` (both
+  were ignored), and a Menu keeps resetting its filter with a new `onOpenChange`. `userProps` follows
+  `updateProps()`.
+- `repeat()`: two entries with the same key (a TagsInput with `allowDuplicates`) no longer add an
+  element on every render, and rows keyed by `index` keep their element, focus included, in a list of
+  a component with hydration data.
+- `text(part, placeholder, args)` of the server getters takes the arguments of the part, so a Timer's
+  numbers render on the server.
+- Select, Combobox, Listbox and GridList share one base class.
+- Removed (breaking): `uid()`, the comparisons in template conditions (`'!=0'`, `'>=3'`: a template
+  without a condition is for every other entry), and eight `@zag-js` dependencies no component used.
 - New components Input, Textarea (a word count, and a soft `maxLength`: `maxLengthBehavior`
   `block`, `warn` or `invalid`) and Button (a loading state, `focusableWhenDisabled`), ported from
   Fluid Primitives. A component's `fieldConstraint()` gives the Field around it a rule of its own,
@@ -25,16 +50,12 @@
   sets none itself, and is described by the Field's texts. The checkboxes of a CheckboxGroup take
   their checked state from it. Underneath, `provide()` and `inject()` hand a value to the
   components inside an element, in any order of mounting; implement `FieldContext` for a group of
-  your own. The paint step does the same with a paint function's `provides` and `control`.
+  your own.
   A provider implements `fieldContext()`; on the server, `ssr(collector, props, { inside })`
   renders a component with the state of the Field or group it is in.
-- A Template clone is no longer held to the first-paint check of `debug()`: it mounts before a
-  frame shows it. `debug()` no longer reports `aria-describedby` and `aria-labelledby`, which Zag
-  sets once it found the parts they point to.
-- `buildPaintFragments()` from `@croquis/ui/build` builds the paint functions of your own components
-  into fragments, and `composePaint()` and `collector.paintScript()` take several sets:
-  `paintScript([fragments, yours])`. The guide Custom components shows a component with a machine of
-  its own, rendered, painted and mounted. `rolldown` is an optional peer dependency for it.
+- A Template clone is not held to the check of `debug()`: it mounts before a frame shows it. `debug()`
+  does not report `aria-describedby` and `aria-labelledby`, which Zag sets once it found the parts they
+  point to.
 - A mounted instance renders again when the page adds a part of it, but not for a part its own
   `render()` added: a component that writes an element of its own on every render (a hidden input
   per value) no longer renders in a loop.
@@ -43,8 +64,7 @@
   `getPeerInstance(id)` (Menu finds its parent with it, also under `ui:menu`), and
   `initHydrator(id, doc)` creates its hydrator, to override with one of your own.
 - An instance built in a mount callback reads the hydration data of the entry it was mounted
-  from, so `mountAll('ui:tabs', …)` finds the `items` of `ui:tabs`. `composePaint()` paints a
-  namespaced name as the component of its path: `ui:tabs` as Tabs.
+  from, so `mountAll('ui:tabs', …)` finds the `items` of `ui:tabs`.
 - A component name can have a namespace and levels: `app:card`, `molecules.checkboxGroup`. Entries
   are keyed by the whole name, so two collections with a `card` stay apart; the markers use the
   path only, a dot as a dash: `data-molecules-checkbox-group-root`.
@@ -52,23 +72,10 @@
   templates), ColorPicker (colors as strings), QrCode and SignaturePad, with docs pages.
 - A part inside a list entry gets the entry's arguments also when a part on the way carries the
   same `data-value` (TagsInput's item preview): its delete trigger knows its index.
-- A template condition can compare: `template('row', { index: '!=0' })`, `'>=3'`, `'<2026-06-01'`.
-  Numbers compare as numbers, other values as text.
-- The paint code ships as `dist/paint/fragments.json`: built once with code splitting, cut into
-  fragments of one shared scope. `collector.paintScript(fragments)` joins the ones a page needs
-  into one script, each shared chunk once; a component rendered with state gets only what the
-  browser measures (`<name>.browser.ts`). `composePaint()` and `paintPlan()` do the same for any
-  collector. `dist/paint/runtime.js`, the per-component snippets and
-  `window.croquisPaint.add()` are gone (breaking): add a paint function of your own with
-  `croquisPaint.carousel = paint`. A paint function's `attributes`, `styles` and `texts`
-  moved to a `checks` export, which never ships.
 - `getPartProps(part, args, el)` gets the element in the browser, for a part whose getter depends
   on it.
 - `debug()` warns about a `<template>` no entry can use: one without the element of its part, or
   one with the same part and conditions as an earlier one.
-- The paint step writes what a form reads from an input, `type`, `name`, `form` and `value`, as
-  Zag does: a form sent before the page mounts sends what it would after. The parity test
-  compares them on every input.
 - Lists replace the `xxxTemplate` parts: `repeat(parent, entries, host)` makes a parent hold one
   element per entry, keeps the elements there by part and key, and clones the missing ones from
   the `<template>` of their part, marked with `template(part, when?)`. `when` picks a template by
@@ -78,46 +85,16 @@
   `itemTemplate`, `ellipsisTemplate`, `itemGroupTemplate`, `rejectedItemTemplate` and
   `toastTemplate` parts are gone (breaking).
 - `ComponentHydrator` is `Hydrator` now.
-- Derived markup without a server mirror: a Select or Combobox puts flat items into groups cloned
-  from an `itemGroupTemplate`, in the paint step and on every render, as the collection groups them.
-- New components: Drawer, Editable, HoverCard, Meter, PinInput, each with a paint function; and
-  AngleSlider, Carousel, FloatingPanel, ImageCropper, Splitter, Steps, Timer, Toolbar as
-  definitions, their demos and paint functions to come.
+- A Select or Combobox puts flat items into groups cloned from a `<template>` of its `itemGroup` part, as
+  the collection groups them.
+- New components: Drawer, Editable, HoverCard, Meter, PinInput, AngleSlider, Carousel, FloatingPanel,
+  ImageCropper, Splitter, Steps, Timer, Toolbar.
 - A getter's `children`, such as Editable's preview text, is written as text, never as HTML.
 - New component: DatePicker. Dates are ISO strings in the props; the grid is cloned from one row and
   one cell of the markup, keeping their classes; `inline: true` shows the calendar in the page.
-- New component: Marquee, with a paint function that makes the copies `autoFill` needs before the
-  component mounts.
-- The paint tests compare every attribute Zag writes, minus a list of attributes that only wire
-  parts together. Paint functions now write the state props of form controls (`disabled`,
-  `invalid`, `readOnly`, `required`), Slider's `dir`, `origin` and thumb size, `data-pressed`,
-  `data-max` and `data-activation-direction`. New paint functions: Clipboard, NavigationMenu,
-  NumberInput, PasswordInput; an open Dialog is painted open.
-- `paintPage()` files the parts in one pass: 1000 components in about 16 ms instead of seconds.
-  `startPainting()` reads the blocks again when markup names an instance it has not read, as when a
-  block arrived in pieces, and runs `browser()` once per frame, again when web fonts loaded, never
-  for a mounted instance.
+- New component: Marquee.
 - `debug()` reports any attribute the mount adds or changes on an instance rendered with state:
   an attribute of the template that Zag overwrites, or props that differ in the browser.
-- Two ways to render: with state, where the server getters run Zag in Node, and without state,
-  where any server writes markers, keys and props, and `@croquis/ui/paint` writes the
-  initial state of each component in the browser before the page shows. `dist/paint.iife.js`
-  (5.5 kB) is the prebuilt script for the head with every component. The targeted one:
-  `dist/paint/runtime.js` plus a `dist/paint/<component>.js` per component, for a server that
-  inlines only the components of the page. It paints Accordion, Collapsible, Tabs, Select,
-  Combobox, Slider, Switch, Checkbox, Toggle, ToggleGroup, RadioGroup, and closed Dialog, Popover,
-  Tooltip and Menu; the tests hold what it writes against Zag.
-- An instance rendered with `ssr()` carries `ssr: true` in the hydration data, which the paint
-  script leaves alone.
-- Paint functions write the styles Zag sets too: hidden inputs out of sight, the layout of a scroll
-  area, a collapsed size. New paint functions for Avatar, FileUpload, Progress, RatingGroup and
-  ScrollArea; Collapsible keeps a `collapsedHeight` content visible.
-- A paint function's `browser(context)` writes what only the browser knows and also runs for an
-  instance rendered with state: Tabs and RadioGroup place their indicator under the selected item,
-  Avatar shows its image once it loaded, so neither pops in when the component mounts.
-- Pagination's paint function builds the list of pages from its templates while the page parses,
-  and the component keeps those elements. `PaintContext.all(part)` gives the parts of an instance
-  in the document so far, not only the ones that just arrived.
 - Parts that arrive after their instance mounted render when they arrive.
 - `debug()` warns when an instance mounting changes how one of its parts looks, naming the part and
   the attribute: the page showed it in another state until then.
@@ -126,8 +103,7 @@
   a scroll area's corner.
 - `debug()` turns itself on when `process.env.NODE_ENV` is `development`, as in the dev servers of
   Vite and webpack; `debug(false)` keeps it off.
-- Each component lives in `src/components/<name>/`, its paint function next to it in
-  `<name>.paint.ts`. The entries of the package stay as they were.
+- Each component lives in `src/components/<name>/`. The entries of the package stay as they were.
 
 ## 0.0.1
 

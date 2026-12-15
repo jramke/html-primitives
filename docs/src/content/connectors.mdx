@@ -1,30 +1,56 @@
 ---
-title: Write a connector
-description: A few helpers bring Croquis to Twig, Blade, Rails or any template engine.
+title: PHP, Rails, any server
+description: What a template has to write, with one example in Twig.
 ---
 
-A connector does three things in your server language: collect the props of each component, write
-the markers of its parts, and put the props and the paint script into the head. This guide builds
-one for Twig, the one `examples/php` uses. fluid-primitives is the same for TYPO3 Fluid.
+Nothing here needs JavaScript on the server. A page works with these components once its HTML has the
+markers of the parts, the props and the first state. In plain HTML:
 
-## In a template
+```html
+<head>
+    <script type="application/json" data-html-primitives>
+        { "components": { "tabs": { "about-me": { "props": { "id": "about-me", "defaultValue": "work" } } } } }
+    </script>
+    <script type="module" src="/build/components.js"></script>
+</head>
+<body>
+    <div data-tabs-root="about-me">
+        <div data-tabs-list="about-me">
+            <button data-tabs-trigger="about-me" data-value="work" aria-selected="true">Work</button>
+            <button data-tabs-trigger="about-me" data-value="life">Life</button>
+        </div>
+        <div data-tabs-content="about-me" data-value="work">Things I made.</div>
+        <div data-tabs-content="about-me" data-value="life" hidden>Who I am.</div>
+    </div>
+</body>
+```
+
+- **Markers** are `data-<component>-<part>="<id>"`, in kebab-case: `data-toggle-group-item`.
+- **Keys** tell the elements of a part apart: `data-value`, or `data-index`. A part without one takes
+  it from the closest part around it, so the trigger of an item needs none.
+- **The first state** is `hidden` on what is closed, and the attributes your styles read on what is
+  on: `aria-selected="true"`, `data-state="open"`. Leave out what is off.
+- **The other arguments of an item**, such as `disabled`, go into the block:
+  `"items": { "life": { "disabled": true } }` next to `props`.
+
+Zag adds the rest when it mounts: roles, ids, `aria-controls`, the keyboard. `debug()` warns about a
+state you left out.
+
+## Two helpers
+
+Writing ids and JSON by hand gets old. Two small classes do it in any language, here in PHP for Twig:
 
 ```twig
-{% set tabs = component('tabs', { defaultValue: 'one' }) %}
+{% set selected = 'work' %}
+{% set tabs = component('tabs', { defaultValue: selected }) %}
 
 <div {{ tabs.root() }}>
-    <button {{ tabs.trigger({ value: 'one' }) }}>One</button>
-    <div {{ tabs.content({ value: 'one' }) }}>First</div>
+    <button {{ tabs.trigger({ value: 'work' }) }} {{ selected == 'work' ? 'aria-selected="true"' }}>Work</button>
+    <div {{ tabs.content({ value: 'work' }) }} {{ selected != 'work' ? 'hidden' }}>Things I made.</div>
 </div>
 ```
 
-`tabs.trigger({ value: 'one' })` writes `data-tabs-trigger="<id>" data-value="one"`. No state:
-the paint script writes it.
-
-## Collect the props
-
-One collector per request. `component()` registers an instance and returns an object whose every
-method is a part:
+**A component** writes the markers. Every method is a part:
 
 ```php
 final class Component
@@ -40,8 +66,8 @@ final class Component
         $args = $arguments[0] ?? [];
         $attributes = ['data-' . kebab($this->name) . '-' . kebab($part) => $this->id];
 
-        $value = $args['value'] ?? $args['item']['value'] ?? null;
-        unset($args['value'], $args['item']);
+        $value = $args['value'] ?? null;
+        unset($args['value']);
         if ($value !== null) {
             // the other arguments of an item, `disabled`, go with the props
             $attributes['data-value'] = (string) $value;
@@ -53,103 +79,34 @@ final class Component
 
         return new Markup(attributes_to_html($attributes), 'UTF-8');
     }
-
-    // the <template> of a part in a list, for the entries whose arguments match $when
-    public function template(string $part, array $when = []): Markup
-    {
-        $attributes = ['data-' . kebab($this->name) . '-template' => $this->id, 'data-template-part' => $part];
-        foreach ($when as $key => $value) $attributes['data-when-' . kebab($key)] = (string) $value;
-
-        return new Markup(attributes_to_html($attributes), 'UTF-8');
-    }
 }
 ```
 
-- Component names are camelCase: `toggleGroup`, the attributes kebab-case: `data-toggle-group-item`.
-- A part without a value takes it from the closest part around it: an item's trigger needs none.
-- `Collector::toScript()` writes `{"components":{"tabs":{"<id>":{"props":{…},"items":{…}}}}}` as a
-  `<script type="application/json" data-croquis>`. Encode with `JSON_HEX_TAG`, so no prop
-  can close the element.
-
-The full Collector, Component and Twig extension are in
-[`examples/php/src`](https://github.com/jramke/croquis/tree/main/examples/php/src).
-
-## Paint before the components mount
-
-`node_modules/@croquis/ui/dist/paint/fragments.json` holds the paint code of every
-component, cut into fragments that share one scope: the runtime, chunks of code several components
-share, and one paint function per component. Join the ones the page needs into one script, each
-chunk once and after the chunks it needs:
-
-```php
-public function paintScript(string $fragments): string
-{
-    $f = json_decode(file_get_contents($fragments), true, flags: JSON_THROW_ON_ERROR);
-    // the components of the page that have a paint function
-    $names = array_values(array_filter(array_keys($this->components), fn ($name) => isset($f['components'][$name])));
-    if ($names === []) return '';
-    sort($names);
-
-    $seen = $chunks = [];
-    $add = function (int $id) use (&$add, &$seen, &$chunks, $f) {
-        if (isset($seen[$id])) return;
-        $seen[$id] = true;
-        foreach ($f['chunks'][$id]['deps'] as $dep) $add($dep);
-        $chunks[] = $f['chunks'][$id]['code'];
-    };
-    $add($f['runtime']['chunk']);
-    $paints = [];
-    foreach ($names as $name) {
-        foreach ($f['components'][$name]['deps'] as $dep) $add($dep);
-        $paints[] = "$name:" . $f['components'][$name]['code'];
-    }
-    $code = '(()=>{"use strict";let m=[];' . implode('', $chunks)
-        . sprintf('m[%d].%s({%s})})()', $f['runtime']['chunk'], $f['runtime']['start'], implode(',', $paints));
-
-    return '<script>' . str_replace('</script', '<\/script', $code) . '</script>';
-}
-```
-
-A component without a paint function adds nothing. A page with Tabs and a Select gets about 2.3 kB
-gzipped. Add the `nonce` of your CSP to the element if you have one.
-
-Render the body first and the layout last, so the collector is complete when the head is written:
+**A collector** per request keeps the props and writes the block. Encode it with `JSON_HEX_TAG`, so no
+prop can close the script element. Render the body first and the layout last, so the collector is
+complete when the head is written:
 
 ```php
 $body = $twig->render('page.twig');
 echo $twig->render('layout.twig', ['body' => $body]);
 ```
 
-```twig
-<head>
-    {{ hydration_data() }}
-    {{ paint_script() }}
-    <script type="module" src="/build/components.js"></script>
-</head>
-```
+The whole example, with an Accordion and disabled items, is in
+[`examples/php`](https://github.com/jramke/html-primitives/tree/main/examples/php). fluid-primitives
+does the same for TYPO3 Fluid.
 
-Inline it rather than linking the files: a file costs a round trip before the first paint. See
-[Render, paint, hydrate](/lifecycle#paint) for what it covers.
+## What no template knows
 
-## Inputs before they mount
-
-The paint step writes what a form reads from an input as Zag writes it: `type`, `name`, `form` and
-`value`, `name[]` for the thumbs of a range slider. It keeps the hidden inputs of a switch, a
-checkbox or a select out of sight with Zag's styles. A form sent before the page mounts sends what
-it would after, without a `name` in the template.
-
-## What Zag derives
-
-The pages of a Pagination, the copies of a Marquee, the days of an inline calendar: Zag computes
-them from the props, the layout or the date. Render a `<template>` per part with `template(part)`,
-and the paint step builds the list before the page shows, with the same code as the component. See
-[Derived markup](/derived-markup).
+An indicator, a slider's thumb and the days of an inline calendar appear when the component mounts. To
+have them from the first frame, write the contents of
+`node_modules/html-primitives/dist/measure.iife.js` into a `<script>` after the block, with the `nonce`
+of your CSP if you have one. See [What only the browser knows](/lifecycle#what-only-the-browser-knows).
 
 ## Mount in the browser
 
 ```ts
-import { mountAll } from '@croquis/ui';
-import { Tabs } from '@croquis/ui/tabs';
+import { mountAll } from 'html-primitives';
+import { Tabs } from 'html-primitives/tabs';
 
 mountAll('tabs', ({ props }) => new Tabs(props).init());
 ```

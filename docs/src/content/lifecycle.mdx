@@ -1,119 +1,68 @@
 ---
-title: Render, paint, hydrate
-description: How a component gets from the server to a working element in the browser, with or without state on the server.
+title: Render and hydrate
+description: The server writes the first state, Zag takes over in the browser.
 ---
 
 The browser shows HTML as it arrives, long before a module script runs. So the HTML of a component
-has to be in its initial state already - closed content hidden, the selected tab marked - or the
-page flashes until the components mount. There are two ways to get it there:
+has to be in its first state already: closed content hidden, the selected tab marked. Then mounting
+changes nothing you can see.
 
 ```
-Node, Bun, Deno       render with state ─────────────► hydrate
-PHP, Rails, Fluid     render markers + props ─► paint ─► hydrate
+your server           markers + props + first state
+your browser          mountAll() ─► Zag takes over
 ```
 
-| Your server                       | Initial state written by                | Cost in the browser           |
-| --------------------------------- | --------------------------------------- | ----------------------------- |
-| runs JavaScript                   | Zag, on the server                      | none                          |
-| any other language, or plain HTML | the paint script, while the page parses | 1–2 kB, ~0.1 ms per component |
+## Render
 
-Both send the props of every component as one JSON block, and both end the same way: the
-components mount and take over.
-
-## Render with state
-
-A server that runs JavaScript runs Zag itself, so the HTML is final before any script runs.
-
-1. **Create a collector** per request: `createCollector()`.
-2. **Render a component**: `Tabs.ssr(collector, props)` builds the machine without starting it and
-   records the props of the instance in the collector.
-3. **Spread the parts**: `tabs.trigger({ value })` returns `id`, `aria-*`, `data-state`, `hidden`
-   and the marker `data-tabs-trigger="<id>"`.
-4. **Write the block last**: `collector.toScript()` once the page rendered, since the getters add to
-   it while they run.
-
-## Render without state
-
-A template engine can write what does not change: which element is which part, and the props.
+A server writes three things:
 
 1. **The marker** of every part, `data-tabs-trigger="<id>"`, and the key of a part that exists once
    per item, `data-value`.
-2. **The props** of every instance, in one block in the head.
-3. **The paint script** after the block.
+2. **The props** of every instance, in one JSON block.
+3. **The first state**: `hidden` on what is closed, and the attributes your styles read on what is
+   selected, checked or open.
 
-The server computes no state: no `hidden`, no `aria-expanded`, no `data-state`. See
-[Write a connector](/connectors) for the helpers in your language.
+In Node, `ssr()` writes all three. It builds the machine without starting it, and its getters return
+the exact attributes Zag writes:
 
-## Paint
+1. **Create a collector** per request: `createCollector()`.
+2. **Render a component**: `Tabs.ssr(collector, props)` records the props in the collector.
+3. **Spread the parts**: `tabs.trigger({ value })`.
+4. **Write the block last**: `collector.toScript()` once the page rendered, since the getters add to
+   it while they run.
 
-The paint script holds the initial state of each component as a small function of its props: which
-content shows for a `defaultValue`, which item is selected, where a slider's range starts. While the
-page parses, it watches the elements the parser adds. For each part of a component, it reads the
-component's props from the block and writes that state - before the browser shows the element.
+In any other language you write them yourself, with a few helpers: see [PHP, Rails, any
+server](/connectors).
 
-It comes in fragments, `dist/paint/fragments.json` of the package. The collector joins the ones a
-page needs into one inline script: the runtime, 1.3 kB gzipped, the code its components share, once,
-and their paint functions, 0.1–1.5 kB each. A component rendered with state needs only what the
-browser measures, such as the indicator of Tabs, and most need nothing. In Node it is one call:
+`debug()` tells you what you missed. In development it warns when mounting changed how a part looks,
+and names the part and the attribute. What is off needs no attribute: no `aria-selected` is as good as
+`aria-selected="false"`.
+
+## What only the browser knows
+
+Some of the first state no server knows: how wide the selected tab is, or what day it is for the
+person reading the page. A component writes it when it mounts, so it appears a moment after the rest:
+
+| Component        | What the server cannot know                           |
+| ---------------- | ----------------------------------------------------- |
+| Tabs, RadioGroup | where the indicator sits                              |
+| Slider           | the size of a thumb, so where it sits                 |
+| Avatar           | whether the image loaded                              |
+| DatePicker       | the days of an `inline` calendar                      |
+| Marquee          | how many copies fill the root, with `autoFill`        |
+
+If that moment bothers you, put the measuring script into the head, after the block. It is one file,
+4.7 kB gzipped, and writes the same before each frame while the page parses:
 
 ```ts
-import fragments from '@croquis/ui/paint/fragments.json';
+import measure from 'html-primitives/measure.iife.js?raw'; // Vite, Astro
 
-const paint = collector.paintScript(fragments); // code, for a <script> in the head
+const head = `${collector.toScript()}<script>${measure}</script>`;
 ```
 
-`paintScript()` in the [connector](/connectors#paint-before-the-components-mount) does the same in
-PHP. `dist/paint.iife.js` holds every paint function in one file, for a page without a collector.
-
-### What it covers
-
-Accordion, Avatar, Checkbox, Clipboard, Collapsible, Combobox, Dialog, FileUpload, NavigationMenu,
-NumberInput, Pagination, PasswordInput, Progress, RadioGroup, RatingGroup, ScrollArea, Select,
-Slider, Switch, Tabs, Toggle, ToggleGroup, and closed Popover, Tooltip and Menu. Besides attributes
-it writes the styles Zag sets: hidden inputs out of sight, a scroll area's layout, a collapsed size,
-a progress bar's width. The state props of a form control - `disabled`, `invalid`, `readOnly`,
-`required` - and a slider's `dir` and `origin` are painted too.
-
-The library's tests render each component with Zag and with the paint function, and compare every
-attribute Zag writes, not only the ones a paint function knows of. Attributes that only wire parts
-together, such as `id` and `aria-controls`, are on an explicit list. So an attribute a new Zag
-version adds fails the tests until a paint function writes it.
-
-- An open Popover, Tooltip, Menu, Select or Combobox waits for its component: its position is only
-  known once it mounts. An open Dialog needs none and shows from the start.
-- Every other component shows the markup the server wrote until it mounts.
-- The block of props comes before the markup it describes. A block whose text arrives in pieces,
-  across chunks of a streamed page, is read again once markup names an instance it lacks.
-
-### What only the browser knows
-
-Some of the first state depends on layout or the network, so no server can write it: the place of
-the Tabs and RadioGroup indicator, and whether an Avatar's image loaded. Their paint functions
-measure the indicator under the selected item and show the image once it loaded, before the
-component mounts.
-
-A component rendered with state carries `ssr: true` in the block. The paint script leaves its state
-alone and still runs this step. So a server that renders with state inlines the runtime and the
-snippets of these three components, if the page has them.
-
-In development, `debug()` warns when an instance mounting changes how one of its parts looks -
-`hidden`, `data-state`, `aria-expanded`, … - and names the part and the attribute. That catches a
-component without a paint function, a template that writes a state of its own, and props in the
-browser that differ from the ones in the block.
-
-### What it costs
-
-A page with 45 components of nine kinds rendered without state, measured with web-vitals in Chrome
-on a slow phone (4x CPU, 150 ms round trip, 1.6 Mbit/s), median of seven loads:
-
-| Paint script            | First contentful paint | Layout shift (CLS) |
-| ----------------------- | ---------------------- | ------------------ |
-| None                    | 220 ms                 | 0.663, poor        |
-| Inlined, 4.6 kB gzipped | 264 ms                 | 0                  |
-| As a file               | 464 ms                 | 0                  |
-
-Inline the script: it costs about 40 ms, mostly bytes, a file costs a round trip. See
-[Benchmarks](/benchmarks).
+Keep it inline, a file costs a round trip before the first paint. Skip it on a page without these
+components. For Tabs and RadioGroup you can do without: until the indicator is placed, Zag sets
+`data-indicator-pending` on the triggers, so your CSS can mark the selected one itself.
 
 ## Hydrate
 
@@ -121,8 +70,7 @@ Inline the script: it costs about 40 ms, mostly bytes, a file costs a round trip
 2. The callback runs once per instance: `({ props }) => new Tabs(props).init()`. Callbacks only exist
    in the browser, so you add them here.
 3. `init()` builds the machine, renders and starts it. Rendering finds every part by its marker,
-   anywhere in the document, and spreads Zag's props onto it. The server or the paint script wrote
-   the same initial state, so nothing visible changes.
+   anywhere in the document, and spreads Zag's props onto it.
 4. Every state change renders again.
 
 ## While the page changes

@@ -6,7 +6,6 @@ description: A part is a set of attributes. Put it on any element, put two on on
 import Example from '../components/Example.astro';
 import Share from '../demos/share.astro';
 import shareSource from '../demos/share.astro?raw';
-import shareTwig from '../demos/share.twig?raw';
 
 A component here is not a tree of wrapper elements. Each part is a handful of attributes from Zag,
 which you spread on an element of your markup. Most composition follows from that.
@@ -30,7 +29,7 @@ button by its own marker and keeps its own attributes and listeners, so both wor
 write the button's `id`: give them the same one with `ids`, or one of them points its ARIA
 attributes at an id the button no longer has.
 
-<Example id="share" name="share" astro={shareSource} twig={shareTwig}>
+<Example id="share" name="share" astro={shareSource}>
     <Share />
 </Example>
 

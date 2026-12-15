@@ -2,6 +2,3 @@ node_modules
 dist
 .astro
 vendor/
-
-# built by docs/scripts/paint.mjs
-docs/src/generated/

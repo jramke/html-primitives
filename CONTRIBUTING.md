@@ -3,11 +3,11 @@
 ```sh
 corepack enable
 pnpm install
+pnpm build         # tsdown into dist/
 pnpm test          # vitest + jsdom, and every entry imported without a DOM
 pnpm types         # tsc
 pnpm lint          # oxlint
 pnpm format        # oxfmt
-pnpm build         # tsdown into dist/
 pnpm --filter "./examples/*" build
 pnpm --filter ./docs dev    # the docs site, Astro
 ```

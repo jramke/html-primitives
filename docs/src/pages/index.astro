@@ -3,41 +3,37 @@ import Example from '../components/Example.astro';
 import Flow from '../components/Flow.astro';
 import AccordionDemo from '../demos/accordion.astro';
 import accordionSource from '../demos/accordion.astro?raw';
-import accordionTwig from '../demos/accordion.twig?raw';
 import Docs from '../layouts/Docs.astro';
 ---
 
 <Docs title="Accessible components for any HTML" description="Dialogs, menus, selects and tabs for pages a server renders, in any language.">
     <p>
         Modern component libraries come in flavours: one for React, one for Vue, one for Svelte, one for Solid. The
-        behaviour is written once, and an adapter brings it to each framework.
+        behaviour is written once, and an adapter brings it to each framework. This is the flavour for plain HTML.
     </p>
     <p>
-        For plain HTML, the answer is a web component. It renders in the browser, or on a server that runs JavaScript
-        and renders its shadow DOM ahead of time. A page from PHP, Rails or a template engine gets neither: it waits for
-        the script, and shows the component late or in the wrong state.
-    </p>
-    <p>What if plain HTML got a flavour of its own, for any server?</p>
-    <p><strong>That's Croquis.</strong></p>
-    <p>
-        It brings the state machines of <a href="https://zagjs.com">Zag.js</a>, which also run Ark UI, to HTML from
-        anywhere. A server that runs JavaScript renders the state with Zag itself. Every other server writes a few
-        attributes, and a script of 1–2 kB paints the first state while the page loads. Then the machine takes over.
-        Your markup, your styles, Zag's behaviour.
+        It brings the state machines of <a href="https://zagjs.com">Zag.js</a>, which also run Ark UI, to markup your
+        server renders. You write the elements and mark which one is which part. The machine adds focus, keyboard, ARIA
+        and everything that moves. Your markup, your styles, Zag's behaviour.
     </p>
 
-    <Example id="overview" name="accordion" astro={accordionSource} twig={accordionTwig}>
+    <Example id="overview" name="accordion" astro={accordionSource}>
         <AccordionDemo />
     </Example>
 
-    <h2>Why Croquis</h2>
-    <p>
-        A croquis is a quick sketch of a live model: a few minutes, a few lines, and the pose and proportions are on
-        the paper before any detail. That is what this library does to a page. Your server draws the lines, the markup
-        with a marker on every part. While the page loads, a small paint script lays down the first state of every
-        component from its props, so it shows the right tab and hides the closed content from the first frame. Then
-        Zag's machines arrive and finish the picture: focus, keyboard, everything that moves.
-    </p>
+    <h2>How it works</h2>
+    <Flow />
+    <ul>
+        <li>
+            <strong>In Node</strong> - Astro, any JSX - <code>Accordion.ssr()</code> runs Zag on the server. Its getters
+            return every attribute of the first state.
+        </li>
+        <li>
+            <strong>In any other language</strong> your template writes the markers, the props and what shows first:
+            <code>hidden</code> on what is closed. See <a href="/connectors">PHP, Rails, any server</a>.
+        </li>
+    </ul>
+    <p>Then <code>mountAll()</code> hydrates the markup. See <a href="/lifecycle">Render and hydrate</a>.</p>
 
     <h2>What we believe</h2>
     <ul>
@@ -50,43 +46,25 @@ import Docs from '../layouts/Docs.astro';
             of attributes on an element you already have.
         </li>
         <li>
-            <strong>The first paint is part of the component.</strong> Closed content is closed before a script runs, and
-            the tests hold that first state against the machine.
-        </li>
-        <li>
             <strong>Pieces compose.</strong> Two components on one button, one component driving another, your own design
             system on top. See <a href="/composition">Composition</a>.
         </li>
     </ul>
 
-    <h2>How it works</h2>
-    <Flow />
-    <ul>
-        <li>
-            <strong>Any server</strong> writes the markers of the parts and the props. A script in the head, 1–2 kB, paints
-            the first state while the page parses.
-        </li>
-        <li>
-            <strong>A server that runs JavaScript</strong> - Node, Bun, Deno - renders the state itself and skips that step.
-        </li>
-    </ul>
-    <p>Then Zag hydrates the markup. See <a href="/lifecycle">Render, paint, hydrate</a>.</p>
-
     <h2>How it compares</h2>
     <ul>
+        <li><strong>Ark UI</strong> runs the same machines, for React, Vue, Solid and Svelte.</li>
         <li>
-            <strong>Bootstrap, Flowbite, Preline</strong> work with any server too, but write their behaviour by hand, and the
-            first state is yours to keep in sync: <code>class="collapse show"</code>.
+            <strong>Bootstrap, Flowbite, Preline</strong> work with any server too, but write their behaviour by hand, and
+            bring their own look.
         </li>
         <li><strong>Web components</strong> bring their own markup and shadow DOM, and show once their script loaded.</li>
-        <li><strong>Ark UI</strong> runs the same machines, for React, Vue, Solid and Svelte.</li>
     </ul>
 
     <h2>Next</h2>
     <ul>
-        <li><a href="/install">Install</a> it, on a JavaScript server or any other</li>
-        <li><a href="/benchmarks">Benchmarks</a>: what painting costs, and what it saves</li>
+        <li><a href="/install">Install</a> it</li>
         <li><a href="/components">See the components</a></li>
-        <li><a href="/connectors">Write a connector</a> for your template engine</li>
+        <li><a href="/custom-components">Build one of your own</a></li>
     </ul>
 </Docs>

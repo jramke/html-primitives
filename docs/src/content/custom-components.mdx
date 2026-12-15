@@ -1,24 +1,22 @@
 ---
 title: Custom components
-description: A component the library does not have, with a state machine of your own, rendered on any server and painted before it mounts.
+description: A component the library does not have, with a state machine of your own.
 ---
 
 import { Code } from 'astro:components';
 import Example from '../components/Example.astro';
 import CounterDemo from '../demos/counter.astro';
 import counterSource from '../demos/counter.astro?raw';
-import counterTwig from '../demos/counter.twig?raw';
 import machineSource from '../demos/counter/counter.machine.ts?raw';
 
 The components of the library are Zag's machines with a thin layer around them. Yours work the same
-way, and get the same three steps: the server renders the markup, the paint step writes its first
-state, and the component takes over once it mounts.
+way: the server renders the markup in its first state, and the component takes over once it mounts.
 
 Not every piece of a page needs a machine. A toggle that only adds a class is a `mountAll()`
 callback that returns nothing, see [API](/api). A machine pays off once the behaviour has states,
 rules or keyboard handling you would otherwise write and test yourself.
 
-<Example id="counter" name="counter" astro={counterSource} twig={counterTwig}>
+<Example id="counter" name="counter" astro={counterSource}>
     <CounterDemo />
 </Example>
 
@@ -59,69 +57,19 @@ yourself.
 
 ## Render it
 
-A server that runs JavaScript renders it with state, `Counter.ssr(collector, props)`, and every part
-gets Zag's attributes from the start. Any other server writes the markers and the props with its
-[connector](/connectors), `component('counter', props)` in Twig. Then the page needs the paint
-step.
+`Counter.ssr(collector, props)` runs your machine on the server, and every part gets its attributes
+from the start. A template in another language writes the markers, the props and what shows, the same
+as for the components of the library:
 
-## Paint it
+```twig
+{% set counter = component('counter', { defaultValue: 2, max: 5 }) %}
 
-The paint function writes the first state from the props alone, before the component mounts: what
-shows and what does not. It goes inline into every page with the component, so it imports no Zag
-and stays small. It writes what the component will write, so nothing changes when it mounts.
-
-```ts
-import { set, text, type Paint } from '@croquis/ui/paint';
-
-export const paint: Paint = {
-    paint({ props, parts }) {
-        const value = props.value ?? props.defaultValue ?? 0;
-        for (const el of parts('value')) text(el, String(value));
-        for (const el of parts('incrementTrigger')) set(el, 'disabled', value >= (props.max ?? 10));
-        for (const el of parts('decrementTrigger')) set(el, 'disabled', value <= (props.min ?? 0));
-    },
-};
+<div {{ counter.root() }}>
+    <button {{ counter.decrementTrigger() }}>−</button>
+    <span {{ counter.value() }}>2</span>
+    <button {{ counter.incrementTrigger() }}>+</button>
+</div>
 ```
 
-- `parts(name)` gives the elements of a part that just arrived, `all(name)` the ones in the page so
-  far, `key(el)` the `data-value` of an element.
-- `set(el, name, value)` writes an attribute as Zag does: `null` removes it, a boolean of an `aria-*`
-  attribute is written as `"true"` or `"false"`, any other boolean adds or removes it.
-- What only the browser knows, a size or an image that loaded, goes into `browser(context)` in a
-  module of its own: a page rendered with state ships only that part.
-- Leave out what does not change how the page looks before it mounts: ids, labels, event handlers.
-
-## Ship the paint function
-
-`buildPaintFragments()` builds your paint functions into fragments, like the ones of the package. Run
-it at build time and keep the JSON:
-
-```js
-// scripts/paint.mjs
-import { writeFileSync } from 'node:fs';
-import { buildPaintFragments } from '@croquis/ui/build';
-
-const fragments = await buildPaintFragments({
-    components: { counter: 'src/components/counter/counter.paint.ts' },
-});
-writeFileSync('src/paint.json', JSON.stringify(fragments));
-```
-
-The name is the one the component hydrates under. It needs `rolldown` in your project. Then the
-collector joins both sets into one script, the runtime and the shared code once:
-
-```ts
-import fragments from '@croquis/ui/paint/fragments.json';
-import own from './paint.json';
-
-const paint = collector.paintScript([fragments, own]);
-```
-
-A connector in another language does the same with both files, see `paintScript()` in
-`examples/php/src/Collector.php`.
-
-## Check it
-
-Turn on `debug()` in development: it warns when mounting changed how a part looks, the sign of a
-paint function that writes something else than the component. A test can hold them against each
-other: paint a page, read the attributes, mount the component, read them again.
+`debug()` in development warns when mounting changed how a part looks, so you see what the template
+left out.
