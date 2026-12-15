@@ -256,6 +256,15 @@ describe('the days of an inline calendar', () => {
         expect(days()).toEqual(measured);
     });
 
+    it('leaves the rows of another table alone when one has no marked head', () => {
+        const headless = table(0, 0).replace(/<thead[\s\S]*<\/thead>/, '');
+        const other = '<table><tr data-date-picker-table-row="x"><th>Week</th></tr></table>';
+        page('datePicker', { inline: true, defaultValue: ['2026-12-24'] }, other + headless);
+        measurePage();
+        expect(document.querySelectorAll('th')).toHaveLength(1);
+        expect(document.querySelectorAll('td')).toHaveLength(35);
+    });
+
     it('a popup builds its days when it mounts', () => {
         page('datePicker', {}, table(0, 0));
         measurePage();

@@ -18,7 +18,8 @@ export const measure: Measure = (parts, props) => {
     for (const table of parts.queryAll('table')) {
         if ((table.dataset.view ?? 'day') !== 'day') continue;
         const grid = dayGrid(props, today, Number(table.dataset.offset ?? 0))!;
-        const headRow = parts.query('tableRow', parts.query('tableHead', table) ?? undefined);
+        const head = parts.query('tableHead', table);
+        const headRow = head && parts.query('tableRow', head);
         if (headRow) {
             repeatParts(
                 headRow,
