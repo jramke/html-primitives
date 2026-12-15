@@ -10,7 +10,7 @@ use Croquis\Example\TwigExtension;
 require __DIR__ . '/vendor/autoload.php';
 
 $twig = new Environment(new FilesystemLoader(__DIR__ . '/templates'), ['strict_variables' => true]);
-$twig->addExtension(new TwigExtension(new Collector(), [__DIR__ . '/dist/paint/fragments.json']));
+$twig->addExtension(new TwigExtension(new Collector()));
 
 // The body renders first, so the collector is complete when the layout writes the head.
 $body = $twig->render('page.twig');

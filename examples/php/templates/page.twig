@@ -1,16 +1,18 @@
-{% set tabs = component('tabs', { defaultValue: 'about' }) %}
+{% set selected = 'about' %}
+{% set tabs = component('tabs', { defaultValue: selected }) %}
 {% set sections = { work: 'Things I made.', about: 'Who I am.' } %}
 
 <h1>Rendered by PHP with Twig</h1>
 
+{# The template writes the first state: what is selected, and `hidden` on what is closed. #}
 <div {{ tabs.root() }}>
     <div {{ tabs.list() }}>
         {% for value, text in sections %}
-            <button {{ tabs.trigger({ value: value }) }}>{{ value|capitalize }}</button>
+            <button {{ tabs.trigger({ value: value }) }} {{ value == selected ? 'aria-selected="true" data-selected' }}>{{ value|capitalize }}</button>
         {% endfor %}
     </div>
     {% for value, text in sections %}
-        <div {{ tabs.content({ value: value }) }}>{{ text }}</div>
+        <div {{ tabs.content({ value: value }) }} {{ value == selected ? 'data-selected' : 'hidden' }}>{{ text }}</div>
     {% endfor %}
 </div>
 
@@ -19,15 +21,18 @@
     { value: 'how', title: 'How does it hydrate?', body: 'One JSON block in the head.' },
     { value: 'soon', title: 'Disabled item', body: 'Not yet.', disabled: true },
 ] %}
-{% set accordion = component('accordion', { defaultValue: ['what'] }) %}
+{% set open = ['what'] %}
+{% set accordion = component('accordion', { defaultValue: open }) %}
 
 <div {{ accordion.root() }}>
     {% for item in faq %}
-        <div {{ accordion.item({ value: item.value, disabled: item.disabled ?? false }) }}>
-            <h3 {{ accordion.itemHeader() }}>
-                <button {{ accordion.itemTrigger() }}>{{ item.title }}</button>
+        {% set expanded = item.value in open %}
+        {% set disabled = item.disabled ?? false %}
+        <div {{ accordion.item({ value: item.value, disabled: disabled }) }} {{ expanded ? 'data-state="open"' }} {{ disabled ? 'data-disabled' }}>
+            <h3 {{ accordion.itemHeader() }} {{ expanded ? 'data-state="open"' }} {{ disabled ? 'data-disabled' }}>
+                <button {{ accordion.itemTrigger() }} {{ expanded ? 'data-state="open" aria-expanded="true"' }} {{ disabled ? 'disabled' }}>{{ item.title }}</button>
             </h3>
-            <div {{ accordion.itemContent() }}>
+            <div {{ accordion.itemContent() }} {{ not expanded ? 'hidden' }} {{ disabled ? 'data-disabled' }}>
                 <p>{{ item.body }}</p>
             </div>
         </div>

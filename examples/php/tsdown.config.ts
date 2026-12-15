@@ -9,9 +9,5 @@ export default defineConfig({
     minify: true,
     deps: { alwaysBundle: [/.*/] },
     // the styles all examples share, next to the script
-    copy: [
-        { from: '../shared/styles.css', to: 'dist' },
-        // the paint fragments of the library: the collector joins what a page needs
-        { from: 'node_modules/@croquis/ui/dist/paint', to: 'dist' },
-    ],
+    copy: [{ from: '../shared/styles.css', to: 'dist' }],
 });

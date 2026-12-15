@@ -5,37 +5,22 @@ declare(strict_types=1);
 namespace Croquis\Example;
 
 use Twig\Extension\AbstractExtension;
-use Twig\TwigFilter;
 use Twig\TwigFunction;
 
 /**
  * - `component(name, props, options)` registers an instance and returns its parts.
- * - `{% apply portal %}…{% endapply %}` moves markup to the end of the body, `portals()` writes it.
- * - `hydration_data()` and `paint_script()` write the head, once the body rendered.
+ * - `hydration_data()` writes the props of every instance, once the body rendered.
  */
 final class TwigExtension extends AbstractExtension
 {
-    public function __construct(
-        private readonly Collector $collector,
-        /** @var list<string> the fragment files: the package's, then your own */
-        private readonly array $fragments,
-    ) {}
+    public function __construct(private readonly Collector $collector) {}
 
     public function getFunctions(): array
     {
         return [
             new TwigFunction('component', $this->component(...)),
             new TwigFunction('hydration_data', $this->collector->toScript(...), ['is_safe' => ['html']]),
-            new TwigFunction('portals', $this->collector->portals(...), ['is_safe' => ['html']]),
-            new TwigFunction('paint_script', fn (): string => $this->collector->paintScript(...$this->fragments), [
-                'is_safe' => ['html'],
-            ]),
         ];
-    }
-
-    public function getFilters(): array
-    {
-        return [new TwigFilter('portal', $this->collector->portal(...), ['is_safe' => ['html']])];
     }
 
     /**
