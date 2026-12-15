@@ -1,39 +1,34 @@
-import type { CollectionItem, ListCollection } from '@zag-js/collection';
+import type { CollectionItem } from '@zag-js/collection';
 import * as zag from '@zag-js/combobox';
 import type { Attrs } from '@zag-js/vanilla';
-import { collectionEntries, collectionPartProps, labelGroups } from '../../core/collection-parts';
-import type { BaseProps } from '../../core/component';
-import { toListCollection, type CollectionWire } from '../../core/list-collection';
-import { ZagComponent, type ListOf } from '../../core/zag-component';
+import {
+    CollectionComponent,
+    itemsIn,
+    type CollectionProps,
+} from '../../core/collection-component';
 import { dispatchChange } from '../../core/dispatch-change';
 
 /** The props of a Combobox: Zag's, with a `collection` that can also be its wire shape. */
-export type ComboboxProps<T extends CollectionItem = CollectionItem> = Partial<
-    Omit<zag.Props<T>, 'collection'>
-> &
-    BaseProps & {
-        /** The items. On the server the wire shape, in the browser also a `ListCollection`. */
-        collection?: CollectionWire<T> | ListCollection<T>;
-    };
+export type ComboboxProps<T extends CollectionItem = CollectionItem> = CollectionProps<
+    zag.Props<T>,
+    T
+>;
 
 /**
- * A Combobox. Its items come from `collection` like those of a Select. The input shows the label,
- * so the form gets the values from hidden inputs the root receives, one per value.
+ * A Combobox, see `CollectionComponent` for its items. The input shows the label, so the form gets
+ * the values from hidden inputs the root receives, one per value.
  */
-export class Combobox extends ZagComponent<ComboboxProps, zag.Api> {
+export class Combobox extends CollectionComponent<ComboboxProps, zag.Api> {
     static componentName = 'combobox';
     static zag = zag;
     static control = 'input';
-    static lists: Record<string, ListOf<any>> = {
-        items: { in: 'list', entries: (api: zag.Api) => collectionEntries(api.collection) },
-    };
+    static lists = itemsIn('list');
     // the trigger keeps the `data-focusable` Zag resolved for it on the server
     static keys = { trigger: ['focusable'] };
 
     transformProps(props: ComboboxProps): ComboboxProps {
         return {
-            ...props,
-            collection: toListCollection(props.collection ?? { items: [] }),
+            ...super.transformProps(props),
             // Zag writes the label of the selected item without an event, which a Field and a form
             // learn of a change from. Not `input`: that would open the list again.
             onSelect: details => {
@@ -43,27 +38,16 @@ export class Combobox extends ZagComponent<ComboboxProps, zag.Api> {
         };
     }
 
-    /** Changes props at runtime. A `collection` can be its wire shape here too. */
-    updateProps(props: Partial<ComboboxProps>): void {
-        super.updateProps(
-            props.collection ? { ...props, collection: toListCollection(props.collection) } : props
-        );
-    }
-
     getPartProps(part: string, args: Record<string, unknown>): Attrs | undefined {
-        if (part === 'input') {
-            // the input holds the label or free text, the hidden inputs submit the value
-            const { name, form, ...props } = super.getPartProps(part, args) ?? {};
-            return props;
-        }
-        return collectionPartProps(this, part, args, partArgs =>
-            super.getPartProps(part, partArgs)
-        );
+        const props = super.getPartProps(part, args);
+        if (part !== 'input' || !props) return props;
+        // the input holds the label or free text, the hidden inputs submit the value
+        const { name, form, ...rest } = props;
+        return rest;
     }
 
     render(): void {
         super.render();
-        labelGroups(this.hydrator);
         this.#syncHiddenInputs();
     }
 

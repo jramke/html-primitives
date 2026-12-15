@@ -1,51 +1,23 @@
-import type { CollectionItem, ListCollection } from '@zag-js/collection';
+import type { CollectionItem } from '@zag-js/collection';
 import * as zag from '@zag-js/gridlist';
-import type { Attrs } from '@zag-js/vanilla';
-import { collectionEntries, collectionPartProps, labelGroups } from '../../core/collection-parts';
-import type { BaseProps } from '../../core/component';
-import { toListCollection, type CollectionWire } from '../../core/list-collection';
-import { ZagComponent } from '../../core/zag-component';
+import {
+    CollectionComponent,
+    itemsIn,
+    type CollectionProps,
+} from '../../core/collection-component';
 
 /** The props of a GridList: Zag's, with a `collection` that can also be its wire shape. */
-export type GridListProps<T extends CollectionItem = CollectionItem> = Partial<
-    Omit<zag.Props<T>, 'collection'>
-> &
-    BaseProps & {
-        /** The items. On the server the wire shape, in the browser also a `ListCollection`. */
-        collection?: CollectionWire<T> | ListCollection<T>;
-    };
+export type GridListProps<T extends CollectionItem = CollectionItem> = CollectionProps<
+    zag.Props<T>,
+    T
+>;
 
 /**
- * A grid of items to pick from, the arrow keys move in two dimensions. Its items come from `collection`, as a Select's: an item element is found by its
- * `data-value`, one the current collection no longer holds is hidden, and the items are grouped
- * as the collection groups them.
+ * A grid of items to pick from, the arrow keys move in two dimensions, see `CollectionComponent`
+ * for its items.
  */
-export class GridList extends ZagComponent<GridListProps, zag.Api> {
+export class GridList extends CollectionComponent<GridListProps, zag.Api> {
     static componentName = 'gridlist';
     static zag = zag;
-    static lists = {
-        items: { in: 'content', entries: (api: zag.Api) => collectionEntries(api.collection) },
-    };
-
-    transformProps(props: GridListProps): GridListProps {
-        return { ...props, collection: toListCollection(props.collection ?? { items: [] }) };
-    }
-
-    /** Changes props at runtime. A `collection` can be its wire shape here too. */
-    updateProps(props: Partial<GridListProps>): void {
-        super.updateProps(
-            props.collection ? { ...props, collection: toListCollection(props.collection) } : props
-        );
-    }
-
-    render(): void {
-        super.render();
-        labelGroups(this.hydrator);
-    }
-
-    getPartProps(part: string, args: Record<string, unknown>): Attrs | undefined {
-        return collectionPartProps(this, part, args, partArgs =>
-            super.getPartProps(part, partArgs)
-        );
-    }
+    static lists = itemsIn('content');
 }
