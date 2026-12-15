@@ -2,7 +2,7 @@ import * as zag from '@zag-js/pagination';
 import type { Attrs } from '@zag-js/vanilla';
 import type { BaseProps } from '../../core/component';
 import { ZagComponent } from '../../core/zag-component';
-import { pageEntries } from './pagination.pages';
+import type { Entry } from '../../core/repeat';
 
 /** The props of a Pagination: Zag's, and the URLs of its pages as data. */
 export type PaginationProps = Partial<zag.Props> &
@@ -13,6 +13,19 @@ export type PaginationProps = Partial<zag.Props> &
          */
         pageUrls?: Record<number, string>;
     };
+
+// an `item` per page, by its number, an `ellipsis` by its position
+const pageEntries = (pages: zag.Api['pages']): Entry[] =>
+    pages.map((page, index) =>
+        page.type === 'page'
+            ? {
+                  part: 'item',
+                  value: String(page.value),
+                  args: { ...page },
+                  text: String(page.value),
+              }
+            : { part: 'ellipsis', index, args: { index } }
+    );
 
 /**
  * A Pagination. The pages are a list, see `repeat()`: the server renders the pages it knows, or
