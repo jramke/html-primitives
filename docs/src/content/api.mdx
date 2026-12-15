@@ -27,7 +27,8 @@ The callback of `mountAll()` gets `{ id, props, autoMount, createHydrator }` and
 instance. One that returns nothing runs once per instance, for a piece of the page without a class.
 
 An instance has `api` (Zag's), `machine`, `hydrator`, `updateProps(props)`, `refresh()` and
-`destroy()`.
+`destroy()`. `updateProps()` takes props as the constructor does: a date as an ISO string, a collection
+as its wire shape.
 
 ## On the server
 
@@ -42,14 +43,14 @@ An instance has `api` (Zag's), `machine`, `hydrator`, `updateProps(props)`, `ref
 
 What `ssr()` returns:
 
-| Member                    | What it is                                                                 |
-| ------------------------- | -------------------------------------------------------------------------- |
-| `trigger(args)`, …        | The attributes of a part, for the arguments of Zag's `getTriggerProps()`   |
-| `text(part, placeholder)` | The text of a part that shows one, such as a value text                    |
-| `part(name, keys)`        | The marker of a part that is no Zag getter                                 |
-| `template(part, when)`    | The marker of the `<template>` of a part in a list, see Derived markup     |
-| `field`                   | What a component rendered `{ inside: this }` takes, for a Field or a group |
-| `id`, `api`               | The id of the instance and Zag's api in its initial state                  |
+| Member                          | What it is                                                                                      |
+| ------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `trigger(args)`, …              | The attributes of a part, for the arguments of Zag's `getTriggerProps()`                        |
+| `text(part, placeholder, args)` | The text of a part that shows one, such as a value text; `args` for a part there are several of |
+| `part(name, keys)`              | The marker of a part that is no Zag getter                                                      |
+| `template(part, when)`          | The marker of the `<template>` of a part in a list, see Derived markup                          |
+| `field`                         | What a component rendered `{ inside: this }` takes, for a Field or a group                      |
+| `id`, `api`                     | The id of the instance and Zag's api in its initial state                                       |
 
 `options` takes `autoMount: false` (mount it with `mount()`) and `stencil: true` (inside a
 `<template>`). Props must be JSON: functions and class instances are passed in the browser.

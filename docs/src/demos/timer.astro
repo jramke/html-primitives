@@ -7,12 +7,12 @@ const timer = Timer.ssr(Astro.locals.croquis, { countdown: true, startMs: 5 * 60
 <div {...timer.root()} class="grid justify-items-center gap-4">
     <div {...timer.area()} class="flex items-center gap-2">
         <div {...timer.item({ type: 'minutes' })} class="grid min-w-14 rounded-xl bg-black/5 px-3 py-2 text-center">
-            <span {...timer.itemValue({ type: 'minutes' })} class="text-2xl font-semibold text-neutral-900 tabular-nums"></span>
+            <span {...timer.itemValue({ type: 'minutes' })} class="text-2xl font-semibold text-neutral-900 tabular-nums">{timer.text('itemValue', '', { type: 'minutes' })}</span>
             <span {...timer.itemLabel({ type: 'minutes' })} class="text-xs text-neutral-500">min</span>
         </div>
         <span {...timer.separator()} class="text-xl text-neutral-400">:</span>
         <div {...timer.item({ type: 'seconds' })} class="grid min-w-14 rounded-xl bg-black/5 px-3 py-2 text-center">
-            <span {...timer.itemValue({ type: 'seconds' })} class="text-2xl font-semibold text-neutral-900 tabular-nums"></span>
+            <span {...timer.itemValue({ type: 'seconds' })} class="text-2xl font-semibold text-neutral-900 tabular-nums">{timer.text('itemValue', '', { type: 'seconds' })}</span>
             <span {...timer.itemLabel({ type: 'seconds' })} class="text-xs text-neutral-500">sec</span>
         </div>
     </div>

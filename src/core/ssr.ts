@@ -24,9 +24,13 @@ export type SsrResult<Api> = PartGetters<Api> & {
     /**
      * The text of a part that declares one, such as a value text, for its content: what the
      * browser writes into it. `placeholder` while the text is empty, give the part the same as
-     * `data-placeholder`.
+     * `data-placeholder`. `args` are the ones of its getter, for a part there are several of.
      */
-    text(part: Extract<keyof PartGetters<Api>, string>, placeholder?: string): string;
+    text(
+        part: Extract<keyof PartGetters<Api>, string>,
+        placeholder?: string,
+        args?: Record<string, unknown>
+    ): string;
     /**
      * The marker of a part that is no Zag getter, such as a `<template>` the component clones,
      * with its keys as `data-<key>`: `part('step')` for a button of your own.
@@ -143,7 +147,8 @@ export function createSsr<C extends ZagComponent<any, any>>(
         id,
         api: instance.api,
         field: instance.fieldContext?.(),
-        text: (part: string, placeholder = '') => instance.textOf(part) || placeholder,
+        text: (part: string, placeholder = '', args?: Record<string, unknown>) =>
+            instance.textOf(part, args) || placeholder,
         template: (part: string, when: Record<string, unknown> = {}) => {
             const html: HtmlAttrs = {
                 [templateAttr(Ctor.componentName)]: id,
