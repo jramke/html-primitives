@@ -9,7 +9,7 @@ it('measures before each frame while the page parses, then no more', async () =>
     const avatar = '<div data-avatar-root="x"><img data-avatar-image="x"></div>';
     const state = vi.spyOn(document, 'readyState', 'get').mockReturnValue('loading');
     document.head.innerHTML =
-        '<script type="application/json" data-croquis>{"components":{"avatar":{"x":{"props":{"id":"x"}}}}}</script>';
+        '<script type="application/json" data-html-primitives>{"components":{"avatar":{"x":{"props":{"id":"x"}}}}}</script>';
     startMeasuring();
     await frame();
     // the parser reached it after the first frame

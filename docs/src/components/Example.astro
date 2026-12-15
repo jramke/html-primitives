@@ -2,8 +2,8 @@
 // A demo and its source: a frame of four components. The code collapses, its tabs switch, each
 // file scrolls sideways and has its own copy button.
 import { Code } from 'astro:components';
-import { Collapsible } from '@croquis/ui/collapsible';
-import { Tabs } from '@croquis/ui/tabs';
+import { Collapsible } from 'html-primitives/collapsible';
+import { Tabs } from 'html-primitives/tabs';
 import Button from './ui/Button.astro';
 import CopyButton from './ui/CopyButton.astro';
 import ScrollArea from './ui/ScrollArea.astro';
@@ -18,7 +18,7 @@ interface Props {
 }
 
 const { id, name = id, astro } = Astro.props;
-const collector = Astro.locals.croquis;
+const collector = Astro.locals.collector;
 const files = [{ value: 'astro', lang: 'astro', code: astro?.trim() }]
     .filter((file): file is { value: string; lang: string; code: string } => Boolean(file.code))
     .map(file => ({ ...file, label: `${name}.${file.value}` }));
@@ -97,9 +97,9 @@ const tabs = Tabs.ssr(collector, { id: `${id}-tabs`, defaultValue: files[0]?.val
 </div>
 
 <script>
-    import { mount, mountAll } from '@croquis/ui';
-    import { Collapsible } from '@croquis/ui/collapsible';
-    import { Tabs } from '@croquis/ui/tabs';
+    import { mount, mountAll } from 'html-primitives';
+    import { Collapsible } from 'html-primitives/collapsible';
+    import { Tabs } from 'html-primitives/tabs';
     import { TextMorph } from 'torph';
 
     // The frame mounts its collapsible and its tabs itself: switching tabs opens the code and

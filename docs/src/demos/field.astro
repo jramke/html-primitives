@@ -1,7 +1,7 @@
 ---
-import { Field } from '@croquis/ui/field';
+import { Field } from 'html-primitives/field';
 
-const field = Field.ssr(Astro.locals.croquis, { name: 'email', required: true });
+const field = Field.ssr(Astro.locals.collector, { name: 'email', required: true });
 ---
 
 <div {...field.root()} class="grid w-72 gap-1.5">
@@ -15,8 +15,8 @@ const field = Field.ssr(Astro.locals.croquis, { name: 'email', required: true })
 </div>
 
 <script>
-    import { mountAll } from '@croquis/ui';
-    import { Field } from '@croquis/ui/field';
+    import { mountAll } from 'html-primitives';
+    import { Field } from 'html-primitives/field';
 
     mountAll('field', ({ props }) => new Field(props).init());
 </script>

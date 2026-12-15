@@ -1,26 +1,29 @@
 {
-    "name": "@croquis/ui",
+    "name": "html-primitives",
     "version": "0.0.1",
-    "description": "Zag.js components for server-rendered HTML, without a UI framework.",
+    "description": "Accessible, unstyled components for HTML you render yourself, in any language. Powered by Zag.js.",
     "keywords": [
         "accessibility",
         "astro",
         "components",
         "headless",
+        "html",
+        "php",
+        "primitives",
         "ssr",
         "vanilla",
         "zag",
         "zagjs"
     ],
-    "homepage": "https://github.com/jramke/croquis#readme",
+    "homepage": "https://github.com/jramke/html-primitives#readme",
     "bugs": {
-        "url": "https://github.com/jramke/croquis/issues"
+        "url": "https://github.com/jramke/html-primitives/issues"
     },
     "license": "MIT",
     "author": "Joost Ramke <hey@joostramke.com>",
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/jramke/croquis.git"
+        "url": "git+https://github.com/jramke/html-primitives.git"
     },
     "files": [
         "./dist",

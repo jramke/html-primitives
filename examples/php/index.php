@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
-use Croquis\Example\Collector;
-use Croquis\Example\TwigExtension;
+use HtmlPrimitives\Example\Collector;
+use HtmlPrimitives\Example\TwigExtension;
 
 require __DIR__ . '/vendor/autoload.php';
 

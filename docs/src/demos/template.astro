@@ -1,7 +1,7 @@
 ---
-import { Switch } from '@croquis/ui/switch';
+import { Switch } from 'html-primitives/switch';
 
-const collector = Astro.locals.croquis;
+const collector = Astro.locals.collector;
 // the list: a component without a machine, its parts found by their markers
 collector.add('ruleList', { props: { id: 'rules' } });
 const rules = {
@@ -30,8 +30,8 @@ const toggle = Switch.ssr(collector, { id: 'rule-switch', name: 'notify[]' }, { 
 </div>
 
 <script>
-    import { mountAll, repeat } from '@croquis/ui';
-    import { Switch } from '@croquis/ui/switch';
+    import { mountAll, repeat } from 'html-primitives';
+    import { Switch } from 'html-primitives/switch';
 
     mountAll('switch', ({ props }) => new Switch(props).init());
 

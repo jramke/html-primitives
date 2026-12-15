@@ -2,7 +2,7 @@
 import { Counter } from './counter/counter';
 
 // your own component renders with state like the ones of the package
-const counter = Counter.ssr(Astro.locals.croquis, { defaultValue: 2, min: 0, max: 5 });
+const counter = Counter.ssr(Astro.locals.collector, { defaultValue: 2, min: 0, max: 5 });
 ---
 
 <div {...counter.root()} class="grid justify-items-center gap-2">
@@ -15,7 +15,7 @@ const counter = Counter.ssr(Astro.locals.croquis, { defaultValue: 2, min: 0, max
 </div>
 
 <script>
-    import { mountAll } from '@croquis/ui';
+    import { mountAll } from 'html-primitives';
     import { Counter } from './counter/counter';
 
     mountAll('counter', ({ props }) => new Counter(props).init());

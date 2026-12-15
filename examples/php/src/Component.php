@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Croquis\Example;
+namespace HtmlPrimitives\Example;
 
 use Twig\Markup;
 

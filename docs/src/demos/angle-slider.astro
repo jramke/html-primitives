@@ -1,7 +1,7 @@
 ---
-import { AngleSlider } from '@croquis/ui/angle-slider';
+import { AngleSlider } from 'html-primitives/angle-slider';
 
-const angle = AngleSlider.ssr(Astro.locals.croquis, { name: 'rotation', defaultValue: 45, step: 15 });
+const angle = AngleSlider.ssr(Astro.locals.collector, { name: 'rotation', defaultValue: 45, step: 15 });
 ---
 
 <div {...angle.root()} class="grid justify-items-center gap-3">
@@ -16,8 +16,8 @@ const angle = AngleSlider.ssr(Astro.locals.croquis, { name: 'rotation', defaultV
 </div>
 
 <script>
-    import { mountAll } from '@croquis/ui';
-    import { AngleSlider } from '@croquis/ui/angle-slider';
+    import { mountAll } from 'html-primitives';
+    import { AngleSlider } from 'html-primitives/angle-slider';
 
     mountAll('angleSlider', ({ props }) => new AngleSlider(props).init());
 </script>

@@ -31,5 +31,5 @@ prerelease goes to the dist-tag of its identifier (`next`, `beta`), never to `la
 creates the GitHub release from the section of the changelog (`github-release.yml`). The tag must
 be the version of `package.json`, or the publish stops.
 
-Before the first release, npm needs to know the repository: on npmjs.com, add `jramke/croquis`
+Before the first release, npm needs to know the repository: on npmjs.com, add `jramke/html-primitives`
 with the workflow `npm-release.yml` as a trusted publisher of the package.

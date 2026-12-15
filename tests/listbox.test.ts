@@ -25,7 +25,7 @@ it.each([
             defaultValue: ['rails'],
             selectionMode: 'single',
         };
-        document.head.innerHTML = `<script type="application/json" data-croquis>${JSON.stringify({ components: { [name]: { l: { props } } } })}</script>`;
+        document.head.innerHTML = `<script type="application/json" data-html-primitives>${JSON.stringify({ components: { [name]: { l: { props } } } })}</script>`;
         document.body.innerHTML =
             `<div data-${kebab}-root="l"><div data-${kebab}-content="l">` +
             items

@@ -1,5 +1,5 @@
 ---
-import { Toc } from '@croquis/ui/toc';
+import { Toc } from 'html-primitives/toc';
 
 // the headings of this page, below the demo
 const headings = [
@@ -8,7 +8,7 @@ const headings = [
     { value: 'data-attributes', label: 'Data attributes' },
     { value: 'keyboard', label: 'Keyboard' },
 ].map(heading => ({ ...heading, depth: 2 }));
-const toc = Toc.ssr(Astro.locals.croquis, { items: headings });
+const toc = Toc.ssr(Astro.locals.collector, { items: headings });
 ---
 
 <nav {...toc.root()} class="w-55 text-sm">
@@ -26,8 +26,8 @@ const toc = Toc.ssr(Astro.locals.croquis, { items: headings });
 </nav>
 
 <script>
-    import { mountAll } from '@croquis/ui';
-    import { Toc } from '@croquis/ui/toc';
+    import { mountAll } from 'html-primitives';
+    import { Toc } from 'html-primitives/toc';
 
     mountAll('toc', ({ props }) => new Toc(props).init());
 </script>

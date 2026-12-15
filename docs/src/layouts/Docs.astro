@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
-import { Clipboard } from '@croquis/ui/clipboard';
-import { Dialog } from '@croquis/ui/dialog';
+import { Clipboard } from 'html-primitives/clipboard';
+import { Dialog } from 'html-primitives/dialog';
 import pkg from '../../../package.json';
 import NavLinks from '../components/NavLinks.astro';
 import Button from '../components/ui/Button.astro';
@@ -14,12 +14,12 @@ interface Props {
     frontmatter?: { title: string; description?: string };
 }
 
-const title = Astro.props.title ?? Astro.props.frontmatter?.title ?? '@croquis/ui';
+const title = Astro.props.title ?? Astro.props.frontmatter?.title ?? 'html-primitives';
 const description = Astro.props.description ?? Astro.props.frontmatter?.description;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
-const collector = Astro.locals.croquis;
+const collector = Astro.locals.collector;
 
-const install = Clipboard.ssr(collector, { id: 'install', value: 'npm install @croquis/ui' });
+const install = Clipboard.ssr(collector, { id: 'install', value: 'npm install html-primitives' });
 // the navigation on small screens, mounted below
 const drawer = Dialog.ssr(collector, { id: 'nav-drawer' }, { autoMount: false });
 const ease = 'ease-[cubic-bezier(.17,.42,0,1)]';
@@ -30,14 +30,14 @@ const ease = 'ease-[cubic-bezier(.17,.42,0,1)]';
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>{path === '/' ? '@croquis/ui' : `${title} · Croquis`}</title>
+        <title>{path === '/' ? 'html-primitives' : `${title} · HTML Primitives`}</title>
         {description && <meta name="description" content={description} />}
     </head>
     <body>
         <header
             class="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-line bg-page/80 px-4 backdrop-blur-sm lg:hidden"
         >
-            <a href="/" class="font-semibold text-strong hover:no-underline">Croquis</a>
+            <a href="/" class="font-semibold text-strong hover:no-underline">HTML Primitives</a>
             <Button {...drawer.trigger()} variant="ghost" class="font-sans text-sm text-strong">
                 <svg viewBox="0 0 16 16" class="size-4 fill-none stroke-current stroke-[1.5]" aria-hidden="true">
                     <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" />
@@ -78,17 +78,17 @@ const ease = 'ease-[cubic-bezier(.17,.42,0,1)]';
         <div class="lg:grid lg:grid-cols-[1fr_16.5rem_var(--spacing-column)_16.5rem_1fr]">
             <aside class="sticky top-0 col-start-2 hidden h-screen flex-col pr-16 lg:flex">
                 <a href="/" class="pt-15 pb-6 text-[15px] font-semibold tracking-[-0.3px] text-strong hover:no-underline">
-                    Croquis
+                    HTML Primitives
                 </a>
                 <ScrollArea id="sidebar" class="-mr-3 min-h-0 flex-1" viewportClass="scroll-fade" contentClass="pr-3 pb-4">
                     <NavLinks />
                 </ScrollArea>
                 <div class="py-6 text-[13px] text-faint">
-                    <a href="https://www.npmjs.com/package/@croquis/ui" class="text-inherit underline decoration-dotted">
+                    <a href="https://www.npmjs.com/package/html-primitives" class="text-inherit underline decoration-dotted">
                         v{pkg.version}
                     </a>{' '}
                     ·{' '}
-                    <a href="https://github.com/jramke/croquis" class="text-inherit underline decoration-dotted">
+                    <a href="https://github.com/jramke/html-primitives" class="text-inherit underline decoration-dotted">
                         GitHub
                     </a>
                 </div>
@@ -127,8 +127,8 @@ const ease = 'ease-[cubic-bezier(.17,.42,0,1)]';
 
         <script>
             import '../scripts/clipboard';
-            import { Hydrator, mount } from '@croquis/ui';
-            import { Dialog } from '@croquis/ui/dialog';
+            import { Hydrator, mount } from 'html-primitives';
+            import { Dialog } from 'html-primitives/dialog';
 
             // the drawer closes once the sidebar shows
             const drawer = mount('dialog', 'nav-drawer', ({ props }) => new Dialog(props).init());

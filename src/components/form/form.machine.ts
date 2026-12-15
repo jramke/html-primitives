@@ -109,7 +109,7 @@ export const machine = createMachine<FormSchema>({
                     if (!onSubmit) {
                         if (store().debug)
                             console.warn(
-                                '[croquis] Form has no onSubmit: a valid submit is only prevented and shown as success. Pass onSubmit to send the values.'
+                                '[html-primitives] Form has no onSubmit: a valid submit is only prevented and shown as success. Pass onSubmit to send the values.'
                             );
                         send({ type: 'SUCCESS' });
                         return;

@@ -5,17 +5,17 @@ import Footer from '../components/Footer.astro';
 import Pages from '../components/Pages.astro';
 import Pickers from '../components/Pickers.astro';
 import Layout from '../layouts/Layout.astro';
-import { Tabs } from '@croquis/ui/tabs';
+import { Tabs } from 'html-primitives/tabs';
 
-const tabs = Tabs.ssr(Astro.locals.croquis, { defaultValue: 'work' });
+const tabs = Tabs.ssr(Astro.locals.collector, { defaultValue: 'work' });
 const sections = [
     { value: 'work', label: 'Work', text: 'Things I made.' },
     { value: 'about', label: 'About', text: 'Who I am.' },
 ];
 ---
 
-<Layout title="@croquis/ui">
-    <h1>Croquis</h1>
+<Layout title="html-primitives">
+    <h1>HTML Primitives</h1>
     <h2 id="lifecycle">Lifecycle</h2>
     <div {...tabs.root()}>
         <div {...tabs.list()}>
@@ -31,8 +31,8 @@ const sections = [
 </Layout>
 
 <script>
-    import { mountAll } from '@croquis/ui';
-    import { Tabs } from '@croquis/ui/tabs';
+    import { mountAll } from 'html-primitives';
+    import { Tabs } from 'html-primitives/tabs';
 
     mountAll('tabs', ({ props }) => new Tabs(props).init());
 </script>

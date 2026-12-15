@@ -1,8 +1,8 @@
 ---
-import { Field } from '@croquis/ui/field';
-import { FieldArray } from '@croquis/ui/field-array';
+import { Field } from 'html-primitives/field';
+import { FieldArray } from 'html-primitives/field-array';
 
-const collector = Astro.locals.croquis;
+const collector = Astro.locals.collector;
 const guests = FieldArray.ssr(collector, { name: 'guests', minItems: 1, maxItems: 4 });
 const names = ['Ada', 'Grace'];
 const field = (name: string, value = '', options = {}) => Field.ssr(collector, { name, required: true, defaultValue: value }, options);
@@ -40,9 +40,9 @@ const stencil = field('guests[][name]', '', { stencil: true });
 </div>
 
 <script>
-    import { mountAll } from '@croquis/ui';
-    import { Field } from '@croquis/ui/field';
-    import { FieldArray } from '@croquis/ui/field-array';
+    import { mountAll } from 'html-primitives';
+    import { Field } from 'html-primitives/field';
+    import { FieldArray } from 'html-primitives/field-array';
 
     mountAll('field', ({ props }) => new Field(props).init());
     mountAll('fieldArray', ({ props }) =>

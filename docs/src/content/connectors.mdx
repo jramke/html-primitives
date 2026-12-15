@@ -9,14 +9,20 @@ markers of the parts, the props and the first state. In plain HTML:
 ```html
 <head>
     <script type="application/json" data-html-primitives>
-        { "components": { "tabs": { "about-me": { "props": { "id": "about-me", "defaultValue": "work" } } } } }
+        {
+            "components": {
+                "tabs": { "about-me": { "props": { "id": "about-me", "defaultValue": "work" } } }
+            }
+        }
     </script>
     <script type="module" src="/build/components.js"></script>
 </head>
 <body>
     <div data-tabs-root="about-me">
         <div data-tabs-list="about-me">
-            <button data-tabs-trigger="about-me" data-value="work" aria-selected="true">Work</button>
+            <button data-tabs-trigger="about-me" data-value="work" aria-selected="true">
+                Work
+            </button>
             <button data-tabs-trigger="about-me" data-value="life">Life</button>
         </div>
         <div data-tabs-content="about-me" data-value="work">Things I made.</div>

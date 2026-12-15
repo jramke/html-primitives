@@ -14,9 +14,11 @@ afterEach(resetPage);
 const tick = () => new Promise(resolve => setTimeout(resolve, 20));
 
 function page(name: string, props: object, body: string) {
-    document.head.innerHTML = `<script type="application/json" data-croquis>${JSON.stringify({
-        components: { [name]: { x: { props: { id: 'x', ...props } } } },
-    })}</script>`;
+    document.head.innerHTML = `<script type="application/json" data-html-primitives>${JSON.stringify(
+        {
+            components: { [name]: { x: { props: { id: 'x', ...props } } } },
+        }
+    )}</script>`;
     document.body.innerHTML = body;
 }
 

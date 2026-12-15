@@ -41,7 +41,7 @@ export function createCollector(): Collector {
             const instances = (data.components[name] ??= {});
             if (Object.hasOwn(instances, entry.props.id)) {
                 console.warn(
-                    `[croquis] Two ${name} instances have the id "${entry.props.id}". Ids must be unique within a page.`
+                    `[html-primitives] Two ${name} instances have the id "${entry.props.id}". Ids must be unique within a page.`
                 );
             }
             instances[entry.props.id] = entry;
@@ -51,7 +51,7 @@ export function createCollector(): Collector {
             if (Object.keys(data.components).length === 0) return '';
             // `<` escaped, so a prop can never close the script element or open a comment
             const json = JSON.stringify(data).replaceAll('<', '\\u003c');
-            return `<script type="application/json" data-croquis>${json}</script>`;
+            return `<script type="application/json" data-html-primitives>${json}</script>`;
         },
     };
 }

@@ -1,8 +1,8 @@
 ---
-import { Button } from '@croquis/ui/button';
+import { Button } from 'html-primitives/button';
 
 // it keeps the focus while it loads, a screen reader hears it as disabled
-const button = Button.ssr(Astro.locals.croquis, { focusableWhenDisabled: true });
+const button = Button.ssr(Astro.locals.collector, { focusableWhenDisabled: true });
 ---
 
 <button {...button.root()} type="button" class="inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-lg bg-neutral-900 px-4 text-sm font-medium text-white transition hover:bg-neutral-800 active:scale-97 data-disabled:cursor-default data-disabled:opacity-60">
@@ -11,8 +11,8 @@ const button = Button.ssr(Astro.locals.croquis, { focusableWhenDisabled: true })
 </button>
 
 <script>
-    import { mountAll } from '@croquis/ui';
-    import { Button } from '@croquis/ui/button';
+    import { mountAll } from 'html-primitives';
+    import { Button } from 'html-primitives/button';
 
     // loading for a moment, as while a request runs: disabled, and the spinner shows
     mountAll('button', ({ props }) => {

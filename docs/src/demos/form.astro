@@ -1,8 +1,8 @@
 ---
-import { Field } from '@croquis/ui/field';
-import { Form } from '@croquis/ui/form';
+import { Field } from 'html-primitives/field';
+import { Form } from 'html-primitives/form';
 
-const collector = Astro.locals.croquis;
+const collector = Astro.locals.collector;
 const form = Form.ssr(collector, { objectName: 'signup' });
 const fields = [
     { name: 'name', label: 'Name', type: 'text', error: 'Enter your name.' },
@@ -33,9 +33,9 @@ const fields = [
 </form>
 
 <script>
-    import { mountAll } from '@croquis/ui';
-    import { Field } from '@croquis/ui/field';
-    import { Form } from '@croquis/ui/form';
+    import { mountAll } from 'html-primitives';
+    import { Field } from 'html-primitives/field';
+    import { Form } from 'html-primitives/form';
 
     mountAll('field', ({ props }) => new Field(props).init());
     // a server that knows one address already: its messages are keyed by path

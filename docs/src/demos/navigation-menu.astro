@@ -1,7 +1,7 @@
 ---
-import { NavigationMenu } from '@croquis/ui/navigation-menu';
+import { NavigationMenu } from 'html-primitives/navigation-menu';
 
-const nav = NavigationMenu.ssr(Astro.locals.croquis, {});
+const nav = NavigationMenu.ssr(Astro.locals.collector, {});
 const products = [
     { title: 'Analytics', text: 'Track what matters' },
     { title: 'Automation', text: 'Workflows that run' },
@@ -37,8 +37,8 @@ const company = ['About', 'Blog', 'Careers'];
 </nav>
 
 <script>
-    import { mountAll } from '@croquis/ui';
-    import { NavigationMenu } from '@croquis/ui/navigation-menu';
+    import { mountAll } from 'html-primitives';
+    import { NavigationMenu } from 'html-primitives/navigation-menu';
 
     mountAll('navigationMenu', ({ props }) => new NavigationMenu(props).init());
 </script>

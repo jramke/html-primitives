@@ -1,7 +1,7 @@
 ---
-import { PinInput } from '@croquis/ui/pin-input';
+import { PinInput } from 'html-primitives/pin-input';
 
-const pin = PinInput.ssr(Astro.locals.croquis, { name: 'code', otp: true, count: 4 });
+const pin = PinInput.ssr(Astro.locals.collector, { name: 'code', otp: true, count: 4 });
 ---
 
 <div {...pin.root()}>
@@ -13,8 +13,8 @@ const pin = PinInput.ssr(Astro.locals.croquis, { name: 'code', otp: true, count:
 </div>
 
 <script>
-    import { mountAll } from '@croquis/ui';
-    import { PinInput } from '@croquis/ui/pin-input';
+    import { mountAll } from 'html-primitives';
+    import { PinInput } from 'html-primitives/pin-input';
 
     mountAll('pinInput', ({ props }) => new PinInput(props).init());
 </script>

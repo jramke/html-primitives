@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ea715695cbe3772e033ed2521dd606ee",
+    "content-hash": "cce9da8e65af5ca6706b1a8d31c63e0a",
     "packages": [
         {
             "name": "symfony/deprecation-contracts",

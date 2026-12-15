@@ -1,7 +1,7 @@
 ---
-import { RatingGroup } from '@croquis/ui/rating-group';
+import { RatingGroup } from 'html-primitives/rating-group';
 
-const rating = RatingGroup.ssr(Astro.locals.croquis, { name: 'rating', count: 5, defaultValue: 3.5, allowHalf: true });
+const rating = RatingGroup.ssr(Astro.locals.collector, { name: 'rating', count: 5, defaultValue: 3.5, allowHalf: true });
 ---
 
 <div {...rating.root()}>
@@ -26,8 +26,8 @@ const rating = RatingGroup.ssr(Astro.locals.croquis, { name: 'rating', count: 5,
 </div>
 
 <script>
-    import { mountAll } from '@croquis/ui';
-    import { RatingGroup } from '@croquis/ui/rating-group';
+    import { mountAll } from 'html-primitives';
+    import { RatingGroup } from 'html-primitives/rating-group';
 
     mountAll('ratingGroup', ({ props }) => new RatingGroup(props).init());
 </script>

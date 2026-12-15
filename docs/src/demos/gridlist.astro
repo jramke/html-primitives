@@ -1,12 +1,12 @@
 ---
-import { GridList } from '@croquis/ui/gridlist';
+import { GridList } from 'html-primitives/gridlist';
 
 const files = [
     { value: 'report', label: 'report.pdf', size: '1.2 MB' },
     { value: 'photo', label: 'photo.jpg', size: '3.4 MB' },
     { value: 'notes', label: 'notes.md', size: '4 kB' },
 ];
-const grid = GridList.ssr(Astro.locals.croquis, { collection: { items: files }, selectionMode: 'multiple', defaultValue: ['photo'] });
+const grid = GridList.ssr(Astro.locals.collector, { collection: { items: files }, selectionMode: 'multiple', defaultValue: ['photo'] });
 ---
 
 <div {...grid.root()} class="w-75">
@@ -27,8 +27,8 @@ const grid = GridList.ssr(Astro.locals.croquis, { collection: { items: files }, 
 </div>
 
 <script>
-    import { mountAll } from '@croquis/ui';
-    import { GridList } from '@croquis/ui/gridlist';
+    import { mountAll } from 'html-primitives';
+    import { GridList } from 'html-primitives/gridlist';
 
     mountAll('gridlist', ({ props }) => new GridList(props).init());
 </script>

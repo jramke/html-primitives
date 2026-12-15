@@ -24,7 +24,7 @@ export const machine = createMachine<ButtonSchema>({
             if (buttonEl && scope.isActiveElement(buttonEl)) {
                 if (store().debug)
                     console.warn(
-                        '[croquis] A focused Button was disabled, so it loses focus. Set `focusableWhenDisabled` to keep it.',
+                        '[html-primitives] A focused Button was disabled, so it loses focus. Set `focusableWhenDisabled` to keep it.',
                         buttonEl
                     );
             }

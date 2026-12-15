@@ -1,5 +1,5 @@
 ---
-import { Listbox } from '@croquis/ui/listbox';
+import { Listbox } from 'html-primitives/listbox';
 
 const frameworks = [
     { value: 'astro', label: 'Astro' },
@@ -8,7 +8,7 @@ const frameworks = [
     { value: 'typo3', label: 'TYPO3' },
     { value: 'wordpress', label: 'WordPress', disabled: true },
 ];
-const listbox = Listbox.ssr(Astro.locals.croquis, { collection: { items: frameworks }, defaultValue: ['rails'] });
+const listbox = Listbox.ssr(Astro.locals.collector, { collection: { items: frameworks }, defaultValue: ['rails'] });
 ---
 
 <div {...listbox.root()} class="w-55">
@@ -26,8 +26,8 @@ const listbox = Listbox.ssr(Astro.locals.croquis, { collection: { items: framewo
 </div>
 
 <script>
-    import { mountAll } from '@croquis/ui';
-    import { Listbox } from '@croquis/ui/listbox';
+    import { mountAll } from 'html-primitives';
+    import { Listbox } from 'html-primitives/listbox';
 
     mountAll('listbox', ({ props }) => new Listbox(props).init());
 </script>

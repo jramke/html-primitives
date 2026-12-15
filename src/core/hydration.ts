@@ -16,7 +16,7 @@ export function readHydrationDataBlocks(doc: Document = document): void {
         try {
             data = JSON.parse(block.textContent || '{}');
         } catch (error) {
-            console.error('[croquis] A hydration data block is no valid JSON.', error);
+            console.error('[html-primitives] A hydration data block is no valid JSON.', error);
             continue;
         }
         for (const [name, instances] of Object.entries(data.components ?? {})) {

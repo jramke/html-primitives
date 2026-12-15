@@ -1,5 +1,5 @@
 {
-    "name": "croquis-example-astro",
+    "name": "html-primitives-example-astro",
     "private": true,
     "type": "module",
     "scripts": {
@@ -8,7 +8,7 @@
         "preview": "astro preview"
     },
     "dependencies": {
-        "@croquis/ui": "workspace:*",
-        "astro": "^7.5.1"
+        "astro": "^7.5.1",
+        "html-primitives": "workspace:*"
     }
 }

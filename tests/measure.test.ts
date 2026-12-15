@@ -53,7 +53,7 @@ afterEach(() => {
 
 const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
 const block = (components: Record<string, Record<string, object>>) =>
-    `<script type="application/json" data-croquis>${JSON.stringify({ components })}</script>`;
+    `<script type="application/json" data-html-primitives>${JSON.stringify({ components })}</script>`;
 const page = (name: string, props: object, body: string, entry: object = {}) => {
     document.head.innerHTML = block({ [name]: { x: { props: { id: 'x', ...props }, ...entry } } });
     document.body.innerHTML = body;
@@ -270,7 +270,7 @@ describe('when it measures', () => {
         document.body.innerHTML = tabs;
         const script = document.createElement('script');
         script.type = 'application/json';
-        script.setAttribute('data-croquis', '');
+        script.setAttribute('data-html-primitives', '');
         script.append('{"components":{"tabs":{"x":');
         document.head.append(script);
         measurePage();

@@ -1,5 +1,5 @@
 {
-    "name": "croquis-docs",
+    "name": "html-primitives-docs",
     "private": true,
     "type": "module",
     "scripts": {
@@ -9,12 +9,12 @@
     },
     "dependencies": {
         "@astrojs/mdx": "^8.2.0",
-        "@croquis/ui": "workspace:*",
         "@fontsource-variable/inter": "^5.2.8",
         "@zag-js/anatomy": "2.0.0-next.4",
         "@zag-js/core": "2.0.0-next.4",
         "@zag-js/types": "2.0.0-next.4",
         "astro": "^7.5.1",
+        "html-primitives": "workspace:*",
         "torph": "0.2.0"
     },
     "devDependencies": {

@@ -1,8 +1,8 @@
 ---
 import Portal from '../components/ui/Portal.astro';
-import { Dialog } from '@croquis/ui/dialog';
+import { Dialog } from 'html-primitives/dialog';
 
-const dialog = Dialog.ssr(Astro.locals.croquis, {});
+const dialog = Dialog.ssr(Astro.locals.collector, {});
 ---
 
 <button {...dialog.trigger()} class="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-black/10 bg-white px-3 text-sm font-medium text-neutral-900 shadow-xs transition hover:bg-neutral-50 active:scale-97">Rename project</button>
@@ -16,7 +16,7 @@ const dialog = Dialog.ssr(Astro.locals.croquis, {});
             </p>
             <label class="grid gap-1.5 text-sm font-medium text-neutral-900">
                 Name
-                <input class="h-9 w-full rounded-lg border border-black/10 bg-white px-2.5 text-sm text-neutral-900 outline-blue-600 focus:outline-2 focus:-outline-offset-1" value="@croquis/ui" />
+                <input class="h-9 w-full rounded-lg border border-black/10 bg-white px-2.5 text-sm text-neutral-900 outline-blue-600 focus:outline-2 focus:-outline-offset-1" value="html-primitives" />
             </label>
             <div class="flex justify-end gap-2">
                 <button {...dialog.closeTrigger()} class="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-black/10 bg-white px-3 text-sm font-medium text-neutral-900 shadow-xs transition hover:bg-neutral-50 active:scale-97">Cancel</button>
@@ -27,8 +27,8 @@ const dialog = Dialog.ssr(Astro.locals.croquis, {});
 </Portal>
 
 <script>
-    import { mountAll } from '@croquis/ui';
-    import { Dialog } from '@croquis/ui/dialog';
+    import { mountAll } from 'html-primitives';
+    import { Dialog } from 'html-primitives/dialog';
 
     mountAll('dialog', ({ props }) => new Dialog(props).init());
 </script>

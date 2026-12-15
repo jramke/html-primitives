@@ -7,7 +7,7 @@ import type { FieldApi, FieldConstraint } from './field.types';
 import { getCurrentFieldValue, type FieldValue } from './field.value';
 
 /** Dispatched on a field's root whenever a field named in its own `listenTo` changes value. */
-export const FIELD_DEPENDENCY_CHANGE_EVENT = 'croquis:field:dependencychange';
+export const FIELD_DEPENDENCY_CHANGE_EVENT = 'html-primitives:field:dependencychange';
 
 export interface FieldDependencyChangeDetail {
     name: string;

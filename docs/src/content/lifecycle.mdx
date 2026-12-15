@@ -43,13 +43,13 @@ and names the part and the attribute. What is off needs no attribute: no `aria-s
 Some of the first state no server knows: how wide the selected tab is, or what day it is for the
 person reading the page. A component writes it when it mounts, so it appears a moment after the rest:
 
-| Component        | What the server cannot know                           |
-| ---------------- | ----------------------------------------------------- |
-| Tabs, RadioGroup | where the indicator sits                              |
-| Slider           | the size of a thumb, so where it sits                 |
-| Avatar           | whether the image loaded                              |
-| DatePicker       | the days of an `inline` calendar                      |
-| Marquee          | how many copies fill the root, with `autoFill`        |
+| Component        | What the server cannot know                    |
+| ---------------- | ---------------------------------------------- |
+| Tabs, RadioGroup | where the indicator sits                       |
+| Slider           | the size of a thumb, so where it sits          |
+| Avatar           | whether the image loaded                       |
+| DatePicker       | the days of an `inline` calendar               |
+| Marquee          | how many copies fill the root, with `autoFill` |
 
 If that moment bothers you, put the measuring script into the head, after the block. It is one file,
 4.7 kB gzipped, and writes the same before each frame while the page parses:

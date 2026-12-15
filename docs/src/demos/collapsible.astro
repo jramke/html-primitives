@@ -1,7 +1,7 @@
 ---
-import { Collapsible } from '@croquis/ui/collapsible';
+import { Collapsible } from 'html-primitives/collapsible';
 
-const collapsible = Collapsible.ssr(Astro.locals.croquis, { collapsedHeight: '72px' });
+const collapsible = Collapsible.ssr(Astro.locals.collector, { collapsedHeight: '72px' });
 ---
 
 <div {...collapsible.root()} class="max-w-95">
@@ -23,8 +23,8 @@ const collapsible = Collapsible.ssr(Astro.locals.croquis, { collapsedHeight: '72
 </div>
 
 <script>
-    import { mountAll } from '@croquis/ui';
-    import { Collapsible } from '@croquis/ui/collapsible';
+    import { mountAll } from 'html-primitives';
+    import { Collapsible } from 'html-primitives/collapsible';
 
     mountAll('collapsible', ({ props }) => new Collapsible(props).init());
 </script>

@@ -1,7 +1,7 @@
 ---
-import { Textarea } from '@croquis/ui/textarea';
+import { Textarea } from 'html-primitives/textarea';
 
-const textarea = Textarea.ssr(Astro.locals.croquis, {
+const textarea = Textarea.ssr(Astro.locals.collector, {
     name: 'bio',
     maxLength: 80,
     maxLengthBehavior: 'invalid',
@@ -16,8 +16,8 @@ const textarea = Textarea.ssr(Astro.locals.croquis, {
 </div>
 
 <script>
-    import { mountAll } from '@croquis/ui';
-    import { Textarea } from '@croquis/ui/textarea';
+    import { mountAll } from 'html-primitives';
+    import { Textarea } from 'html-primitives/textarea';
 
     mountAll('textarea', ({ props }) => new Textarea(props).init());
 </script>

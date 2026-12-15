@@ -1,12 +1,12 @@
 ---
 import Portal from '../components/ui/Portal.astro';
-import { Combobox } from '@croquis/ui/combobox';
+import { Combobox } from 'html-primitives/combobox';
 
 const countries = [
     'Austria', 'Belgium', 'Denmark', 'Estonia', 'Finland', 'France', 'Germany', 'Ireland',
     'Italy', 'Netherlands', 'Norway', 'Portugal', 'Spain', 'Sweden', 'Switzerland',
 ].map(label => ({ value: label.toLowerCase(), label }));
-const combobox = Combobox.ssr(Astro.locals.croquis, {
+const combobox = Combobox.ssr(Astro.locals.collector, {
     name: 'country',
     collection: { items: countries },
     openOnClick: true,
@@ -45,8 +45,8 @@ const combobox = Combobox.ssr(Astro.locals.croquis, {
 </div>
 
 <script>
-    import { mountAll } from '@croquis/ui';
-    import { Combobox } from '@croquis/ui/combobox';
+    import { mountAll } from 'html-primitives';
+    import { Combobox } from 'html-primitives/combobox';
 
     // filtering is a new collection: the items it no longer holds are hidden
     mountAll('combobox', ({ props }) => {

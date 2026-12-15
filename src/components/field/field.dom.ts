@@ -9,7 +9,7 @@ import { parts } from './field.anatomy';
 import type { ValidityMatch } from './field.types';
 
 /** Dispatched on the field root once its settled value differs from the last one it announced. */
-export const FIELD_VALUE_CHANGE_EVENT = 'croquis:field:valuechange';
+export const FIELD_VALUE_CHANGE_EVENT = 'html-primitives:field:valuechange';
 
 export type FieldControlElement = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 

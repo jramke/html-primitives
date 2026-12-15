@@ -1,8 +1,8 @@
 ---
-import { Field } from '@croquis/ui/field';
-import { Fieldset } from '@croquis/ui/fieldset';
+import { Field } from 'html-primitives/field';
+import { Fieldset } from 'html-primitives/fieldset';
 
-const collector = Astro.locals.croquis;
+const collector = Astro.locals.collector;
 const fieldset = Fieldset.ssr(collector, {});
 const fields = [
     { name: 'street', label: 'Street' },
@@ -24,9 +24,9 @@ const fields = [
 </fieldset>
 
 <script>
-    import { mountAll } from '@croquis/ui';
-    import { Field } from '@croquis/ui/field';
-    import { Fieldset } from '@croquis/ui/fieldset';
+    import { mountAll } from 'html-primitives';
+    import { Field } from 'html-primitives/field';
+    import { Fieldset } from 'html-primitives/fieldset';
 
     mountAll('fieldset', ({ props }) => new Fieldset(props).init());
     mountAll('field', ({ props }) => new Field(props).init());

@@ -177,7 +177,7 @@ export class Field extends ZagComponent<FieldProps, FieldClientApi> {
     }
 
     // `listenTo`: when a named sibling field of the form changes its value, this field dispatches
-    // `croquis:field:dependencychange` and validates as if its own value changed. A sibling may
+    // `html-primitives:field:dependencychange` and validates as if its own value changed. A sibling may
     // register later than this field, so it subscribes again whenever a form registers.
     #listenToDependencies() {
         const listenTo = this.fieldMachine.prop('listenTo');
@@ -229,15 +229,15 @@ export class Field extends ZagComponent<FieldProps, FieldClientApi> {
                 pending.delete(name);
             }
             if (pending.size === 0) {
-                formEl.removeEventListener('croquis:form:registered', trySubscribe);
+                formEl.removeEventListener('html-primitives:form:registered', trySubscribe);
             }
         };
 
         trySubscribe();
         if (pending.size > 0) {
-            formEl.addEventListener('croquis:form:registered', trySubscribe);
+            formEl.addEventListener('html-primitives:form:registered', trySubscribe);
             this.#cleanups.push(() =>
-                formEl.removeEventListener('croquis:form:registered', trySubscribe)
+                formEl.removeEventListener('html-primitives:form:registered', trySubscribe)
             );
         }
     }

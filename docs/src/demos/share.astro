@@ -1,9 +1,9 @@
 ---
 import Portal from '../components/ui/Portal.astro';
-import { Popover } from '@croquis/ui/popover';
-import { Tooltip } from '@croquis/ui/tooltip';
+import { Popover } from 'html-primitives/popover';
+import { Tooltip } from 'html-primitives/tooltip';
 
-const collector = Astro.locals.croquis;
+const collector = Astro.locals.collector;
 // one button, two components: both write its id, so they get the same one
 const ids = { trigger: 'share-button' };
 const tooltip = Tooltip.ssr(collector, { id: 'share-tooltip', ids, openDelay: 300, positioning: { placement: 'top' } });
@@ -28,15 +28,15 @@ const popover = Popover.ssr(collector, { id: 'share-popover', ids });
             <div {...popover.arrow()}><div {...popover.arrowTip()} class="border-t border-l border-black/10"></div></div>
             <h3 {...popover.title()} class="text-[15px] font-semibold text-neutral-900">Share</h3>
             <p {...popover.description()} class="-mt-1.5 text-sm text-neutral-500">Anyone with the link can read it.</p>
-            <input class="h-9 w-full rounded-lg border border-black/10 bg-white px-2.5 text-sm text-neutral-900 outline-blue-600 focus:outline-2 focus:-outline-offset-1" value="https://croquis.dev/composition" readonly />
+            <input class="h-9 w-full rounded-lg border border-black/10 bg-white px-2.5 text-sm text-neutral-900 outline-blue-600 focus:outline-2 focus:-outline-offset-1" value="https://example.com/composition" readonly />
         </div>
     </div>
 </Portal>
 
 <script>
-    import { mountAll } from '@croquis/ui';
-    import { Popover } from '@croquis/ui/popover';
-    import { Tooltip } from '@croquis/ui/tooltip';
+    import { mountAll } from 'html-primitives';
+    import { Popover } from 'html-primitives/popover';
+    import { Tooltip } from 'html-primitives/tooltip';
 
     mountAll('tooltip', ({ props }) => new Tooltip(props).init());
     mountAll('popover', ({ props }) => new Popover(props).init());

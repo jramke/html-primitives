@@ -1,7 +1,7 @@
 ---
-import { TagsInput } from '@croquis/ui/tags-input';
+import { TagsInput } from 'html-primitives/tags-input';
 
-const tags = TagsInput.ssr(Astro.locals.croquis, { name: 'stack[]', defaultValue: ['astro', 'php'] });
+const tags = TagsInput.ssr(Astro.locals.collector, { name: 'stack[]', defaultValue: ['astro', 'php'] });
 ---
 
 <div {...tags.root()} class="w-75">
@@ -34,8 +34,8 @@ const tags = TagsInput.ssr(Astro.locals.croquis, { name: 'stack[]', defaultValue
 </div>
 
 <script>
-    import { mountAll } from '@croquis/ui';
-    import { TagsInput } from '@croquis/ui/tags-input';
+    import { mountAll } from 'html-primitives';
+    import { TagsInput } from 'html-primitives/tags-input';
 
     mountAll('tagsInput', ({ props }) => new TagsInput(props).init());
 </script>

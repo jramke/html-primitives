@@ -1,7 +1,7 @@
 ---
-import { Toolbar } from '@croquis/ui/toolbar';
+import { Toolbar } from 'html-primitives/toolbar';
 
-const toolbar = Toolbar.ssr(Astro.locals.croquis, {});
+const toolbar = Toolbar.ssr(Astro.locals.collector, {});
 ---
 
 <div {...toolbar.root()} class="flex items-center gap-0.5 rounded-xl border border-black/10 bg-white p-0.75" aria-label="Formatting">
@@ -15,8 +15,8 @@ const toolbar = Toolbar.ssr(Astro.locals.croquis, {});
 </div>
 
 <script>
-    import { mountAll } from '@croquis/ui';
-    import { Toolbar } from '@croquis/ui/toolbar';
+    import { mountAll } from 'html-primitives';
+    import { Toolbar } from 'html-primitives/toolbar';
 
     mountAll('toolbar', ({ props }) => new Toolbar(props).init());
 </script>

@@ -116,7 +116,7 @@ it('keeps one element per entry when two entries have the same key', () => {
 
 it('keeps the rows of a list of your own, keyed by index, and their focus', () => {
     document.head.innerHTML =
-        '<script type="application/json" data-croquis>{"components":{"demo":{"d":{"props":{"id":"d"}}}}}</script>';
+        '<script type="application/json" data-html-primitives>{"components":{"demo":{"d":{"props":{"id":"d"}}}}}</script>';
     const ul = list(template('row', '<li data-demo-row="d"><input></li>'));
     const entries = [0, 1].map(index => ({ part: 'row', index }));
     const [row] = repeat(ul, entries, host);

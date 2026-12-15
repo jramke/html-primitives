@@ -1,11 +1,11 @@
 import { defineMiddleware } from 'astro:middleware';
-import { createCollector } from '@croquis/ui/ssr';
+import { createCollector } from 'html-primitives/ssr';
 
 // One collector per request on `Astro.locals`. The page renders, then its hydration data goes into
 // the head: only now is the collector complete, the body renders while it is read.
 export const onRequest = defineMiddleware(async (context, next) => {
     const collector = createCollector();
-    context.locals.croquis = collector;
+    context.locals.collector = collector;
     const response = await next();
     if (!response.headers.get('content-type')?.includes('text/html')) return response;
 

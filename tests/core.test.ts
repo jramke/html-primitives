@@ -105,7 +105,7 @@ describe('mountAll', () => {
         await tick();
         const instance = getInstance('tabs', 'later');
         expect(instance).toBeDefined();
-        expect(document.querySelector('script[data-croquis]')).toBeNull();
+        expect(document.querySelector('script[data-html-primitives]')).toBeNull();
 
         fragment.remove();
         await tick();
@@ -121,7 +121,7 @@ describe('mountAll', () => {
 
     it('renders parts that arrive after their instance mounted, as while the page is parsed', async () => {
         document.head.innerHTML =
-            '<script type="application/json" data-croquis>' +
+            '<script type="application/json" data-html-primitives>' +
             '{"components":{"accordion":{"faq":{"props":{"id":"faq","defaultValue":["one"]}}}}}</script>';
         // a script in the head: the data is there, the markup is not yet
         mountAll('accordion', ({ props }) => new Accordion(props).init());
@@ -183,7 +183,7 @@ describe('Hydrator', () => {
 
     it('is what a callback without a class finds its parts with, once per entry', () => {
         document.body.innerHTML =
-            '<script type="application/json" data-croquis>' +
+            '<script type="application/json" data-html-primitives>' +
             '{"components":{"rowList":{"rows":{"props":{"id":"rows"}}}}}</script>' +
             '<button data-row-list-trigger="rows"></button>';
         const found: Array<Element | null> = [];
@@ -200,16 +200,16 @@ describe('debug()', () => {
     it('puts the hydration data and the instances on window, live', async () => {
         document.body.innerHTML = tabsMarkup('t');
         mountAll('tabs', ({ props }) => new Tabs(props).init());
-        expect(window.croquis).toBeUndefined();
+        expect(window.htmlPrimitives).toBeUndefined();
 
         debug();
-        expect(window.croquis!.hydrationData.tabs.t.props.defaultValue).toBe('a');
-        expect(window.croquis!.instances.tabs.t).toBe(getInstance('tabs', 't'));
+        expect(window.htmlPrimitives!.hydrationData.tabs.t.props.defaultValue).toBe('a');
+        expect(window.htmlPrimitives!.instances.tabs.t).toBe(getInstance('tabs', 't'));
 
         // a fragment read after debug() shows up as well
         document.body.insertAdjacentHTML('beforeend', tabsMarkup('later'));
         await tick();
-        expect(window.croquis!.instances.tabs.later).toBeDefined();
+        expect(window.htmlPrimitives!.instances.tabs.later).toBeDefined();
     });
 });
 
@@ -258,7 +258,7 @@ describe('every component', () => {
 
 it('mounts a namespaced name with levels, finding its parts by the markers of its path', () => {
     document.head.innerHTML =
-        '<script type="application/json" data-croquis>' +
+        '<script type="application/json" data-html-primitives>' +
         JSON.stringify({
             components: {
                 'app:molecules.checkboxGroup': { g: { props: { id: 'g' } } },
@@ -282,7 +282,7 @@ it('mounts a namespaced name with levels, finding its parts by the markers of it
 it('reads the items of the entry it was mounted from, also under a namespaced name', async () => {
     const { Tabs } = await import('../src/components/tabs/tabs');
     document.head.innerHTML =
-        '<script type="application/json" data-croquis>' +
+        '<script type="application/json" data-html-primitives>' +
         JSON.stringify({
             components: {
                 'ui:tabs': {
@@ -321,7 +321,7 @@ it('does not render again for a part its own render added, and does for one the 
         }
     }
     document.head.innerHTML =
-        '<script type="application/json" data-croquis>' +
+        '<script type="application/json" data-html-primitives>' +
         JSON.stringify({ components: { stamper: { s: { props: { id: 's' } } } } }) +
         '</script>';
     document.body.innerHTML = '<div data-stamper-root="s"></div>';

@@ -1,7 +1,7 @@
 ---
-import { Timer } from '@croquis/ui/timer';
+import { Timer } from 'html-primitives/timer';
 
-const timer = Timer.ssr(Astro.locals.croquis, { countdown: true, startMs: 5 * 60 * 1000 });
+const timer = Timer.ssr(Astro.locals.collector, { countdown: true, startMs: 5 * 60 * 1000 });
 ---
 
 <div {...timer.root()} class="grid justify-items-center gap-4">
@@ -25,8 +25,8 @@ const timer = Timer.ssr(Astro.locals.croquis, { countdown: true, startMs: 5 * 60
 </div>
 
 <script>
-    import { mountAll } from '@croquis/ui';
-    import { Timer } from '@croquis/ui/timer';
+    import { mountAll } from 'html-primitives';
+    import { Timer } from 'html-primitives/timer';
 
     mountAll('timer', ({ props }) => new Timer(props).init());
 </script>

@@ -32,7 +32,7 @@ export interface HydrationData {
 }
 
 /** @internal The selector of a hydration data block. */
-export const BLOCK_SELECTOR = 'script[type="application/json"][data-croquis]';
+export const BLOCK_SELECTOR = 'script[type="application/json"][data-html-primitives]';
 
 /** @internal */
 export interface MountRecord {
@@ -57,7 +57,7 @@ interface Store {
     mounting?: string;
 }
 
-const KEY = Symbol.for('croquis');
+const KEY = Symbol.for('html-primitives');
 
 // On globalThis, not in module state: a page can hold two copies of this module.
 /** @internal */

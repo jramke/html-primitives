@@ -1,7 +1,7 @@
 ---
-import { ScrollArea } from '@croquis/ui/scroll-area';
+import { ScrollArea } from 'html-primitives/scroll-area';
 
-const area = ScrollArea.ssr(Astro.locals.croquis, {});
+const area = ScrollArea.ssr(Astro.locals.collector, {});
 const releases = Array.from({ length: 24 }, (_, index) => `0.${24 - index}.0`);
 ---
 
@@ -30,8 +30,8 @@ const releases = Array.from({ length: 24 }, (_, index) => `0.${24 - index}.0`);
 </div>
 
 <script>
-    import { mountAll } from '@croquis/ui';
-    import { ScrollArea } from '@croquis/ui/scroll-area';
+    import { mountAll } from 'html-primitives';
+    import { ScrollArea } from 'html-primitives/scroll-area';
 
     mountAll('scrollArea', ({ props }) => new ScrollArea(props).init());
 </script>

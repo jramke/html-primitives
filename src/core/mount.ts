@@ -98,12 +98,12 @@ export function mount<C extends Component<any, any>>(
     readHydrationDataBlocks();
     const entry = own(own(store().entries, name), id);
     if (!entry) {
-        console.warn(`[croquis] mount(): no hydration data for ${name} "${id}".`);
+        console.warn(`[html-primitives] mount(): no hydration data for ${name} "${id}".`);
         return undefined;
     }
     if (entry.stencil) {
         console.warn(
-            `[croquis] mount(): ${name} "${id}" is a stencil, mount a Template clone of it.`
+            `[html-primitives] mount(): ${name} "${id}" is a stencil, mount a Template clone of it.`
         );
         return undefined;
     }
@@ -135,7 +135,7 @@ export function getHydrationData(name: string, id?: string) {
  */
 export function mountWithin(element: Element): void {
     if (!element.isConnected) {
-        console.warn('[croquis] mountWithin(): the element is not in the page.');
+        console.warn('[html-primitives] mountWithin(): the element is not in the page.');
         return;
     }
     readHydrationDataBlocks();
@@ -163,7 +163,7 @@ export function mountArrived(elements: Iterable<Element>): void {
         try {
             mountEntries(name, callback, parts);
         } catch (error) {
-            console.error(`[croquis] Mounting ${name} failed.`, error);
+            console.error(`[html-primitives] Mounting ${name} failed.`, error);
         }
     }
 }

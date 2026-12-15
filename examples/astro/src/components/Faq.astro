@@ -1,12 +1,12 @@
 ---
-import { Accordion } from '@croquis/ui/accordion';
+import { Accordion } from 'html-primitives/accordion';
 
 const items = [
     { value: 'what', title: 'What is this?', body: 'Zag machines on server-rendered HTML.' },
     { value: 'how', title: 'How does it hydrate?', body: 'One JSON block in the head.' },
     { value: 'soon', title: 'Disabled item', body: 'Not yet.', disabled: true },
 ];
-const accordion = Accordion.ssr(Astro.locals.croquis, { id: 'faq', defaultValue: ['what'] });
+const accordion = Accordion.ssr(Astro.locals.collector, { id: 'faq', defaultValue: ['what'] });
 ---
 
 <div {...accordion.root()}>
@@ -25,8 +25,8 @@ const accordion = Accordion.ssr(Astro.locals.croquis, { id: 'faq', defaultValue:
 </div>
 
 <script>
-    import { mountAll } from '@croquis/ui';
-    import { Accordion } from '@croquis/ui/accordion';
+    import { mountAll } from 'html-primitives';
+    import { Accordion } from 'html-primitives/accordion';
 
     mountAll('accordion', ({ props }) => new Accordion(props).init());
 </script>

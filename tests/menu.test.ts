@@ -13,7 +13,7 @@ const mountMenus = () => mountAll('menu', ({ props }) => new Menu(props).init())
 /** A filterable menu, hand-written, mounted. */
 function renderFilterable(items = true) {
     document.body.innerHTML =
-        '<script type="application/json" data-croquis>' +
+        '<script type="application/json" data-html-primitives>' +
         '{"components":{"menu":{"m":{"props":{"id":"m","popupType":"dialog"}}}}}</script>' +
         '<div data-menu-content="m"><input data-menu-input="m"><div data-menu-list="m">' +
         (items

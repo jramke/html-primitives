@@ -8,7 +8,7 @@ const registry = new WeakMap<HTMLElement, FieldMachine>();
 export function registerFieldMachine(field: HTMLElement | null, service: FieldMachine) {
     if (!field) return;
     registry.set(field, service);
-    field.dispatchEvent(new CustomEvent('croquis:field:registered', { bubbles: true }));
+    field.dispatchEvent(new CustomEvent('html-primitives:field:registered', { bubbles: true }));
 }
 
 export function unregisterFieldMachine(field: HTMLElement) {

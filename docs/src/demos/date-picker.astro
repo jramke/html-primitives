@@ -1,9 +1,9 @@
 ---
 import Portal from '../components/ui/Portal.astro';
-import { DatePicker } from '@croquis/ui/date-picker';
+import { DatePicker } from 'html-primitives/date-picker';
 
 // dates as ISO strings; the grid is built in the browser, which knows the locale and today
-const picker = DatePicker.ssr(Astro.locals.croquis, { name: 'delivery', defaultValue: ['2026-12-24'], locale: 'en-US' });
+const picker = DatePicker.ssr(Astro.locals.collector, { name: 'delivery', defaultValue: ['2026-12-24'], locale: 'en-US' });
 ---
 
 <div {...picker.root()} class="w-65">
@@ -46,8 +46,8 @@ const picker = DatePicker.ssr(Astro.locals.croquis, { name: 'delivery', defaultV
 </div>
 
 <script>
-    import { mountAll } from '@croquis/ui';
-    import { DatePicker } from '@croquis/ui/date-picker';
+    import { mountAll } from 'html-primitives';
+    import { DatePicker } from 'html-primitives/date-picker';
 
     mountAll('datePicker', ({ props }) => new DatePicker(props).init());
 </script>

@@ -1,11 +1,11 @@
 ---
-import { Avatar } from '@croquis/ui/avatar';
+import { Avatar } from 'html-primitives/avatar';
 
 const people = [
     { name: 'Ada Lovelace', src: '/avatar.svg' },
     { name: 'Grace Hopper', src: '/missing.png' },
 ];
-const avatars = people.map(() => Avatar.ssr(Astro.locals.croquis, {}));
+const avatars = people.map(() => Avatar.ssr(Astro.locals.collector, {}));
 ---
 
 <div class="flex gap-3">
@@ -20,8 +20,8 @@ const avatars = people.map(() => Avatar.ssr(Astro.locals.croquis, {}));
 </div>
 
 <script>
-    import { mountAll } from '@croquis/ui';
-    import { Avatar } from '@croquis/ui/avatar';
+    import { mountAll } from 'html-primitives';
+    import { Avatar } from 'html-primitives/avatar';
 
     mountAll('avatar', ({ props }) => new Avatar(props).init());
 </script>

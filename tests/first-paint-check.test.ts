@@ -10,7 +10,7 @@ afterEach(() => {
 
 const page = (defaultValue: string) => {
     document.head.innerHTML =
-        '<script type="application/json" data-croquis>' +
+        '<script type="application/json" data-html-primitives>' +
         `{"components":{"tabs":{"t":{"props":{"id":"t","defaultValue":"${defaultValue}"}}}}}</script>`;
     document.body.innerHTML = `
         <div data-tabs-root="t">
@@ -65,7 +65,7 @@ it('stays quiet for an instance the server getters rendered', async () => {
 it('warns in debug mode about a template no entry can use, and not about a usable one', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     document.head.innerHTML =
-        '<script type="application/json" data-croquis>' +
+        '<script type="application/json" data-html-primitives>' +
         '{"components":{"pagination":{"p":{"props":{"id":"p","count":30}}}}}</script>';
     const template = (when: string, inner: string) =>
         `<template data-pagination-template="p" data-template-part="item"${when}>${inner}</template>`;

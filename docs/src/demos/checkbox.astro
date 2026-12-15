@@ -1,7 +1,7 @@
 ---
-import { Checkbox } from '@croquis/ui/checkbox';
+import { Checkbox } from 'html-primitives/checkbox';
 
-const collector = Astro.locals.croquis;
+const collector = Astro.locals.collector;
 const tasks = [
     { value: 'docs', label: 'Write the docs', checked: true },
     { value: 'tests', label: 'Run the tests', checked: false },
@@ -40,8 +40,8 @@ const boxes = [
 </div>
 
 <script>
-    import { getInstance, mount, mountAll } from '@croquis/ui';
-    import { Checkbox } from '@croquis/ui/checkbox';
+    import { getInstance, mount, mountAll } from 'html-primitives';
+    import { Checkbox } from 'html-primitives/checkbox';
 
     // whether each task is done, from their change events
     const done = new Map<string, boolean>();

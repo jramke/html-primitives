@@ -1,8 +1,8 @@
 ---
-import { Pagination } from '@croquis/ui/pagination';
-import { Toc } from '@croquis/ui/toc';
+import { Pagination } from 'html-primitives/pagination';
+import { Toc } from 'html-primitives/toc';
 
-const pagination = Pagination.ssr(Astro.locals.croquis, {
+const pagination = Pagination.ssr(Astro.locals.collector, {
     id: 'pages',
     count: 100,
     pageSize: 10,
@@ -11,7 +11,7 @@ const headings = [
     { value: 'lifecycle', depth: 2, label: 'Lifecycle' },
     { value: 'pages', depth: 2, label: 'Pages' },
 ];
-const toc = Toc.ssr(Astro.locals.croquis, { id: 'toc', items: headings });
+const toc = Toc.ssr(Astro.locals.collector, { id: 'toc', items: headings });
 ---
 
 <nav {...toc.root()}>
@@ -50,9 +50,9 @@ const toc = Toc.ssr(Astro.locals.croquis, { id: 'toc', items: headings });
 </nav>
 
 <script>
-    import { mountAll } from '@croquis/ui';
-    import { Pagination } from '@croquis/ui/pagination';
-    import { Toc } from '@croquis/ui/toc';
+    import { mountAll } from 'html-primitives';
+    import { Pagination } from 'html-primitives/pagination';
+    import { Toc } from 'html-primitives/toc';
 
     mountAll('pagination', ({ props }) => new Pagination(props).init());
     mountAll('toc', ({ props }) => new Toc(props).init());

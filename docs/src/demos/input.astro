@@ -1,7 +1,7 @@
 ---
-import { Input } from '@croquis/ui/input';
+import { Input } from 'html-primitives/input';
 
-const input = Input.ssr(Astro.locals.croquis, {
+const input = Input.ssr(Astro.locals.collector, {
     name: 'title',
     maxLength: 30,
     maxLengthBehavior: 'warn',
@@ -16,8 +16,8 @@ const input = Input.ssr(Astro.locals.croquis, {
 </div>
 
 <script>
-    import { mountAll } from '@croquis/ui';
-    import { Input } from '@croquis/ui/input';
+    import { mountAll } from 'html-primitives';
+    import { Input } from 'html-primitives/input';
 
     mountAll('input', ({ props }) => new Input(props).init());
 </script>

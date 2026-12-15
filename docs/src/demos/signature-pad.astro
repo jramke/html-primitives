@@ -1,7 +1,7 @@
 ---
-import { SignaturePad } from '@croquis/ui/signature-pad';
+import { SignaturePad } from 'html-primitives/signature-pad';
 
-const pad = SignaturePad.ssr(Astro.locals.croquis, {});
+const pad = SignaturePad.ssr(Astro.locals.collector, {});
 ---
 
 <div {...pad.root()} class="grid w-75 gap-1.5">
@@ -14,8 +14,8 @@ const pad = SignaturePad.ssr(Astro.locals.croquis, {});
 </div>
 
 <script>
-    import { mountAll } from '@croquis/ui';
-    import { SignaturePad } from '@croquis/ui/signature-pad';
+    import { mountAll } from 'html-primitives';
+    import { SignaturePad } from 'html-primitives/signature-pad';
 
     mountAll('signaturePad', ({ props }) => new SignaturePad(props).init());
 </script>

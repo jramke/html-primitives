@@ -1,8 +1,8 @@
 ---
 import Portal from '../components/ui/Portal.astro';
-import { Menu } from '@croquis/ui/menu';
+import { Menu } from 'html-primitives/menu';
 
-const menu = Menu.ssr(Astro.locals.croquis, {});
+const menu = Menu.ssr(Astro.locals.collector, {});
 const wrap = { type: 'checkbox', value: 'wrap', checked: true } as const;
 const minimap = { type: 'checkbox', value: 'minimap', checked: false } as const;
 ---
@@ -34,8 +34,8 @@ const minimap = { type: 'checkbox', value: 'minimap', checked: false } as const;
 </Portal>
 
 <script>
-    import { mountAll } from '@croquis/ui';
-    import { Menu } from '@croquis/ui/menu';
+    import { mountAll } from 'html-primitives';
+    import { Menu } from 'html-primitives/menu';
 
     mountAll('menu', ({ props }) => new Menu(props).init());
 </script>

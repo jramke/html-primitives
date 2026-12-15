@@ -1,7 +1,7 @@
 ---
-import { Pagination } from '@croquis/ui/pagination';
+import { Pagination } from 'html-primitives/pagination';
 
-const pagination = Pagination.ssr(Astro.locals.croquis, { count: 240, pageSize: 10, defaultPage: 7, siblingCount: 1 });
+const pagination = Pagination.ssr(Astro.locals.collector, { count: 240, pageSize: 10, defaultPage: 7, siblingCount: 1 });
 ---
 
 <nav {...pagination.root()} class="flex items-center gap-1">
@@ -27,8 +27,8 @@ const pagination = Pagination.ssr(Astro.locals.croquis, { count: 240, pageSize: 
 </nav>
 
 <script>
-    import { mountAll } from '@croquis/ui';
-    import { Pagination } from '@croquis/ui/pagination';
+    import { mountAll } from 'html-primitives';
+    import { Pagination } from 'html-primitives/pagination';
 
     mountAll('pagination', ({ props }) => new Pagination(props).init());
 </script>

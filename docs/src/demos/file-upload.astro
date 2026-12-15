@@ -1,7 +1,7 @@
 ---
-import { FileUpload } from '@croquis/ui/file-upload';
+import { FileUpload } from 'html-primitives/file-upload';
 
-const upload = FileUpload.ssr(Astro.locals.croquis, { name: 'images', accept: 'image/*', maxFiles: 3 });
+const upload = FileUpload.ssr(Astro.locals.collector, { name: 'images', accept: 'image/*', maxFiles: 3 });
 ---
 
 <div {...upload.root()} class="w-85 max-w-full">
@@ -36,8 +36,8 @@ const upload = FileUpload.ssr(Astro.locals.croquis, { name: 'images', accept: 'i
 </div>
 
 <script>
-    import { mountAll } from '@croquis/ui';
-    import { FileUpload } from '@croquis/ui/file-upload';
+    import { mountAll } from 'html-primitives';
+    import { FileUpload } from 'html-primitives/file-upload';
 
     mountAll('fileUpload', ({ props }) => new FileUpload(props).init());
 </script>

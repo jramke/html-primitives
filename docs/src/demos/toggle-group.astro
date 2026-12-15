@@ -1,12 +1,12 @@
 ---
-import { ToggleGroup } from '@croquis/ui/toggle-group';
+import { ToggleGroup } from 'html-primitives/toggle-group';
 
 const alignments = [
     { value: 'left', label: 'Align left', icon: 'M2.5 4h11M2.5 8h7M2.5 12h9' },
     { value: 'center', label: 'Align center', icon: 'M2.5 4h11M4.5 8h7M3.5 12h9' },
     { value: 'right', label: 'Align right', icon: 'M2.5 4h11M6.5 8h7M4.5 12h9' },
 ];
-const group = ToggleGroup.ssr(Astro.locals.croquis, { defaultValue: ['left'], deselectable: false });
+const group = ToggleGroup.ssr(Astro.locals.collector, { defaultValue: ['left'], deselectable: false });
 ---
 
 <div {...group.root()} class="inline-flex gap-0.5 rounded-xl border border-black/10 bg-white p-0.75">
@@ -20,8 +20,8 @@ const group = ToggleGroup.ssr(Astro.locals.croquis, { defaultValue: ['left'], de
 </div>
 
 <script>
-    import { mountAll } from '@croquis/ui';
-    import { ToggleGroup } from '@croquis/ui/toggle-group';
+    import { mountAll } from 'html-primitives';
+    import { ToggleGroup } from 'html-primitives/toggle-group';
 
     mountAll('toggleGroup', ({ props }) => new ToggleGroup(props).init());
 </script>

@@ -1,25 +1,25 @@
 ---
 title: API
-description: The functions and classes of Croquis.
+description: The functions and classes of HTML Primitives.
 ---
 
 ## In the browser
 
-`import { … } from '@croquis/ui'`
+`import { … } from 'html-primitives'`
 
-| Name                                                   | What it does                                                                                                    |
-| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| `mountAll(name, callback)`                             | Mounts every instance of a component, and follows the page as markup arrives and leaves                         |
-| `mount(name, id, callback)`                            | Mounts one instance, also one rendered with `{ autoMount: false }`                                              |
-| `getInstance(name, id)`                                | The mounted instance                                                                                            |
-| `mountWithin(el)`, `destroyWithin(el)`                 | Mounts or destroys what is inside an element right away                                                         |
-| `new Template(templateEl, { value })`                  | Clones a `<template>` for an item from client state                                                             |
-| `repeat(parent, entries, host)`                        | Keeps a list to its entries: keeps the elements there by part and key, clones the others from templates         |
-| `templateFor(templates, entry)`                        | The template of an entry: the one of its part whose conditions fit best                                         |
-| `new Hydrator(name, id)`                               | Finds the parts of an instance: `query()`, `queryAll()`, `selector()`                                           |
-| `toListCollection(wire)`                               | Turns the wire shape of a collection into Zag's `ListCollection`                                                |
-| `debug()`                                              | Puts the hydration data and the instances on `window.croquis`, and warns when mounting changes how a part looks |
-| `provide(el, key, value)`, `inject(el, key, listener)` | Hands a value to the components inside an element, whichever mounts first, see Fields below                     |
+| Name                                                   | What it does                                                                                                           |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| `mountAll(name, callback)`                             | Mounts every instance of a component, and follows the page as markup arrives and leaves                                |
+| `mount(name, id, callback)`                            | Mounts one instance, also one rendered with `{ autoMount: false }`                                                     |
+| `getInstance(name, id)`                                | The mounted instance                                                                                                   |
+| `mountWithin(el)`, `destroyWithin(el)`                 | Mounts or destroys what is inside an element right away                                                                |
+| `new Template(templateEl, { value })`                  | Clones a `<template>` for an item from client state                                                                    |
+| `repeat(parent, entries, host)`                        | Keeps a list to its entries: keeps the elements there by part and key, clones the others from templates                |
+| `templateFor(templates, entry)`                        | The template of an entry: the one of its part whose conditions fit best                                                |
+| `new Hydrator(name, id)`                               | Finds the parts of an instance: `query()`, `queryAll()`, `selector()`                                                  |
+| `toListCollection(wire)`                               | Turns the wire shape of a collection into Zag's `ListCollection`                                                       |
+| `debug()`                                              | Puts the hydration data and the instances on `window.htmlPrimitives`, and warns when mounting changes how a part looks |
+| `provide(el, key, value)`, `inject(el, key, listener)` | Hands a value to the components inside an element, whichever mounts first, see Fields below                            |
 
 The callback of `mountAll()` gets `{ id, props, autoMount, createHydrator }` and returns the
 instance. One that returns nothing runs once per instance, for a piece of the page without a class.
@@ -30,7 +30,7 @@ as its wire shape.
 
 ## On the server
 
-`import { createCollector } from '@croquis/ui/ssr'`
+`import { createCollector } from 'html-primitives/ssr'`
 
 | Name                                  | What it does                                                       |
 | ------------------------------------- | ------------------------------------------------------------------ |
@@ -63,7 +63,7 @@ such as the place of a tab indicator, before each frame while the page parses. I
 
 ```ts
 import * as carousel from '@zag-js/carousel';
-import { defineComponent } from '@croquis/ui';
+import { defineComponent } from 'html-primitives';
 
 export class Carousel extends defineComponent('carousel', carousel) {}
 ```

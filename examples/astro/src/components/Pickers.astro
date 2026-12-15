@@ -1,6 +1,6 @@
 ---
-import { Combobox } from '@croquis/ui/combobox';
-import { Select } from '@croquis/ui/select';
+import { Combobox } from 'html-primitives/combobox';
+import { Select } from 'html-primitives/select';
 
 const food = [
     { value: 'apple', label: 'Apple', group: 'Fruit' },
@@ -10,13 +10,13 @@ const food = [
 ];
 const groups = [...new Set(food.map(item => item.group))];
 
-const select = Select.ssr(Astro.locals.croquis, {
+const select = Select.ssr(Astro.locals.collector, {
     id: 'food-select',
     name: 'select',
     collection: { items: food, groupByKey: 'group' },
     defaultValue: ['apple'],
 });
-const combobox = Combobox.ssr(Astro.locals.croquis, {
+const combobox = Combobox.ssr(Astro.locals.collector, {
     id: 'food-combobox',
     name: 'combobox',
     collection: { items: food },
@@ -89,9 +89,9 @@ const combobox = Combobox.ssr(Astro.locals.croquis, {
 </form>
 
 <script>
-    import { mountAll } from '@croquis/ui';
-    import { Combobox } from '@croquis/ui/combobox';
-    import { Select } from '@croquis/ui/select';
+    import { mountAll } from 'html-primitives';
+    import { Combobox } from 'html-primitives/combobox';
+    import { Select } from 'html-primitives/select';
 
     mountAll('select', ({ props }) => new Select(props).init());
 

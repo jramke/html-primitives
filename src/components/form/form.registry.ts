@@ -19,7 +19,7 @@ export function registerFormMachine(form: HTMLFormElement | null, service: FormM
         fields: new Map(),
         expectedFieldCount: form.querySelectorAll('[data-field-root]').length || 0,
     });
-    form.dispatchEvent(new CustomEvent('croquis:form:registered', { bubbles: true }));
+    form.dispatchEvent(new CustomEvent('html-primitives:form:registered', { bubbles: true }));
 }
 
 export function registerFieldMachineForForm(el: Element | null, fieldMachine: FieldMachine) {
@@ -43,14 +43,14 @@ export function registerFieldMachineForForm(el: Element | null, fieldMachine: Fi
         const entry = registry.get(form);
         if (!entry) return;
         handleEntry(entry);
-        form.removeEventListener('croquis:form:registered', handler);
+        form.removeEventListener('html-primitives:form:registered', handler);
     };
 
     const entry = registry.get(form);
     if (entry) {
         handleEntry(entry);
     } else {
-        form.addEventListener('croquis:form:registered', handler);
+        form.addEventListener('html-primitives:form:registered', handler);
     }
 }
 

@@ -10,7 +10,7 @@ afterEach(resetPage);
 it('builds the weeks of an inline calendar from the templates of its rows and cells', async () => {
     const props = { id: 'd', inline: true, defaultValue: ['2026-12-24'], locale: 'en-US' };
     document.head.innerHTML =
-        '<script type="application/json" data-croquis>' +
+        '<script type="application/json" data-html-primitives>' +
         JSON.stringify({ components: { datePicker: { d: { props } } } }) +
         '</script>';
     document.body.innerHTML = `

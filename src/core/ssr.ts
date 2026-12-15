@@ -113,14 +113,14 @@ export interface SsrOptions {
 function assertJson(value: unknown, path: string): void {
     if (typeof value === 'function') {
         throw new Error(
-            `[croquis] The prop \`${path}\` is a function, which the hydration data cannot carry. Pass it in the browser, in the mountAll() callback.`
+            `[html-primitives] The prop \`${path}\` is a function, which the hydration data cannot carry. Pass it in the browser, in the mountAll() callback.`
         );
     }
     if (value === null || typeof value !== 'object') return;
     const proto = Object.getPrototypeOf(value);
     if (proto !== Object.prototype && proto !== Array.prototype && proto !== null) {
         throw new Error(
-            `[croquis] The prop \`${path}\` is a ${proto.constructor?.name ?? 'class instance'}, which the hydration data cannot carry. Pass plain data, e.g. the wire shape of a collection.`
+            `[html-primitives] The prop \`${path}\` is a ${proto.constructor?.name ?? 'class instance'}, which the hydration data cannot carry. Pass plain data, e.g. the wire shape of a collection.`
         );
     }
     for (const [key, item] of Object.entries(value)) assertJson(item, `${path}.${key}`);
@@ -172,7 +172,7 @@ export function createSsr<C extends ZagComponent<any, any>>(
         result[part] = (args: Record<string, unknown> = {}) => {
             if (recordItem(entry, args) && collector.written) {
                 console.warn(
-                    `[croquis] ${Ctor.componentName} "${id}": ${part}() recorded the item "${String(args.value)}" after toScript(), so the browser does not get it. Write the block after the page rendered.`
+                    `[html-primitives] ${Ctor.componentName} "${id}": ${part}() recorded the item "${String(args.value)}" after toScript(), so the browser does not get it. Write the block after the page rendered.`
                 );
             }
             const html = toHtmlAttrs(instance.ssrPartProps(part, args) ?? {});

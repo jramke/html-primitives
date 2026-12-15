@@ -1,9 +1,9 @@
 ---
-import { Checkbox } from '@croquis/ui/checkbox';
-import { CheckboxGroup } from '@croquis/ui/checkbox-group';
-import { Field } from '@croquis/ui/field';
+import { Checkbox } from 'html-primitives/checkbox';
+import { CheckboxGroup } from 'html-primitives/checkbox-group';
+import { Field } from 'html-primitives/field';
 
-const collector = Astro.locals.croquis;
+const collector = Astro.locals.collector;
 // the field names and describes the group, the group gives its checkboxes their state; the
 // field's value tells the server it is filled
 const field = Field.ssr(collector, { name: 'toppings', defaultValue: ['basil'] });
@@ -32,10 +32,10 @@ const toppings = [
 </div>
 
 <script>
-    import { mountAll } from '@croquis/ui';
-    import { Checkbox } from '@croquis/ui/checkbox';
-    import { CheckboxGroup } from '@croquis/ui/checkbox-group';
-    import { Field } from '@croquis/ui/field';
+    import { mountAll } from 'html-primitives';
+    import { Checkbox } from 'html-primitives/checkbox';
+    import { CheckboxGroup } from 'html-primitives/checkbox-group';
+    import { Field } from 'html-primitives/field';
 
     mountAll('field', ({ props }) => new Field(props).init());
     mountAll('checkboxGroup', ({ props }) => new CheckboxGroup(props).init());

@@ -1,8 +1,8 @@
 ---
-import { QrCode } from '@croquis/ui/qr-code';
+import { QrCode } from 'html-primitives/qr-code';
 
 // rendered with state: the server encodes the value into the pattern
-const qr = QrCode.ssr(Astro.locals.croquis, { value: 'https://zagjs.com' });
+const qr = QrCode.ssr(Astro.locals.collector, { value: 'https://zagjs.com' });
 ---
 
 <div {...qr.root()} class="grid justify-items-center gap-3">
@@ -13,8 +13,8 @@ const qr = QrCode.ssr(Astro.locals.croquis, { value: 'https://zagjs.com' });
 </div>
 
 <script>
-    import { mountAll } from '@croquis/ui';
-    import { QrCode } from '@croquis/ui/qr-code';
+    import { mountAll } from 'html-primitives';
+    import { QrCode } from 'html-primitives/qr-code';
 
     mountAll('qrCode', ({ props }) => new QrCode(props).init());
 </script>
