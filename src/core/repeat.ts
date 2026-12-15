@@ -54,34 +54,10 @@ export function templateAttr(componentName: string): string {
 }
 
 /**
- * Whether an argument fits a condition: `error` or `=error` is equal, `!=0` is not equal, `>3`,
- * `>=3`, `<3` and `<=3` compare numbers as numbers and anything else as text, as ISO dates. A
- * missing argument fits only `!=`. Start a value that begins with one of the signs with `=`.
- */
-export function fitsCondition(actual: unknown, condition: string): boolean {
-    const [sign] = condition.match(/^(!=|>=|<=|>|<|=)?/)!;
-    const expected = condition.slice(sign.length);
-    if (actual == null) return sign === '!=';
-    const value = String(actual);
-    if (sign === '!=') return value !== expected;
-    if (sign === '' || sign === '=') return value === expected;
-    const numbers =
-        value.trim() !== '' && expected.trim() !== '' && !isNaN(+value) && !isNaN(+expected);
-    const order = numbers ? +value - +expected : value < expected ? -1 : value > expected ? 1 : 0;
-    return sign === '>'
-        ? order > 0
-        : sign === '>='
-          ? order >= 0
-          : sign === '<'
-            ? order < 0
-            : order <= 0;
-}
-
-/**
  * The template of an entry among `templates`: the one for its part whose conditions fit its
  * arguments, the one with the most conditions when several fit. A condition is a
- * `data-when-<arg>` on the template, compared with the argument, or with the field of its `item`,
- * see `fitsCondition()`: `template('row', { index: '>=3' })`.
+ * `data-when-<arg>` on the template, which equals the argument, or the field of its `item`:
+ * `template('toast', { type: 'error' })`.
  */
 export function templateFor(
     templates: HTMLTemplateElement[],
@@ -101,7 +77,7 @@ export function templateFor(
             const args = entry.args ?? {};
             const item = args.item as Record<string, unknown> | undefined;
             const actual = key in args ? args[key] : item?.[key];
-            return fitsCondition(actual, template.getAttribute(name) ?? '');
+            return actual != null && String(actual) === template.getAttribute(name);
         });
         if (fits && conditions.length > bestCount) {
             best = template;
