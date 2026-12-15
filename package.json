@@ -23,7 +23,8 @@
         "url": "git+https://github.com/jramke/croquis.git"
     },
     "files": [
-        "./dist"
+        "./dist",
+        "./src"
     ],
     "type": "module",
     "sideEffects": false,
