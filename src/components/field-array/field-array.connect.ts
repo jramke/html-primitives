@@ -1,7 +1,6 @@
 import { nextTick } from '@zag-js/dom-query';
 import type { NormalizeProps, PropTypes } from '@zag-js/types';
-import { destroyWithin, mountWithin } from '../../core/mount';
-import { Template } from '../../core/template';
+import { mountWithin } from '../../core/mount';
 import { getFieldValueFromContainer, type FieldValue } from '../field/field.value';
 import { parseFieldPath, stringifyFieldPathAsBrackets } from '../form/form.path';
 import { renameFieldMachineByRoot } from '../form/form.registry';
@@ -93,19 +92,19 @@ function append(component: FieldArray): void {
     if (!canAppend(component)) return;
 
     const itemGroupEl = component.hydrator.query('itemGroup');
-    const templateEl = component.hydrator.query<HTMLTemplateElement>('itemTemplate');
-    if (!itemGroupEl || !templateEl) return;
+    if (!itemGroupEl) return;
 
     const index = nextIndex(component);
-    const clone = new Template(templateEl, { value: String(index) });
-    setRowIndex(component, clone.root, index);
+    const rowEl = component.createRow(index);
+    if (!rowEl) return;
+    setRowIndex(component, rowEl, index);
 
-    itemGroupEl.appendChild(clone);
-    mountWithin(clone.root);
+    itemGroupEl.append(rowEl);
+    mountWithin(rowEl);
 
     component.machine.prop('onItemAdded')?.({ index });
 
-    announce(component, 'rowAdded', index, clone.root);
+    announce(component, 'rowAdded', index, rowEl);
     component.refresh();
 }
 
@@ -128,7 +127,7 @@ function remove(component: FieldArray, index: number): void {
     // row" and "destroy the row" from being interleaved.
     announce(component, 'rowRemoved', index, rowEl);
 
-    destroyWithin(rowEl);
+    component.destroyRow(rowEl);
     rowEl.remove();
     reindexRowsAfter(component, index);
 

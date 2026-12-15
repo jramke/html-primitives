@@ -1,5 +1,7 @@
 import { normalizeProps } from '@zag-js/vanilla';
 import { Machine } from '../../core/machine';
+import { destroyWithin } from '../../core/mount';
+import { Template } from '../../core/template';
 import { ZagComponent } from '../../core/zag-component';
 import { connect } from './field-array.connect';
 import { machine } from './field-array.machine';
@@ -37,6 +39,23 @@ export class FieldArray extends ZagComponent<FieldArrayProps, FieldArrayApi> {
             return Number.isNaN(index) ? undefined : this.api.getRemoveTriggerProps(index);
         }
         return super.getPartProps(part, args, el);
+    }
+
+    /**
+     * Creates the element of a new row, a clone of the `itemTemplate` with ids and hydration data of
+     * its own. Override it when your templates need more than `Template` does.
+     *
+     * @param index - The index of the row.
+     * @returns The element, or `null` without a template.
+     */
+    createRow(index: number): HTMLElement | null {
+        const template = this.hydrator.query<HTMLTemplateElement>('itemTemplate');
+        return template && new Template(template, { value: String(index) }).root;
+    }
+
+    /** Destroys the components inside a row that is about to leave the page. */
+    destroyRow(row: HTMLElement): void {
+        destroyWithin(row);
     }
 
     render(): void {
