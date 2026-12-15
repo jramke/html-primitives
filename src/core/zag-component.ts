@@ -175,6 +175,7 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
         return (this.constructor as typeof ZagComponent).zag;
     }
 
+    /** Builds the machine of the Zag package, with the props of a Field around it as a source. */
     initMachine(props: Props & { id: string }): Machine<any> {
         const [machineProps] = this.zag.splitProps?.(props) ?? [props];
         const machine = new Machine(this.zag.machine, machineProps);
@@ -209,6 +210,7 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
      */
     fieldConstraint?(): ((value: string) => unknown) | undefined;
 
+    /** Builds, renders and starts the component, see `Component.init()`, and joins its Field. */
     init(): this {
         super.init();
         this.#started = true;
@@ -232,11 +234,13 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
         this.#field = field;
     }
 
+    /** Changes props at runtime. Only the ones you pass change, and win over those of a Field. */
     updateProps(newProps: Partial<Props>): void {
         Object.assign(this.#own, newProps);
         super.updateProps(newProps);
     }
 
+    /** Stops the machine and leaves the Field around it. */
     destroy(): void {
         this.#field?.constrain?.(null);
         this.#stopField?.();
@@ -275,10 +279,12 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
         if (constraint) field.constrain?.(constraint);
     }
 
+    /** Connects the machine with the `connect` of the Zag package. */
     initApi(): Api {
         return this.zag.connect(this.machine.service, normalizeProps);
     }
 
+    /** Renders the lists, then spreads the props of every part onto its elements. */
     render(): void {
         this.renderLists();
         for (const part of partsOf(this.api as object)) {
