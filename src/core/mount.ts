@@ -240,7 +240,7 @@ function mountEntry(name: string, id: string, entry: HydrationEntry, callback: M
     states.set(entry, 'mounted');
     // what the next frame shows: after Zag's deferred first updates, such as a measured indicator
     if (before) {
-        requestAnimationFrame(() => warnAboutChangedParts(name, id, before, entry.ssr === true));
+        requestAnimationFrame(() => warnAboutChangedParts(name, id, before));
     }
     if (!instance) return;
     records.set(instance, { name, id, entry, instance });

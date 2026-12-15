@@ -1,7 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { debug, mountAll } from '../src';
 import { Tabs } from '../src/components/tabs/tabs';
-import { paintPage, tabs } from '../src/paint';
 import { renderOnServer, resetPage } from './helpers';
 
 afterEach(() => {
@@ -42,29 +41,25 @@ it('warns in debug mode when mounting changes how a part looks', async () => {
     expect(message).toContain('[data-tabs-content] hidden: (none) → ""');
 });
 
-it('stays quiet when the paint step wrote the state the component renders', async () => {
+it('stays quiet when the template wrote what is on and what is hidden, not what is off', async () => {
     page('a');
-    paintPage({ tabs });
+    document
+        .querySelector('[data-tabs-trigger][data-value="a"]')!
+        .setAttribute('aria-selected', 'true');
+    document
+        .querySelector('[data-tabs-trigger][data-value="a"]')!
+        .setAttribute('data-selected', '');
+    document
+        .querySelector('[data-tabs-content][data-value="a"]')!
+        .setAttribute('data-selected', '');
+    document.querySelector('[data-tabs-content][data-value="b"]')!.setAttribute('hidden', '');
     expect(await mount()).not.toHaveBeenCalled();
 });
 
-it('reports any attribute the mount adds to an instance rendered with state', async () => {
-    const [trigger] = renderOnServer(
-        Tabs,
-        { id: 't', defaultValue: 'a' },
-        { trigger: [{ value: 'a' }], content: [{ value: 'a' }] }
-    );
-    // a template that left out an attribute of the part
-    const controls = trigger.el.getAttribute('aria-controls');
-    trigger.el.removeAttribute('aria-controls');
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    debug();
-    mountAll('tabs', ({ props }) => new Tabs(props).init());
-    await new Promise(resolve => requestAnimationFrame(resolve));
-    expect(warn).toHaveBeenCalledOnce();
-    expect(String(warn.mock.calls[0][0])).toContain(
-        `[data-tabs-trigger] aria-controls: (none) → "${controls}"`
-    );
+it('stays quiet for an instance the server getters rendered', async () => {
+    const values = [{ value: 'a' }, { value: 'b' }];
+    renderOnServer(Tabs, { id: 't', defaultValue: 'a' }, { trigger: values, content: values });
+    expect(await mount()).not.toHaveBeenCalled();
 });
 
 it('warns in debug mode about a template no entry can use, and not about a usable one', () => {
