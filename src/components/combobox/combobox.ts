@@ -4,7 +4,7 @@ import type { Attrs } from '@zag-js/vanilla';
 import { collectionEntries, collectionPartProps, labelGroups } from '../../core/collection-parts';
 import type { BaseProps } from '../../core/component';
 import { toListCollection, type CollectionWire } from '../../core/list-collection';
-import { ZagComponent } from '../../core/zag-component';
+import { ZagComponent, type ListOf } from '../../core/zag-component';
 import { dispatchChange } from '../../core/dispatch-change';
 
 /** The props of a Combobox: Zag's, with a `collection` that can also be its wire shape. */
@@ -24,7 +24,7 @@ export class Combobox extends ZagComponent<ComboboxProps, zag.Api> {
     static componentName = 'combobox';
     static zag = zag;
     static control = 'input';
-    static lists = {
+    static lists: Record<string, ListOf<any>> = {
         items: { in: 'list', entries: (api: zag.Api) => collectionEntries(api.collection) },
     };
     // the trigger keeps the `data-focusable` Zag resolved for it on the server

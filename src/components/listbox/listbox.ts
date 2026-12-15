@@ -4,7 +4,7 @@ import type { Attrs } from '@zag-js/vanilla';
 import { collectionEntries, collectionPartProps, labelGroups } from '../../core/collection-parts';
 import type { BaseProps } from '../../core/component';
 import { toListCollection, type CollectionWire } from '../../core/list-collection';
-import { ZagComponent } from '../../core/zag-component';
+import { ZagComponent, type ListOf } from '../../core/zag-component';
 
 /** The props of a Listbox: Zag's, with a `collection` that can also be its wire shape. */
 export type ListboxProps<T extends CollectionItem = CollectionItem> = Partial<
@@ -23,7 +23,7 @@ export type ListboxProps<T extends CollectionItem = CollectionItem> = Partial<
 export class Listbox extends ZagComponent<ListboxProps, zag.Api> {
     static componentName = 'listbox';
     static zag = zag;
-    static lists = {
+    static lists: Record<string, ListOf<any>> = {
         items: { in: 'content', entries: (api: zag.Api) => collectionEntries(api.collection) },
     };
     static texts = { valueText: (api: zag.Api) => api.valueAsString };

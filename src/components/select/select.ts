@@ -4,7 +4,7 @@ import type { Attrs } from '@zag-js/vanilla';
 import { collectionEntries, collectionPartProps, labelGroups } from '../../core/collection-parts';
 import type { BaseProps } from '../../core/component';
 import { toListCollection, type CollectionWire } from '../../core/list-collection';
-import { ZagComponent } from '../../core/zag-component';
+import { ZagComponent, type ListOf } from '../../core/zag-component';
 
 /** The props of a Select: Zag's, with a `collection` that can also be its wire shape. */
 export type SelectProps<T extends CollectionItem = CollectionItem> = Partial<
@@ -25,7 +25,7 @@ export class Select extends ZagComponent<SelectProps, zag.Api> {
     static componentName = 'select';
     static zag = zag;
     static control = 'trigger';
-    static lists = {
+    static lists: Record<string, ListOf<any>> = {
         items: { in: 'list', entries: (api: zag.Api) => collectionEntries(api.collection) },
     };
     static texts = { valueText: (api: zag.Api) => api.valueAsString };
