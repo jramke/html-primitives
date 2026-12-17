@@ -1,0 +1,75 @@
+---
+// The contract of the component of a page, from html-primitives/contract.json: what a template in any
+// language writes for each part.
+import contract from 'html-primitives/contract.json';
+import Inline from './Inline.astro';
+
+interface Props {
+    /** The module of the page's component, e.g. `html-primitives/tabs`. */
+    module: string;
+}
+
+type Attribute = { value?: string; values?: string[]; description?: string };
+type Part = { marker: string; keys: string[]; item?: string[]; text?: boolean; firstState: Record<string, Attribute> };
+type Component = { module: string; control?: string; templates?: string[]; parts: Record<string, Part> };
+
+const kebab = (name: string) => name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
+const components = Object.entries(contract.components as Record<string, Component>).filter(
+    ([, component]) => component.module === Astro.props.module
+);
+// what a template writes while the attribute is on
+const written = (name: string, { value, values }: Attribute) =>
+    value ? `${name}="${value}"` : values ? `${name}="${values.join(' | ')}"` : name;
+---
+
+{
+    components.map(([name, component]) => (
+        <div class="not-prose my-6 overflow-hidden rounded-xl border border-line bg-white text-[13px]/5">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line bg-tint px-4 py-2.5">
+                <code class="font-mono text-strong">mountAll('{name}')</code>
+                <span class="text-muted">
+                    {Object.keys(component.parts).length} parts, from <a href="/contract">contract.json</a>
+                </span>
+            </div>
+            <ul class="divide-y divide-line">
+                {Object.entries(component.parts).map(([part, { marker, keys, item, text, firstState }]) => (
+                    <li class="grid gap-x-6 gap-y-2 px-4 py-3 sm:grid-cols-[10.5rem_1fr]">
+                        <div class="flex flex-wrap content-start items-center gap-1.5 self-start">
+                            <span class="font-mono font-medium text-strong">{part}</span>
+                            {component.templates?.includes(part) && (
+                                <span class="rounded bg-amber-50 px-1.5 text-[11px] text-amber-700">template</span>
+                            )}
+                            {component.control === part && (
+                                <span class="rounded bg-emerald-50 px-1.5 text-[11px] text-emerald-700">control</span>
+                            )}
+                            {text && <span class="rounded bg-black/5 px-1.5 text-[11px] text-muted">text</span>}
+                        </div>
+                        <div class="min-w-0 space-y-1.5">
+                            <code class="block font-mono text-[12.5px] wrap-anywhere text-ink">
+                                {marker}="‹id›"
+                                {keys.map(key => <span class="text-muted"> data-{kebab(key)}="…"</span>)}
+                            </code>
+                            {Object.keys(firstState).length > 0 && (
+                                <ul class="space-y-1">
+                                    {Object.entries(firstState).map(([attribute, entry]) => (
+                                        <li class="flex flex-wrap items-baseline gap-x-2">
+                                            <code class="rounded-md bg-blue-50 px-1.5 py-px font-mono text-[12px] text-blue-700">
+                                                {written(attribute, entry)}
+                                            </code>
+                                            {entry.description && <span class="text-muted"><Inline text={entry.description} /></span>}
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                            {item && (
+                                <div class="text-muted">
+                                    item: {item.map((arg, index) => <>{index > 0 && ', '}<code class="font-mono text-[12px] text-ink">{arg}</code></>)}
+                                </div>
+                            )}
+                        </div>
+                    </li>
+                ))}
+            </ul>
+        </div>
+    ))
+}

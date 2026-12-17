@@ -1,0 +1,142 @@
+---
+title: The contract
+description: What a template in any language writes for every component, as one JSON file.
+---
+
+`html-primitives/contract.json` describes every component for a template that is not JavaScript: its
+parts, the marker and the keys of each part, the arguments of its items and the attributes of its first
+state. Every component page shows it under _In any language_. Build the helpers of your language from
+the file, or test your templates against it.
+
+```sh
+node_modules/html-primitives/dist/contract.json
+```
+
+It is made from the components themselves on every build, so it cannot drift from what the browser
+does. The arguments of a part are what its getter reads. The first state comes from rendering each
+component on the server in all its states: open, checked, disabled, selected, every `default*` prop.
+When Zag sets an attribute is taken from Zag's docs.
+
+## What it holds
+
+```json
+{
+    "version": "0.0.1",
+    "firstState": {
+        "attributes": ["hidden", "data-state", "aria-expanded", "aria-selected", "…"],
+        "off": ["false", "closed", "unchecked", "idle"]
+    },
+    "components": {
+        "tabs": {
+            "module": "html-primitives/tabs",
+            "props": { "value": "string | null", "defaultValue": "string | null", "…": "…" },
+            "parts": {
+                "trigger": {
+                    "marker": "data-tabs-trigger",
+                    "keys": ["value"],
+                    "item": ["disabled"],
+                    "firstState": {
+                        "aria-selected": {
+                            "value": "true",
+                            "description": "When its value is the `value`"
+                        },
+                        "data-selected": { "description": "When its value is the `value`" },
+                        "data-disabled": { "description": "When its item is `disabled`" }
+                    }
+                },
+                "content": {
+                    "marker": "data-tabs-content",
+                    "keys": ["value"],
+                    "firstState": {
+                        "hidden": { "description": "When its value is not the `value`" }
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+| Field        | What a template does with it                                                                           |
+| ------------ | ------------------------------------------------------------------------------------------------------ |
+| `marker`     | Writes it on the element of the part, with the id of the instance: `data-tabs-trigger="about"`         |
+| `keys`       | Writes each as `data-<key>`: `data-value="work"`                                                       |
+| `item`       | Writes these arguments of an item into the `items` of the block, by its value                          |
+| `firstState` | Writes each attribute that is on: with its `value`, or bare without one                                |
+| `text`       | May write the text the component shows, or leave the part empty for the browser                        |
+| `props`      | The props the block carries, with Zag's types. Callbacks are passed in the browser                     |
+| `control`    | The part a surrounding Field labels and describes                                                      |
+| `templates`  | The parts the browser can clone from a `<template>` of the part, see [Derived markup](/derived-markup) |
+
+## Items
+
+An item is one of many elements of a part, told apart by its value: a tab, an accordion item, a menu
+item. Its `data-value` is in the markup. The rest of what the getter of the part takes for it, such as
+`disabled`, goes into the block, so the browser calls the getter with the same arguments:
+
+```html
+<button data-tabs-trigger="about" data-value="rails" disabled data-disabled>Rails</button>
+```
+
+```json
+{
+    "components": {
+        "tabs": {
+            "about": { "props": { "id": "about" }, "items": { "rails": { "disabled": true } } }
+        }
+    }
+}
+```
+
+fluid-primitives writes both with one ViewHelper: `{ui:part(name: 'trigger', value: 'rails', item: {disabled: true})}`.
+
+## The first state
+
+The browser shows the page before any script runs. `firstState` is what makes it look right until then:
+the attributes your styles read and the ones that hide what is closed. Everything else, the roles, the
+ids, `aria-controls`, `tabindex`, Zag writes when the component mounts.
+
+A part lists every attribute of the first state it can carry, and its `description` says when it is
+on, in the props your template has: _when not `open`_, _when its value is the `value`_, _when its item is
+`disabled`_. _Always_ is an attribute the server writes in every state, such as the `hidden` of a
+tab indicator, which the browser shows once it placed it. Your template turns that into code, as
+fluid-primitives does: the selected tab gets `aria-selected="true"` and `data-selected`, its content
+no `hidden`.
+
+```html
+<!-- selected: the attributes that are on -->
+<button data-tabs-trigger="about" data-value="work" aria-selected="true" data-selected>Work</button>
+<div data-tabs-content="about" data-value="work">Things I made.</div>
+
+<!-- not selected: nothing for the trigger, `hidden` for its content -->
+<button data-tabs-trigger="about" data-value="life">Life</button>
+<div data-tabs-content="about" data-value="life" hidden>Who I am.</div>
+```
+
+`firstState.attributes` is the whole list of what counts, the same list `debug()` compares when a
+component mounts.
+
+## Off
+
+An attribute whose value is in `firstState.off` is the same as no attribute: `aria-selected="false"`,
+`aria-expanded="false"`, `data-state="closed"`, `data-state="unchecked"`. Write it or leave it out, both
+look the same and `debug()` takes them as the same. Leaving it out is less to write:
+
+```html
+<!-- the same closed accordion item, twice -->
+<div data-accordion-item="faq" data-value="shipping" data-state="closed">…</div>
+<div data-accordion-item="faq" data-value="shipping">…</div>
+```
+
+## Components of your own
+
+The contract of a component of yours comes from the same function:
+
+```ts
+import { contractOf } from 'html-primitives/contract';
+import { Counter } from './counter';
+
+console.log(JSON.stringify(contractOf(Counter), null, 2));
+```
+
+Toaster and Toast are not in it: they render the toasts of a store in the browser, from templates.

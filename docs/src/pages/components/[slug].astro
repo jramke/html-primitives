@@ -1,4 +1,6 @@
 ---
+import contract from 'html-primitives/contract.json';
+import Contract from '../../components/Contract.astro';
 import Example from '../../components/Example.astro';
 import Inline from '../../components/Inline.astro';
 import ZagTables from '../../components/ZagTables.astro';
@@ -17,6 +19,8 @@ const file = `../../demos/${page.slug}`;
 const Demo = demos[`${file}.astro`].default;
 const className = page.imports?.name ?? page.slug.replace(/(^|-)([a-z])/g, (_, __, char: string) => char.toUpperCase());
 const importPath = page.imports?.module ?? `html-primitives/${page.slug}`;
+// Toaster and Toast render in the browser only, from templates: they have no contract
+const hasContract = Object.values(contract.components).some(component => component.module === importPath);
 ---
 
 <Docs title={page.title} description={page.summary}>
@@ -28,13 +32,10 @@ const importPath = page.imports?.module ?? `html-primitives/${page.slug}`;
 
     {
         page.zag ? (
-            <>
-                <p>
-                    <code>{`import { ${className} } from '${importPath}'`}</code>. Its props and api are Zag's, listed below from{' '}
-                    <a href={`https://zagjs.com/components/react/${page.zag}`}>the Zag.js docs</a>.
-                </p>
-                <ZagTables zag={page.zag} />
-            </>
+            <p>
+                <code>{`import { ${className} } from '${importPath}'`}</code>. Its props and api are Zag's, listed below from{' '}
+                <a href={`https://zagjs.com/components/react/${page.zag}`}>the Zag.js docs</a>.
+            </p>
         ) : (
             <p>
                 <code>{`import { ${className} } from '${importPath}'`}</code>. Its machine is this package's, not Zag's: its props and api
@@ -42,4 +43,20 @@ const importPath = page.imports?.module ?? `html-primitives/${page.slug}`;
             </p>
         )
     }
+
+    {
+        hasContract && (
+            <>
+                <h2 id="contract">In any language</h2>
+                <p>
+                    What a template in PHP, Rails or any other language writes for each part: the marker with the id of the
+                    instance, the keys, and each attribute of the first state while it is on. The props go into the block, the
+                    arguments of an <code>item</code> into its <code>items</code>. See <a href="/contract">The contract</a>.
+                </p>
+                <Contract module={importPath} />
+            </>
+        )
+    }
+
+    {page.zag && <ZagTables zag={page.zag} />}
 </Docs>
