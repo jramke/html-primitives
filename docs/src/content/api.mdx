@@ -16,15 +16,15 @@ description: The functions and classes of HTML Primitives.
 | `new Template(templateEl, { value })`                  | Clones a `<template>` for an item from client state                                                                    |
 | `repeat(parent, entries, host)`                        | Keeps a list to its entries: keeps the elements there by part and key, clones the others from templates                |
 | `templateFor(templates, entry)`                        | The template of an entry: the one of its part whose conditions fit best                                                |
-| `new Hydrator(name, id)`                               | Finds the parts of an instance: `query()`, `queryAll()`, `selector()`                                                  |
+| `new Markers(name, id)`                                | The markers of an instance: `part()`, `parts()`, `selector()`, `mark()`                                                |
 | `toListCollection(wire)`                               | Turns the wire shape of a collection into Zag's `ListCollection`                                                       |
 | `debug()`                                              | Puts the hydration data and the instances on `window.htmlPrimitives`, and warns when mounting changes how a part looks |
 | `provide(el, key, value)`, `inject(el, key, listener)` | Hands a value to the components inside an element, whichever mounts first, see Fields below                            |
 
-The callback of `mountAll()` gets `{ id, props, autoMount, createHydrator }` and returns the
+The callback of `mountAll()` gets `{ id, props, autoMount, part, parts, markers }` and returns the
 instance. One that returns nothing runs once per instance, for a piece of the page without a class.
 
-An instance has `api` (Zag's), `machine`, `hydrator`, `updateProps(props)`, `refresh()` and
+An instance has `api` (Zag's), `machine`, `part(name)`, `parts(name)`, `markers`, `updateProps(props)`, `refresh()` and
 `destroy()`. `updateProps()` takes props as the constructor does: a date as an ISO string, a collection
 as its wire shape.
 
@@ -52,12 +52,6 @@ What `ssr()` returns:
 
 `options` takes `autoMount: false` (mount it with `mount()`) and `stencil: true` (inside a
 `<template>`). Props must be JSON: functions and class instances are passed in the browser.
-
-## Before the components mount
-
-`html-primitives/measure.iife.js` is a classic script for the head. It writes what no server knows,
-such as the place of a tab indicator, before each frame while the page parses. It has no options, see
-[What only the browser knows](/lifecycle#what-only-the-browser-knows).
 
 ## Define a component
 
@@ -93,8 +87,9 @@ defineComponent('pagination', pagination, {
 - `control`: the part a surrounding Field labels and describes, the element that takes the input,
   see Fields below.
 
-To change what a part gets, override `getPartArgs(part, el)`, `getPartProps(part, args)` or
-`ssrPartProps(part, args)`. For a machine of your own, extend `Component` and write
+To change what a part gets, `Tabs.withParts({ trigger: (props, { args }) => … })`, see [Change what a
+part gets](/composition#change-what-a-part-gets). Underneath it overrides `getPartProps(part, args, el)`. `getPartArgs(part, el)` changes the arguments of its getter,
+`ssrPartProps(part, args)` only what the server writes. For a machine of your own, extend `Component` and write
 `initMachine()`, `initApi()` and `render()`.
 
 ## Fields

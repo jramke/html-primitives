@@ -1,6 +1,5 @@
 ---
 import Example from '../components/Example.astro';
-import Flow from '../components/Flow.astro';
 import AccordionDemo from '../demos/accordion.astro';
 import accordionSource from '../demos/accordion.astro?raw';
 import Docs from '../layouts/Docs.astro';
@@ -22,7 +21,10 @@ import Docs from '../layouts/Docs.astro';
     </Example>
 
     <h2>How it works</h2>
-    <Flow />
+    <p>
+        Your server writes the elements in their first state: which tab is selected, what is closed. Each part has a
+        marker, and the props of all components go into one block of JSON.
+    </p>
     <ul>
         <li>
             <strong>In Node</strong> - Astro, any JSX - <code>Accordion.ssr()</code> runs Zag on the server. Its getters
@@ -33,7 +35,10 @@ import Docs from '../layouts/Docs.astro';
             <code>hidden</code> on what is closed. See <a href="/connectors">PHP, Rails, any server</a>.
         </li>
     </ul>
-    <p>Then <code>mountAll()</code> hydrates the markup. See <a href="/lifecycle">Render and hydrate</a>.</p>
+    <p>
+        Then <code>mountAll()</code> finds the parts in the browser and starts a machine on them. Nothing moves, the page
+        just works from there. See <a href="/lifecycle">Render and hydrate</a>.
+    </p>
 
     <h2>What we believe</h2>
     <ul>
@@ -58,7 +63,15 @@ import Docs from '../layouts/Docs.astro';
             <strong>Bootstrap, Flowbite, Preline</strong> work with any server too, but write their behaviour by hand, and
             bring their own look.
         </li>
-        <li><strong>Web components</strong> bring their own markup and shadow DOM, and show once their script loaded.</li>
+        <li>
+            <strong>Native elements</strong> cover the simple cases. A design system needs more than a
+            <code>&lt;dialog&gt;</code> gives, see <a href="/platform">The platform</a>.
+        </li>
+        <li>
+            <strong>Web components</strong> package a component as a tag of its own, often with a shadow root. Here the
+            parts are attributes on your elements, and you can use both, see
+            <a href="/platform#web-components">The platform</a>.
+        </li>
     </ul>
 
     <h2>Next</h2>

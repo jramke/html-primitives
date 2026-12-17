@@ -1,0 +1,128 @@
+---
+title: The platform
+description: Native elements, web components, and where HTML Primitives goes further.
+---
+
+Browsers ship more UI every year: `<dialog>`, `popover`, anchor positioning, buttons that open things
+without a script. Web components package UI as tags of their own. HTML Primitives works with both. This
+page is about what each covers, and what a design system needs on top.
+
+## Native elements
+
+The browser has elements for a handful of components. `<details>` opens and closes, `<dialog>` and
+`popover` show content above the page, `<select>` and `<input type="date">` pick a value. They need no
+script, and for a simple case they do the job.
+
+A design system asks for more. Take `<dialog>`, which looks finished. The React Aria team [explained
+why](https://github.com/adobe/react-spectrum/discussions/9696) their modal is not one, and the reasons hold
+for any library:
+
+- **The top layer is above everything else.** An open modal covers what is not in the top layer: the
+  support chat, a toast, the popup of a password manager. No `z-index` gets above it, and two things in the
+  top layer stack in the order they opened.
+- **Everything outside is switched off.** That is right for the page behind, and wrong for a toast that
+  should still be read out.
+- **The page behind still scrolls.** `overflow: hidden` on the body stops it, except on iOS.
+- **Tab leaves the dialog** for the toolbar of the browser. The ARIA practices ask for a dialog that keeps
+  the focus.
+- **Closing is hard to animate.** The backdrop leaves the top layer at once, unless the browser supports
+  the CSS property `overlay`.
+
+Zag's dialog is a plain element in your markup. It keeps the focus, locks the scroll on iOS too, leaves live
+regions such as toasts readable, and stays in the page until your exit animation ended.
+
+Most of a design system has no element at all: a combobox that filters, a menu with submenus, a range of
+dates, a list of tags, a slider with two thumbs, a queue of toasts. The browser gives you material, such as
+`popover` and anchor positioning. Which key moves where, what a screen reader hears and where the focus
+returns is still to be written and tested. That is the work, and it is what the machines are.
+
+## Libraries go first
+
+Dialogs, popovers, positioning next to a button, a button that opens something without a script: libraries
+did all of it for years before the browser did. A new pattern shows up in libraries first. People use it,
+argue about it and find out what is wrong with it, and a standard comes out of what is left.
+
+So the browser catches up from behind, and a library stays ahead. A component here is made for that: a part
+is an element of yours with a few attributes. When the browser takes over a behaviour, the machine can drop
+its own code for it, and your markup stays as it is.
+
+## Web components
+
+A custom element is a way to package a component: you write a tag, the browser runs your class. HTML
+Primitives is behaviour for elements you wrote already. They are no opposites, and you can [use
+both](#together).
+
+### They render on a server too
+
+A custom element does not have to wait for its script:
+
+- **Without a shadow root** its children are plain HTML. They show right away, from any language.
+- **With a shadow root** the server writes it as `<template shadowrootmode="open">`. The browser attaches
+  it while it reads the page.
+
+In Node, a library such as Lit renders that template for you. In PHP or Rails the JavaScript of the element
+does not run, so your template writes the inner markup and its first state itself. That is the same work
+as here, see [Render and hydrate](/lifecycle).
+
+### Where they fit
+
+- **A widget for pages you do not control.** A shadow root keeps the styles of the page out and yours in.
+- **One tag for many authors.** `<video-player src="…">` is easier to explain than five marked elements.
+- **No mounting.** The browser starts every element that arrives. Here `mountAll()` does.
+
+### Why a part here is an attribute
+
+HTML Primitives is for your own design system, on your own pages. There, the walls of a shadow root are
+mostly in the way:
+
+- **Your styles reach every part.** A part is your `<button>` or `<li>`, styled with the classes you use
+  everywhere and by the state: `[data-state='open']`. Into a shadow root you get through `::part()` and
+  custom properties.
+- **A part can sit anywhere.** Zag links parts by id: `aria-controls`, `aria-labelledby`,
+  `aria-activedescendant`. An id does not reach into a shadow root, which browsers are [working
+  on](https://github.com/WICG/webcomponents/blob/gh-pages/proposals/reference-target-explainer.md).
+- **Forms work as they are.** A switch submits a real checkbox. An input in a shadow root is not part of
+  the form around it, the element has to join it with `ElementInternals`.
+- **The markup is written once.** A server writes a shadow root again for every instance.
+
+Most of this is about the shadow root, not about custom elements. A custom element without one comes close,
+with one difference: it is always an element of its own. A `<table>` does not allow one between its rows,
+and in a grid or a flexbox it is one more box. A marker attribute adds nothing.
+
+### Together
+
+Put the parts inside a custom element, and let it start the component:
+
+```ts
+import { Tabs } from 'html-primitives/tabs';
+
+class MyTabs extends HTMLElement {
+    #tabs?: Tabs;
+
+    connectedCallback() {
+        this.#tabs = new Tabs({ id: this.id, defaultValue: this.getAttribute('value')! }).init();
+    }
+
+    disconnectedCallback() {
+        this.#tabs?.destroy();
+    }
+}
+
+customElements.define('my-tabs', MyTabs);
+```
+
+```html
+<my-tabs id="about" value="work">
+    <div data-tabs-root="about">
+        <div data-tabs-list="about">
+            <button data-tabs-trigger="about" data-value="work" aria-selected="true">Work</button>
+            <button data-tabs-trigger="about" data-value="life">Life</button>
+        </div>
+        <div data-tabs-content="about" data-value="work">Things I made.</div>
+        <div data-tabs-content="about" data-value="life" hidden>Who I am.</div>
+    </div>
+</my-tabs>
+```
+
+The props come from the attributes of the tag, so this needs no block and no `mountAll()`. Keep the parts
+out of a shadow root: the component looks for them in the document.

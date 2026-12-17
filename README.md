@@ -114,13 +114,6 @@ Zag adds the rest when it mounts. In development, `debug()` warns about a state 
 part and the attribute. [`examples/php`](examples/php) has two small classes that write the markers and
 the block, for Twig; [fluid-primitives](https://fluid-primitives.com) does the same for TYPO3 Fluid.
 
-## What no server knows
-
-Where a tab indicator sits, the size of a slider's thumb, whether an avatar loaded, the days of an
-inline calendar, the copies of an auto-filled marquee: a component writes these when it mounts. To have
-them from the first frame, put `html-primitives/measure.iife.js` inline into the head, after the block.
-It is 4.7 kB gzipped, and you can leave it out.
-
 ## In the browser
 
 - **`mountAll('tabs', callback)`** reads the blocks of the page and runs the callback once per
@@ -169,10 +162,10 @@ export class Carousel extends defineComponent('carousel', carousel, {
 ```
 
 - A machine of your own works the same way, with its `machine` and `connect`.
-- Override `getPartArgs()`, `getPartProps()` or `ssrPartProps()` to change what a part gets, or extend
-  `Component` and write `initMachine()`, `initApi()` and `render()`.
+- `Tabs.withParts({ trigger: (props, { args }) => … })` changes what a part gets, typed by Zag and on the
+  server too. Or extend `Component` and write `initMachine()`, `initApi()` and `render()`.
 - A piece of the page without a machine needs no class: a `mountAll()` callback that returns nothing
-  runs once per instance, `createHydrator()` finds its parts.
+  runs once per instance, `part()` and `parts()` find its parts.
 - Lists the browser builds - rows, toasts, files - are clones of a `<template>`: `repeat()` and
   `Template`.
 

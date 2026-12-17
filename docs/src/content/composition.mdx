@@ -22,6 +22,23 @@ There is no `asChild`: the element you spread the part on is the part.
 Keep the element accessible: a `<div>` in place of a `<button>` needs a role, a `tabindex` and the
 keys a button handles.
 
+### When your own component renders the element
+
+The question comes back one level up. Once your design system has a `Button` that renders a `<button>`,
+someone wants it to be a link, or to be the trigger of a dialog. That is the job of your component layer,
+in the language you write it in: merge the attributes it gets into the element it renders, or let the
+caller swap the element. The two APIs most libraries use for it:
+
+- **`asChild`**, from [Radix](https://www.radix-ui.com/primitives/docs/guides/composition): the component
+  renders no element of its own and merges its attributes into its one child.
+- **A `render` prop**, from [Base UI](https://base-ui.com/react/handbook/composition): the caller passes the
+  element, or a function that gets the props and returns it.
+
+Build it once for your stack, or take a library that has it.
+[fluid-primitives](https://fluid-primitives.com/docs/viewhelpers/asChild) has `ui:asChild` for TYPO3 Fluid.
+The `Button.astro` of these docs does the simplest version: it takes any part spread on it, see
+[below](#components-of-your-own-design-system).
+
 ## Two components on one element
 
 A button that opens a popover and shows a tooltip carries the parts of both. Each component finds the
@@ -47,7 +64,7 @@ A component rendered with `{ autoMount: false }` waits for `mount()`. Mount it f
 another, and it can use that one's api:
 
 ```ts
-mountAll('example', ({ id, createHydrator }) => {
+mountAll('example', ({ id }) => {
     const collapsible = mount('collapsible', `${id}-collapsible`, ({ props }) =>
         new Collapsible(props).init()
     );
@@ -68,8 +85,38 @@ follows its children.
 
 - `getInstance('tabs', id)` returns a mounted instance, `.api` is Zag's api.
 - `updateProps(props)` changes the props of a mounted instance, such as a controlled `checked`.
-- `createHydrator()` in a callback finds the parts of an instance, also parts that are no Zag part,
-  such as a button of your own. See [Hydrator](/utilities/hydrator).
+- `part()` and `parts()` in a callback find the parts of an instance, also parts that are no Zag part,
+  such as a button of your own. See [Parts](/utilities/parts).
+
+## Change what a part gets
+
+Every attribute and listener of a part comes from Zag's getter. `withParts()` changes what some parts
+get, without a render method of your own. Here the tabs also switch on hover:
+
+```ts
+import { mergeProps, mountAll } from 'html-primitives';
+import { Tabs } from 'html-primitives/tabs';
+
+const HoverTabs = Tabs.withParts({
+    trigger: (props, { args, api }) =>
+        mergeProps(props, { onPointerEnter: () => api.setValue(args.value) }),
+});
+
+mountAll('tabs', ({ props }) => new HoverTabs(props).init());
+```
+
+- **Typed by Zag.** The keys are the parts of the api, `args` are the arguments of their getter:
+  `args.value` of a trigger is a string, and a part that does not exist is an error.
+- **Composable.** Call it again on the result, `HoverTabs.withParts({ … })`, and those run after. A design
+  system adds its own, an app adds more on top.
+- **Once.** It runs before the props reach the element, so nothing is written twice. Changing the
+  element after `super.render()` would be overwritten by the next render.
+- **On the server too.** `HoverTabs.ssr()` writes the same attributes.
+- `mergeProps()` keeps Zag's listener and adds yours. An object spread replaces it.
+
+A callback such as `onValueChange` needs no subclass, pass it in `mountAll()`. Underneath, `withParts()`
+overrides `getPartProps(part, args, el)`, which a class of your own can override too. Toaster and Toast
+do not have it: they fill their parts from the store, in their own `render()`.
 
 ## Components of your own design system
 
