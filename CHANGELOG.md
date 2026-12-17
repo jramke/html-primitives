@@ -17,6 +17,9 @@
   (`Hydrator` and `ComponentHydrator` before), and `stamp()` is `mark()`.
 - `Tabs.withParts({ trigger: (props, { args, api }) => … })` changes the props of some parts, typed by
   Zag's api, in the browser and in `ssr()`. Call it again on the result for more.
+- A getter argument left `undefined`, such as `disabled` of an item, no longer adds an empty item to the
+  hydration data. A DatePicker table takes its `view` as a key: `picker.table({ view: 'month' })` writes
+  `data-view`.
 - `getPartProps(part, args, el)` of a subclass reaches every part: the cells of a DatePicker, the files of
   a FileUpload, the strokes of a SignaturePad and the trigger item of a submenu went around it. Every
   component takes the element as its third argument.

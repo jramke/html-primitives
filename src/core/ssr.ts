@@ -82,7 +82,9 @@ export function toHtmlAttrs(attrs: Attrs): HtmlAttrs {
 function recordItem(entry: HydrationEntry, args: Record<string, unknown>): boolean {
     if (args.value == null) return false;
     const { value, ...rest } = args;
-    const recorded = typeof value === 'string' ? rest : args;
+    // an argument left undefined is no argument: JSON would carry it as an empty item
+    const defined = Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== undefined));
+    const recorded = typeof value === 'string' ? defined : { ...defined, value };
     if (Object.keys(recorded).length === 0) return false;
     const key = String(value);
     entry.items ??= {};

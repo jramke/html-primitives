@@ -52,6 +52,7 @@ export class DatePicker extends ZagComponent<DatePickerProps, zag.Api> {
         viewTrigger: ['view'],
         previousTrigger: ['view'],
         nextTrigger: ['view'],
+        table: ['view'],
         tableHead: ['view'],
         tableBody: ['view'],
     };
