@@ -2,7 +2,7 @@
 import { Marquee } from 'html-primitives/marquee';
 
 const languages = ['PHP', 'Ruby', 'Python', 'Go', 'Node', 'Java', 'Elixir', 'C#'];
-// as many copies as fill the root: measured in the browser, before the component mounts
+// autoFill: as many copies as fill the root, which only the browser can measure
 const marquee = Marquee.ssr(Astro.locals.collector, { autoFill: true, pauseOnInteraction: true, speed: 40, spacing: '0.75rem' });
 ---
 

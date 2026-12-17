@@ -40,7 +40,6 @@
             "types": "./dist/ssr.d.ts",
             "import": "./dist/ssr.js"
         },
-        "./measure.iife.js": "./dist/measure.iife.js",
         "./*": {
             "types": "./dist/*.d.ts",
             "import": "./dist/*.js"

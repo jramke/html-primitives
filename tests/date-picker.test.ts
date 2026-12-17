@@ -1,8 +1,6 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, expect, it } from 'vitest';
 import { mountAll } from '../src';
 import { DatePicker } from '../src/components/date-picker/date-picker';
-import { dayGrid } from '../src/components/date-picker/date-picker.grid';
-import { createCollector } from '../src/ssr';
 import { resetPage } from './helpers';
 
 afterEach(resetPage);
@@ -50,24 +48,4 @@ it('builds the weeks of an inline calendar from the templates of its rows and ce
     expect([selected.textContent, selected.className]).toEqual(['24', 'day']);
     // one selected day: the clones did not copy the pattern's state
     expect(document.querySelectorAll('[data-selected]').length).toBeLessThanOrEqual(2);
-});
-
-describe('the day grid without Zag', () => {
-    it.each([
-        { locale: 'en-US', defaultValue: ['2026-12-24'] },
-        { locale: 'de-DE', defaultValue: ['2026-12-24'] },
-        { locale: 'en-GB', defaultValue: ['2026-02-10'], fixedWeeks: true },
-        { locale: 'en-US', defaultValue: ['2026-03-01'], startOfWeek: 1 },
-        { locale: 'ar-EG', defaultValue: ['2027-01-15'] },
-    ])('%o is the grid of Zag', props => {
-        const zag = DatePicker.ssr(createCollector(), props).api;
-        const grid = dayGrid(props, '2026-12-13')!;
-        expect(grid.weeks.map(week => week.map(day => day.iso))).toEqual(
-            zag.weeks.map(week => week.map(day => day.toString()))
-        );
-        expect(grid.weekDays).toEqual(
-            zag.weekDays.map(({ long, short, narrow }) => ({ long, short, narrow }))
-        );
-        expect(grid.rangeText).toEqual(zag.visibleRangeText.start);
-    });
 });

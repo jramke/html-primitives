@@ -34,7 +34,7 @@ const MEASURED_PARTS: Record<string, true | string[]> = {
     'data-scroll-area-corner': true,
     // focusable once it overflows
     'data-scroll-area-viewport': ['tabindex'],
-    // shown once they are placed or loaded, or by the measuring script
+    // shown once they are placed or loaded
     'data-tabs-indicator': ['hidden'],
     'data-radio-group-indicator': ['hidden'],
     'data-avatar-root': true,

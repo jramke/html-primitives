@@ -11,9 +11,6 @@
   `collector.paintScript()` and the `ssr` flag of the hydration data. A server writes the first state:
   `ssr()` in Node, the template anywhere else, `hidden` on what is closed. No paint function for a
   component of your own any more.
-- `html-primitives/measure.iife.js` writes what no server knows before the page shows: the indicator of
-  Tabs and RadioGroup, the thumbs of a Slider, an Avatar that loaded, the days of an inline DatePicker and
-  the copies of a Marquee. Optional, 4.7 kB gzipped, inline in the head.
 - `debug()` tells a template which state it left out. It takes a missing state and one that says off,
   such as `aria-selected="false"`, as the same.
 - The Field and the form around a NumberInput, Combobox or DatePicker learn of a change Zag makes

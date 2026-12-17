@@ -1,8 +1,8 @@
 ---
 import { DatePicker } from 'html-primitives/date-picker';
 
-// inline: the calendar in the page, without an input or a trigger; the browser builds its days
-// before the page shows, where it knows today and the first day of the week of the locale
+// inline: the calendar in the page, without an input or a trigger; the browser builds its days,
+// where it knows today and the first day of the week of the locale
 const picker = DatePicker.ssr(Astro.locals.collector, { inline: true, name: 'day', defaultValue: ['2026-12-24'], locale: 'en-US' });
 ---
 

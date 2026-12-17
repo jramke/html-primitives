@@ -89,7 +89,7 @@ export const components: ComponentPage[] = [
         title: 'Calendar',
         zag: 'date-picker',
         summary: 'A DatePicker with `inline: true`: the calendar in the page.',
-        detail: 'The days are a list cloned from the templates of a row and a cell. They depend on today and the first day of the week of the locale, so the browser builds them: before the page shows with the measuring script, else when the component mounts.',
+        detail: 'The days are a list cloned from the templates of a row and a cell. They depend on today and the first day of the week of the locale, so the browser builds them when the component mounts.',
     },
     {
         slug: 'date-picker',
@@ -190,7 +190,7 @@ export const components: ComponentPage[] = [
         title: 'Marquee',
         zag: 'marquee',
         summary: 'Content that scrolls past in a loop.',
-        detail: 'With `autoFill` it repeats the content until the row is full, measured before the component mounts. It pauses on hover and focus, and the copies are hidden from screen readers.',
+        detail: 'With `autoFill` it repeats the content until the row is full. It pauses on hover and focus, and the copies are hidden from screen readers.',
     },
     {
         slug: 'menu',

@@ -1,6 +1,5 @@
 import * as zag from '@zag-js/marquee';
 import { defineComponent } from '../../core/zag-component';
-import { contentEntries } from './marquee.copies';
 
 /**
  * A Marquee. Its contents are a list, see `repeat()`: the server renders the first content, or
@@ -9,5 +8,15 @@ import { contentEntries } from './marquee.copies';
  */
 export class Marquee extends defineComponent('marquee', zag, {
     keys: { edge: ['side'] },
-    lists: { contents: { in: 'viewport', entries: api => contentEntries(api.contentCount) } },
+    lists: {
+        contents: {
+            in: 'viewport',
+            entries: api =>
+                Array.from({ length: api.contentCount }, (_, index) => ({
+                    part: 'content',
+                    index,
+                    args: { index },
+                })),
+        },
+    },
 }) {}
