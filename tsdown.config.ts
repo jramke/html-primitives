@@ -9,6 +9,7 @@ export default defineConfig({
     entry: {
         index: 'src/index.ts',
         ssr: 'src/ssr.ts',
+        contract: 'src/contract.ts',
         ...Object.fromEntries(components.map(name => [name, `src/components/${name}/${name}.ts`])),
     },
     platform: 'neutral',

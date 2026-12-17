@@ -1,6 +1,6 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { blueprint } from '../docs/src/blueprint';
-import { snapshotParts, warnAboutChangedParts } from '../src/core/first-paint-check';
+import { afterEach, describe, expect, it } from 'vitest';
+import { contractOf } from '../src/contract';
+import { OFF, SHOWN } from '../src/core/first-paint-check';
 import { mountAll } from '../src';
 import { toKebabCase } from '../src/core/kebab';
 import { Accordion } from '../src/components/accordion/accordion';
@@ -386,28 +386,24 @@ describe('the attributes the server writes are the ones the client renders', () 
     );
 });
 
-// The docs show a blueprint per component for templates in other languages: what is left of the HTML
-// of `ssr()` once it is down to the markers, the keys and the first state. It has to be enough.
-describe('the blueprint of the docs mounts without a change debug() reports', () => {
-    afterEach(resetPage);
-
+// contract.json tells a template in another language which attributes of the first state each part
+// can carry: every one the server writes for a part of the cases above has to be in it.
+describe('the contract lists the first state the server writes', () => {
     it.each(cases.map(c => [c.Ctor.componentName, c] as const))(
         '%s',
         (_name, { Ctor, props, parts }) => {
-            renderOnServer(Ctor, props, parts);
-            const block = document.head.querySelector('script[data-html-primitives]')!;
-            const data = JSON.parse(block.textContent!);
-            const html = blueprint(document.body.innerHTML, data, () => Ctor.keys);
-            document.head.innerHTML = '';
-            document.body.innerHTML = html;
-            const id = Object.keys(data.components[Ctor.componentName])[0];
-
-            const before = snapshotParts(Ctor.componentName, id);
-            const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-            mountAll(Ctor.componentName, entry => new Ctor(entry.props).init());
-            warnAboutChangedParts(Ctor.componentName, id, before);
-            expect(warn.mock.calls.flat().join('\n')).toBe('');
-            warn.mockRestore();
+            const contract = Object.values(contractOf(Ctor).parts);
+            const missing: string[] = [];
+            for (const { part, ssr } of renderOnServer(Ctor, props, parts)) {
+                // the part of the contract is the one of the marker the server wrote
+                const entry = contract.find(({ marker }) => marker in ssr);
+                for (const attr of SHOWN) {
+                    const value = ssr[attr];
+                    if (value === undefined || OFF.test(value)) continue;
+                    if (!entry?.firstState[attr]) missing.push(`${part} ${attr}`);
+                }
+            }
+            expect(missing).toEqual([]);
         }
     );
 });

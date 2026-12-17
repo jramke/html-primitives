@@ -48,6 +48,8 @@ export class FileUpload extends defineComponent('fileUpload', zag, {
     control: 'hiddenInput',
     keys: { itemGroup: ['type'] },
 }) {
+    static templates = ['item'];
+
     #previewCleanups = new Map<Element, () => void>();
 
     getPartArgs(part: string, el: HTMLElement): Record<string, unknown> | null {

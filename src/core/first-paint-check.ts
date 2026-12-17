@@ -25,8 +25,8 @@ export const SHOWN = [
     'disabled',
 ];
 
-// An attribute that is missing looks like one that says "off": a template writes what is on.
-const OFF = /^(false|closed|unchecked|idle)$/;
+/** @internal What a template may leave out: an attribute that is missing looks like one that says "off". */
+export const OFF = /^(false|closed|unchecked|idle)$/;
 const look = (value: string | null) => (value === null || OFF.test(value) ? null : value);
 
 // What no server knows: what Zag measures once it mounts, such as a scroll position, what an effect

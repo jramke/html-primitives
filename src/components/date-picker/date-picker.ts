@@ -46,6 +46,7 @@ export class DatePicker extends ZagComponent<DatePickerProps, zag.Api> {
     static componentName = 'datePicker';
     static zag = zag;
     static control = 'input';
+    static templates = ['tableHeader', 'tableRow', 'tableCell', 'tableCellTrigger'];
     static keys = {
         view: ['view'],
         viewControl: ['view'],

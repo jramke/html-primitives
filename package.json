@@ -40,13 +40,14 @@
             "types": "./dist/ssr.d.ts",
             "import": "./dist/ssr.js"
         },
+        "./contract.json": "./dist/contract.json",
         "./*": {
             "types": "./dist/*.d.ts",
             "import": "./dist/*.js"
         }
     },
     "scripts": {
-        "build": "tsdown",
+        "build": "tsdown && node scripts/contract.mjs",
         "dev": "tsdown --watch",
         "test": "vitest run",
         "types": "tsc --noEmit",

@@ -195,6 +195,11 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
     static lists: Record<string, ListOf<any>> = {};
     /** The part a surrounding Field labels and describes, see `DefineComponentOptions.control`. */
     static control?: string;
+    /**
+     * The parts its own `render()` clones from a `<template>`, beyond those of `lists`: what a template
+     * renders inside a `<template>` for it, see `contract.json`.
+     */
+    static templates?: string[];
 
     #field: FieldContext | undefined;
     #fieldProvider: Element | undefined;

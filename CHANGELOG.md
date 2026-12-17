@@ -17,6 +17,10 @@
   (`Hydrator` and `ComponentHydrator` before), and `stamp()` is `mark()`.
 - `Tabs.withParts({ trigger: (props, { args, api }) => … })` changes the props of some parts, typed by
   Zag's api, in the browser and in `ssr()`. Call it again on the result for more.
+- `html-primitives/contract.json` describes every component for a template in another language: the
+  marker and the keys of each part, the arguments of its items, the attributes of its first state and
+  the props of the block. Every component page shows it. `contractOf()` of `html-primitives/contract` makes it for a component of your
+  own.
 - A getter argument left `undefined`, such as `disabled` of an item, no longer adds an empty item to the
   hydration data. A DatePicker table takes its `view` as a key: `picker.table({ view: 'month' })` writes
   `data-view`.
