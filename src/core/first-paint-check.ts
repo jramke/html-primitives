@@ -1,8 +1,12 @@
 import { hasMarker, markerPrefix, toKebabCase } from './kebab';
 
-// What decides how a part looks before and after it mounts. `style` is left out: the browser may
-// serialize the same properties in another order.
-const SHOWN = [
+/**
+ * @internal
+ *
+ * What decides how a part looks before and after it mounts: the first state a template writes.
+ * `style` is left out: the browser may serialize the same properties in another order.
+ */
+export const SHOWN = [
     'hidden',
     'data-state',
     'aria-expanded',

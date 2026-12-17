@@ -1,4 +1,6 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { blueprint } from '../docs/src/blueprint';
+import { snapshotParts, warnAboutChangedParts } from '../src/core/first-paint-check';
 import { mountAll } from '../src';
 import { toKebabCase } from '../src/core/kebab';
 import { Accordion } from '../src/components/accordion/accordion';
@@ -380,6 +382,32 @@ describe('the attributes the server writes are the ones the client renders', () 
                 }
                 expect(actual, `${part} ${JSON.stringify(args ?? {})}`).toEqual(normalize(ssr));
             }
+        }
+    );
+});
+
+// The docs show a blueprint per component for templates in other languages: what is left of the HTML
+// of `ssr()` once it is down to the markers, the keys and the first state. It has to be enough.
+describe('the blueprint of the docs mounts without a change debug() reports', () => {
+    afterEach(resetPage);
+
+    it.each(cases.map(c => [c.Ctor.componentName, c] as const))(
+        '%s',
+        (_name, { Ctor, props, parts }) => {
+            renderOnServer(Ctor, props, parts);
+            const block = document.head.querySelector('script[data-html-primitives]')!;
+            const data = JSON.parse(block.textContent!);
+            const html = blueprint(document.body.innerHTML, data, () => Ctor.keys);
+            document.head.innerHTML = '';
+            document.body.innerHTML = html;
+            const id = Object.keys(data.components[Ctor.componentName])[0];
+
+            const before = snapshotParts(Ctor.componentName, id);
+            const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+            mountAll(Ctor.componentName, entry => new Ctor(entry.props).init());
+            warnAboutChangedParts(Ctor.componentName, id, before);
+            expect(warn.mock.calls.flat().join('\n')).toBe('');
+            warn.mockRestore();
         }
     );
 });

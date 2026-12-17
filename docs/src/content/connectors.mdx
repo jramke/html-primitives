@@ -40,7 +40,15 @@ markers of the parts, the props and the first state. In plain HTML:
   `"items": { "life": { "disabled": true } }` next to `props`.
 
 Zag adds the rest when it mounts: roles, ids, `aria-controls`, the keyboard. `debug()` warns about a
-state you left out.
+state you left out. A few things no template knows, such as the place of a tab indicator: see [What only
+the browser knows](/lifecycle#what-only-the-browser-knows).
+
+## A blueprint per component
+
+Every demo on a component page has an `html` tab next to its source: the markup the demo rendered, down to
+what a template has to write. The markers, the keys, the first state and the block, nothing Zag writes
+itself. Copy it into your template language and fill in your values. The tests mount every blueprint and
+check that it shows the same before and after.
 
 ## Two helpers
 

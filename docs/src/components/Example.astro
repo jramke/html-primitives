@@ -7,6 +7,8 @@ import { Tabs } from 'html-primitives/tabs';
 import Button from './ui/Button.astro';
 import CopyButton from './ui/CopyButton.astro';
 import ScrollArea from './ui/ScrollArea.astro';
+import { blueprint, type Keys } from '../blueprint';
+import type { HydrationData } from 'html-primitives';
 
 interface Props {
     /** Unique on the page: the ids of the components in the frame start with it. */
@@ -18,8 +20,39 @@ interface Props {
 }
 
 const { id, name = id, astro } = Astro.props;
+
+// the declared keys of every component of the library, by its name
+const keys = new Map<string, Keys>();
+for (const module of Object.values(import.meta.glob<Record<string, unknown>>('../../../src/components/*/*.ts', { eager: true }))) {
+    for (const value of Object.values(module)) {
+        const component = value as { componentName?: string; keys?: Keys };
+        if (typeof value === 'function' && component.componentName) keys.set(component.componentName, component.keys ?? {});
+    }
+}
 const collector = Astro.locals.collector;
-const files = [{ value: 'astro', lang: 'astro', code: astro?.trim() }]
+
+// the demo first, to tell its instances and portals from those of the page
+const seen = new Set(Object.entries(collector.data.components).flatMap(([n, e]) => Object.keys(e).map(i => `${n} ${i}`)));
+const portalsBefore = Astro.locals.portals.length;
+const demo = await Astro.slots.render('default');
+// the page renders in parallel: an instance or a portal is the demo's when its markup is
+const data: HydrationData = { components: {} };
+const ids: string[] = [];
+for (const [component, entries] of Object.entries(collector.data.components)) {
+    for (const [instance, entry] of Object.entries(entries)) {
+        if (seen.has(`${component} ${instance}`) || !demo.includes(`="${instance}"`)) continue;
+        (data.components[component] ??= {})[instance] = entry;
+        ids.push(instance);
+    }
+}
+const portals = Astro.locals.portals.slice(portalsBefore).filter(html => ids.some(id => html.includes(`="${id}"`)));
+// what a template in another language writes, see ../blueprint.ts
+const html = ids.length ? blueprint(demo + portals.join(''), data, name => keys.get(name)) : undefined;
+
+const files = [
+    { value: 'astro', lang: 'astro', code: astro?.trim() },
+    { value: 'html', lang: 'html', code: html },
+]
     .filter((file): file is { value: string; lang: string; code: string } => Boolean(file.code))
     .map(file => ({ ...file, label: `${name}.${file.value}` }));
 
@@ -34,7 +67,7 @@ const tabs = Tabs.ssr(collector, { id: `${id}-tabs`, defaultValue: files[0]?.val
 ---
 
 <div class="not-prose -mx-4 my-10 rounded-xl border border-line bg-white" data-example-root={id}>
-    <div class="grid min-h-70 place-items-center px-4 py-14 text-[15px]/6 sm:px-8"><slot /></div>
+    <div class="grid min-h-70 place-items-center px-4 py-14 text-[15px]/6 sm:px-8"><Fragment set:html={demo} /></div>
 
     {
         files.length > 0 && (
