@@ -3,7 +3,7 @@ export { Component } from './core/component';
 export { inject, provide } from './core/context';
 export type { Provision } from './core/context';
 export { debug } from './core/debug';
-export { Hydrator } from './core/hydrator';
+export { Markers } from './core/markers';
 export type { DebugView } from './core/debug';
 export type { BaseProps, ComponentOptions } from './core/component';
 export { toListCollection } from './core/list-collection';
@@ -30,6 +30,8 @@ export type {
     DefineComponentOptions,
     FieldContext,
     ListOf,
+    PartContext,
+    PartOverrides,
     PartKeys,
     PartName,
     PartTexts,

@@ -1,6 +1,6 @@
 import type { Attrs } from '@zag-js/vanilla';
 import { trackRenderedElement, untrackRenderedElement } from './observe';
-import { Hydrator } from './hydrator';
+import { Markers } from './markers';
 import type { Machine } from './machine';
 import { forgetInstance, getInstance } from './mount';
 import { spreadProps, spreadTextControlProps } from './spread-props';
@@ -37,7 +37,7 @@ export interface ComponentOptions {
  *     }
  *
  *     render() {
- *         const rootEl = this.hydrator.query('root');
+ *         const rootEl = this.part('root');
  *         if (rootEl) this.spreadProps(rootEl, this.api.getRootProps());
  *     }
  * }
@@ -52,7 +52,7 @@ export abstract class Component<Props extends BaseProps = any, Api = any> {
     static componentName: string;
 
     #machine?: Machine<any>;
-    #hydrator?: Hydrator;
+    #markers?: Markers;
     #api?: Api;
     #userProps?: Props & { id: string };
     // as you passed them, before `transformProps()`
@@ -100,11 +100,11 @@ export abstract class Component<Props extends BaseProps = any, Api = any> {
     }
 
     /**
-     * Creates the hydrator that finds the parts of the instance. Override it to give it one of your
-     * own, with more lookups.
+     * Creates the markers of the instance, which find its parts. Override it to give it markers of
+     * your own, with more lookups.
      */
-    protected initHydrator(id: string, doc?: Document): Hydrator {
-        return new Hydrator(this.getName(), id, doc);
+    protected initMarkers(id: string, doc?: Document): Markers {
+        return new Markers(this.getName(), id, doc);
     }
 
     /** Created by `init()`: reading it earlier throws. */
@@ -117,9 +117,27 @@ export abstract class Component<Props extends BaseProps = any, Api = any> {
         return this.#requireInit(this.#api, 'api');
     }
 
-    /** Finds the parts of this instance. Created by `init()`: reading it earlier throws. */
-    get hydrator(): Hydrator {
-        return this.#requireInit(this.#hydrator, 'hydrator');
+    /**
+     * The markers of this instance: `selector()`, `mark()` for an element you create, `isPart()`.
+     * Created by `init()`: reading it earlier throws.
+     */
+    get markers(): Markers {
+        return this.#requireInit(this.#markers, 'markers');
+    }
+
+    /**
+     * The first element of a part of this instance, anywhere in the document.
+     *
+     * @param name - The camelCase name of the part, e.g. `itemTrigger`.
+     * @param parent - Where to search, the whole document by default.
+     */
+    part<T extends Element = HTMLElement>(name: string, parent?: ParentNode): T | null {
+        return this.markers.part<T>(name, parent);
+    }
+
+    /** Every element of a part of this instance, see `part()`. */
+    parts<T extends Element = HTMLElement>(name: string, parent?: ParentNode): T[] {
+        return this.markers.parts<T>(name, parent);
     }
 
     /**
@@ -170,7 +188,7 @@ export abstract class Component<Props extends BaseProps = any, Api = any> {
         if (!props.id) throw new Error(`${this.getName()}: the \`id\` prop is required.`);
         this.#userProps = props as Props & { id: string };
         this.#entryName = store().mounting ?? this.getName();
-        this.#hydrator = this.initHydrator(props.id, this.#options.document);
+        this.#markers = this.initMarkers(props.id, this.#options.document);
         this.#machine = this.initMachine(this.#userProps);
         this.#api = this.initApi();
         return this;

@@ -11,6 +11,15 @@
   `collector.paintScript()` and the `ssr` flag of the hydration data. A server writes the first state:
   `ssr()` in Node, the template anywhere else, `hidden` on what is closed. No paint function for a
   component of your own any more.
+- A component finds its parts with `part(name)` and `parts(name)`, a `mountAll()` callback gets `part`,
+  `parts` and `markers` (breaking): `this.hydrator.query()` is `this.part()`, `queryAll()` is `parts()`,
+  `createHydrator()` is gone. The rest of the hydrator is `this.markers`, of the class `Markers`
+  (`Hydrator` and `ComponentHydrator` before), and `stamp()` is `mark()`.
+- `Tabs.withParts({ trigger: (props, { args, api }) => … })` changes the props of some parts, typed by
+  Zag's api, in the browser and in `ssr()`. Call it again on the result for more.
+- `getPartProps(part, args, el)` of a subclass reaches every part: the cells of a DatePicker, the files of
+  a FileUpload, the strokes of a SignaturePad and the trigger item of a submenu went around it. Every
+  component takes the element as its third argument.
 - `debug()` tells a template which state it left out. It takes a missing state and one that says off,
   such as `aria-selected="false"`, as the same.
 - The Field and the form around a NumberInput, Combobox or DatePicker learn of a change Zag makes
@@ -59,7 +68,7 @@
 - For a connector on top of the package: `getHydrationData(name, id?)` gives the live hydration
   data (an entry added to it mounts like one from the server), a component has `entryName` and
   `getPeerInstance(id)` (Menu finds its parent with it, also under `ui:menu`), and
-  `initHydrator(id, doc)` creates its hydrator, to override with one of your own.
+  `initMarkers(id, doc)` creates its markers, to override with your own.
 - An instance built in a mount callback reads the hydration data of the entry it was mounted
   from, so `mountAll('ui:tabs', …)` finds the `items` of `ui:tabs`.
 - A component name can have a namespace and levels: `app:card`, `molecules.checkboxGroup`. Entries
@@ -81,7 +90,6 @@
   Pagination, Select, Combobox, Marquee, DatePicker, FileUpload and Toaster use them; the
   `itemTemplate`, `ellipsisTemplate`, `itemGroupTemplate`, `rejectedItemTemplate` and
   `toastTemplate` parts are gone (breaking).
-- `ComponentHydrator` is `Hydrator` now.
 - A Select or Combobox puts flat items into groups cloned from a `<template>` of its `itemGroup` part, as
   the collection groups them.
 - New components: Drawer, Editable, HoverCard, Meter, PinInput, AngleSlider, Carousel, FloatingPanel,

@@ -104,14 +104,13 @@ const tabs = Tabs.ssr(collector, { id: `${id}-tabs`, defaultValue: files[0]?.val
 
     // The frame mounts its collapsible and its tabs itself: switching tabs opens the code and
     // shows the copy button of the visible file.
-    mountAll('example', ({ id, createHydrator }) => {
-        const hydrator = createHydrator();
-        const copyButtons = hydrator.queryAll('copy');
+    mountAll('example', ({ id, part, parts }) => {
+        const copyButtons = parts('copy');
         // the text of the toggle morphs the moment it is clicked
-        const toggle = hydrator.query('toggle');
+        const toggle = part('toggle');
         const morph = toggle ? new TextMorph({ element: toggle }) : undefined;
         morph?.update('Show code');
-        const collapsible = hydrator.query('collapsible')
+        const collapsible = part('collapsible')
             ? mount('collapsible', `${id}-collapsible`, ({ props }) =>
                   new Collapsible({
                       ...props,

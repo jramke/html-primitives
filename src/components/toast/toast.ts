@@ -43,17 +43,16 @@ export class Toast extends Component<zag.Props, zag.Api> {
     }
 
     render(): void {
-        const parts = this.hydrator;
-        const root = parts.query('root');
+        const root = this.part('root');
         if (!root) return;
 
         // the machine follows the height of the toast by observing its content
-        const content = parts.query('content');
+        const content = this.part('content');
         if (content) this.spreadProps(content, this.api.getContentProps());
 
-        const title = parts.query('title');
+        const title = this.part('title');
         const hasTitle = !!title && this.#fill(title, this.api.getTitleProps(), this.api.title);
-        const description = parts.query('description');
+        const description = this.part('description');
         const hasDescription =
             !!description &&
             this.#fill(description, this.api.getDescriptionProps(), this.api.description);
@@ -66,7 +65,7 @@ export class Toast extends Component<zag.Props, zag.Api> {
         });
 
         if (!this.#ghosts) {
-            const doc = parts.doc;
+            const doc = this.markers.doc;
             this.#ghosts = [doc.createElement('div'), doc.createElement('div')];
             root.prepend(this.#ghosts[0]);
             root.append(this.#ghosts[1]);
@@ -75,18 +74,18 @@ export class Toast extends Component<zag.Props, zag.Api> {
         this.spreadProps(this.#ghosts[1], this.api.getGhostAfterProps());
 
         // one indicator per type, by `data-type`: the one of the toast's type shows
-        for (const indicator of parts.queryAll('indicator')) {
+        for (const indicator of this.parts('indicator')) {
             indicator.hidden = indicator.dataset.type !== this.api.type;
         }
 
-        const action = parts.query('actionTrigger');
+        const action = this.part('actionTrigger');
         if (action) {
             const { label } = this.machine.prop('action') ?? {};
             this.#fill(action, this.api.getActionTriggerProps(), label);
             action.hidden = !this.machine.prop('action');
         }
 
-        const close = parts.query('closeTrigger');
+        const close = this.part('closeTrigger');
         if (close) {
             this.spreadProps(close, this.api.getCloseTriggerProps());
             close.hidden = !this.api.closable;
@@ -115,15 +114,14 @@ export class Toast extends Component<zag.Props, zag.Api> {
      * @param templateRoot - The root of a clone of the other template.
      */
     replaceContent(templateRoot: HTMLElement): void {
-        const parts = this.hydrator;
-        const root = parts.query('root');
+        const root = this.part('root');
         if (!root) return;
 
-        const active = parts.doc.activeElement;
+        const active = this.markers.doc.activeElement;
         const hadFocus = active !== root && root.contains(active);
         const focusedPart = hadFocus
             ? (['actionTrigger', 'closeTrigger'] as const).find(part =>
-                  parts.query(part)?.contains(active)
+                  this.part(part)?.contains(active)
               )
             : undefined;
 
@@ -138,7 +136,7 @@ export class Toast extends Component<zag.Props, zag.Api> {
         this.render();
 
         if (hadFocus) {
-            const target = focusedPart && parts.query(focusedPart);
+            const target = focusedPart && this.part(focusedPart);
             (target && !target.hidden ? target : root).focus();
         }
     }

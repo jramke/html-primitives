@@ -51,7 +51,7 @@ export class Menu extends ZagComponent<MenuProps, zag.Api> {
     init(): this {
         super.init();
         this.#linkToParent();
-        const input = this.hydrator.query<HTMLInputElement>('input');
+        const input = this.part<HTMLInputElement>('input');
         if (input) {
             input.addEventListener('input', this.#filterOnInput);
             // shows the empty part of a menu without items before the first keystroke
@@ -71,16 +71,19 @@ export class Menu extends ZagComponent<MenuProps, zag.Api> {
         return super.getPartArgs(part, el);
     }
 
-    getPartProps(part: string, args: Record<string, unknown>): Attrs | undefined {
-        // rendered by the parent menu, see #renderTriggerItems()
-        if (part === 'triggerItem') return undefined;
+    getPartProps(part: string, args: Record<string, unknown>, el?: HTMLElement): Attrs | undefined {
+        // rendered by the parent menu, which passes the api of the submenu, see #renderTriggerItems()
+        if (part === 'triggerItem') {
+            const submenu = args.submenu as zag.Api | undefined;
+            return submenu && this.api.getTriggerItemProps(submenu);
+        }
         if (part === 'itemGroup' || part === 'itemGroupLabel') {
             const arg = part === 'itemGroup' ? 'id' : 'htmlFor';
             const key = (args[arg] ?? args.value) as string | undefined;
-            const props = super.getPartProps(part, { [arg]: key });
+            const props = super.getPartProps(part, { [arg]: key }, el);
             return key === undefined ? props : { ...props, 'data-value': key };
         }
-        if (!OPTION_PARTS.has(part) || !args.type) return super.getPartProps(part, args);
+        if (!OPTION_PARTS.has(part) || !args.type) return super.getPartProps(part, args, el);
 
         const value = String(args.value);
         const option = {
@@ -99,7 +102,7 @@ export class Menu extends ZagComponent<MenuProps, zag.Api> {
     #setChecked({ type, value, name }: OptionArgs, checked: boolean) {
         if (type === 'radio') {
             // a radio item unchecks the others of its name
-            for (const el of this.hydrator.queryAll('item')) {
+            for (const el of this.parts('item')) {
                 const args = this.getPartArgs('item', el);
                 if (args?.type === 'radio' && args.name === name) {
                     this.#checked.set(String(args.value), false);
@@ -124,8 +127,9 @@ export class Menu extends ZagComponent<MenuProps, zag.Api> {
             // Before the child's setParent() resolved, Zag computes the props of a trigger, not of
             // a trigger item, and would mark the element with the child's trigger attribute.
             if (!child.machine.context.get('isSubmenu')) return;
-            const el = child.hydrator.query('triggerItem');
-            if (el) this.spreadProps(el, this.api.getTriggerItemProps(child.api));
+            const el = child.part('triggerItem');
+            if (!el) return;
+            this.spreadProps(el, this.getPartProps('triggerItem', { submenu: child.api }, el)!);
         });
     }
 
@@ -159,12 +163,12 @@ export class Menu extends ZagComponent<MenuProps, zag.Api> {
      */
     filterItems(query: string): void {
         const text = query.trim();
-        const doc = this.hydrator.doc;
+        const doc = this.markers.doc;
         const locale = this.userProps.locale ?? (doc.documentElement.lang || undefined);
         const filter = createFilter({ sensitivity: 'base', locale });
         let visible = 0;
 
-        for (const el of [...this.hydrator.queryAll('item'), ...this.#filteredOut.keys()]) {
+        for (const el of [...this.parts('item'), ...this.#filteredOut.keys()]) {
             const matches =
                 !text || filter.contains(el.dataset.valuetext ?? el.textContent ?? '', text);
             const marker = this.#filteredOut.get(el);
@@ -181,20 +185,20 @@ export class Menu extends ZagComponent<MenuProps, zag.Api> {
             }
         }
 
-        for (const group of this.hydrator.queryAll('itemGroup')) {
-            group.hidden = this.hydrator.queryAll('item', group).length === 0;
+        for (const group of this.parts('itemGroup')) {
+            group.hidden = this.parts('item', group).length === 0;
         }
-        for (const separator of this.hydrator.queryAll('separator')) {
+        for (const separator of this.parts('separator')) {
             separator.hidden = text !== '';
         }
         for (const part of ['content', 'list', 'empty']) {
-            this.hydrator.query(part)?.toggleAttribute('data-empty', visible === 0);
+            this.part(part)?.toggleAttribute('data-empty', visible === 0);
         }
         this.refresh();
     }
 
     #resetFilter() {
-        const input = this.hydrator.query<HTMLInputElement>('input');
+        const input = this.part<HTMLInputElement>('input');
         if (!input) return;
         input.value = '';
         this.filterItems('');
@@ -206,7 +210,7 @@ export class Menu extends ZagComponent<MenuProps, zag.Api> {
         if (parent) parent.#submenus.delete(this);
         // a later mount on the same markup finds it unfiltered
         this.#resetFilter();
-        this.hydrator.query('input')?.removeEventListener('input', this.#filterOnInput);
+        this.part('input')?.removeEventListener('input', this.#filterOnInput);
         super.destroy();
     }
 }

@@ -10,8 +10,8 @@ import { defineComponent } from '../../core/zag-component';
  */
 export class Toolbar extends defineComponent('toolbar', zag) {
     getPartProps(part: string, args: Record<string, unknown>, el?: HTMLElement): Attrs | undefined {
-        if (part !== 'item' || !el) return super.getPartProps(part, args);
+        if (part !== 'item' || !el) return super.getPartProps(part, args, el);
         const getter = el.localName === 'a' ? 'link' : el.localName === 'input' ? 'input' : 'item';
-        return super.getPartProps(getter, args);
+        return super.getPartProps(getter, args, el);
     }
 }

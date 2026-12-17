@@ -22,7 +22,7 @@ const progress = Progress.ssr(Astro.locals.collector, { defaultValue: 0.62, max:
     mountAll('progress', ({ props }) => {
         const progress = new Progress(props).init();
         // a part of its own, found like Zag's parts
-        progress.hydrator.query('step')?.addEventListener('click', () => {
+        progress.part('step')?.addEventListener('click', () => {
             const next = (progress.api.value ?? 0) + 0.1;
             progress.api.setValue(next > 1 ? 0 : next);
         });

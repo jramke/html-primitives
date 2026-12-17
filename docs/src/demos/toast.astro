@@ -35,7 +35,7 @@ Astro.locals.collector.add('toaster', { props: { id: 'toaster', placement: 'bott
         const toaster = new Toaster(props).init();
         let count = 0;
         // its own parts: data-toaster-create="toaster"
-        for (const button of toaster.hydrator.queryAll('create')) {
+        for (const button of toaster.parts('create')) {
             button.addEventListener('click', () => {
                 const error = button.dataset.value === 'error';
                 toaster.store.create({

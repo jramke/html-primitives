@@ -27,7 +27,7 @@ export class NumberInput extends defineComponent('numberInput', zag, {
                     queueMicrotask(() =>
                         requestAnimationFrame(() => {
                             if (change === this.#latestChange) {
-                                dispatchChange(this.hydrator.query('input'));
+                                dispatchChange(this.part('input'));
                             }
                         })
                     );

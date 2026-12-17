@@ -10,14 +10,13 @@ import { Template } from './template';
  *
  * @param parent - The element that holds the list and its templates.
  * @param entries - One per element, see `Entry`.
- * @param host - The instance the parts belong to: its `Hydrator` will do.
+ * @param host - The instance the parts belong to: its `Markers` will do.
  * @returns The element of each entry's part, in order.
  *
  * @example
  * ```ts
- * mountAll('ruleList', ({ createHydrator }) => {
- *     const parts = createHydrator();
- *     repeat(parts.query('list')!, rules.map((title, index) => ({ part: 'row', index, text: title })), parts);
+ * mountAll('ruleList', ({ part, markers }) => {
+ *     repeat(part('list')!, rules.map((title, index) => ({ part: 'row', index, text: title })), markers);
  * });
  * ```
  */

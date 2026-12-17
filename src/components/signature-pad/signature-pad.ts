@@ -17,15 +17,14 @@ export class SignaturePad extends defineComponent('signaturePad', zag, { control
         super.render();
         const { paths, currentPath } = this.api;
         const strokes = currentPath ? [...paths, currentPath] : paths;
-        for (const segment of this.hydrator.queryAll('segment')) {
-            const drawn = this.hydrator.queryAll('segmentPath', segment);
+        for (const segment of this.parts('segment')) {
+            const drawn = this.parts('segmentPath', segment);
             strokes.forEach((path, index) => {
-                const el =
-                    drawn[index] ?? segment.appendChild(document.createElementNS(SVG, 'path'));
-                this.spreadProps(
-                    el as unknown as HTMLElement,
-                    this.api.getSegmentPathProps({ path })
-                );
+                const el = (drawn[index] ??
+                    segment.appendChild(
+                        document.createElementNS(SVG, 'path')
+                    )) as unknown as HTMLElement;
+                this.spreadProps(el, this.getPartProps('segmentPath', { path }, el)!);
             });
             for (const el of drawn.slice(strokes.length)) el.remove();
         }

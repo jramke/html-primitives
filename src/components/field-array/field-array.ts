@@ -49,7 +49,7 @@ export class FieldArray extends ZagComponent<FieldArrayProps, FieldArrayApi> {
      * @returns The element, or `null` without a template.
      */
     createRow(index: number): HTMLElement | null {
-        const template = this.hydrator.query<HTMLTemplateElement>('itemTemplate');
+        const template = this.part<HTMLTemplateElement>('itemTemplate');
         return template && new Template(template, { value: String(index) }).root;
     }
 
@@ -60,7 +60,7 @@ export class FieldArray extends ZagComponent<FieldArrayProps, FieldArrayApi> {
 
     render(): void {
         super.render();
-        const emptyStateEl = this.hydrator.query('emptyState');
-        if (emptyStateEl) emptyStateEl.hidden = this.hydrator.queryAll('item').length > 0;
+        const emptyStateEl = this.part('emptyState');
+        if (emptyStateEl) emptyStateEl.hidden = this.parts('item').length > 0;
     }
 }

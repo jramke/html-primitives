@@ -1,7 +1,7 @@
 import type { Component, ComponentOptions } from './component';
 import { debugInDevelopment } from './debug';
 import { readHydrationDataBlocks } from './hydration';
-import { Hydrator } from './hydrator';
+import { Markers } from './markers';
 import { assertComponentName, markerPrefix } from './kebab';
 import { instancesRenderedInside, observePage } from './observe';
 import { snapshotParts, warnAboutChangedParts, warnAboutTemplates } from './first-paint-check';
@@ -22,8 +22,12 @@ export interface MountData {
     props: Record<string, any> & { id: string };
     /** `false` when the server rendered it with `autoMount: false`: only `mount()` mounts it. */
     autoMount: boolean;
-    /** Finds the parts of the instance, for a callback that creates no component class. */
-    createHydrator: () => Hydrator;
+    /** The first element of a part of the instance, see `Markers.part()`. */
+    part: Markers['part'];
+    /** Every element of a part of the instance, see `Markers.parts()`. */
+    parts: Markers['parts'];
+    /** The markers of the instance: `selector()`, `mark()` and the rest, see `Markers`. */
+    markers: Markers;
 }
 
 /**
@@ -227,12 +231,15 @@ function mountEntry(name: string, id: string, entry: HydrationEntry, callback: M
     const outer = store().mounting;
     store().mounting = name;
     let instance;
+    const markers = new Markers(name, id);
     try {
         instance = callback({
             id,
             props: entry.props,
             autoMount: entry.autoMount !== false,
-            createHydrator: () => new Hydrator(name, id),
+            part: (part, parent) => markers.part(part, parent),
+            parts: (part, parent) => markers.parts(part, parent),
+            markers,
         });
     } finally {
         store().mounting = outer;

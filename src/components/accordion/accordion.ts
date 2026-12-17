@@ -17,8 +17,8 @@ type ItemCollapsible = { machine: Machine<any>; props: ItemCollapsibleProps };
 export class Accordion extends defineComponent('accordion', zag) {
     #collapsibles = new Map<HTMLElement, ItemCollapsible>();
 
-    getPartProps(part: string, args: Record<string, unknown>): Attrs | undefined {
-        const props = super.getPartProps(part, args);
+    getPartProps(part: string, args: Record<string, unknown>, el?: HTMLElement): Attrs | undefined {
+        const props = super.getPartProps(part, args, el);
         if (part !== 'itemContent' || !props) return props;
         // the collapsible renders these
         const { hidden, 'data-state': state, ...rest } = props;
@@ -35,7 +35,7 @@ export class Accordion extends defineComponent('accordion', zag) {
 
     render(): void {
         super.render();
-        for (const el of this.hydrator.queryAll('itemContent')) {
+        for (const el of this.parts('itemContent')) {
             const item = this.getPartArgs('itemContent', el) as unknown as zag.ItemProps | null;
             if (item?.value !== undefined) this.#syncCollapsible(el, item);
         }

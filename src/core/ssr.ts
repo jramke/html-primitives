@@ -160,7 +160,7 @@ export function createSsr<C extends ZagComponent<any, any>>(
             return html;
         },
         part: (name: string, keys: Record<string, unknown> = {}) => {
-            const html: HtmlAttrs = { [instance.hydrator.attr(name)]: id };
+            const html: HtmlAttrs = { [instance.markers.attr(name)]: id };
             for (const [key, value] of Object.entries(keys)) {
                 html[`data-${toKebabCase(key)}`] = String(value);
             }
@@ -184,7 +184,7 @@ export function createSsr<C extends ZagComponent<any, any>>(
             const marked = Object.keys(html).some(
                 name => name.startsWith(ownMarker) && html[name] === id
             );
-            if (!marked) html[instance.hydrator.attr(part)] = id;
+            if (!marked) html[instance.markers.attr(part)] = id;
             return html;
         };
     }

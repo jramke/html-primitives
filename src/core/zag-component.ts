@@ -128,6 +128,39 @@ function decodeKey(key: string, raw: string): unknown {
 type PropsOf<C> = C extends Component<infer P, any> ? P : never;
 type ApiOf<C> = C extends Component<any, infer A> ? A : never;
 
+// the arguments of the getter of part `P`, `{}` for a getter without
+type GetterArgs<Api, P extends string> =
+    GetterOf<P> extends keyof Api
+        ? Api[GetterOf<P>] extends (args: infer A, ...rest: any[]) => any
+            ? unknown extends A
+                ? {}
+                : NonNullable<A>
+            : never
+        : never;
+
+/** What a part override gets besides the props, see `ZagComponent.withParts()`. */
+export interface PartContext<C extends ZagComponent<any, any>, Args> {
+    /** The arguments of the getter, such as the `value` of an item. */
+    args: Args;
+    /** The api of the machine. */
+    api: ApiOf<C>;
+    /** The instance. */
+    component: C;
+    /** The element, in the browser. On the server there is none. */
+    el?: HTMLElement;
+}
+
+/**
+ * Changes to the props of parts, by part, typed by Zag's api: each gets the props Zag returns and
+ * returns the props to spread, see `ZagComponent.withParts()`.
+ */
+export type PartOverrides<C extends ZagComponent<any, any>> = {
+    [P in PartName<ApiOf<C>>]?: (
+        props: Attrs,
+        context: PartContext<C, GetterArgs<ApiOf<C>, P & string>>
+    ) => Attrs | undefined;
+};
+
 const cloneEntry = (template: HTMLTemplateElement, { value }: Entry) =>
     new Template(template, { value }).root;
 
@@ -187,9 +220,7 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
         const control = (this.constructor as typeof ZagComponent).control;
         // on the server there is no field around it: a connector passes what it gives as props
         const el =
-            control &&
-            typeof document !== 'undefined' &&
-            (this.hydrator.query('root') ?? this.hydrator.query(control));
+            control && typeof document !== 'undefined' && (this.part('root') ?? this.part(control));
         if (el) {
             this.#stopField = inject<FieldContext>(el, 'field', (field, provider) =>
                 this.#takeField(field, provider)
@@ -218,7 +249,7 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
         super.init();
         this.#started = true;
         this.#joinField(this.#field);
-        const rootEl = this.fieldContext && this.hydrator.query('root');
+        const rootEl = this.fieldContext && this.part('root');
         if (rootEl) {
             const provision = provide(rootEl, 'field', this.fieldContext!());
             this.machine.subscribe(() => provision.update(this.fieldContext!()));
@@ -292,7 +323,7 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
     render(): void {
         this.renderLists();
         for (const part of partsOf(this.api as object)) {
-            for (const el of this.hydrator.queryAll(part)) {
+            for (const el of this.parts(part)) {
                 const args = this.getPartArgs(part, el);
                 if (!args) continue;
                 const text = this.textOf(part, args);
@@ -330,9 +361,7 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
         for (const list of Object.values(lists)) {
             const entries = typeof list === 'function' ? list(this.api) : list.entries(this.api);
             const parent =
-                typeof list === 'function'
-                    ? this.#listParent(entries)
-                    : this.hydrator.query(list.in);
+                typeof list === 'function' ? this.#listParent(entries) : this.part(list.in);
             if (!parent) continue;
             this.renderList(parent, entries, (el, entry) =>
                 this.#entryArgs.set(el, entry.args ?? {})
@@ -350,19 +379,19 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
         entries: Entry[],
         placed: (el: HTMLElement, entry: Entry) => void
     ): void {
-        const { componentName, id } = this.hydrator;
+        const { componentName, id } = this.markers;
         repeatParts(parent, entries, { componentName, id, clone: cloneEntry, placed });
     }
 
     // where a list without `in` lives: around its templates, or around its first element
     #listParent(entries: Entry[]): Element | null {
         const parts = new Set(entries.map(entry => entry.part));
-        const template = this.hydrator
-            .queryAll<HTMLTemplateElement>('template')
-            .find(t => parts.has(t.getAttribute('data-template-part') ?? ''));
+        const template = this.parts<HTMLTemplateElement>('template').find(t =>
+            parts.has(t.getAttribute('data-template-part') ?? '')
+        );
         if (template) return template.parentElement;
         const [first] = entries;
-        return first ? (this.hydrator.query(first.part)?.parentElement ?? null) : null;
+        return first ? (this.part(first.part)?.parentElement ?? null) : null;
     }
 
     /**
@@ -401,7 +430,7 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
                 const own = key === null || key === node.getAttribute('data-value');
                 return own ? { ...args, ...entryArgs } : args;
             }
-            if (key === null && (node === el || this.hydrator.isPart(node))) {
+            if (key === null && (node === el || this.markers.isPart(node))) {
                 key = node.getAttribute('data-value');
             }
         }
@@ -410,7 +439,7 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
 
     #readKey(el: Element, attr: string): string | null {
         for (let node: Element | null = el; node; node = node.parentElement) {
-            if (node.hasAttribute(attr) && (node === el || this.hydrator.isPart(node))) {
+            if (node.hasAttribute(attr) && (node === el || this.markers.isPart(node))) {
                 return node.getAttribute(attr);
             }
         }
@@ -419,13 +448,25 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
 
     /**
      * The props of `part` for `args`: what the api's `get<Part>Props()` returns. Override it to change
-     * what a part gets, on the client and on the server alike.
+     * what a part gets, in the browser and in `ssr()` alike. It runs before the props reach the
+     * element, on every render, so nothing is written twice.
      *
-     * @param part - The name of the part, e.g. `itemTrigger`.
+     * @param part - The name of the getter, e.g. `itemTrigger` for `getItemTriggerProps()`.
      * @param args - The arguments of the getter.
      * @param el - The element, in the browser: Zag gives an `<a>` of a Toolbar's item part its
      *   own getter.
      * @returns The props, or `undefined` for a part without a getter.
+     *
+     * @example
+     * ```ts
+     * class HoverTabs extends Tabs {
+     *     getPartProps(part: string, args: Record<string, unknown>, el?: HTMLElement) {
+     *         const props = super.getPartProps(part, args, el);
+     *         if (part !== 'trigger' || !props) return props;
+     *         return mergeProps(props, { onPointerEnter: () => this.api.setValue(String(args.value)) });
+     *     }
+     * }
+     * ```
      */
     getPartProps(
         part: string,
@@ -447,6 +488,47 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
      */
     ssrPartProps(part: string, args: Record<string, unknown>): Attrs | undefined {
         return this.getPartProps(part, args);
+    }
+
+    /**
+     * A subclass that changes the props of some parts, typed by Zag's api. It overrides
+     * `getPartProps()`, so the server writes the same. Call it again on the result to add more:
+     * the overrides of the last call run last.
+     *
+     * @param overrides - One function per part, which gets the props and returns the new ones.
+     *
+     * @example
+     * ```ts
+     * const HoverTabs = Tabs.withParts({
+     *     trigger: (props, { args, api }) =>
+     *         mergeProps(props, { onPointerEnter: () => api.setValue(args.value) }),
+     * });
+     *
+     * mountAll('tabs', ({ props }) => new HoverTabs(props).init());
+     * ```
+     */
+    static withParts<C extends abstract new (...args: any[]) => ZagComponent<any, any>>(
+        this: C,
+        overrides: PartOverrides<InstanceType<C>>
+    ): C {
+        const Base = this as unknown as typeof ZagComponent;
+        const byPart = overrides as Record<
+            string,
+            ((props: Attrs, context: PartContext<any, any>) => Attrs | undefined) | undefined
+        >;
+        return class extends Base {
+            getPartProps(
+                part: string,
+                args: Record<string, unknown>,
+                el?: HTMLElement
+            ): Attrs | undefined {
+                const props = super.getPartProps(part, args, el);
+                const override = byPart[part];
+                return props && override
+                    ? override(props, { args, api: this.api, component: this, el })
+                    : props;
+            }
+        } as unknown as C;
     }
 
     /**

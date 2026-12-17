@@ -70,7 +70,7 @@ export class Field extends ZagComponent<FieldProps, FieldClientApi> {
         });
         // in the browser: its form and the components inside find it there
         if (typeof document !== 'undefined') {
-            const rootEl = this.hydrator.query('root');
+            const rootEl = this.part('root');
             registerFieldMachine(rootEl, created);
             registerFieldMachineForForm(rootEl, created);
         }
@@ -115,13 +115,13 @@ export class Field extends ZagComponent<FieldProps, FieldClientApi> {
         // a native element is the control: Zag's props of each differ in `readOnly` only
         if (part === 'control' && el) {
             const native = { input: 'input', textarea: 'textarea', select: 'select' }[el.localName];
-            if (native) return super.getPartProps(native, args);
+            if (native) return super.getPartProps(native, args, el);
         }
         const props = super.getPartProps(part, args, el);
         // the label points at the control of the component inside, once it mounted
         if (part === 'label' && props && this.#control) {
             const control = (this.#control.constructor as typeof ZagComponent).control!;
-            const id = this.#control.hydrator.query(control)?.id;
+            const id = this.#control.part(control)?.id;
             if (id) return { ...props, for: id };
         }
         return props;

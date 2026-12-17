@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Hydrator, debug, getInstance, mountAll, mountWithin, type MountCallback } from '../src';
+import { Markers, debug, getInstance, mountAll, mountWithin, type MountCallback } from '../src';
 import { Accordion } from '../src/components/accordion/accordion';
 import { Avatar } from '../src/components/avatar/avatar';
 import { Checkbox } from '../src/components/checkbox/checkbox';
@@ -172,11 +172,11 @@ describe('blocks of several collectors', () => {
     });
 });
 
-describe('Hydrator', () => {
+describe('Markers', () => {
     it('finds the parts of its own instance only, also by an id CSS has to escape', () => {
         document.body.innerHTML = `<b data-row-list-item='a"1'></b><i data-row-list-item='a"1'></i><u data-row-list-item="a"></u>`;
-        const parts = new Hydrator('rowList', 'a"1');
-        expect(parts.queryAll('item').map(el => el.tagName)).toEqual(['B', 'I']);
+        const parts = new Markers('rowList', 'a"1');
+        expect(parts.parts('item').map(el => el.tagName)).toEqual(['B', 'I']);
         expect(parts.isPart(document.querySelector('b')!)).toBe(true);
         expect(parts.isPart(document.querySelector('u')!)).toBe(false);
     });
@@ -187,8 +187,8 @@ describe('Hydrator', () => {
             '{"components":{"rowList":{"rows":{"props":{"id":"rows"}}}}}</script>' +
             '<button data-row-list-trigger="rows"></button>';
         const found: Array<Element | null> = [];
-        const callback: MountCallback = ({ createHydrator }) => {
-            found.push(createHydrator().query('trigger'));
+        const callback: MountCallback = ({ part }) => {
+            found.push(part('trigger'));
         };
         mountAll('rowList', callback);
         mountAll('rowList', callback);
@@ -251,7 +251,7 @@ describe('every component', () => {
         const anatomy = (Ctor.zag as any).anatomy.build() as Record<string, { attr: string }>;
         const instance = new (Ctor as any)({ id: 'x' }).build();
         for (const [part, { attr }] of Object.entries(anatomy)) {
-            expect(instance.hydrator.attr(part)).toBe(attr);
+            expect(instance.markers.attr(part)).toBe(attr);
         }
     });
 });
@@ -269,10 +269,8 @@ it('mounts a namespaced name with levels, finding its parts by the markers of it
     document.body.innerHTML =
         '<div data-molecules-checkbox-group-root="g"></div><div data-molecules-checkbox-group-root="h"></div>';
     const found: string[] = [];
-    mountAll('app:molecules.checkboxGroup', ({ id, createHydrator }) => {
-        found.push(
-            `${id} ${createHydrator().query('root')?.getAttribute('data-molecules-checkbox-group-root')}`
-        );
+    mountAll('app:molecules.checkboxGroup', ({ id, part }) => {
+        found.push(`${id} ${part('root')?.getAttribute('data-molecules-checkbox-group-root')}`);
     });
     // the other collection's entry is its own
     expect(found).toEqual(['g g']);
@@ -315,9 +313,9 @@ it('does not render again for a part its own render added, and does for one the 
             renders++;
             // a hidden input of its own, as a Combobox writes one per value
             const input = document.createElement('input');
-            this.hydrator.stamp(input, 'hiddenInput');
+            this.markers.mark(input, 'hiddenInput');
             this.spreadProps(input, { type: 'hidden' });
-            this.hydrator.query('root')!.append(input);
+            this.part('root')!.append(input);
         }
     }
     document.head.innerHTML =

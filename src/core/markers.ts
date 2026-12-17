@@ -1,19 +1,18 @@
 import { hasMarker, markerPrefix, toKebabCase } from './kebab';
 
 /**
- * Finds the parts of one instance. Every part carries `data-<component>-<part>="<id>"`, so a lookup
- * searches the whole document by default, which also finds content that sits away from the root.
- * A component has one as `this.hydrator`, a `mountAll()` callback gets one from `createHydrator()`.
+ * The markers of one instance: every part carries `data-<component>-<part>="<id>"`. `part()` and
+ * `parts()` find elements by it, anywhere in the document by default, which also finds content that
+ * sits away from the root. A component has `part()` and `parts()` itself and this object as
+ * `this.markers`; a `mountAll()` callback gets `part`, `parts` and `markers`.
  *
  * @example
  * ```ts
- * mountAll('rowList', ({ createHydrator }) => {
- *     const parts = createHydrator();
- *     parts.query('trigger')?.addEventListener('click', () => …);
- * });
+ * const sidebar = new Markers('scrollArea', 'sidebar');
+ * sidebar.part('viewport')?.scrollTo({ top: 0 });
  * ```
  */
-export class Hydrator {
+export class Markers {
     readonly #doc: Document | undefined;
 
     /**
@@ -47,16 +46,16 @@ export class Hydrator {
     /**
      * The first element of `part`.
      *
-     * @param part - The camelCase name of the part, e.g. `itemTrigger`.
+     * @param name - The camelCase name of the part, e.g. `itemTrigger`.
      * @param parent - Where to search, the whole document by default.
      */
-    query<T extends Element = HTMLElement>(part: string, parent: ParentNode = this.doc): T | null {
-        return parent.querySelector<T>(this.selector(part));
+    part<T extends Element = HTMLElement>(name: string, parent: ParentNode = this.doc): T | null {
+        return parent.querySelector<T>(this.selector(name));
     }
 
-    /** Every element of `part`, see `query()`. */
-    queryAll<T extends Element = HTMLElement>(part: string, parent: ParentNode = this.doc): T[] {
-        return Array.from(parent.querySelectorAll<T>(this.selector(part)));
+    /** Every element of `part`, see `part()`. */
+    parts<T extends Element = HTMLElement>(name: string, parent: ParentNode = this.doc): T[] {
+        return Array.from(parent.querySelectorAll<T>(this.selector(name)));
     }
 
     /**
@@ -66,7 +65,7 @@ export class Hydrator {
      * @param part - The camelCase name of the part.
      * @param value - Sets `data-value`, for a part that exists once per item.
      */
-    stamp(element: Element, part: string, value?: string): void {
+    mark(element: Element, part: string, value?: string): void {
         element.setAttribute(this.attr(part), this.id);
         if (value !== undefined) element.setAttribute('data-value', value);
     }

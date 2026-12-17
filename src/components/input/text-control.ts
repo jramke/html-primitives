@@ -45,14 +45,14 @@ export class TextControl<
         const props = super.getPartProps(part, args, el);
         if (part !== this.#control || !props || typeof document === 'undefined') return props;
         // described by the field's texts and by the word count
-        const count = this.hydrator.query('wordCount') && this.api.getWordCountProps().id;
+        const count = this.part('wordCount') && this.api.getWordCountProps().id;
         const ids = [props['aria-describedby'], count].filter(Boolean).join(' ');
         return { ...props, 'aria-describedby': ids || undefined } as Attrs;
     }
 
     render(): void {
         super.render();
-        for (const el of this.hydrator.queryAll<HTMLInputElement>(this.#control)) {
+        for (const el of this.parts<HTMLInputElement>(this.#control)) {
             this.spreadTextControlProps(el, this.getPartProps(this.#control, {}, el)!);
         }
     }

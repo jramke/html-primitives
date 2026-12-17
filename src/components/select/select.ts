@@ -25,7 +25,7 @@ export class Select extends CollectionComponent<SelectProps, zag.Api> {
     static texts = { valueText: (api: zag.Api) => api.valueAsString };
 
     render(): void {
-        const valueText = this.hydrator.query('valueText');
+        const valueText = this.part('valueText');
         const before = valueText?.textContent;
         super.render();
         if (!valueText || valueText.textContent === before) return;
@@ -39,8 +39,8 @@ export class Select extends CollectionComponent<SelectProps, zag.Api> {
         });
     }
 
-    getPartProps(part: string, args: Record<string, unknown>): Attrs | undefined {
-        const props = super.getPartProps(part, args);
+    getPartProps(part: string, args: Record<string, unknown>, el?: HTMLElement): Attrs | undefined {
+        const props = super.getPartProps(part, args, el);
         if (part !== 'hiddenSelect' || !props) return props;
         // Zag selects the options itself. Its `value` here would select the empty option of an
         // empty select again, which a form submits instead of leaving the select out.

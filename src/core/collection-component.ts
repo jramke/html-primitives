@@ -77,20 +77,20 @@ export class CollectionComponent<
     render(): void {
         super.render();
         // an empty group label shows its group
-        for (const label of this.hydrator.queryAll('itemGroupLabel')) {
+        for (const label of this.parts('itemGroupLabel')) {
             if (!label.textContent?.trim())
                 label.textContent = label.getAttribute('data-value') ?? '';
         }
     }
 
-    getPartProps(part: string, args: Record<string, unknown>): Attrs | undefined {
+    getPartProps(part: string, args: Record<string, unknown>, el?: HTMLElement): Attrs | undefined {
         const { collection } = this.api;
 
         if (ITEM_PARTS.has(part)) {
             const value = args.item ? collection.getItemValue(args.item) : (args.value as string);
             const item = args.item ?? collection.find(value) ?? this.#initial.find(value);
             if (!item) return undefined;
-            const props = super.getPartProps(part, { ...args, item });
+            const props = super.getPartProps(part, { ...args, item }, el);
             if (!props) return props;
             // the key of the part, also where Zag writes none (item text, indicator)
             const keyed = { ...props, 'data-value': collection.getItemValue(item) ?? value };
@@ -103,17 +103,17 @@ export class CollectionComponent<
         if (part === 'itemGroup' || part === 'itemGroupLabel') {
             const arg = part === 'itemGroup' ? 'id' : 'htmlFor';
             const key = (args[arg] ?? args.value) as string | undefined;
-            if (key === undefined) return super.getPartProps(part, args);
+            if (key === undefined) return super.getPartProps(part, args, el);
             const empty =
                 part === 'itemGroup' && !collection.group().some(([group]) => group === key);
             return {
-                ...super.getPartProps(part, { [arg]: key }),
+                ...super.getPartProps(part, { [arg]: key }, el),
                 'data-value': key,
                 hidden: empty ? true : undefined,
             };
         }
 
-        const props = super.getPartProps(part, args);
+        const props = super.getPartProps(part, args, el);
         if (props && (part === 'content' || part === 'list' || part === 'empty')) {
             return { ...props, 'data-empty': collection.size === 0 ? '' : undefined };
         }

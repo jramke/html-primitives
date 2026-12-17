@@ -1,6 +1,6 @@
 import * as zag from '@zag-js/file-upload';
 import { isValidFileType } from '@zag-js/file-utils';
-import { mergeProps, type Attrs } from '@zag-js/vanilla';
+import { mergeProps } from '@zag-js/vanilla';
 import { defineComponent } from '../../core/zag-component';
 
 type ItemArgs = { file: File; type: zag.ItemType; errors: string[] };
@@ -65,7 +65,7 @@ export class FileUpload extends defineComponent('fileUpload', zag, {
     render(): void {
         super.render();
         const { acceptedFiles, rejectedFiles } = this.api;
-        for (const group of this.hydrator.queryAll('itemGroup')) {
+        for (const group of this.parts('itemGroup')) {
             const type = (group.dataset.type as zag.ItemType | undefined) ?? 'accepted';
             const files =
                 type === 'rejected'
@@ -81,25 +81,24 @@ export class FileUpload extends defineComponent('fileUpload', zag, {
                 })),
                 (item, entry) => this.#renderItem(item, entry.args as ItemArgs)
             );
-            const empty = this.hydrator.query('emptyState', group);
-            if (empty) empty.hidden = this.hydrator.queryAll('item', group).length > 0;
+            const empty = this.part('emptyState', group);
+            if (empty) empty.hidden = this.parts('item', group).length > 0;
         }
     }
 
     #renderItem(item: HTMLElement, { file, type, errors }: ItemArgs) {
         const args = { file, type };
-        const spread = (part: string, props: Attrs) => {
-            for (const el of this.hydrator.queryAll(part, item)) this.spreadProps(el, props);
-        };
-        this.spreadProps(item, this.api.getItemProps(args));
-        spread('itemName', this.api.getItemNameProps(args));
-        spread('itemSizeText', this.api.getItemSizeTextProps(args));
-        spread('itemDeleteTrigger', this.api.getItemDeleteTriggerProps(args));
-        for (const el of this.hydrator.queryAll('itemName', item)) el.textContent = file.name;
-        for (const el of this.hydrator.queryAll('itemSizeText', item)) {
+        this.spreadProps(item, this.getPartProps('item', args, item)!);
+        for (const part of ['itemName', 'itemSizeText', 'itemDeleteTrigger']) {
+            for (const el of this.parts(part, item)) {
+                this.spreadProps(el, this.getPartProps(part, args, el)!);
+            }
+        }
+        for (const el of this.parts('itemName', item)) el.textContent = file.name;
+        for (const el of this.parts('itemSizeText', item)) {
             el.textContent = this.api.getFileSize(file);
         }
-        for (const el of this.hydrator.queryAll('itemError', item)) {
+        for (const el of this.parts('itemError', item)) {
             el.hidden = errors.length === 0;
             el.textContent = errors.join(', ');
         }
@@ -107,21 +106,24 @@ export class FileUpload extends defineComponent('fileUpload', zag, {
     }
 
     #renderPreview(item: HTMLElement, args: { file: File; type: zag.ItemType }) {
-        const previews = this.hydrator.queryAll('itemPreview', item);
+        const previews = this.parts('itemPreview', item);
         if (previews.length === 0) return;
         const match =
             previews.find(el => matchesFileType(el.dataset.match, args.file)) ?? previews.at(-1)!;
         // the variants are alternatives and the match is final for a file
         for (const el of previews) if (el !== match) el.remove();
 
-        this.spreadProps(match, this.api.getItemPreviewProps(args));
-        const fallback = this.hydrator.query('itemPreviewFallback', match);
+        this.spreadProps(match, this.getPartProps('itemPreview', args, match)!);
+        const fallback = this.part('itemPreviewFallback', match);
         if (fallback) fallback.textContent = fileExtension(args.file.name);
 
-        const image = this.hydrator.query<HTMLImageElement>('itemPreviewImage', match);
+        const image = this.part<HTMLImageElement>('itemPreviewImage', match);
         if (!image || !args.file.type.startsWith('image/')) return;
         const cleanup = this.api.createFileUrl(args.file, url => {
-            this.spreadProps(image, this.api.getItemPreviewImageProps({ ...args, url }));
+            this.spreadProps(
+                image,
+                this.getPartProps('itemPreviewImage', { ...args, url }, image)!
+            );
         });
         this.#previewCleanups.set(item, cleanup);
     }

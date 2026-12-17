@@ -32,14 +32,14 @@ export class Combobox extends CollectionComponent<ComboboxProps, zag.Api> {
             // Zag writes the label of the selected item without an event, which a Field and a form
             // learn of a change from. Not `input`: that would open the list again.
             onSelect: details => {
-                dispatchChange(this.hydrator.query('input'));
+                dispatchChange(this.part('input'));
                 props.onSelect?.(details);
             },
         };
     }
 
-    getPartProps(part: string, args: Record<string, unknown>): Attrs | undefined {
-        const props = super.getPartProps(part, args);
+    getPartProps(part: string, args: Record<string, unknown>, el?: HTMLElement): Attrs | undefined {
+        const props = super.getPartProps(part, args, el);
         if (part !== 'input' || !props) return props;
         // the input holds the label or free text, the hidden inputs submit the value
         const { name, form, ...rest } = props;
@@ -53,7 +53,7 @@ export class Combobox extends CollectionComponent<ComboboxProps, zag.Api> {
 
     // TODO(zag discussion #3333): Zag submits the label of the input, not the value
     #syncHiddenInputs() {
-        const root = this.hydrator.query('root');
+        const root = this.part('root');
         if (!root) return;
         const name: string | undefined = this.machine.prop('name');
         const form: string | undefined = this.machine.prop('form');
@@ -66,12 +66,12 @@ export class Combobox extends CollectionComponent<ComboboxProps, zag.Api> {
             inputValue !== valueAsString;
         const values = !name ? [] : value.length > 0 ? value : custom ? [inputValue] : [];
 
-        const inputs = this.hydrator.queryAll<HTMLInputElement>('hiddenInput', root);
+        const inputs = this.parts<HTMLInputElement>('hiddenInput', root);
         while (inputs.length > values.length) inputs.pop()!.remove();
         while (inputs.length < values.length) {
-            const input = this.hydrator.doc.createElement('input');
+            const input = this.markers.doc.createElement('input');
             input.type = 'hidden';
-            this.hydrator.stamp(input, 'hiddenInput');
+            this.markers.mark(input, 'hiddenInput');
             root.append(input);
             inputs.push(input);
         }

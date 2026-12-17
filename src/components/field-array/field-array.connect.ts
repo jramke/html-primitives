@@ -12,7 +12,7 @@ import type { FieldArrayApi, FieldArrayApiActions, FieldArrayApiProps } from './
  * Builds `FieldArray`'s API. Deliberately takes the `Component` instance itself, not a Zag
  * `service` the way `Field`/`Form`'s own `connect()` do - their API is "read context, return a
  * plain object", but `append`/`remove` here are DOM mutations over an open-ended row collection,
- * which needs `Component`-level helpers (`hydrator`/`refresh`) that a
+ * which needs `Component`-level helpers (`part()`/`refresh`) that a
  * Zag service's `context`/`scope` alone don't provide. Still takes `normalize` like every other
  * `connect()` though, so `getAddTriggerProps`/`getRemoveTriggerProps` stay framework-portable and
  * carry the same anatomy attrs every other primitive's parts do.
@@ -63,8 +63,8 @@ export function connect<T extends PropTypes>(
 function getRows(component: FieldArray): { index: number }[] {
     // on the server: the rows are in the markup, the component counts them once it mounts
     if (typeof document === 'undefined') return [];
-    return component.hydrator
-        .queryAll<HTMLElement>('item')
+    return component
+        .parts<HTMLElement>('item')
         .map(el => ({ index: Number(el.dataset.value) }))
         .filter(({ index }) => !Number.isNaN(index))
         .sort((a, b) => a.index - b.index);
@@ -91,7 +91,7 @@ function canRemove(component: FieldArray): boolean {
 function append(component: FieldArray): void {
     if (!canAppend(component)) return;
 
-    const itemGroupEl = component.hydrator.query('itemGroup');
+    const itemGroupEl = component.part('itemGroup');
     if (!itemGroupEl) return;
 
     const index = nextIndex(component);
@@ -116,8 +116,8 @@ function append(component: FieldArray): void {
 function remove(component: FieldArray, index: number): void {
     if (!canRemove(component)) return;
 
-    const rowEl = component.hydrator
-        .queryAll<HTMLElement>('item')
+    const rowEl = component
+        .parts<HTMLElement>('item')
         .find(el => el.dataset.value === String(index));
     if (!rowEl) return;
 
@@ -151,20 +151,20 @@ function findFocusTargetAfterRemoval(
     component: FieldArray,
     rowEl: HTMLElement
 ): HTMLElement | null {
-    const rows = component.hydrator.queryAll<HTMLElement>('item');
+    const rows = component.parts<HTMLElement>('item');
     const removedPosition = rows.indexOf(rowEl);
     const siblingRowEl = rows[removedPosition + 1] ?? rows[removedPosition - 1];
 
     return (
-        (siblingRowEl && component.hydrator.query<HTMLElement>('removeTrigger', siblingRowEl)) ||
-        component.hydrator.query<HTMLElement>('addTrigger')
+        (siblingRowEl && component.part<HTMLElement>('removeTrigger', siblingRowEl)) ||
+        component.part<HTMLElement>('addTrigger')
     );
 }
 
 // on the row and the parts of the array in it, such as its remove trigger
 function setRowIndex(component: FieldArray, rowEl: HTMLElement, index: number): void {
     for (const el of [rowEl, ...rowEl.querySelectorAll('*')]) {
-        if (component.hydrator.isPart(el)) el.setAttribute('data-value', String(index));
+        if (component.markers.isPart(el)) el.setAttribute('data-value', String(index));
     }
 }
 
@@ -177,8 +177,8 @@ function reindexRowsAfter(component: FieldArray, removedIndex: number): void {
     const rowsToShift = getRows(component).filter(({ index }) => index > removedIndex);
 
     for (const { index } of rowsToShift) {
-        const rowEl = component.hydrator
-            .queryAll<HTMLElement>('item')
+        const rowEl = component
+            .parts<HTMLElement>('item')
             .find(el => el.dataset.value === String(index));
         if (!rowEl) continue;
 

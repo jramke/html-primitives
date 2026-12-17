@@ -43,10 +43,14 @@ export class Pagination extends ZagComponent<PaginationProps, zag.Api> {
         return { ...props, getPageUrl: ({ page }) => pageUrls[page] };
     }
 
-    getPartProps(part: string, args: Record<string, unknown>): Attrs | undefined {
+    getPartProps(part: string, args: Record<string, unknown>, el?: HTMLElement): Attrs | undefined {
         // a page is a number, `data-value` a string
         if (part === 'item')
-            return super.getPartProps(part, { ...args, type: 'page', value: Number(args.value) });
-        return super.getPartProps(part, args);
+            return super.getPartProps(
+                part,
+                { ...args, type: 'page', value: Number(args.value) },
+                el
+            );
+        return super.getPartProps(part, args, el);
     }
 }

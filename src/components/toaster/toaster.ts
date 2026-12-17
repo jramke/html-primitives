@@ -52,7 +52,7 @@ export class Toaster extends Component<ToasterProps, zag.GroupApi> {
     }
 
     render(): void {
-        const root = this.hydrator.query('root');
+        const root = this.part('root');
         if (!root) return;
         this.spreadProps(
             root,
@@ -121,7 +121,7 @@ export class Toaster extends Component<ToasterProps, zag.GroupApi> {
     }
 
     #templateFor(type: string | undefined): HTMLTemplateElement | undefined {
-        const templates = this.hydrator.queryAll<HTMLTemplateElement>('template');
+        const templates = this.parts<HTMLTemplateElement>('template');
         return templateFor(templates, { part: 'toast', args: { type } });
     }
 

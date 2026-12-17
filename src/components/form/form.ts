@@ -33,7 +33,7 @@ export class Form extends ZagComponent<FormProps, FormApi> {
         const created = new Machine(machine, machineProps);
         // in the browser: its fields find it there
         if (typeof document !== 'undefined') {
-            registerFormMachine(this.hydrator.query<HTMLFormElement>('root'), created);
+            registerFormMachine(this.part<HTMLFormElement>('root'), created);
         }
         return created;
     }
@@ -44,12 +44,11 @@ export class Form extends ZagComponent<FormProps, FormApi> {
     }
 
     render(): void {
-        const formEl = this.hydrator.query<HTMLFormElement>('root');
+        const formEl = this.part<HTMLFormElement>('root');
         if (formEl) this.#subscribeToFields(formEl);
         super.render();
-        for (const el of this.hydrator.queryAll('errorText'))
-            statusText(el, this.api.getErrorText());
-        for (const el of this.hydrator.queryAll('successText')) {
+        for (const el of this.parts('errorText')) statusText(el, this.api.getErrorText());
+        for (const el of this.parts('successText')) {
             statusText(el, this.api.getSuccessText());
         }
         this.api._userRenderFn?.(this);
