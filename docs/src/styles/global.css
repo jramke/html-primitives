@@ -25,8 +25,6 @@
     --animate-expand: expand 250ms var(--ease-out-quint);
     --animate-collapse: collapse 250ms var(--ease-out-quint);
     --animate-row-in: row-in 250ms var(--ease-out-quint);
-    --animate-marquee: marquee var(--marquee-duration) linear var(--marquee-delay)
-        var(--marquee-loop-count);
 
     @keyframes expand {
         from {
@@ -55,6 +53,13 @@
             translate: 0 -4px;
         }
     }
+}
+
+/* Inline: the variables are Zag's, set on the marquee root. On :root, where a theme variable lives,
+   they are unset, and the whole animation would be invalid. */
+@theme inline {
+    --animate-marquee: marquee var(--marquee-duration) linear var(--marquee-delay)
+        var(--marquee-loop-count);
 }
 
 @custom-variant aria-current-page (&[aria-current="page"]);
