@@ -20,8 +20,8 @@ import Docs from '../../layouts/Docs.astro';
     <p>
         <code>repeat(list, entries, host)</code> keeps the rows to the entries: a row already there stays, by its
         key, a new one is a clone of the template marked with <code>template('row')</code>, a row whose entry is gone
-        is removed. Each clone is a <code>Template</code> with the key of its entry as <code>value</code>. See
-        <a href="/derived-markup">Derived markup</a> for templates with conditions.
+        is removed. Each clone is a <code>Template</code> with the key of its entry as <code>value</code>.
+        See <a href="/derived-markup">Derived markup</a> for templates with conditions.
     </p>
 
     <h2>Clone it</h2>
@@ -39,14 +39,14 @@ import Docs from '../../layouts/Docs.astro';
             such as the item of a list the clone joins.
         </li>
         <li>
-            <strong>Names:</strong> a <code>[]</code> in the <code>name</code> prop of a component inside becomes
-            <code>[value]</code>, so <code>notify[]</code> becomes <code>notify[3]</code>.
+            <strong>Names:</strong> a <code>[]</code> in the <code>name</code> prop of a component inside becomes <code>[value]</code>,
+            so <code>notify[]</code> becomes <code>notify[3]</code>.
         </li>
     </ul>
 
     <h2>Render the stencil</h2>
     <p>
-        In Node, <code>Switch.ssr(collector, props, {'{ stencil: true }'})</code>. In another language, the
-        <a href="/connectors">connector</a> writes <code>"stencil": true</code> into the entry of the instance.
+        In Node, <code>Switch.ssr(collector, props, {'{ stencil: true }'})</code>.
+        In another language, the <a href="/connectors">connector</a> writes <code>"stencil": true</code> into the entry of the instance.
     </p>
 </Docs>

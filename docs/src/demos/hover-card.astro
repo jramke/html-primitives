@@ -6,8 +6,7 @@ const card = HoverCard.ssr(Astro.locals.collector, { openDelay: 300 });
 ---
 
 <p class="text-sm text-neutral-500">
-    Built on the state machines of
-    <a {...card.trigger()} href="https://zagjs.com" class="font-medium text-blue-600 hover:underline">Zag.js</a>.
+    Built on the state machines of <a {...card.trigger()} href="https://zagjs.com" class="font-medium text-blue-600 hover:underline">Zag.js</a>.
 </p>
 <Portal>
     <div {...card.positioner()}>
