@@ -1,0 +1,20 @@
+---
+// The button of long code, for the trigger of a Collapsible. It is placed after the content: over the
+// end of the code while it is closed, in the color of `--box`. While it is open, it stays in view and
+// ends below the box.
+import Button from './Button.astro';
+
+const { class: className, ...trigger } = Astro.props;
+---
+
+<div
+    class:list={[
+        'pointer-events-none relative -mt-20 flex h-20 items-end justify-center rounded-b-[10px] bg-linear-to-b from-transparent to-(--box) to-70% pb-3 has-data-[state=open]:sticky has-data-[state=open]:bottom-3 has-data-[state=open]:mt-3 has-data-[state=open]:h-auto has-data-[state=open]:bg-none has-data-[state=open]:pb-0',
+        className,
+    ]}
+>
+    <Button {...trigger} class="group/toggle pointer-events-auto shadow-xs">
+        <span class="group-data-[state=open]/toggle:hidden">Expand code</span>
+        <span class="hidden group-data-[state=open]/toggle:inline">Collapse code</span>
+    </Button>
+</div>
