@@ -3,7 +3,7 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "tsdown",
+        "build": "vite build",
         "check": "php check.php",
         "serve": "php -S localhost:4331"
     },
@@ -11,6 +11,6 @@
         "html-primitives": "workspace:*"
     },
     "devDependencies": {
-        "tsdown": "^0.23.10"
+        "vite": "^8.4.2"
     }
 }

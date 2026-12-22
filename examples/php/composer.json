@@ -1,6 +1,6 @@
 {
     "name": "html-primitives/example-php",
-    "description": "HTML Primitives in a page that PHP renders with Twig",
+    "description": "html-primitives in a page that PHP renders with Twig",
     "type": "project",
     "license": "MIT",
     "require": {

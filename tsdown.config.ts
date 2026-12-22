@@ -10,9 +10,12 @@ export default defineConfig({
         index: 'src/index.ts',
         ssr: 'src/ssr.ts',
         contract: 'src/contract.ts',
+        vite: 'src/vite.ts',
         ...Object.fromEntries(components.map(name => [name, `src/components/${name}/${name}.ts`])),
     },
     platform: 'neutral',
+    // only the Vite plugin runs in Node
+    deps: { neverBundle: [/^node:/] },
     dts: true,
     outDir: 'dist',
     clean: true,

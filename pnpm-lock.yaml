@@ -266,9 +266,9 @@ importers:
         specifier: workspace:*
         version: link:../..
     devDependencies:
-      tsdown:
-        specifier: ^0.23.10
-        version: 0.23.10(typescript@7.0.2)
+      vite:
+        specifier: ^8.4.2
+        version: 8.4.2(@types/node@24.19.5)(jiti@2.7.0)(yaml@2.9.1)
 
 packages:
 

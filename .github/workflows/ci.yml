@@ -29,5 +29,9 @@ jobs:
             - run: pnpm test
             - run: pnpm build
             - run: php examples/php/check.php
+            # the rules against random props
+            - run: node .claude/skills/contract/fuzz.mjs .
             - run: pnpm --filter "./examples/*" build
+            # written by html-primitives/vite
+            - run: cmp dist/contract.json examples/php/dist/contract.json
             - run: pnpm --filter ./docs build

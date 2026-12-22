@@ -1,3 +1,4 @@
+import '../shared/styles.css';
 import { debug, mountAll } from 'html-primitives';
 import { Accordion } from 'html-primitives/accordion';
 import { Tabs } from 'html-primitives/tabs';
