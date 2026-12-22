@@ -58,6 +58,9 @@ const tabs = Tabs.ssr(Astro.locals.collector, { defaultValue: 'shipping' });
 </div>
 ```
 
+You write the elements, so a part can be a link or your own `<Button>` as well. If you wrap a component for your project,
+[leave that open](/composition#let-people-replace-the-element) to the people who use it.
+
 The parts and their arguments are the ones from Zag.js: `getTriggerProps({ value })` in its docs is
 `trigger({ value })` here.
 

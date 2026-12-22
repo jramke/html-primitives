@@ -5,25 +5,33 @@ description: Build a component of your own that works like the ones in the packa
 
 import { Code } from 'astro:components';
 import Example from '../components/Example.astro';
-import CounterDemo from '../demos/counter.astro';
-import counterSource from '../demos/counter.astro?raw';
-import machineSource from '../demos/counter/counter.machine.ts?raw';
+import QuizDemo from '../demos/quiz.astro';
+import quizSource from '../demos/quiz.astro?raw';
+import machineSource from '../demos/quiz/quiz.machine.ts?raw';
 
-This ticket counter is no component of the package. It is written with the same tools, so it renders on the server, starts
-with `mountAll()` and has a [contract](/contract) for other languages:
+Sooner or later you need something that is not in the package, such as the question at the end of a lesson:
 
-<Example id="counter" name="counter" astro={counterSource}>
-    <CounterDemo />
+<Example id="quiz" name="quiz" astro={quizSource}>
+    <QuizDemo />
 </Example>
 
-If yours is smaller than that, you may get by [without a state machine](#build-one-without-a-machine).
+It is written with the same tools as the components of the package, so it renders on the server, starts with
+`mountAll()` and has a [contract](/contract) for other languages.
+
+Look through the [components](/components) before you start, because a lot of UI is one of them with other styles. A
+"Read more" is a Collapsible, and a list of plans to pick from is a RadioGroup. And if yours has no states to keep
+track of, you may get by [without a state machine](#build-one-without-a-machine).
 
 ## Write the machine
 
-The counter is one file with three pieces. The anatomy names the parts. The machine holds the value and says what can
-happen to it. `connect` turns the current state into the attributes and listeners of each part.
+The quiz is one file with three pieces. The anatomy names the parts. The machine says which states there are and what
+leads from one to the next. `connect` turns the current state into the attributes and listeners of each part.
 
 <Code code={machineSource} lang="ts" />
+
+The states do most of the work. `ANSWER` only exists while the quiz is `asking`, so a second click changes nothing, and
+you don't have to check for it anywhere. A visitor who has answered before comes back with a `defaultValue`, and the quiz
+starts as `answered`. The server renders it that way too.
 
 Machines are a topic of their own, and Zag.js has [a guide](https://zagjs.com/overview/custom-machine) for them.
 
@@ -31,59 +39,60 @@ Machines are a topic of their own, and Zag.js has [a guide](https://zagjs.com/ov
 
 ```ts
 import { defineComponent } from 'html-primitives';
-import { connect, machine } from './counter.machine';
+import { connect, machine, props } from './quiz.machine';
 
-export class Counter extends defineComponent(
-    'counter',
-    { machine, connect },
-    {
-        texts: { value: api => String(api.value) },
-    }
-) {}
+export class Quiz extends defineComponent('quiz', { machine, connect, props }) {}
 ```
 
-The first argument is the name, and all markers start with it: `data-counter-root`. The options describe what can't be
-read from the machine. Here `texts` says that the `value` part shows the number. The others are in the
-[API](/api#define-a-component).
+The name comes first, and all markers start with it: `data-quiz-root`. `props` lists the names of the props, which the
+[contract](/contract#get-the-contract-of-your-own-component) needs. What can't be read from the machine goes into a third
+argument, for example the text a part shows. The options are in the [API](/api#define-a-component).
 
-The Tabs of this package need no options at all: `class Tabs extends defineComponent('tabs', tabs) {}`. If Zag.js has a
-machine that is missing here, start with that line.
+If Zag.js has a machine that is missing here, the same line is all you need:
+`class Tabs extends defineComponent('tabs', tabs) {}`.
 
 ## Render and start it
 
-`Counter` works like any other component:
+`Quiz` works like any other component:
 
 ```ts
 // on the server
-const counter = Counter.ssr(collector, { defaultValue: 2, min: 0, max: 5 });
+const quiz = Quiz.ssr(collector, { correct: 'button' });
 
 // in the browser
-mountAll('counter', ({ props }) => new Counter(props).init());
+mountAll('quiz', ({ props }) => new Quiz({ ...props, onAnswer: saveAnswer }).init());
 ```
 
-For a server in another language, [`contractOf(Counter)`](/contract#get-the-contract-of-your-own-component) returns its
-contract.
+The props are in the page, and so is the right answer. That is fine for a lesson, but an exam has to be checked on your
+server.
+
+`Quiz` has no elements of its own, only attributes for yours. If you wrap it in a template component, think about the
+places where somebody wants another element, for example their own button for "Try again".
+[Composition](/composition#let-people-replace-the-element) shows how to leave that open.
 
 ## Build one without a machine
 
-A machine is worth it when there are several states or keys to get right. A button that copies a coupon code needs neither.
-Mark the elements, and let `mountAll()` run a few lines of your own:
+A machine is worth it when there are several states or keys to get right. A bar with an announcement that people can close
+has neither. Mark the elements, and let `mountAll()` run a few lines of your own:
 
 ```html
-<p>
-    <span data-coupon-code="summer">SUMMER26</span>
-    <button data-coupon-copy="summer">Copy</button>
-</p>
+<div data-announcement-root="summer-sale">
+    Free delivery until Sunday.
+    <button data-announcement-close="summer-sale">Close</button>
+</div>
 ```
 
 ```ts
-mountAll('coupon', ({ part }) => {
-    part('copy')?.addEventListener('click', () =>
-        navigator.clipboard.writeText(part('code')!.textContent!)
-    );
+mountAll('announcement', ({ id, part }) => {
+    part('close')?.addEventListener('click', () => {
+        part('root')!.hidden = true;
+        document.cookie = `announcement=${id}; path=/; max-age=31536000`;
+    });
 });
 ```
 
-The callback runs once for each instance in the block of props, so it needs an entry there too. In Astro and JSX that is
-`collector.add('coupon', { props: { id: 'summer' } })`, in other languages
-`"coupon": { "summer": { "props": { "id": "summer" } } }`.
+On the next visit your server finds the cookie and leaves the bar out, so it doesn't show up for a moment and vanish.
+
+The callback runs once for each instance in the block of props, so the bar needs an entry there too. In Astro and JSX
+that is `collector.add('announcement', { props: { id: 'summer-sale' } })`, in other languages
+`"announcement": { "summer-sale": { "props": { "id": "summer-sale" } } }`.

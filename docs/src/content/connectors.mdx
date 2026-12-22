@@ -76,6 +76,10 @@ The [PHP example](https://github.com/jramke/html-primitives/tree/main/examples/p
 classes. Copy them, or translate them into your language. For TYPO3 Fluid there is
 [Fluid Primitives](https://fluid-primitives.com), so you can skip this page.
 
+A connector only returns attributes, so your templates decide about the elements. Many projects put a layer of
+components on top, such as `<x-dialog.trigger>` in Blade, and those do write elements. Plan for a way to swap them, as
+`asChild` does in Ark UI. [Composition](/composition#let-people-replace-the-element) has the options.
+
 Two details matter when you write your own:
 
 - The block must be written after the page body is rendered, or the components rendered later are missing in it. Render the

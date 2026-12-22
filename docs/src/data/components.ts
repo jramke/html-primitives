@@ -12,7 +12,26 @@ export interface ComponentPage {
     summary: string;
     /** What the demo shows that a hand-written script rarely gets right. */
     detail: string;
+    /** The state attributes of each part, besides the ones in `zag`. */
+    attributes?: Record<string, Record<string, string>>;
+    /** The CSS variables of each part, besides the ones in `zag`. */
+    variables?: Record<string, Record<string, string>>;
 }
+
+const limit = {
+    'data-at-limit': 'Present while the value is exactly `maxLength` long',
+    'data-over-limit': 'Present while the value is longer than `maxLength`',
+    'data-max-length-behavior': '"block" | "warn" | "invalid", while there is a `maxLength`',
+};
+const textControl = (control: string) => ({
+    [`Root, ${control}, WordCount`]: limit,
+    [`Root, ${control}, Label`]: {
+        'data-invalid': 'Present when invalid',
+        'data-disabled': 'Present when disabled',
+    },
+    [`Root, ${control}`]: { 'data-readonly': 'Present when read-only' },
+    Label: { 'data-required': 'Present when required' },
+});
 
 export const components: ComponentPage[] = [
     {
@@ -21,6 +40,12 @@ export const components: ComponentPage[] = [
         zag: 'accordion',
         summary: 'Sections that open and close, one or several at a time.',
         detail: 'Arrow keys move between the triggers, Home and End jump to the ends. Zag measures the content into `--height`, so it animates to its real height.',
+        variables: {
+            ItemContent: {
+                '--height': 'The height of the content',
+                '--width': 'The width of the content',
+            },
+        },
     },
     {
         slug: 'angle-slider',
@@ -41,6 +66,12 @@ export const components: ComponentPage[] = [
         title: 'Button',
         summary: 'A button with a loading state.',
         detail: 'While it loads it is disabled and its spinner shows. With `focusableWhenDisabled` it keeps the focus and uses `aria-disabled`, so a screen reader still finds it.',
+        attributes: {
+            Root: {
+                'data-loading': 'Present while loading',
+                'data-disabled': 'Present when disabled or loading',
+            },
+        },
     },
     {
         slug: 'checkbox',
@@ -54,6 +85,13 @@ export const components: ComponentPage[] = [
         title: 'Checkbox group',
         summary: 'Checkboxes that make one value, a list.',
         detail: 'Each checkbox takes its checked state and name from the group, and the others turn disabled once `maxSelectedValues` are checked. A Field around the group names and describes it.',
+        attributes: {
+            'Root, Label': {
+                'data-disabled': 'Present when disabled',
+                'data-readonly': 'Present when read-only',
+                'data-invalid': 'Present when invalid',
+            },
+        },
     },
     {
         slug: 'clipboard',
@@ -124,12 +162,31 @@ export const components: ComponentPage[] = [
         title: 'Field',
         summary: 'A label, a control, a helper text and the errors of its value.',
         detail: 'An error text shows once you leave the field after an edit, or submit, each for the constraint it names; while one shows, the field validates again as you type. A component inside it, a Select or a Checkbox, takes its `disabled`, `required` and `name`.',
+        attributes: {
+            'All parts': {
+                'data-invalid': 'Present while the field has an error',
+                'data-valid': 'Present once the field was validated and passed',
+                'data-touched': 'Present once somebody has left the field',
+                'data-dirty': 'Present while the value differs from the first one',
+                'data-filled': 'Present while the field has a value',
+                'data-focus': 'Present while the focus is inside',
+                'data-required': 'Present when required',
+                'data-disabled': 'Present when disabled',
+                'data-readonly': 'Present when read-only',
+            },
+            Root: { 'data-name': 'The name of the field' },
+            Indicator: { 'data-type': 'The state it shows for' },
+        },
     },
     {
         slug: 'field-array',
         title: 'Field array',
         summary: 'Rows of fields the user adds and removes.',
         detail: 'A new row is a clone of the template, `[]` in its names becomes its index. Removing a row moves the later ones up, names included, and keeps the focus on a remove trigger. Screen readers hear each change.',
+        attributes: {
+            AddTrigger: { 'data-disabled': 'Present at `maxItems`' },
+            RemoveTrigger: { 'data-disabled': 'Present at `minItems`' },
+        },
     },
     {
         slug: 'fieldset',
@@ -157,6 +214,15 @@ export const components: ComponentPage[] = [
         title: 'Form',
         summary: 'Validates its fields together and shows what came of a submit.',
         detail: "A submit with invalid fields focuses the first. `onSubmit` gets the values and returns success, an error, or a server's messages by field path, which the fields show until their value changes.",
+        attributes: {
+            Root: {
+                'data-state': '"ready" | "invalid" | "submitting" | "success" | "error"',
+                'data-submitting': 'Present while it submits',
+                'data-invalid': 'Present while a field has an error',
+                'data-dirty': 'Present while a value differs from the first one',
+                'data-touched': 'Present once somebody has left a field',
+            },
+        },
     },
     {
         slug: 'gridlist',
@@ -177,6 +243,7 @@ export const components: ComponentPage[] = [
         title: 'Input',
         summary: 'A text input with a character count.',
         detail: "With `maxLengthBehavior: 'warn'` the input lets you go over `maxLength` and the count says by how much; `invalid` makes a Field around it invalid, `block` leaves it to the browser. Screen readers hear the count as you type.",
+        attributes: textControl('Input'),
     },
     {
         slug: 'listbox',
@@ -344,6 +411,7 @@ export const components: ComponentPage[] = [
         title: 'Textarea',
         summary: 'A text area with a character count.',
         detail: 'Past `maxLength` it turns invalid and the count says by how much. Screen readers hear the count as you type, after a pause.',
+        attributes: textControl('Textarea'),
     },
     {
         slug: 'timer',

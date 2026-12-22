@@ -144,7 +144,13 @@ That is a lot of testing, and still no proof. If you find a state where a rule i
 
 ```ts
 import { contractOf } from 'html-primitives/contract';
-import { Counter } from './counter';
+import { Quiz } from './quiz';
 
-console.log(JSON.stringify(contractOf(Counter), null, 2));
+const contract = contractOf(Quiz, {
+    props: () => ({ correct: 'string', defaultValue: 'string | null' }),
+});
+console.log(JSON.stringify(contract, null, 2));
 ```
+
+`props` are the types of your props. With them it knows which values to try, and it only finds a rule for what it has
+tried.

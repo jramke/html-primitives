@@ -1,0 +1,81 @@
+---
+// How to select the parts of the component of a page in CSS: its data attributes and CSS variables,
+// from @zag-js/docs for a Zag machine, from src/data/components.ts for the rest.
+import contract from 'html-primitives/contract.json';
+import { cssVarsJson as cssVars, getDataAttrDoc } from '@zag-js/docs';
+import type { ComponentPage } from '../data/components';
+import Inline from './Inline.astro';
+
+interface Props {
+    page: ComponentPage;
+    /** The module of the page's component, e.g. `html-primitives/tabs`. */
+    module: string;
+}
+type Table = Record<string, Record<string, string>>;
+
+const { page, module } = Astro.props;
+
+function zagAttributes(zag: string): Table {
+    try {
+        return getDataAttrDoc(zag as Parameters<typeof getDataAttrDoc>[0]) as Table;
+    } catch {
+        return {};
+    }
+}
+// without the marker, which is on every part
+const attributes = Object.entries({ ...(page.zag && zagAttributes(page.zag)), ...page.attributes })
+    .map(([part, attrs]) => [part, Object.entries(attrs).filter(([, value]) => value !== '<uid>')] as const)
+    .filter(([, attrs]) => attrs.length > 0);
+const variables = Object.entries({
+    ...(page.zag && (cssVars as Record<string, Table>)[page.zag]),
+    ...page.variables,
+}).map(([part, vars]) => [part, Object.entries(vars)] as const);
+
+// an example with a state: the first part that has one
+type Parts = Record<string, { marker: string; firstState: Record<string, { value?: string; values?: string[] }> }>;
+const parts = Object.values(contract.components)
+    .filter(component => component.module === module)
+    .flatMap(component => Object.values(component.parts as Parts));
+const states = parts.flatMap(({ marker, firstState }) =>
+    Object.entries(firstState)
+        .filter(([name]) => /^(data|aria)-/.test(name))
+        .map(([name, { value, values }]) => {
+            const shown = value ?? values?.[0];
+            return `[${marker}][${name}${shown ? `='${shown}'` : ''}]`;
+        })
+);
+const example = states.find(selector => selector.includes('data-state')) ?? states[0];
+const tables = [
+    { id: 'data-attributes', title: 'Data attributes', column: 'Attribute', rows: attributes },
+    { id: 'css-variables', title: 'CSS variables', column: 'Variable', rows: variables },
+].filter(({ rows }) => rows.length > 0);
+---
+
+<h2 id="styling">Styling</h2>
+<p>
+    Select a part by its marker{attributes.length > 0 && ', and its state by the attributes below'}
+    {example && <>: <code>{example}</code></>}. <a href="/styling">Styling</a> shows how, also with Tailwind, and how to
+    animate a part.
+</p>
+
+{
+    tables.map(({ id, title, column, rows }) => (
+        <>
+            <h3 id={id}>{title}</h3>
+            <table class="reference">
+                <thead><tr><th>Part</th><th>{column}</th><th>Value</th></tr></thead>
+                <tbody>
+                    {rows.flatMap(([part, entries]) =>
+                        entries.map(([name, value], index) => (
+                            <tr>
+                                <td>{index === 0 ? part : ''}</td>
+                                <td><code>{name}</code></td>
+                                <td><Inline text={value.replaceAll('{{widget}}', page.title.toLowerCase())} /></td>
+                            </tr>
+                        ))
+                    )}
+                </tbody>
+            </table>
+        </>
+    ))
+}

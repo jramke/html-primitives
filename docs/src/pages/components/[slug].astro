@@ -3,6 +3,7 @@ import contract from 'html-primitives/contract.json';
 import Contract from '../../components/Contract.astro';
 import Example from '../../components/Example.astro';
 import Inline from '../../components/Inline.astro';
+import Styling from '../../components/Styling.astro';
 import ZagTables from '../../components/ZagTables.astro';
 import { components, type ComponentPage } from '../../data/components';
 import Docs from '../../layouts/Docs.astro';
@@ -57,6 +58,8 @@ const hasContract = Object.values(contract.components).some(component => compone
             </>
         )
     }
+
+    <Styling page={page} module={importPath} />
 
     {page.zag && <ZagTables zag={page.zag} />}
 </Docs>

@@ -1,0 +1,208 @@
+---
+title: Styling
+description: Style the parts and their states with your own CSS or Tailwind, and animate them as they open and close.
+---
+
+Nothing here comes with styles, so a component looks like the HTML you wrote. Put your classes on the elements as you
+always do. For everything that depends on the component there are attributes to select by.
+
+## Style a part
+
+Every part carries a marker, `data-<component>-<part>`. Its value is the id of the component, which you can ignore in CSS:
+
+```css
+[data-accordion-item-trigger] {
+    display: flex;
+    justify-content: space-between;
+    padding: 1rem;
+}
+```
+
+This is what lets one stylesheet work for several projects. The markers are the same whether Astro, PHP or Ruby wrote
+the page.
+
+## Style a state
+
+When the state changes, the attributes of the parts change with it:
+
+```css
+[data-accordion-item-trigger] {
+    &[data-state='open'] {
+        font-weight: 600;
+    }
+
+    &[data-disabled] {
+        opacity: 0.5;
+    }
+}
+```
+
+These are the ones you will use most:
+
+| Attribute                                        | Where you find it                                                                                                                                |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `data-state="open"`, `"closed"`                  | [Dialog](/components/dialog), [Popover](/components/popover), [Accordion](/components/accordion) and everything else that opens                  |
+| `data-state="checked"`, `"unchecked"`            | [Checkbox](/components/checkbox), [Switch](/components/switch), [RadioGroup](/components/radio-group), an item of a [Select](/components/select) |
+| `aria-selected="true"`                           | the trigger of the selected [tab](/components/tabs)                                                                                              |
+| `data-highlighted`                               | the item the arrow keys or the pointer are on, in a [Menu](/components/menu), [Select](/components/select) or [Combobox](/components/combobox)   |
+| `data-disabled`, `data-invalid`, `data-readonly` | form controls and the [Field](/components/field) around them                                                                                     |
+| `data-focus-visible`                             | a [Checkbox](/components/checkbox), [Switch](/components/switch) or [RadioGroup](/components/radio-group), whose real input is hidden            |
+
+Each [component page](/components) has the complete list under "Styling".
+
+Your page is visible before its script runs, so style closed, selected and disabled by the attributes your server
+writes. They are on the component page under "In any language". Others, such as `data-highlighted`, only
+appear once somebody uses the component.
+
+## Keep closed parts hidden
+
+A closed part has the `hidden` attribute, and any `display` in your CSS overrides that. Say so for parts you lay out with
+flex or grid:
+
+```css
+[data-dialog-content] {
+    display: grid;
+
+    &[hidden] {
+        display: none;
+    }
+}
+```
+
+Tailwind does this for you with its base styles.
+
+## Use Tailwind
+
+Write the attributes as variants:
+
+```html
+<button
+    data-accordion-item-trigger="faq"
+    data-value="shipping"
+    class="flex justify-between p-4 data-[state=open]:font-semibold data-disabled:opacity-50"
+>
+    Shipping
+</button>
+```
+
+`data-[state=open]:` checks for a value, `data-disabled:` for an attribute that is there, and `aria-selected:` for
+`aria-selected="true"`. The [demos](/components) are all written this way, so you can copy from their source.
+
+## Animate a part that opens and closes
+
+Use a transition from and to `data-state="closed"`:
+
+```css
+[data-popover-content] {
+    transform-origin: var(--transform-origin);
+    transition:
+        opacity 150ms,
+        scale 150ms,
+        display 150ms allow-discrete;
+
+    &[data-state='closed'] {
+        opacity: 0;
+        scale: 0.96;
+    }
+
+    @starting-style {
+        &[data-state='open'] {
+            opacity: 0;
+            scale: 0.96;
+        }
+    }
+}
+```
+
+Two lines in it are less common. The part is `hidden` as soon as it closes, and
+[`allow-discrete`](https://developer.mozilla.org/en-US/docs/Web/CSS/transition-behavior) keeps it visible until the
+transition is over. [`@starting-style`](https://developer.mozilla.org/en-US/docs/Web/CSS/@starting-style) is where the
+transition starts when the part appears.
+
+`--transform-origin` points at the trigger, so the popover grows out of it. In Tailwind the same is
+`transition-discrete`, `starting:data-[state=open]:opacity-0` and `origin-(--transform-origin)`.
+
+Some people get sick from movement. Keep the fade for them and put `scale` into
+`@media (prefers-reduced-motion: no-preference)`.
+
+## Animate the height
+
+An [Accordion](/components/accordion) and a [Collapsible](/components/collapsible) measure their content and write the
+result to `--height`. Use it in two keyframes:
+
+```css
+[data-accordion-item-content] {
+    overflow: hidden;
+
+    &[data-state='open'] {
+        animation: expand 250ms ease-out;
+    }
+
+    &[data-state='closed'] {
+        animation: collapse 250ms ease-out;
+    }
+}
+
+@keyframes expand {
+    from {
+        height: 0;
+    }
+    to {
+        height: var(--height);
+    }
+}
+
+@keyframes collapse {
+    from {
+        height: var(--height);
+    }
+    to {
+        height: 0;
+    }
+}
+```
+
+The component waits for the animation before it hides the content. A section that is open from the start doesn't animate
+when the page loads.
+
+## Use what the component measures
+
+More of these variables exist wherever CSS can't know a size or a position:
+
+| Variable                                 | What you can do with it                              | Where                                                                                       |
+| ---------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `--left`, `--top`, `--width`, `--height` | move an indicator to the selected item               | [Tabs](/components/tabs#css-variables), [RadioGroup](/components/radio-group#css-variables) |
+| `--reference-width`                      | make a list as wide as its trigger                   | [Select](/components/select#css-variables), [Combobox](/components/combobox#css-variables)  |
+| `--available-height`                     | let a long list scroll instead of leaving the screen | [Select](/components/select#css-variables), [Menu](/components/menu#css-variables)          |
+| `--arrow-size`, `--arrow-background`     | set the look of the arrow, on the content            | [Popover](/components/popover#css-variables), [Tooltip](/components/tooltip#css-variables)  |
+| `--percent`                              | fill a bar                                           | [Progress](/components/progress#css-variables), [Meter](/components/meter#css-variables)    |
+
+For a select that is at least as wide as its trigger and never too tall:
+
+```css
+[data-select-content] {
+    min-width: var(--reference-width);
+    max-height: min(24rem, var(--available-height));
+    overflow: auto;
+}
+```
+
+## Put popups above the page
+
+No part has a `z-index`. Give one to the positioner, which is the element around the content, and add `--layer-index` so a
+popover that opens from a dialog is above it:
+
+```css
+[data-dialog-backdrop] {
+    z-index: calc(99 + var(--layer-index, 0));
+}
+
+[data-dialog-positioner],
+[data-popover-positioner] {
+    z-index: calc(100 + var(--layer-index, 0));
+}
+```
+
+An ancestor with `overflow: hidden` can still cut a popup off. You can avoid that by rendering the
+positioner at the end of the `<body>`. Parts are found anywhere in the document, so nothing else has to change. With
+`isolation: isolate` on the element around the rest of your page, nothing in it can end up above the popups.

@@ -18,10 +18,68 @@ A tooltip on a link, and a dialog that opens from your own button component:
 <Button {...dialog.trigger()}>Open the size guide</Button>
 ```
 
-Your `Button` has to pass the attributes on to its element. That works with whatever your stack calls a component: an
-Astro component, a Blade component, a Twig macro.
+Your `Button` has to pass the attributes on to its element, and that is all it has to do. The listeners are added in the
+browser, to whatever element carries the marker.
 
-Keep the element accessible. A trigger on a `<div>` lacks the keyboard support that a `<button>` has from the browser.
+The element keeps what it does on its own. A link still follows its `href`, so it is a good trigger for a Tooltip and a
+bad one for a Dialog. A `<div>` lacks the keyboard support that a `<button>` has from the browser.
+
+Leave the `id` of a part alone, because the ARIA links point at it. If you need a certain one, pass it to the component:
+`ids: { trigger: 'size-guide' }`.
+
+## Let people replace the element
+
+As long as you write the elements in your page, there is nothing to replace. That changes when you wrap a component for
+your project. A `<Tooltip>` that brings its own `<button>` is handy until somebody wants the tooltip on a link.
+
+Ark UI has the prop `asChild` for this, and Base UI has `render`. There is no such prop here, because this package has no
+elements. Your wrapper is where the element comes from, so your wrapper has to offer the choice. These two ways cover
+most cases.
+
+If only the tag changes, take it as a prop:
+
+```astro
+---
+// Button.astro
+const { as: Element = 'button', ...attributes } = Astro.props;
+---
+
+<Element class="button" {...attributes}><slot /></Element>
+```
+
+```astro
+<Button as="a" href="/shipping" {...tooltip.trigger()}>Delivery information</Button>
+```
+
+If the wrapper creates the component itself, hand the attributes to the page and let it write the element. In Astro the
+child is a function for that:
+
+```astro
+---
+// Tooltip.astro
+import { Tooltip } from 'html-primitives/tooltip';
+
+const { text, ...props } = Astro.props;
+const tooltip = Tooltip.ssr(Astro.locals.collector, props);
+const trigger = await Astro.slots.render('default', [tooltip.trigger()]);
+---
+
+<Fragment set:html={trigger} />
+<div {...tooltip.positioner()}>
+    <div {...tooltip.content()}>{text}</div>
+</div>
+```
+
+```astro
+<Tooltip text="Delivered in 2 to 3 working days">
+    {trigger => <a {...trigger} href="/shipping">Delivery information</a>}
+</Tooltip>
+```
+
+In JSX the same is a prop, `render={trigger => <a {...trigger} href="/shipping" />}`. In Twig or Blade, let the template
+take the name of the tag, or pass the attributes into the block that writes the element. A real `asChild` puts the
+attributes on the first element of the content, so it needs a template language that can change HTML it has already
+rendered. [Fluid Primitives](https://fluid-primitives.com/docs/core-concepts/composition) has one for TYPO3 Fluid.
 
 ## Put two components on one element
 

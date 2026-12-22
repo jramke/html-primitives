@@ -1,7 +1,6 @@
 ---
-// The tables of a Zag machine, from @zag-js/docs: its props, its api, its data attributes, its CSS
-// variables and its keyboard.
-import { accessibilityJson as accessibility, apiJson as api, cssVarsJson as cssVars, getDataAttrDoc } from '@zag-js/docs';
+// The tables of a Zag machine, from @zag-js/docs: its props, its api and its keyboard.
+import { accessibilityJson as accessibility, apiJson as api } from '@zag-js/docs';
 
 interface Props {
     zag: string;
@@ -11,14 +10,6 @@ type Member = { type: string; description?: string; defaultValue?: string };
 const { zag } = Astro.props;
 const machine = (api as Record<string, { context: Record<string, Member>; api: Record<string, Member> }>)[zag];
 const keyboard = (accessibility as Record<string, { keyboard?: Array<{ keys: string[]; description: string }> }>)[zag]?.keyboard;
-const attributes = (() => {
-    try {
-        return getDataAttrDoc(zag as Parameters<typeof getDataAttrDoc>[0]) as Record<string, Record<string, string>>;
-    } catch {
-        return undefined;
-    }
-})();
-const variables = (cssVars as Record<string, Record<string, Record<string, string>>>)[zag];
 // callbacks and ids are props too, the reference lists them last
 const props = Object.entries(machine?.context ?? {}).toSorted(
     ([a], [b]) => Number(a.startsWith('on') || a === 'ids') - Number(b.startsWith('on') || b === 'ids')
@@ -55,50 +46,6 @@ const short = (type: string) => type.replace(/ \| undefined$/, '');
                             <td>{member.description}</td>
                         </tr>
                     ))}
-                </tbody>
-            </table>
-        </>
-    )
-}
-
-{
-    attributes && (
-        <>
-            <h2 id="data-attributes">Data attributes</h2>
-            <table class="reference">
-                <thead><tr><th>Part</th><th>Attribute</th><th>Value</th></tr></thead>
-                <tbody>
-                    {Object.entries(attributes).flatMap(([part, attrs]) =>
-                        Object.entries(attrs).map(([name, value], index) => (
-                            <tr>
-                                <td>{index === 0 ? part : ''}</td>
-                                <td><code>{name}</code></td>
-                                <td>{value}</td>
-                            </tr>
-                        ))
-                    )}
-                </tbody>
-            </table>
-        </>
-    )
-}
-
-{
-    variables && (
-        <>
-            <h2 id="css-variables">CSS variables</h2>
-            <table class="reference">
-                <thead><tr><th>Part</th><th>Variable</th><th>Value</th></tr></thead>
-                <tbody>
-                    {Object.entries(variables).flatMap(([part, vars]) =>
-                        Object.entries(vars).map(([name, value], index) => (
-                            <tr>
-                                <td>{index === 0 ? part : ''}</td>
-                                <td><code>{name}</code></td>
-                                <td>{value}</td>
-                            </tr>
-                        ))
-                    )}
                 </tbody>
             </table>
         </>

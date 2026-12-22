@@ -1,0 +1,37 @@
+---
+import { Quiz } from './quiz/quiz';
+
+const answers = [
+    { value: 'panel', label: 'On the panel', text: 'Not quite. Nobody can reach a closed panel, so it has no one to tell.' },
+    { value: 'button', label: 'On the button', text: 'Right. The button is what people reach, so it says whether the panel is open.' },
+    { value: 'both', label: 'On both', text: 'Not quite. The button alone is enough.' },
+];
+const quiz = Quiz.ssr(Astro.locals.collector, { correct: 'button' });
+---
+
+<div {...quiz.root()} class="grid w-full max-w-90 gap-3">
+    <p {...quiz.question()} class="font-medium text-neutral-900">A button opens a panel. Where does <code>aria-expanded</code> go?</p>
+    {
+        answers.map(({ value, label }) => (
+            <button
+                {...quiz.answer({ value })}
+                class="cursor-pointer rounded-lg border border-black/10 bg-white px-3 py-2 text-left text-sm font-medium text-neutral-900 shadow-xs transition-colors hover:bg-neutral-50 aria-disabled:cursor-default aria-disabled:text-neutral-400 aria-disabled:hover:bg-white data-[state=correct]:border-emerald-600/40 data-[state=correct]:bg-emerald-50! data-[state=correct]:text-emerald-800! data-[state=wrong]:border-red-600/40 data-[state=wrong]:bg-red-50! data-[state=wrong]:text-red-800!"
+            >
+                {label}
+            </button>
+        ))
+    }
+    <div class="flex min-h-10 items-start justify-between gap-4 text-sm text-neutral-500">
+        <div {...quiz.feedback()}>
+            {answers.map(({ value, text }) => <p {...quiz.explanation({ value })}>{text}</p>)}
+        </div>
+        <button {...quiz.retryTrigger()} class="shrink-0 cursor-pointer font-medium text-blue-600">Try again</button>
+    </div>
+</div>
+
+<script>
+    import { mountAll } from 'html-primitives';
+    import { Quiz } from './quiz/quiz';
+
+    mountAll('quiz', ({ props }) => new Quiz(props).init());
+</script>
