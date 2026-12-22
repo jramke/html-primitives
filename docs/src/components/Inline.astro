@@ -1,11 +1,11 @@
 ---
-// Text with `code` in backticks, as the registry writes it.
+// Text with `code` in backticks and [links](/page), as the registry writes it.
 interface Props {
     text: string;
 }
 const escape = (text: string) =>
     text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const html = escape(Astro.props.text).replace(/`([^`]+)`/g, '<code>$1</code>');
+const html = escape(Astro.props.text).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\[([^\]]+)\]\((\/[^)\s]*)\)/g, '<a href="$2">$1</a>');
 ---
 
 <Fragment set:html={html} />

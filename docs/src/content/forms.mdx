@@ -216,8 +216,7 @@ The field also validates again. From outside the field you get the same function
 A form is marked like [any other component](/connectors), with `data-form-root="signup"` on the form and
 `data-field-control="email"` on an input. Two things are particular to a field:
 
-- Write `hidden` on the error texts and indicators yourself. The contract has no rule for them, since what shows depends on
-  the value.
+- Write `hidden` on the error texts yourself. The contract has no rule for them, since what shows depends on the value.
 - A component inside a field needs the `disabled`, `required` and `invalid` of the field when your server renders its first
   state.
 

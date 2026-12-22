@@ -50,10 +50,6 @@ const hasContract = Object.values(contract.components).some(component => compone
         hasContract && (
             <>
                 <h2 id="contract">In any language</h2>
-                <p>
-                    What a server writes for each part: the marker, the keys, and each attribute while it is on. See{' '}
-                    <a href="/contract">The contract</a>.
-                </p>
                 <Contract module={importPath} />
             </>
         )

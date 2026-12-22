@@ -69,7 +69,8 @@ We call that a connector. It consists of three small pieces:
 
 - **A component object** - `tabs` in the template above. It turns a part and its arguments into attributes.
 - **A function for the first state** - it reads [`contract.json`](/contract) and tells the component object which
-  attributes are on. The same function covers all components.
+  attributes are on. The same function covers all components. With Vite, a small plugin
+  [puts the file where your server finds it](/contract#get-the-file-onto-your-server).
 - **A collector** - it keeps the props of every component on the page and writes the block of JSON.
 
 The [PHP example](https://github.com/jramke/html-primitives/tree/main/examples/php) has all three for Twig, in four short

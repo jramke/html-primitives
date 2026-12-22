@@ -1,0 +1,38 @@
+---
+import { Poll } from './poll/poll';
+
+const options = [
+    { value: 'always', label: 'Every day' },
+    { value: 'sometimes', label: 'A few days a week' },
+    { value: 'never', label: 'Never' },
+];
+// from your database, and `defaultValue` for somebody who voted already
+const votes = { always: 412, sometimes: 731, never: 298 };
+const poll = Poll.ssr(Astro.locals.collector, { votes });
+---
+
+<div {...poll.root()} class="grid w-full max-w-90 gap-3">
+    <p {...poll.question()} class="font-medium text-neutral-900">How often do you work from home?</p>
+    {
+        options.map(({ value, label }) => (
+            <button
+                {...poll.option({ value })}
+                class="relative isolate flex cursor-pointer justify-between gap-4 overflow-hidden rounded-lg border border-black/10 bg-white px-3 py-2 text-left text-sm font-medium text-neutral-900 shadow-xs transition-colors before:absolute before:inset-y-0 before:left-0 before:-z-1 before:w-(--percent) before:bg-neutral-100 before:transition-[width] before:duration-500 before:ease-out hover:bg-neutral-50 aria-disabled:cursor-default aria-disabled:hover:bg-white aria-pressed:border-blue-600/40 aria-pressed:text-blue-700 aria-pressed:before:bg-blue-50"
+            >
+                {label}
+                <span {...poll.result({ value })} class="text-neutral-500 tabular-nums">{poll.text('result', '', { value })}</span>
+            </button>
+        ))
+    }
+    <div class="flex justify-between gap-4 text-sm text-neutral-500">
+        <p {...poll.total()} class="tabular-nums">{poll.text('total')}</p>
+        <button {...poll.changeTrigger()} class="cursor-pointer font-medium text-blue-600">Change my vote</button>
+    </div>
+</div>
+
+<script>
+    import { mountAll } from 'html-primitives';
+    import { Poll } from './poll/poll';
+
+    mountAll('poll', ({ props }) => new Poll(props).init());
+</script>

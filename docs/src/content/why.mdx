@@ -20,7 +20,7 @@ Which framework fits is a question for each project. Say the shop runs on Larave
 landing page is built with Astro, the intranet is TYPO3, and one dashboard needs React. A select should do the same
 thing in all four, and still each of them usually gets its own.
 
-With HTML Primitives the UI layer stays the same while the framework changes. The parts of a select have the same names
+With html-primitives the UI layer stays the same while the framework changes. The parts of a select have the same names
 in Blade, Twig and Astro, an open one carries the same attributes, and so one stylesheet fits all of them. That makes a
 shared design system a realistic plan: you work out the markup and the CSS of a component once, and every project wraps
 them in its own templates. The React dashboard uses Ark UI, where the same state machines give you the same behaviour.
@@ -53,7 +53,7 @@ way through.
 ## Where it sits
 
 - [Zag.js](https://zagjs.com) is the layer below. It holds the state machines, which know what each key does and where the
-  focus goes. HTML Primitives finds your elements, starts the machines and writes their attributes.
+  focus goes. html-primitives finds your elements, starts the machines and writes their attributes.
 - [Ark UI](https://ark-ui.com) is the neighbour. It runs the same machines for React, Vue, Solid and Svelte.
 - [Fluid Primitives](https://fluid-primitives.com) is a layer on top, for TYPO3 Fluid. It gives you template components
   such as `<ui:dialog.trigger>` and does the PHP side for you.

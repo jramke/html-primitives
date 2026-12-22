@@ -32,15 +32,15 @@ const variables = Object.entries({
 }).map(([part, vars]) => [part, Object.entries(vars)] as const);
 
 // an example with a state: the first part that has one
-type Parts = Record<string, { marker: string; firstState: Record<string, { value?: string; values?: string[] }> }>;
+type Parts = Record<string, { marker: string; firstState: Record<string, { value?: string; values?: string[]; oneOf?: Array<{ value: string }> }> }>;
 const parts = Object.values(contract.components)
     .filter(component => component.module === module)
     .flatMap(component => Object.values(component.parts as Parts));
 const states = parts.flatMap(({ marker, firstState }) =>
     Object.entries(firstState)
         .filter(([name]) => /^(data|aria)-/.test(name))
-        .map(([name, { value, values }]) => {
-            const shown = value ?? values?.[0];
+        .map(([name, { value, values, oneOf }]) => {
+            const shown = value ?? values?.[0] ?? oneOf?.[0].value;
             return `[${marker}][${name}${shown ? `='${shown}'` : ''}]`;
         })
 );

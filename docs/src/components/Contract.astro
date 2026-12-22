@@ -1,7 +1,8 @@
 ---
-// The contract of the component of a page, from html-primitives/contract.json: what a template in any
-// language writes for each part.
+// The contract of the component of a page, from html-primitives/contract.json: the markup of each part as
+// a server writes it, for the states you switch on, and the rules behind it.
 import contract from 'html-primitives/contract.json';
+import { describeWhen, isComparison, isOnIn, operators, type Condition, type When } from '../../../src/core/contract-rules';
 import Inline from './Inline.astro';
 
 interface Props {
@@ -9,67 +10,363 @@ interface Props {
     module: string;
 }
 
-type Attribute = { value?: string; values?: string[]; description?: string };
+type Attribute = {
+    value?: string;
+    values?: string[];
+    off?: string;
+    when?: When;
+    oneOf?: Array<{ value: string; when: When }>;
+    description?: string;
+};
 type Part = { marker: string; keys: string[]; item?: string[]; text?: boolean; firstState: Record<string, Attribute> };
-type Component = { module: string; control?: string; templates?: string[]; parts: Record<string, Part> };
+type Component = {
+    module: string;
+    props?: Record<string, string>;
+    defaults?: Record<string, string | number | true>;
+    control?: string;
+    templates?: string[];
+    parts: Record<string, Part>;
+};
+/**
+ * A state to switch on: a prop, or an argument of an item. One the machine turns on itself is passed as
+ * `false` while it is off, and one of a list of names stays until another is picked.
+ */
+type State = { kind: 'props' | 'args'; name: string; value: unknown; on: boolean; isDefault?: boolean };
+/** A number to fill in: a prop, an argument of an item, or how long a prop is. */
+type Field = { kind: 'props' | 'args' | 'length'; name: string; value?: number };
 
 const kebab = (name: string) => name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
-const components = Object.entries(contract.components as Record<string, Component>).filter(
-    ([, component]) => component.module === Astro.props.module
-);
-// what a template writes while the attribute is on
-const written = (name: string, { value, values }: Attribute) =>
-    value ? `${name}="${value}"` : values ? `${name}="${values.join(' | ')}"` : name;
+const write = (name: string, value = '') => (value ? `${name}="${value}"` : name);
+const valuesOf = ({ value, when, oneOf }: Attribute) => oneOf ?? (when ? [{ value, when }] : []);
+
+// the conditions of a rule, without its groups
+const flat = (when: When): Condition[] =>
+    ('any' in when ? when.any : when.all).flatMap(one => ('any' in one || 'all' in one ? flat(one) : [one]));
+
+const isNumber = (value: unknown) => typeof value === 'number';
+
+// the item on the page is `a`, so a prop that names an item names that one. Where a rule compares
+// numbers, it is a number to fill in
+function statesOf({ parts, props: types = {}, defaults = {} }: Component): { states: State[]; fields: Field[] } {
+    const conditions = Object.values(parts).flatMap(part =>
+        Object.values(part.firstState).flatMap(valuesOf).flatMap(({ when }) => flat(when))
+    );
+    const defaultOf = (name: string) => defaults[name] ?? defaults[`default${name[0].toUpperCase()}${name.slice(1)}`];
+    const fields = new Map<string, Field>();
+    const addField = (kind: Field['kind'], name: string) => {
+        const value = kind === 'args' ? 1 : kind === 'props' ? defaultOf(name) : undefined;
+        fields.set(`${kind} ${name}`, { kind, name, ...(isNumber(value) && { value: value as number }) });
+    };
+    for (const one of conditions) {
+        if (isComparison(one)) {
+            const operand = operators.map(operator => one[operator]).find(value => value !== undefined);
+            if (typeof operand === 'string') addField('props', operand);
+            if (one.prop) addField('props', one.prop);
+            if (one.item) addField('args', one.item);
+            if (one.length) addField('length', one.length);
+        } else if ('prop' in one && isNumber(one.is)) addField('props', one.prop!);
+    }
+    const isField = (kind: Field['kind'], name: string) => fields.has(`${kind} ${name}`);
+
+    const states = new Map<string, State>();
+    const add = (state: State) => {
+        const key = `${state.kind} ${state.name} ${state.value}`;
+        if (!isField(state.kind, state.name) && !states.has(key)) states.set(key, state);
+    };
+    const lists = new Set(conditions.flatMap(one => ('valueIn' in one ? [one.valueIn] : [])));
+    for (const one of conditions) {
+        if (isComparison(one)) continue;
+        if ('valueIn' in one) {
+            // a page is a number, and so is the value of its item
+            if (isField('props', one.valueIn)) addField('args', 'value');
+            else add({ kind: 'props', name: one.valueIn, value: 'a', on: false });
+        } else if ('item' in one) {
+            // an indicator always has a `type`: the first one it can have
+            const isFirst = ![...states.values()].some(state => state.kind === 'args' && state.name === one.item);
+            const value = one.is ?? (one.item === 'value' ? 'a' : true);
+            add({ kind: 'args', name: one.item, value, on: !!one.is && isFirst });
+        }
+        if ('prop' in one && one.prop && one.is !== false) {
+            const name = one.prop;
+            const byDefault = defaultOf(name);
+            const names = byDefault && one.is ? [...(types[name] ?? '').matchAll(/"([^"]+)"/g)].map(([, value]) => value) : [];
+            for (const value of names.length > 0 ? names : [one.is ?? (lists.has(name) ? 'a' : true)]) {
+                add({ kind: 'props', name, value, on: value === byDefault, ...(byDefault !== undefined && { isDefault: true }) });
+            }
+        }
+    }
+    return { states: [...states.values()], fields: [...fields.values()] };
+}
+
+const components = Object.entries(contract.components as unknown as Record<string, Component>)
+    .filter(([, component]) => component.module === Astro.props.module)
+    .map(([, component]) => {
+        const { states, fields } = statesOf(component);
+        const pick = (kind: State['kind']) =>
+            Object.fromEntries(
+                [...states.filter(state => state.on), ...fields.filter(field => field.value !== undefined)]
+                    .filter(one => one.kind === kind)
+                    .map(one => [one.name, one.value])
+            );
+        const props = { ...component.defaults, ...pick('props') };
+        // an item has a value, unless that is a state of its own
+        const hasValue = ![...states, ...fields].some(one => one.kind === 'args' && one.name === 'value');
+        const args = { ...(hasValue && { value: 'a' }), ...pick('args') } as Record<string, unknown>;
+        const types = component.props ?? {};
+        const isList = (prop: string) =>
+            [prop, `default${prop[0].toUpperCase()}${prop.slice(1)}`].some(one => types[one]?.includes('[]'));
+
+        return {
+            states,
+            fields,
+            defaults: component.defaults,
+            hasValue,
+            parts: Object.entries(component.parts).map(([part, { marker, keys, item, text, firstState }]) => {
+                const attributes = Object.entries(firstState).map(([attribute, entry]) => {
+                    const values = valuesOf(entry);
+                    const isOn = (when: When) => isOnIn(when, { props, args });
+                    return {
+                        attribute,
+                        entry,
+                        // each text the attribute can have, with the rules that decide
+                        texts: [
+                            ...values.map(({ value, when }) => ({
+                                text: write(attribute, value), rules: [when], isOff: false, isShown: isOn(when),
+                            })),
+                            ...(entry.off && values.length > 0
+                                ? [{
+                                      text: write(attribute, entry.off),
+                                      rules: values.map(one => one.when),
+                                      isOff: true,
+                                      isShown: !values.some(one => isOn(one.when)),
+                                  }]
+                                : []),
+                        ],
+                    };
+                });
+                // attributes with the same rule share a line
+                const rules = new Map<string, string[]>();
+                for (const { attribute, entry } of attributes) {
+                    for (const { value, when } of valuesOf(entry)) {
+                        const words = describeWhen(when, isList);
+                        rules.set(words, [...(rules.get(words) ?? []), write(attribute, value)]);
+                    }
+                }
+                return {
+                    part,
+                    marker,
+                    keys: keys.map(key => ({ key, value: args[key] as string | undefined })),
+                    attributes,
+                    rules: [...rules],
+                    open: attributes.filter(({ texts }) => texts.length === 0),
+                    notes: [
+                        component.templates?.includes(part) && 'The browser clones it from a [template](/templates).',
+                        component.control === part && 'A [Field](/forms) around the component labels it.',
+                        text && 'The component shows a text in it, which your server can write too.',
+                        item && `Pass ${item.map(arg => `\`${arg}\``).join(' and ')} in the [items](/connectors#pass-what-else-an-item-has) as well.`,
+                    ].filter(note => typeof note === 'string'),
+                };
+            }),
+        };
+    });
+const groups = [
+    { kind: 'props', label: 'Props' },
+    { kind: 'args', label: 'Item' },
+] as const;
+const row = 'grid gap-x-4 gap-y-0.5 py-2 pr-9 pl-4 sm:grid-cols-[8.5rem_1fr]';
 ---
 
+<p>
+    What your server writes for each part.{' '}
+    {components.some(({ states, fields }) => states.length + fields.length > 0) && 'Change its state to see the attributes. '}Open a part to
+    read when each one applies. The same rules are in <a href="/contract">contract.json</a>.
+</p>
+
 {
-    components.map(([name, component]) => (
-        <div class="not-prose my-6 overflow-hidden rounded-xl border border-line bg-white text-[13px]/5">
-            <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line bg-tint px-4 py-2.5">
-                <code class="font-mono text-strong">mountAll('{name}')</code>
-                <span class="text-muted">
-                    {Object.keys(component.parts).length} parts, from <a href="/contract">contract.json</a>
-                </span>
-            </div>
-            <ul class="divide-y divide-line">
-                {Object.entries(component.parts).map(([part, { marker, keys, item, text, firstState }]) => (
-                    <li class="grid gap-x-6 gap-y-2 px-4 py-3 sm:grid-cols-[10.5rem_1fr]">
-                        <div class="flex flex-wrap content-start items-center gap-1.5 self-start">
-                            <span class="font-mono font-medium text-strong">{part}</span>
-                            {component.templates?.includes(part) && (
-                                <span class="rounded bg-amber-50 px-1.5 text-[11px] text-amber-700">template</span>
-                            )}
-                            {component.control === part && (
-                                <span class="rounded bg-emerald-50 px-1.5 text-[11px] text-emerald-700">control</span>
-                            )}
-                            {text && <span class="rounded bg-black/5 px-1.5 text-[11px] text-muted">text</span>}
-                        </div>
-                        <div class="min-w-0 space-y-1.5">
-                            <code class="block font-mono text-[12.5px] wrap-anywhere text-ink">
-                                {marker}="‹id›"
-                                {keys.map(key => <span class="text-muted"> data-{kebab(key)}="…"</span>)}
-                            </code>
-                            {Object.keys(firstState).length > 0 && (
-                                <ul class="space-y-1">
-                                    {Object.entries(firstState).map(([attribute, entry]) => (
-                                        <li class="flex flex-wrap items-baseline gap-x-2">
-                                            <code class="rounded-md bg-blue-50 px-1.5 py-px font-mono text-[12px] text-blue-700">
-                                                {written(attribute, entry)}
-                                            </code>
-                                            {entry.description && <span class="text-muted"><Inline text={entry.description} /></span>}
-                                        </li>
+    components.map(({ states, fields, defaults, hasValue, parts }) => (
+        <div
+            class="not-prose -mx-4 my-6 overflow-hidden rounded-xl border border-line bg-white text-[13px]/5"
+            data-contract
+            data-item-value={hasValue ? 'a' : undefined}
+            data-defaults={JSON.stringify(defaults ?? {})}
+        >
+            {states.length + fields.length > 0 && (
+                <div class="space-y-1.5 border-b border-line bg-tint px-4 py-3">
+                    {groups.map(({ kind, label }) => {
+                        const own = states.filter(state => state.kind === kind);
+                        const numbers = fields.filter(field => (field.kind === 'args') === (kind === 'args'));
+                        return own.length + numbers.length > 0 && (
+                            <div role="group" aria-label={label} class="flex gap-2">
+                                <span class="w-10 shrink-0 py-0.5 text-muted" aria-hidden="true">{label}</span>
+                                <div class="flex flex-wrap gap-1.5">{own.map(state => (
+                                    <button
+                                        type="button"
+                                        aria-pressed={String(state.on)}
+                                        data-kind={kind}
+                                        data-name={state.name}
+                                        data-on={JSON.stringify(state.value)}
+                                        data-default={state.isDefault ? '' : undefined}
+                                        class="cursor-pointer rounded-md border border-line bg-white px-2 py-0.5 font-mono text-[12px] text-muted transition-colors select-none hover:text-strong aria-pressed:border-blue-600 aria-pressed:bg-blue-50 aria-pressed:text-blue-700"
+                                    >
+                                        {state.value === true ? state.name : `${state.name}: ${state.value}`}
+                                    </button>
+                                ))}
+                                {numbers.map(field => (
+                                    <label class="flex items-center rounded-md border border-line bg-white pl-2 font-mono text-[12px] text-muted focus-within:border-blue-600">
+                                        {field.name}{field.kind === 'length' && ' length'}
+                                        <input
+                                            type="number"
+                                            min={field.kind === 'length' ? 0 : undefined}
+                                            value={field.value}
+                                            placeholder="–"
+                                            data-kind={field.kind}
+                                            data-name={field.name}
+                                            class="w-14 bg-transparent py-0.5 pr-1 pl-2 text-strong outline-none"
+                                        />
+                                    </label>
+                                ))}</div>
+                            </div>
+                        );
+                    })}
+                </div>
+            )}
+            <div class="divide-y divide-line">
+                {parts.map(({ part, marker, keys, attributes, rules, open, notes }) => {
+                    const Tag = rules.length + open.length + notes.length > 0 ? 'details' : 'div';
+                    const Line = Tag === 'details' ? 'summary' : 'div';
+                    return (
+                        <Tag class="group/part relative">
+                            <Line class:list={[row, Tag === 'details' && 'cursor-pointer list-none hover:bg-tint [&::-webkit-details-marker]:hidden']}>
+                                <span class="font-mono font-medium text-strong">{part}</span>
+                                <span
+                                    data-attributes
+                                    class="scroll-fade-x min-w-0 overflow-x-auto font-mono text-[12.5px] whitespace-nowrap text-ink [scrollbar-width:none] *:inline-block *:not-last:mr-[1ch] [&::-webkit-scrollbar]:hidden"
+                                >
+                                    <span>{marker}="id"</span>
+                                    {keys.map(({ key, value }) => (
+                                        <span data-key={key} hidden={key === 'value' && value === undefined}>data-{kebab(key)}="<span>{value ?? '…'}</span>"</span>
                                     ))}
-                                </ul>
-                            )}
-                            {item && (
-                                <div class="text-muted">
-                                    item: {item.map((arg, index) => <>{index > 0 && ', '}<code class="font-mono text-[12px] text-ink">{arg}</code></>)}
+                                    {attributes.flatMap(({ texts }) =>
+                                        texts.map(({ text, rules: when, isOff, isShown }) => (
+                                            <span
+                                                hidden={!isShown}
+                                                data-rules={JSON.stringify(when)}
+                                                data-off={isOff ? '' : undefined}
+                                                class={isOff ? 'text-muted' : 'text-blue-700'}
+                                            >
+                                                {text}
+                                            </span>
+                                        ))
+                                    )}
+                                    {open.map(({ attribute }) => (
+                                        <span class="text-amber-700">{attribute}?</span>
+                                    ))}
+                                </span>
+                                {Tag === 'details' && (
+                                    <svg viewBox="0 0 16 16" class="absolute top-3 right-3.5 size-3.5 fill-none stroke-current stroke-[1.5] text-faint transition-transform group-open/part:rotate-90" aria-hidden="true">
+                                        <path d="m6 3.5 4.5 4.5L6 12.5" />
+                                    </svg>
+                                )}
+                            </Line>
+                            {Tag === 'details' && (
+                                <div class="space-y-1.5 pr-4 pb-3.5 pl-4 sm:pl-[10.5rem]">
+                                    {(rules.length > 0 || open.length > 0) && (
+                                        <dl class="space-y-1.5 border-t border-line pt-2.5">
+                                            {rules.map(([words, names]) => (
+                                                <div class="grid gap-x-4 sm:grid-cols-[1fr_1fr]">
+                                                    <dt class="text-muted [&_code]:font-mono [&_code]:text-[12.5px] [&_code]:text-strong"><Inline text={words} /></dt>
+                                                    <dd class="min-w-0 font-mono text-[12.5px] wrap-anywhere text-blue-700">{names.join(' ')}</dd>
+                                                </div>
+                                            ))}
+                                            {open.map(({ attribute, entry }) => (
+                                                <div class="grid gap-x-4 sm:grid-cols-[1fr_1fr]">
+                                                    <dt class="text-muted [&_code]:font-mono [&_code]:text-[12.5px] [&_code]:text-strong">
+                                                        <Inline text={entry.description ?? 'No rule'} />
+                                                    </dt>
+                                                    <dd class="min-w-0 font-mono text-[12.5px] wrap-anywhere text-amber-700">
+                                                        {write(attribute, entry.value ?? entry.values?.join(' | '))}
+                                                    </dd>
+                                                </div>
+                                            ))}
+                                        </dl>
+                                    )}
+                                    {notes.map(note => <p class="text-muted [&_code]:font-mono [&_code]:text-[12.5px] [&_code]:text-strong"><Inline text={note} /></p>)}
                                 </div>
                             )}
-                        </div>
-                    </li>
-                ))}
-            </ul>
+                        </Tag>
+                    );
+                })}
+            </div>
+            {parts.some(({ open }) => open.length > 0) && (
+                <p class="border-t border-line bg-tint px-4 py-2.5 text-muted">
+                    <span class="font-mono text-[12.5px] text-amber-700">attribute?</span> has no rule, so{' '}
+                    <a href="/contract#write-the-rest-yourself">write it yourself</a>.
+                </p>
+            )}
         </div>
     ))
 }
+
+<script>
+    import { isOnIn, type When } from '../../../src/core/contract-rules';
+
+    for (const root of document.querySelectorAll<HTMLElement>('[data-contract]')) {
+        const states = [...root.querySelectorAll<HTMLButtonElement>('button[data-kind]')];
+        const fields = [...root.querySelectorAll<HTMLInputElement>('input[data-kind]')];
+        const isOn = (state: HTMLElement) => state.getAttribute('aria-pressed') === 'true';
+
+        // the fade of a line of attributes that is longer than its place
+        const lines = [...root.querySelectorAll<HTMLElement>('[data-attributes]')];
+        const measure = () => {
+            const isLonger = lines.map(line => line.scrollWidth > line.clientWidth);
+            lines.forEach((line, index) => line.toggleAttribute('data-overflow-x', isLonger[index]));
+        };
+        new ResizeObserver(measure).observe(root);
+
+        const update = () => {
+            const props = JSON.parse(root.dataset.defaults!) as Record<string, unknown>;
+            const args: Record<string, unknown> = {};
+            const { itemValue } = root.dataset;
+            if (itemValue) args.value = itemValue;
+            for (const state of states) {
+                const { kind, name, on } = state.dataset;
+                if (isOn(state)) (kind === 'props' ? props : args)[name!] = JSON.parse(on!);
+                else if (on === 'true' && 'default' in state.dataset) props[name!] = false;
+            }
+            for (const { value, dataset } of fields) {
+                if (value === '') continue;
+                const name = dataset.name!;
+                if (dataset.kind !== 'length') (dataset.kind === 'props' ? props : args)[name] = Number(value);
+                // that many entries, the one that is picked first
+                else props[name] = Array.from({ length: Number(value) }, (_, index) => (index === 0 ? props[name] : undefined) ?? '…');
+            }
+            for (const el of root.querySelectorAll<HTMLElement>('[data-rules]')) {
+                const rules = JSON.parse(el.dataset.rules!) as When[];
+                const applies = rules.some(when => isOnIn(when, { props, args }));
+                el.hidden = applies === (el.dataset.off !== undefined);
+            }
+            for (const el of root.querySelectorAll<HTMLElement>('[data-key]')) {
+                const value = args[el.dataset.key!];
+                el.hidden = el.dataset.key === 'value' && value === undefined;
+                el.querySelector('span')!.textContent = String(value ?? '…');
+            }
+            measure();
+        };
+
+        for (const state of states) {
+            state.addEventListener('click', () => {
+                const on = !isOn(state);
+                // one of several names, and the machine always has one
+                if (!on && 'default' in state.dataset && state.dataset.on !== 'true') return;
+                // a prop has one value at a time
+                for (const other of states) {
+                    const { kind, name } = other.dataset;
+                    if (kind === state.dataset.kind && name === state.dataset.name) other.setAttribute('aria-pressed', 'false');
+                }
+                state.setAttribute('aria-pressed', String(on));
+                update();
+            });
+        }
+        for (const field of fields) field.addEventListener('input', update);
+    }
+</script>

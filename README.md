@@ -1,7 +1,7 @@
-# HTML Primitives
+# html-primitives
 
 More than 50 UI components for HTML that a server renders, such as dialogs, selects, comboboxes, date pickers and
-forms. You write the elements and the styles, in PHP, Ruby, Astro or whatever renders your pages. HTML Primitives adds the
+forms. You write the elements and the styles, in PHP, Ruby, Astro or whatever renders your pages. html-primitives adds the
 behaviour in the browser, with the state machines of [Zag.js](https://zagjs.com).
 
 If your app is written in React, Vue, Solid or Svelte, take [Ark UI](https://ark-ui.com), which runs the same machines.

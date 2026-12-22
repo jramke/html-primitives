@@ -7,8 +7,9 @@ To render an accordion, your server has to know that an open item gets `aria-exp
 one gets `hidden` on its content. A select needs other attributes. You could work that out for each component, write it in
 PHP or Ruby, and check it again with every update.
 
-`html-primitives/contract.json` saves you from that. It lists each component with its parts, and for each part the
-attributes of the first state and when they apply. Your side is one function that reads the file.
+`html-primitives/contract.json` does that work for you. It lists each component with its parts, and for each part the
+attributes of the first state and when they apply. Your side is one function that reads the file, and from then on your
+server renders every component the way the browser expects it, today and after the next update.
 
 This is the trigger of the tabs in it:
 
@@ -43,6 +44,7 @@ button is the selected value of the tabs.
 | `keys`       | writes each one as `data-<key>`, here `data-value="shipping"`                                |
 | `item`       | puts these arguments into the `items` of the [block](/connectors#pass-what-else-an-item-has) |
 | `firstState` | writes each attribute whose `when` applies, with its `value`, or bare if it has none         |
+| `defaults`   | adds these to the props that nobody passed, before it reads a rule                           |
 | `props`      | knows which props the block can carry, with their types                                      |
 | `text`       | can write the text that the component shows in this part                                     |
 | `control`    | knows which part a [Field](/forms) around the component labels                               |
@@ -50,59 +52,134 @@ button is the selected value of the tabs.
 
 An attribute that is off can be left out, or written with its `off` value.
 
+## Get the file onto your server
+
+The file is part of the npm package, but `node_modules` often never reaches a PHP or Ruby server. What does reach it is
+the build of your frontend, so let that build write the file. With [Vite](https://vite.dev) there is a plugin:
+
+```ts
+// vite.config.ts
+import { htmlPrimitives } from 'html-primitives/vite';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+    plugins: [htmlPrimitives({ contract: 'public/build/contract.json' })],
+});
+```
+
+It copies the file when the dev server starts and after each build. The path starts at the `root` of your Vite config, so
+choose a folder that you deploy anyway. Then your server reads it like any other file:
+
+```php
+$contract = json_decode(file_get_contents(__DIR__ . '/public/build/contract.json'), true);
+```
+
+The rules and the script in the browser now always come from the same version. This matters, because an update of the
+package can change both.
+
+You don't need Vite for this. With another bundler, copy the file after the build:
+
+```json
+"build": "webpack && cp node_modules/html-primitives/dist/contract.json public/build/"
+```
+
+If you publish a connector as a package of its own, for Composer or RubyGems, put a copy of the file into it, and say which
+version of html-primitives it belongs to.
+
 ## Read a rule
 
 A `when` contains a list of conditions. With `any`, one of them has to be true. With `all`, every one of them, so an empty
-`all` is true. There are three kinds of condition:
+`all` is true. A condition is one of these:
 
 | Condition                | True when                                                                                                   |
 | ------------------------ | ----------------------------------------------------------------------------------------------------------- |
 | `{ "prop": "open" }`     | the prop has a value. `null`, `false`, `""` and `[]` count as empty, `0` counts as a value                  |
 | `{ "item": "disabled" }` | the same for an argument of the item. If a `prop` is named too, it decides for an item without the argument |
 | `{ "valueIn": "value" }` | the value of the item equals the prop, or is in its list. Compare them as strings                           |
+| `{ "all": [ … ] }`       | a group with its own `any` or `all`, evaluated like the `when` around it                                    |
 
-With `"not": true` a condition means the opposite.
+With `"is"`, a prop or an argument has to be that exact value: `{ "prop": "checked", "is": "indeterminate" }`. With
+`"not": true` a condition means the opposite.
 
-A prop has two names. If `open` isn't passed, look at `defaultOpen`, and the same for `value` and all others. A component
+Some states depend on a number, such as the "+" button of a NumberInput that stops at `max`. Their conditions compare,
+with `above`, `atLeast`, `below` or `atMost`:
+
+| Condition                                     | True when                                              |
+| --------------------------------------------- | ------------------------------------------------------ |
+| `{ "prop": "value", "atLeast": "max" }`       | the first prop is at least as big as the second        |
+| `{ "item": "value", "below": "value" }`       | the same with an argument of the item on the left      |
+| `{ "length": "value", "above": "maxLength" }` | the prop has more characters or entries than the other |
+
+On the right is the name of a prop, or a number. If one side is not a number, for example because nobody set a `max`, the
+condition is not true.
+
+An attribute with more than two values has a `oneOf` instead of a `when`. It lists each value with its own `when`, and at
+most one of them applies. This is the `data-state` of the checkbox:
+
+```json
+"data-state": {
+    "off": "unchecked",
+    "oneOf": [
+        {
+            "value": "checked",
+            "when": {
+                "all": [{ "prop": "checked" }, { "prop": "checked", "is": "indeterminate", "not": true }]
+            }
+        },
+        { "value": "indeterminate", "when": { "any": [{ "prop": "checked", "is": "indeterminate" }] } }
+    ]
+}
+```
+
+A prop has two names. If `open` isn't passed, look at `defaultOpen`, and the same for `value` and all others. If neither
+is passed, the component may have a value of its own: a Pagination starts on page 1. Where a rule needs to know that, it is
+in `defaults`, so merge those below your props first. In PHP that is `$props += $component['defaults'] ?? []`.
+
+A component
 inside a [Field](/forms#put-any-component-in-a-field) also takes `disabled`, `invalid`, `readOnly` and `required` from the
 Field when it doesn't set them itself, so pass them on before you evaluate the rules.
 
 In PHP a condition comes down to this:
 
 ```php
-$prop = fn (string $name) => $props[$name] ?? $props['default' . ucfirst($name)] ?? null;
+if (isset($condition['any']) || isset($condition['all'])) {
+    return self::isOn($condition, $props, $args);
+}
+
+$prop = fn (string $name) => array_key_exists($name, $props) ? $props[$name] : $props['default' . ucfirst($name)] ?? null;
 $isFilled = fn (mixed $value) => !in_array($value, [null, false, '', []], true);
 
-$holds = match (true) {
-    isset($condition['item']) => $isFilled(
-        $args[$condition['item']] ?? (isset($condition['prop']) ? $prop($condition['prop']) : null)
-    ),
-    isset($condition['prop']) => $isFilled($prop($condition['prop'])),
-    isset($condition['valueIn']) => isset($args['value'])
-        && in_array((string) $args['value'], array_map(strval(...), (array) $prop($condition['valueIn'])), true),
-};
+if (isset($condition['valueIn'])) {
+    $holds = isset($args['value'])
+        && in_array((string) $args['value'], array_map(strval(...), (array) $prop($condition['valueIn'])), true);
+} else {
+    $value = $args[$condition['item'] ?? ''] ?? (isset($condition['prop']) ? $prop($condition['prop']) : null);
+    $holds = isset($condition['is']) ? $value === $condition['is'] : $isFilled($value);
+}
 
 return $holds !== ($condition['not'] ?? false);
 ```
 
-The whole class is
+The four comparisons are a `match` with one line each. The whole class is
 [`Contract.php`](https://github.com/jramke/html-primitives/blob/main/examples/php/src/Contract.php) in the PHP example.
 
 ## Write the rest yourself
 
-About one in six attributes has no `when`, because it needs a calculation. Write those in the
-template of the component, where they hide something or your CSS uses them:
+More than nine out of ten attributes have a rule. The others are marked with a question mark on the component pages. They
+depend on something only your template knows, or on a calculation that belongs into your language:
 
-- the current page of a Pagination and the current step of Steps, and the "Next" button at the end
-- a NumberInput with a value outside of `min` and `max`, or a text that is longer than `maxLength`
-- a Checkbox that is `indeterminate`, or a Progress that is complete
-- a part that depends on others, such as an item group without items
-- `hidden` on the error texts and indicators of a [Field](/forms#use-it-in-any-language)
+- which steps of a Steps component can be reached, and whether an item group has items
+- the "Next" button on the last page of a Pagination
+- whether the month before or after the one in a DatePicker is out of range
+- which swatch of a ColorPicker has the current color
+- which error text of a [Field](/forms#use-it-in-any-language) shows
 
-To see what Zag.js writes for them, look into the test cases below.
+You can leave any of them out. The component adds them as soon as it starts in the browser. Write the ones that people
+would see change on load, which is mostly `hidden`, and what your CSS uses. The test cases below show what each one looks
+like.
 
-Styles are not in the file either, for example the position of a slider thumb. And the Toaster is missing because its
-toasts are created in the browser.
+Styles are not in the file, for example the position of a slider thumb. The Toaster isn't either, because its toasts are
+created in the browser.
 
 ## Test your function
 
@@ -124,19 +201,20 @@ every part the arguments and the attributes Zag.js writes:
 }
 ```
 
-Run your function over all of them and compare, and do it again after each update of the package.
+Your function is right when it writes the same. The file is only needed for tests, so read it from `node_modules/html-primitives/dist` or copy it next to them. Run your
+function over all of them and compare, and do it again after each update of the package.
 [`check.php`](https://github.com/jramke/html-primitives/blob/main/examples/php/check.php) shows how, it is one loop. Two
-things to know for the comparison: skip the attributes that have no `when`, and treat a value from the list
+things to know for the comparison: skip the attributes that have neither a `when` nor a `oneOf`, and treat a value from the list
 `firstState.off` at the top of the contract, such as `aria-expanded="false"`, like a missing attribute.
 
 ## Where the rules come from
 
-The file is generated on every build. The build renders each component with Zag.js in as many states as it can find: each
-prop alone, in pairs, in hundreds of random combinations, and in edge cases collected from the code of the machines. A
-rule goes into the file if it gives the same result as Zag.js in all of them.
+Nobody writes these rules by hand. The build renders each component with Zag.js, the same code that runs in the browser, in
+every state its props lead to, and takes the rules from what comes out. An update of the package brings the matching rules
+with it.
 
-That is a lot of testing, and still no proof. If you find a state where a rule is wrong, please
-[open an issue](https://github.com/jramke/html-primitives/issues).
+If an attribute is wrong or missing in your project, please
+[open an issue](https://github.com/jramke/html-primitives/issues) with the props you used.
 
 ## Get the contract of your own component
 
@@ -144,13 +222,14 @@ That is a lot of testing, and still no proof. If you find a state where a rule i
 
 ```ts
 import { contractOf } from 'html-primitives/contract';
-import { Quiz } from './quiz';
+import { Poll } from './poll';
 
-const contract = contractOf(Quiz, {
-    props: () => ({ correct: 'string', defaultValue: 'string | null' }),
-});
-console.log(JSON.stringify(contract, null, 2));
+console.log(JSON.stringify(contractOf(Poll), null, 2));
 ```
 
-`props` are the types of your props. With them it knows which values to try, and it only finds a rule for what it has
-tried.
+It tries texts, lists, numbers and `true` for each of your props to see what changes. What it can't guess are names, such
+as a `size` that is `small` or `large`. If the first state depends on one, tell it the type:
+
+```ts
+contractOf(Poll, { props: () => ({ size: '"small" | "large"' }) });
+```

@@ -30,7 +30,7 @@ const fieldEntry = (id: string, name: string) => ({ props: { id, ids: {}, name }
 const instances: Array<{ destroy(): void }> = [];
 
 /** Hydrates in the order of a page: fields, then the form, then the field array. */
-// the mounted instances of a component, from the store of HTML Primitives
+// the mounted instances of a component, from the store of html-primitives
 const instancesOf = (name: string): Record<string, unknown> =>
     (globalThis as any)[Symbol.for('html-primitives')]?.instances?.[name] ?? {};
 

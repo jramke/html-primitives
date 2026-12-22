@@ -5,14 +5,14 @@ description: Build a component of your own that works like the ones in the packa
 
 import CodeBlock from '../components/CodeBlock.astro';
 import Example from '../components/Example.astro';
-import QuizDemo from '../demos/quiz.astro';
-import quizSource from '../demos/quiz.astro?raw';
-import machineSource from '../demos/quiz/quiz.machine.ts?raw';
+import PollDemo from '../demos/poll.astro';
+import pollSource from '../demos/poll.astro?raw';
+import machineSource from '../demos/poll/poll.machine.ts?raw';
 
-Sooner or later you need something that is not in the package, such as the question at the end of a lesson:
+Sooner or later you need something that is not in the package, such as the poll next to a news article:
 
-<Example id="quiz" name="quiz" astro={quizSource}>
-    <QuizDemo />
+<Example id="poll" name="poll" astro={pollSource}>
+    <PollDemo />
 </Example>
 
 It is written with the same tools as the components of the package, so it renders on the server, starts with
@@ -24,14 +24,14 @@ track of, you may get by [without a state machine](#build-one-without-a-machine)
 
 ## Write the machine
 
-The quiz is one file with three pieces. The anatomy names the parts. The machine says which states there are and what
+The poll is one file with three pieces. The anatomy names the parts. The machine says which states there are and what
 leads from one to the next. `connect` turns the current state into the attributes and listeners of each part.
 
 <CodeBlock code={machineSource} lang="ts" />
 
-The states do most of the work. `ANSWER` only exists while the quiz is `asking`, so a second click changes nothing, and
-you don't have to check for it anywhere. A visitor who has answered before comes back with a `defaultValue`, and the quiz
-starts as `answered`. The server renders it that way too.
+The states do most of the work. `VOTE` only exists while the poll is `open`, so a second click changes nothing, and you
+don't have to check for it anywhere. Somebody who voted last week comes back with a `defaultValue`, and the poll starts as
+`voted`. Your server renders it that way too, so the results are there from the first moment.
 
 Machines are a topic of their own, and Zag.js has [a guide](https://zagjs.com/overview/custom-machine) for them.
 
@@ -39,35 +39,47 @@ Machines are a topic of their own, and Zag.js has [a guide](https://zagjs.com/ov
 
 ```ts
 import { defineComponent } from 'html-primitives';
-import { connect, machine, props } from './quiz.machine';
+import { connect, machine, props } from './poll.machine';
 
-export class Quiz extends defineComponent('quiz', { machine, connect, props }) {}
+export class Poll extends defineComponent(
+    'poll',
+    { machine, connect, props },
+    {
+        texts: {
+            result: (api, { value }) => `${api.percentOf(value as string)} %`,
+            total: api => `${api.total} votes`,
+        },
+    }
+) {}
 ```
 
-The name comes first, and all markers start with it: `data-quiz-root`. `props` lists the names of the props, which the
-[contract](/contract#get-the-contract-of-your-own-component) needs. What can't be read from the machine goes into a third
-argument, for example the text a part shows. The options are in the [API](/api#define-a-component).
+The name comes first, and all markers start with it: `data-poll-root`. `props` lists the names of the props, which the
+[contract](/contract#get-the-contract-of-your-own-component) needs. What can't be read from the machine goes into the third
+argument, here the texts of two parts. The other options are in the [API](/api#define-a-component).
 
 If Zag.js has a machine that is missing here, the same line is all you need:
 `class Tabs extends defineComponent('tabs', tabs) {}`.
 
 ## Render and start it
 
-`Quiz` works like any other component:
+`Poll` works like any other component:
 
 ```ts
 // on the server
-const quiz = Quiz.ssr(collector, { correct: 'button' });
+const poll = Poll.ssr(collector, { votes, defaultValue: voteOf(visitor) });
 
 // in the browser
-mountAll('quiz', ({ props }) => new Quiz({ ...props, onAnswer: saveAnswer }).init());
+mountAll('poll', ({ props }) => {
+    const onVote = ({ value }) => fetch('/api/vote', { method: 'POST', body: value });
+    return new Poll({ ...props, onVote }).init();
+});
 ```
 
-The props are in the page, and so is the right answer. That is fine for a lesson, but an exam has to be checked on your
-server.
+Everything in the props is part of the page, and anybody can read it there. That is fine for the number of votes, but not
+for something like the right answer of an exam. The same goes for what comes back: your server decides if a vote counts.
 
-`Quiz` has no elements of its own, only attributes for yours. If you wrap it in a template component, think about the
-places where somebody wants another element, for example their own button for "Try again".
+`Poll` has no elements of its own, only attributes for yours. If you wrap it in a template component, think about the
+places where somebody wants another element, for example their own button for "Change my vote".
 [Composition](/composition#let-people-replace-the-element) shows how to leave that open.
 
 ## Build one without a machine

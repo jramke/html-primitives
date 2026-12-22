@@ -56,20 +56,21 @@ appear once somebody uses the component.
 
 ## Keep closed parts hidden
 
-A closed part has the `hidden` attribute, and any `display` in your CSS overrides that. Say so for parts you lay out with
-flex or grid:
+A closed part has the `hidden` attribute, and any `display` in your CSS overrides that: a dialog with `display: grid` would
+be open all the time. One rule for the whole page settles it, and it is the one that Tailwind has in its
+[base styles](https://tailwindcss.com/docs/preflight):
 
 ```css
-[data-dialog-content] {
-    display: grid;
-
-    &[hidden] {
-        display: none;
-    }
+[hidden]:where(:not([hidden='until-found'])) {
+    display: none !important;
 }
 ```
 
-Tailwind does this for you with its base styles.
+With Tailwind you already have it. Without, put it into your base styles, and never think about it for a single part.
+
+The exception is for `hidden="until-found"`, which an [Accordion](/components/accordion) or a
+[Collapsible](/components/collapsible) writes if you set `hiddenUntilFound`. The browser hides such a content in its own
+way, so the search of the page can still find text in it and open it. `display: none` would break that.
 
 ## Use Tailwind
 
@@ -189,20 +190,43 @@ For a select that is at least as wide as its trigger and never too tall:
 
 ## Put popups above the page
 
-No part has a `z-index`. Give one to the positioner, which is the element around the content, and add `--layer-index` so a
-popover that opens from a dialog is above it:
+You don't need a `z-index` for that. Split your `<body>` into the page and the popups:
+
+```html
+<body>
+    <main class="page">
+        <button data-dialog-trigger="rename">Rename</button>
+    </main>
+
+    <div data-dialog-backdrop="rename" hidden></div>
+    <div data-dialog-positioner="rename">
+        <div data-dialog-content="rename" hidden>…</div>
+    </div>
+</body>
+```
 
 ```css
-[data-dialog-backdrop] {
-    z-index: calc(99 + var(--layer-index, 0));
-}
-
-[data-dialog-positioner],
-[data-popover-positioner] {
-    z-index: calc(100 + var(--layer-index, 0));
+.page {
+    isolation: isolate;
 }
 ```
 
-An ancestor with `overflow: hidden` can still cut a popup off. You can avoid that by rendering the
-positioner at the end of the `<body>`. Parts are found anywhere in the document, so nothing else has to change. With
-`isolation: isolate` on the element around the rest of your page, nothing in it can end up above the popups.
+[`isolation: isolate`](https://developer.mozilla.org/en-US/docs/Web/CSS/isolation) keeps every `z-index` of the page inside
+of the page. A sticky header with `z-index: 9999` is above the content, but never above a popup, because the popups come
+later in the document. They also can't be cut off by an `overflow: hidden` somewhere in the page.
+
+The parts of a component are found anywhere in the document, so nothing else has to change. Most template languages can
+collect markup and print it at the end of the page: a `@stack` in Blade, a block in Twig, or
+[a few lines in Astro](https://github.com/jramke/html-primitives/blob/main/docs/src/components/ui/Portal.astro), which is
+how these docs do it. Libraries for React call this a portal.
+
+Among the popups the last one in the document is on top. That is right in most cases, for example for a select in a dialog
+that is rendered inside the dialog. If one opens from another and comes before it in the document, use the number the
+component gives to each open layer:
+
+```css
+[data-popover-positioner],
+[data-dialog-positioner] {
+    z-index: var(--layer-index);
+}
+```

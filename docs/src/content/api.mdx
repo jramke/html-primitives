@@ -101,3 +101,11 @@ isn't built on a Zag.js machine, extend `Component` and write `initMachine()`, `
 
 A component that holds others, as a Field does, implements `fieldContext()`. It returns `props(component)` for what a
 component inside takes, `attrs` for its control, and `mounted(component)`.
+
+## In your Vite config
+
+`import { htmlPrimitives } from 'html-primitives/vite'`
+
+| Name                           | What it does                                                                                     |
+| ------------------------------ | ------------------------------------------------------------------------------------------------ |
+| `htmlPrimitives({ contract })` | Copies `contract.json` to that path, see [The contract](/contract#get-the-file-onto-your-server) |
