@@ -38,8 +38,9 @@ const hasContract = Object.values(contract.components).some(component => compone
             </p>
         ) : (
             <p>
-                <code>{`import { ${className} } from '${importPath}'`}</code>. Its machine is this package's, not Zag's: its props and api
-                are typed there, see <code>{`${className}Props`}</code> and <code>{`${className}Api`}</code>.
+                <code>{`import { ${className} } from '${importPath}'`}</code>. How it works with the others is in{' '}
+                <a href="/forms">Forms</a>. Its props and api are typed as <code>{`${className}Props`}</code> and{' '}
+                <code>{`${className}Api`}</code>.
             </p>
         )
     }
@@ -49,9 +50,8 @@ const hasContract = Object.values(contract.components).some(component => compone
             <>
                 <h2 id="contract">In any language</h2>
                 <p>
-                    What a template in PHP, Rails or any other language writes for each part: the marker with the id of the
-                    instance, the keys, and each attribute of the first state while it is on. The props go into the block, the
-                    arguments of an <code>item</code> into its <code>items</code>. See <a href="/contract">The contract</a>.
+                    What a server writes for each part: the marker, the keys, and each attribute while it is on. See{' '}
+                    <a href="/contract">The contract</a>.
                 </p>
                 <Contract module={importPath} />
             </>

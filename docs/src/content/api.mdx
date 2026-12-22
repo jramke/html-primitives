@@ -1,117 +1,87 @@
 ---
 title: API
-description: The functions and classes of HTML Primitives.
+description: Every function and class. The props and the api of a component are on its own page.
 ---
 
 ## In the browser
 
 `import { … } from 'html-primitives'`
 
-| Name                                                   | What it does                                                                                                           |
-| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| `mountAll(name, callback)`                             | Mounts every instance of a component, and follows the page as markup arrives and leaves                                |
-| `mount(name, id, callback)`                            | Mounts one instance, also one rendered with `{ autoMount: false }`                                                     |
-| `getInstance(name, id)`                                | The mounted instance                                                                                                   |
-| `mountWithin(el)`, `destroyWithin(el)`                 | Mounts or destroys what is inside an element right away                                                                |
-| `new Template(templateEl, { value })`                  | Clones a `<template>` for an item from client state                                                                    |
-| `repeat(parent, entries, host)`                        | Keeps a list to its entries: keeps the elements there by part and key, clones the others from templates                |
-| `templateFor(templates, entry)`                        | The template of an entry: the one of its part whose conditions fit best                                                |
-| `new Markers(name, id)`                                | The markers of an instance: `part()`, `parts()`, `selector()`, `mark()`                                                |
-| `toListCollection(wire)`                               | Turns the wire shape of a collection into Zag's `ListCollection`                                                       |
-| `debug()`                                              | Puts the hydration data and the instances on `window.htmlPrimitives`, and warns when mounting changes how a part looks |
-| `provide(el, key, value)`, `inject(el, key, listener)` | Hands a value to the components inside an element, whichever mounts first, see Fields below                            |
+| Name                                                   | What it does                                                                  |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| `mountAll(name, callback)`                             | Mounts every instance of a component, also the ones that arrive later         |
+| `mount(name, id, callback)`                            | Mounts one, also one rendered with `{ autoMount: false }`                     |
+| `getInstance(name, id)`                                | The mounted instance                                                          |
+| `mountWithin(el)`, `destroyWithin(el)`                 | Mounts or destroys what is inside an element right away                       |
+| `new Template(templateEl, { value })`                  | Clones a `<template>` with the components inside, see [Templates](/templates) |
+| `repeat(parent, entries, host)`                        | Keeps elements in step with your data, from templates                         |
+| `templateFor(templates, entry)`                        | The template whose conditions fit an entry best                               |
+| `new Markers(name, id)`                                | Finds and marks the parts of an instance                                      |
+| `toListCollection(wire)`                               | A collection from the block as Zag's `ListCollection`                         |
+| `provide(el, key, value)`, `inject(el, key, listener)` | Hands a value to the components inside an element, whichever mounts first     |
+| `debug()`                                              | Warns when mounting changes how a part looks. On by itself in development     |
 
-The callback of `mountAll()` gets `{ id, props, autoMount, part, parts, markers }` and returns the
-instance. One that returns nothing runs once per instance, for a piece of the page without a class.
+The callback gets `{ id, props, autoMount, part, parts, markers }` and returns the instance.
 
-An instance has `api` (Zag's), `machine`, `part(name)`, `parts(name)`, `markers`, `updateProps(props)`, `refresh()` and
-`destroy()`. `updateProps()` takes props as the constructor does: a date as an ISO string, a collection
-as its wire shape.
+An instance has `api`, `machine`, `part(name)`, `parts(name)`, `markers`, `updateProps(props)`, `refresh()` and `destroy()`.
+
+## Parts
+
+`part('itemTrigger')` finds `data-accordion-item-trigger`, anywhere in the document, also a part of your own that Zag does
+not know. `markers` has the rest:
+
+| Member                            | What it does                                                 |
+| --------------------------------- | ------------------------------------------------------------ |
+| `part(name, parent?)`, `parts(…)` | The first element of a part, or every one                    |
+| `attr(name)`, `selector(name)`    | The marker attribute, and the CSS selector for this instance |
+| `mark(el, name, value?)`          | Marks an element created in the browser as a part            |
+| `isPart(el)`                      | Whether an element belongs to this instance                  |
 
 ## On the server
 
 `import { createCollector } from 'html-primitives/ssr'`
 
-| Name                                  | What it does                                                       |
-| ------------------------------------- | ------------------------------------------------------------------ |
-| `createCollector()`                   | Collects the hydration data of a page or a fragment                |
-| `collector.toScript()`                | The hydration data block, written once the page rendered           |
-| `collector.add(name, { props })`      | Registers an instance of a component without `ssr()`, like Toaster |
-| `Tabs.ssr(collector, props, options)` | Renders an instance: one getter per part                           |
+| Name                                  | What it does                                          |
+| ------------------------------------- | ----------------------------------------------------- |
+| `createCollector()`                   | Keeps the props of a page or a fragment               |
+| `collector.toScript()`                | The block of props. Write it last                     |
+| `collector.add(name, { props })`      | Adds an instance without `ssr()`, such as the Toaster |
+| `Tabs.ssr(collector, props, options)` | Renders an instance                                   |
 
-What `ssr()` returns:
+`ssr()` returns a getter per part, and:
 
-| Member                          | What it is                                                                                      |
-| ------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `trigger(args)`, …              | The attributes of a part, for the arguments of Zag's `getTriggerProps()`                        |
-| `text(part, placeholder, args)` | The text of a part that shows one, such as a value text; `args` for a part there are several of |
-| `part(name, keys)`              | The marker of a part that is no Zag getter                                                      |
-| `template(part, when)`          | The marker of the `<template>` of a part in a list, see Derived markup                          |
-| `field`                         | What a component rendered `{ inside: this }` takes, for a Field or a group                      |
-| `id`, `api`                     | The id of the instance and Zag's api in its initial state                                       |
+| Member                          | What it is                                                |
+| ------------------------------- | --------------------------------------------------------- |
+| `text(part, placeholder, args)` | The text of a part that shows one                         |
+| `part(name, keys)`              | The marker of a part that is no Zag getter                |
+| `template(part, when)`          | The marker of a `<template>`, see [Templates](/templates) |
+| `id`, `api`                     | The id, and Zag's api in the first state                  |
 
-`options` takes `autoMount: false` (mount it with `mount()`) and `stencil: true` (inside a
-`<template>`). Props must be JSON: functions and class instances are passed in the browser.
+The options are `autoMount: false`, `stencil: true` for inside a `<template>`, and `inside: field` for a component in a
+[Field or a group](/forms#any-component-in-a-field). Props have to be JSON: pass functions in the browser.
 
 ## Define a component
 
 ```ts
-import * as carousel from '@zag-js/carousel';
+import * as scrollArea from '@zag-js/scroll-area';
 import { defineComponent } from 'html-primitives';
 
-export class Carousel extends defineComponent('carousel', carousel) {}
-```
-
-The options declare what the markup cannot say by itself, typed by Zag's api:
-
-```ts
-defineComponent('scrollArea', scrollArea, {
+export class ScrollArea extends defineComponent('scrollArea', scrollArea, {
     keys: { scrollbar: ['orientation'] },
-    texts: { valueText: api => api.valueAsString },
-});
+}) {}
 ```
 
-- `keys`: the arguments that tell the elements of a part apart, read from `data-<key>`.
-- `texts`: the text a part shows, written on every render. It gets the api and the arguments of
-  the part: `item: (api, { page }) => String(page.value)`.
-- `lists`: the lists the component derives from the api, built with `repeat()` before every render.
-  A function of the api returns the entries; `{ in: 'list', entries }` puts them into a part. The
-  arguments of an entry reach the getters of its elements and of the parts inside them.
+| Option    | What it says                                                                              |
+| --------- | ----------------------------------------------------------------------------------------- |
+| `keys`    | The arguments that tell the elements of a part apart, read from `data-<key>`              |
+| `texts`   | The text of a part: `valueText: api => api.valueAsString`                                 |
+| `lists`   | The lists it builds: `pages: api => pageEntries(api.pages)`, or `{ in: 'list', entries }` |
+| `control` | The part a Field around it labels and describes                                           |
 
-```ts
-defineComponent('pagination', pagination, {
-    lists: { pages: api => pageEntries(api.pages) },
-});
-```
+For more, override a method: `getPartProps(part, args, el)` for what a part gets, `getPartArgs(part, el)` for the
+arguments of its getter, `ssrPartProps(part, args)` for the server alone. Or extend `Component` and write
+`initMachine()`, `initApi()` and `render()`. To add to a component that exists, use
+[`withParts()`](/composition#change-what-a-part-gets).
 
-- `control`: the part a surrounding Field labels and describes, the element that takes the input,
-  see Fields below.
-
-To change what a part gets, `Tabs.withParts({ trigger: (props, { args }) => … })`, see [Change what a
-part gets](/composition#change-what-a-part-gets). Underneath it overrides `getPartProps(part, args, el)`. `getPartArgs(part, el)` changes the arguments of its getter,
-`ssrPartProps(part, args)` only what the server writes. For a machine of your own, extend `Component` and write
-`initMachine()`, `initApi()` and `render()`.
-
-## Fields
-
-A component with a `control` part takes `disabled`, `readOnly`, `required`, `invalid` and `name`
-from the closest [Field](/components/field) around it, where it sets none itself, and its control
-is described by the Field's helper and error texts. It follows the Field's changes, in whichever
-order the two mount, and takes its own props back when the Field leaves. The checkboxes of a
-[Checkbox group](/components/checkbox-group) take their state from the group the same way.
-
-A component of your own that holds others implements `fieldContext()`, which returns a
-`FieldContext`: the props a component inside takes (`props(component)`), the attributes of its
-control (`attrs`) and what runs once it mounted (`mounted(component)`). `init()` provides it to
-the components inside and again on every change.
-
-On the server, pass what the component is rendered in, so it renders the state it gets in the
-browser:
-
-```astro
----
-const field = Field.ssr(collector, { name: 'toppings' });
-const group = CheckboxGroup.ssr(collector, { defaultValue: ['basil'] }, { inside: field });
-const basil = Checkbox.ssr(collector, { value: 'basil' }, { inside: group });
----
-```
+A component that holds others, as a Field does, implements `fieldContext()`: `props(component)` for what one inside takes,
+`attrs` for its control, and `mounted(component)`.

@@ -1,64 +1,27 @@
 ---
 title: The contract
-description: What a template in any language writes for every component, as one JSON file.
+description: Every component as data, for a server in any language.
 ---
 
-`html-primitives/contract.json` describes every component for a template that is not JavaScript: its
-parts, the marker and the keys of each part, the arguments of its items and the attributes of its first
-state, with the conditions that turn each one on. Every component page shows it under _In any language_.
-One function that reads the file writes the first state of every component, in any language.
-
-```sh
-node_modules/html-primitives/dist/contract.json
-```
-
-It is made from the components themselves on every build, so it cannot drift from what the browser
-does. The arguments of a part are what its getter reads. The first state comes from rendering each
-component on the server in its states, alone and in pairs: open, checked, disabled, selected, every
-`default*` prop, and in 300 random mixes of its props. A condition is only in the file if it gives what
-Zag rendered in every one of them. That is a test, not a proof: a mix nobody rendered can still differ,
-so [test your code](#test-your-code) with the cases.
-
-## What it holds
+`html-primitives/contract.json` says what a server writes: the parts of every component, their markers and keys, and
+for each attribute of the first state the rule that turns it on. Write one function that reads it, and your language
+renders all of them.
 
 ```json
-{
-    "version": "0.0.1",
-    "firstState": {
-        "attributes": ["hidden", "data-state", "aria-expanded", "aria-selected", "…"],
-        "off": ["false", "closed", "unchecked", "idle"]
-    },
-    "components": {
-        "tabs": {
-            "module": "html-primitives/tabs",
-            "props": { "value": "string | null", "defaultValue": "string | null", "…": "…" },
-            "parts": {
-                "trigger": {
-                    "marker": "data-tabs-trigger",
-                    "keys": ["value"],
-                    "item": ["disabled"],
-                    "firstState": {
-                        "aria-selected": {
-                            "value": "true",
-                            "off": "false",
-                            "when": { "any": [{ "valueIn": "value" }] },
-                            "description": "When its value is the `value`"
-                        },
-                        "data-disabled": {
-                            "when": { "any": [{ "item": "disabled" }] },
-                            "description": "When its item is `disabled`"
-                        }
-                    }
-                },
-                "content": {
-                    "marker": "data-tabs-content",
-                    "keys": ["value"],
-                    "firstState": {
-                        "hidden": {
-                            "when": { "any": [{ "valueIn": "value", "not": true }] },
-                            "description": "When its value is not the `value`"
-                        }
-                    }
+"tabs": {
+    "module": "html-primitives/tabs",
+    "props": { "defaultValue": "string | null", "…": "…" },
+    "parts": {
+        "trigger": {
+            "marker": "data-tabs-trigger",
+            "keys": ["value"],
+            "item": ["disabled"],
+            "firstState": {
+                "aria-selected": {
+                    "value": "true",
+                    "off": "false",
+                    "when": { "any": [{ "valueIn": "value" }] },
+                    "description": "When its value is the `value`"
                 }
             }
         }
@@ -66,82 +29,32 @@ so [test your code](#test-your-code) with the cases.
 }
 ```
 
-| Field        | What a template does with it                                                                           |
-| ------------ | ------------------------------------------------------------------------------------------------------ |
-| `marker`     | Writes it on the element of the part, with the id of the instance: `data-tabs-trigger="about"`         |
-| `keys`       | Writes each as `data-<key>`: `data-value="work"`                                                       |
-| `item`       | Writes these arguments of an item into the `items` of the block, by its value                          |
-| `firstState` | Writes each attribute that is on: with its `value`, or bare without one                                |
-| `text`       | May write the text the component shows, or leave the part empty for the browser                        |
-| `props`      | The props the block carries, with Zag's types. Callbacks are passed in the browser                     |
-| `control`    | The part a surrounding Field labels and describes                                                      |
-| `templates`  | The parts the browser can clone from a `<template>` of the part, see [Derived markup](/derived-markup) |
+| Field        | What a server does with it                                                    |
+| ------------ | ----------------------------------------------------------------------------- |
+| `marker`     | writes it with the id of the instance: `data-tabs-trigger="about"`            |
+| `keys`       | writes each as `data-<key>`: `data-value="work"`                              |
+| `item`       | puts these arguments into the `items` of the block                            |
+| `firstState` | writes each attribute while its `when` holds, with its `value` or bare        |
+| `props`      | the props the block carries, with their types. Callbacks are for the browser  |
+| `text`       | may write the text the component shows                                        |
+| `control`    | the part a [Field](/forms) around it labels                                   |
+| `templates`  | the parts the browser clones from a `<template>`, see [Templates](/templates) |
 
-## Items
+## Rules
 
-An item is one of many elements of a part, told apart by its value: a tab, an accordion item, a menu
-item. Its `data-value` is in the markup. The rest of what the getter of the part takes for it, such as
-`disabled`, goes into the block, so the browser calls the getter with the same arguments:
+A `when` holds if `any` or `all` of its conditions do. An `all` without conditions always holds. There are three
+conditions, and `"not": true` turns each around:
 
-```html
-<button data-tabs-trigger="about" data-value="rails" disabled data-disabled>Rails</button>
-```
+| Condition                | Holds when                                                                            |
+| ------------------------ | ------------------------------------------------------------------------------------- |
+| `{ "prop": "open" }`     | the prop is not empty. `null`, `false`, `""` and `[]` are empty, `0` is not           |
+| `{ "item": "disabled" }` | the same for an argument of the item. With a `prop`, that decides if it is not passed |
+| `{ "valueIn": "value" }` | the value of the item is the prop's or in its list, compared as strings               |
 
-```json
-{
-    "components": {
-        "tabs": {
-            "about": { "props": { "id": "about" }, "items": { "rails": { "disabled": true } } }
-        }
-    }
-}
-```
+`open` means `open`, or `defaultOpen` if that is not passed. Inside a Field, `disabled`, `invalid`, `readOnly` and
+`required` come from the Field first.
 
-fluid-primitives writes both with one ViewHelper: `{ui:part(name: 'trigger', value: 'rails', item: {disabled: true})}`.
-
-## The first state
-
-The browser shows the page before any script runs. `firstState` is what makes it look right until then:
-the attributes your styles read, the ones that hide what is closed, and what a form submits, such as
-`checked`. Everything else, the roles, the
-ids, `aria-controls`, `tabindex`, Zag writes when the component mounts.
-
-A part lists every attribute of the first state it can carry. `when` says when it is on, as data, and
-`description` says the same in words. The selected tab gets `aria-selected="true"` and `data-selected`, its
-content no `hidden`:
-
-```html
-<!-- selected: the attributes that are on -->
-<button data-tabs-trigger="about" data-value="work" aria-selected="true" data-selected>Work</button>
-<div data-tabs-content="about" data-value="work">Things I made.</div>
-
-<!-- not selected: nothing for the trigger, `hidden` for its content -->
-<button data-tabs-trigger="about" data-value="life">Life</button>
-<div data-tabs-content="about" data-value="life" hidden>Who I am.</div>
-```
-
-`firstState.attributes` is the whole list of what counts, the same list `debug()` compares when a
-component mounts.
-
-## Conditions
-
-`when` is either `any`, one of its conditions has to hold, or `all`, every one has to. An `all` without
-conditions is always on, such as the `hidden` of a tab indicator, which the browser shows once it placed
-it. There are three conditions, and `"not": true` turns each around:
-
-| Condition                | It holds when                                                                             |
-| ------------------------ | ----------------------------------------------------------------------------------------- |
-| `{ "prop": "open" }`     | the prop is not empty: `null`, `false`, an empty string and an empty list are, `0` is not |
-| `{ "item": "disabled" }` | the same for an argument of the item                                                      |
-| `{ "valueIn": "value" }` | the value of the item is the one of the prop, or in its list. Both compared as strings    |
-
-An `item` can name a `prop` too: `{ "item": "disabled", "prop": "disabled" }`. The prop then decides for an
-item that does not pass the argument, and `disabled: false` keeps an item of a disabled Accordion enabled.
-
-A prop is the one with that name, or its default: `open` is `open`, or `defaultOpen` where `open` is not
-passed. Inside a Field, take `disabled`, `invalid`, `readOnly` and `required` from it first.
-
-That is the whole language. In PHP, the part that evaluates a condition:
+That is the whole language. In PHP:
 
 ```php
 $prop = fn (string $name) => $props[$name] ?? $props['default' . ucfirst($name)] ?? null;
@@ -159,30 +72,23 @@ $holds = match (true) {
 return $holds !== ($condition['not'] ?? false);
 ```
 
-The whole class is
-[`Contract.php`](https://github.com/jramke/html-primitives/blob/main/examples/php/src/Contract.php) of the
-PHP example, and works for every component.
+[`Contract.php`](https://github.com/jramke/html-primitives/blob/main/examples/php/src/Contract.php) is the whole class.
 
-### Without a condition
+### Attributes without a rule
 
-About one attribute in ten has no `when`, because it takes a calculation or something the contract does
-not know. Write these yourself where your styles need them:
+About one in six has no `when`. Its rule needs a calculation, so you write it yourself where your styles read it:
 
-- **Calculated:** the pages and the triggers of a Pagination, the triggers of a Carousel, the items of a
-  RatingGroup, the `data-state` of a Meter, a Progress and the markers of a Slider. A NumberInput is
-  also invalid with a value outside of `min` and `max`, and at one of them a trigger is disabled.
-- **More than two states:** the `data-state` of a Checkbox, which can be `indeterminate`.
-- **About something else on the page:** the `hidden` of an item group without items, the `aria-expanded` of
-  a trigger that can be one of several.
+- **Pages, steps and limits**: a Pagination or Steps trigger at the end, a NumberInput outside of `min` and `max`, a text
+  over its `maxLength`.
+- **More than on and off**: a Checkbox that is `indeterminate`, the state of a Progress.
+- **Something else on the page**: an item group without items, one of several triggers.
 
-Styles such as the place of a Slider's thumb, and lists such as the days of a calendar, are not in the
-contract at all. A Collapsible or an Accordion with `hiddenUntilFound` takes `hidden="until-found"` where
-the contract says `hidden`.
+The cases below show what Zag writes for them.
 
-## Test your code
+## Test it
 
-`html-primitives/contract-cases.json` holds what Zag renders for every component in its states: the
-props, and for each part the arguments and the attributes Zag writes, a bare one as an empty string.
+`html-primitives/contract-cases.json` holds more than a thousand rendered instances: the props, and for each part the
+arguments and the attributes Zag writes.
 
 ```json
 {
@@ -199,34 +105,24 @@ props, and for each part the arguments and the attributes Zag writes, a bare one
 }
 ```
 
-Run your function over the cases and compare the attributes that have a `when`:
-[`check.php`](https://github.com/jramke/html-primitives/blob/main/examples/php/check.php) does it in a few
-lines. Run it again after an update of html-primitives.
+Run your function over them, now and after every update.
+[`check.php`](https://github.com/jramke/html-primitives/blob/main/examples/php/check.php) does it in a few lines. An
+attribute whose value is in `firstState.off`, such as `aria-expanded="false"`, counts as not there.
 
-The attributes without a `when` are in the cases too, to test what you calculate yourself.
+## Can you trust it?
 
-## Off
+Nobody writes the contract by hand. Every build renders each component on the server: in all its states, in pairs, in
+hundreds of random mixes, and in the edge cases found by reading the code of the machines. A rule is only in the file if
+it gives what Zag rendered every time. That is a test and not a proof, so if you find a case it misses,
+[open an issue](https://github.com/jramke/html-primitives/issues).
 
-An attribute whose value is in `firstState.off` is the same as no attribute: `aria-selected="false"`,
-`aria-expanded="false"`, `data-state="closed"`, `data-state="unchecked"`. Write it or leave it out, both
-look the same and `debug()` takes them as the same. `off` of an attribute is the value Zag writes then, for
-a template that writes it too. Leaving it out is less to write:
-
-```html
-<!-- the same closed accordion item, twice -->
-<div data-accordion-item="faq" data-value="shipping" data-state="closed">…</div>
-<div data-accordion-item="faq" data-value="shipping">…</div>
-```
-
-## Components of your own
-
-The contract of a component of yours comes from the same function:
+## Your own components
 
 ```ts
 import { contractOf } from 'html-primitives/contract';
-import { Counter } from './counter';
 
 console.log(JSON.stringify(contractOf(Counter), null, 2));
 ```
 
-Toaster and Toast are not in it: they render the toasts of a store in the browser, from templates.
+Styles, such as the place of a slider's thumb, are not in the contract. Neither is the Toaster, which only exists in the
+browser.

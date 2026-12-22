@@ -1,97 +1,66 @@
 ---
 title: Composition
-description: A part is a set of attributes. Put it on any element, put two on one element, and let one component drive another.
+description: A part is a set of attributes. Everything else follows from that.
 ---
 
 import Example from '../components/Example.astro';
 import Share from '../demos/share.astro';
 import shareSource from '../demos/share.astro?raw';
 
-A component here is not a tree of wrapper elements. Each part is a handful of attributes from Zag,
-which you spread on an element of your markup. Most composition follows from that.
+## Any element can be a part
 
-## Your element is the part
-
-There is no `asChild`: the element you spread the part on is the part.
+There are no wrappers, so there is no `asChild` to undo them. The element you put the attributes on is the part:
 
 ```astro
 <a {...tooltip.trigger()} href="/shipping">Delivery information</a>
-<li {...menu.item({ value: 'copy' })}>Copy</li>
+<Button {...dialog.trigger()}>Open</Button>
 ```
 
-Keep the element accessible: a `<div>` in place of a `<button>` needs a role, a `tabindex` and the
-keys a button handles.
-
-### When your own component renders the element
-
-The question comes back one level up. Once your design system has a `Button` that renders a `<button>`,
-someone wants it to be a link, or to be the trigger of a dialog. That is the job of your component layer,
-in the language you write it in: merge the attributes it gets into the element it renders, or let the
-caller swap the element. The two APIs most libraries use for it:
-
-- **`asChild`**, from [Radix](https://www.radix-ui.com/primitives/docs/guides/composition): the component
-  renders no element of its own and merges its attributes into its one child.
-- **A `render` prop**, from [Base UI](https://base-ui.com/react/handbook/composition): the caller passes the
-  element, or a function that gets the props and returns it.
-
-Build it once for your stack, or take a library that has it.
-[fluid-primitives](https://fluid-primitives.com/docs/viewhelpers/asChild) has `ui:asChild` for TYPO3 Fluid.
-The `Button.astro` of these docs does the simplest version: it takes any part spread on it, see
-[below](#components-of-your-own-design-system).
+Your own `Button` only has to pass the attributes on to its element, in whatever your stack calls a component: an Astro
+component, a Blade component, a Twig macro.
 
 ## Two components on one element
 
-A button that opens a popover and shows a tooltip carries the parts of both. Each component finds the
-button by its own marker and keeps its own attributes and listeners, so both work side by side. Both
-write the button's `id`: give them the same one with `ids`, or one of them points its ARIA
-attributes at an id the button no longer has.
+A button that opens a popover and shows a tooltip carries the parts of both. Each finds it by its own marker.
 
 <Example id="share" name="share" astro={shareSource}>
     <Share />
 </Example>
 
-Both write `data-state` too, the last one rendered wins. Style the button by the attribute of one
-component, `aria-expanded` for the popover.
+They share the `id` of the button, so give both the same one with `ids`. Both write `data-state`, so style it by
+something only one of them writes: `aria-expanded` for the popover.
 
-## One component inside another
+## One inside another
 
-A Select in a Dialog, a Menu in a Popover: Zag keeps a stack of the open layers. Escape and a click
-outside close the innermost one first, and the focus goes back where it came from. Nothing to set up.
+A Select in a Dialog, a Menu in a Popover: Escape and a click outside close the innermost first, and the focus goes back
+where it came from. Nothing to set up.
 
-## One component drives another
+## One drives another
 
-A component rendered with `{ autoMount: false }` waits for `mount()`. Mount it from the callback of
-another, and it can use that one's api:
+A component rendered with `{ autoMount: false }` waits. Mount it from another one, and use its api:
 
 ```ts
 mountAll('example', ({ id }) => {
-    const collapsible = mount('collapsible', `${id}-collapsible`, ({ props }) =>
-        new Collapsible(props).init()
-    );
+    const code = mount('collapsible', `${id}-code`, ({ props }) => new Collapsible(props).init());
 
     mount('tabs', `${id}-tabs`, ({ props }) =>
-        new Tabs({
-            ...props,
-            // switching tabs opens the code
-            onValueChange: () => collapsible?.api.setOpen(true),
-        }).init()
+        new Tabs({ ...props, onValueChange: () => code?.api.setOpen(true) }).init()
     );
 });
 ```
 
-That is the example frame of these docs: a Collapsible, Tabs, a ScrollArea per file and a Clipboard
-per file. The checkbox on the [Checkbox page](/components/checkbox) does the same with a parent that
-follows its children.
+The frame around the example above is made of these two. From anywhere else, `getInstance('tabs', id)` returns the
+instance, `.api` is Zag's, and `updateProps()` changes its props.
 
-- `getInstance('tabs', id)` returns a mounted instance, `.api` is Zag's api.
-- `updateProps(props)` changes the props of a mounted instance, such as a controlled `checked`.
-- `part()` and `parts()` in a callback find the parts of an instance, also parts that are no Zag part,
-  such as a button of your own. See [Parts](/utilities/parts).
+## Compose now, render later
+
+Everything on this page works inside a `<template>` too. Put a Dialog with a form in one, and clone it when somebody needs
+it. See [Templates](/templates).
 
 ## Change what a part gets
 
-Every attribute and listener of a part comes from Zag's getter. `withParts()` changes what some parts
-get, without a render method of your own. Here the tabs also switch on hover:
+`withParts()` adds to the attributes and listeners of a part, typed by Zag, on the server too. These tabs also switch on
+hover:
 
 ```ts
 import { mergeProps, mountAll } from 'html-primitives';
@@ -105,33 +74,5 @@ const HoverTabs = Tabs.withParts({
 mountAll('tabs', ({ props }) => new HoverTabs(props).init());
 ```
 
-- **Typed by Zag.** The keys are the parts of the api, `args` are the arguments of their getter:
-  `args.value` of a trigger is a string, and a part that does not exist is an error.
-- **Composable.** Call it again on the result, `HoverTabs.withParts({ … })`, and those run after. A design
-  system adds its own, an app adds more on top.
-- **Once.** It runs before the props reach the element, so nothing is written twice. Changing the
-  element after `super.render()` would be overwritten by the next render.
-- **On the server too.** `HoverTabs.ssr()` writes the same attributes.
-- `mergeProps()` keeps Zag's listener and adds yours. An object spread replaces it.
-
-A callback such as `onValueChange` needs no subclass, pass it in `mountAll()`. Underneath, `withParts()`
-overrides `getPartProps(part, args, el)`, which a class of your own can override too. Toaster and Toast
-do not have it: they fill their parts from the store, in their own `render()`.
-
-## Components of your own design system
-
-Wrap the parts once in the components of your stack, and use those everywhere. The site you are
-reading does it in `docs/src/components/ui`:
-
-- **`ScrollArea.astro`** renders a whole ScrollArea around its slot, styled once.
-- **`Button.astro`** takes any part spread on it: `<Button {...dialog.trigger()}>`.
-- **`CopyButton.astro`** is a Clipboard with a Button inside.
-
-The example frame is built from them, and so is the drawer of the navigation on small screens: a
-Dialog, a Button and a ScrollArea. A Twig macro, a Blade component or a partial does the same in
-another stack.
-
-## Items from client state
-
-Rows, search results and previews that only exist in the browser are clones of a `<template>`, with
-components inside that mount on their own. See [Template](/utilities/template).
+`mergeProps()` keeps Zag's listener next to yours. Call `withParts()` again on the result to add more: a design system
+adds its part, an app adds its own on top.

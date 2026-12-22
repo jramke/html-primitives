@@ -1,129 +1,75 @@
 ---
-title: PHP, Rails, any server
-description: What a template has to write, with one example in Twig.
+title: Any server language
+description: PHP, Ruby, Python, Go. What a template writes, and how to have it written for you.
 ---
 
-Nothing here needs JavaScript on the server. A page works with these components once its HTML has the
-markers of the parts, the props and the first state. In plain HTML:
+There is no JavaScript to run on your server. A component works once its HTML has three things:
 
 ```html
 <head>
     <script type="application/json" data-html-primitives>
         {
             "components": {
-                "tabs": { "about-me": { "props": { "id": "about-me", "defaultValue": "work" } } }
+                "tabs": { "about": { "props": { "id": "about", "defaultValue": "work" } } }
             }
         }
     </script>
     <script type="module" src="/build/components.js"></script>
 </head>
 <body>
-    <div data-tabs-root="about-me">
-        <div data-tabs-list="about-me">
-            <button data-tabs-trigger="about-me" data-value="work" aria-selected="true">
-                Work
-            </button>
-            <button data-tabs-trigger="about-me" data-value="life">Life</button>
+    <div data-tabs-root="about">
+        <div data-tabs-list="about">
+            <button data-tabs-trigger="about" data-value="work" aria-selected="true">Work</button>
+            <button data-tabs-trigger="about" data-value="life">Life</button>
         </div>
-        <div data-tabs-content="about-me" data-value="work">Things I made.</div>
-        <div data-tabs-content="about-me" data-value="life" hidden>Who I am.</div>
+        <div data-tabs-content="about" data-value="work">Things I made.</div>
+        <div data-tabs-content="about" data-value="life" hidden>Who I am.</div>
     </div>
 </body>
 ```
 
-- **Markers** are `data-<component>-<part>="<id>"`, in kebab-case: `data-toggle-group-item`.
-- **Keys** tell the elements of a part apart: `data-value`, or `data-index`. A part without one takes
-  it from the closest part around it, so the trigger of an item needs none.
-- **The first state** is `hidden` on what is closed, and the attributes your styles read on what is
-  on: `aria-selected="true"`, `data-state="open"`. Leave out what is off.
-- **The other arguments of an item**, such as `disabled`, go into the block:
-  `"items": { "life": { "disabled": true } }` next to `props`.
+1. **Markers**: `data-<component>-<part>="<id>"` in kebab-case, with `data-value` where a part repeats.
+2. **Props**: one block of JSON for the page, by component and id.
+3. **The first state**: `hidden` on what is closed, and the attributes your styles read on what is on. Leave out what
+   is off.
 
-Zag adds the rest when it mounts: roles, ids, `aria-controls`, the keyboard. `debug()` warns about a
-state you left out. A few things no template knows, such as the place of a tab indicator: see [What only
-the browser knows](/lifecycle#what-only-the-browser-knows).
+Zag adds the rest when it mounts. In development, `debug()` tells you what you forgot.
 
-## Every part of every component
+## Have it written for you
 
-Each component page has a section _In any language_: every part with its marker, its keys and the
-attributes of its first state, from [the contract](/contract). The same as JSON is
-`html-primitives/contract.json`, with the conditions as data: one function that reads it writes the first
-state of every component.
-
-## Three helpers
-
-Writing ids, JSON and state by hand gets old. Three small classes do it in any language, here in PHP for
-Twig:
+For one component you can write this by hand. For a design system you write a **connector**, once:
 
 ```twig
 {% set tabs = component('tabs', { defaultValue: 'work' }) %}
 
-<div {{ tabs.root() }}>
-    <button {{ tabs.trigger({ value: 'work' }) }}>Work</button>
-    <div {{ tabs.content({ value: 'work' }) }}>Things I made.</div>
-</div>
+<button {{ tabs.trigger({ value: 'work' }) }}>Work</button>
+<div {{ tabs.content({ value: 'work' }) }}>Things I made.</div>
 ```
 
-**A component** writes the markers and the first state. Every method is a part:
+It is three small pieces in any language:
 
-```php
-final class Component
-{
-    public function __construct(
-        private readonly Collector $collector,
-        private readonly Contract $contract,
-        public readonly string $name,
-        public readonly string $id,
-        private readonly array $props,
-    ) {}
+- **A component** that turns a part and its arguments into attributes: the marker, the key, the first state.
+- **The contract**, a function that reads [`contract.json`](/contract) and says which attributes are on. This one
+  function covers every component.
+- **A collector** per request that keeps the props and writes the block.
 
-    public function __call(string $part, array $arguments): Markup
-    {
-        $args = $arguments[0] ?? [];
-        $attributes = [
-            'data-' . kebab($this->name) . '-' . kebab($part) => $this->id,
-            ...$this->contract->firstState($this->name, $part, $this->props, $args),
-        ];
+[`examples/php`](https://github.com/jramke/html-primitives/tree/main/examples/php) has all three for Twig, ready to
+copy or to translate. [fluid-primitives](https://fluid-primitives.com) is a complete one, for TYPO3 Fluid.
 
-        $value = $args['value'] ?? null;
-        unset($args['value']);
-        if ($value !== null) {
-            // the other arguments of an item, `disabled`, go with the props
-            $attributes['data-value'] = (string) $value;
-            if ($args !== []) $this->collector->addItem($this->name, $this->id, (string) $value, $args);
-        } else {
-            // the keys of a part: { orientation: 'horizontal' }
-            foreach ($args as $key => $arg) $attributes['data-' . kebab($key)] = (string) $arg;
-        }
+Two things to get right:
 
-        return new Markup(attributes_to_html($attributes), 'UTF-8');
-    }
-}
+- **Write the block last.** It is complete once the page rendered, so render the body first and the layout around it.
+- **Escape it.** No prop may close the script element: `JSON_HEX_TAG` in PHP, `json_escape` in Rails.
+
+## Items
+
+What an item has besides its value, such as `disabled`, goes into the block next to `props`, by value. The browser
+then knows it too:
+
+```json
+{ "props": { "id": "about" }, "items": { "life": { "disabled": true } } }
 ```
 
-**The contract** reads `html-primitives/contract.json` and gives the attributes of the first state that are
-on, for every component: see [Conditions](/contract#conditions).
+## Look up a component
 
-**A collector** per request keeps the props and writes the block. Encode it with `JSON_HEX_TAG`, so no
-prop can close the script element. Render the body first and the layout last, so the collector is
-complete when the head is written:
-
-```php
-$body = $twig->render('page.twig');
-echo $twig->render('layout.twig', ['body' => $body]);
-```
-
-The whole example, with an Accordion and disabled items, is in
-[`examples/php`](https://github.com/jramke/html-primitives/tree/main/examples/php). fluid-primitives
-does the same for TYPO3 Fluid.
-
-## Mount in the browser
-
-```ts
-import { mountAll } from 'html-primitives';
-import { Tabs } from 'html-primitives/tabs';
-
-mountAll('tabs', ({ props }) => new Tabs(props).init());
-```
-
-One bundle for every page: the hydration data says what is on it.
+Every [component page](/components) lists the parts, the keys and the first state under _In any language_.

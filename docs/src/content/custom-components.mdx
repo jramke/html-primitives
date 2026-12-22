@@ -1,6 +1,6 @@
 ---
 title: Custom components
-description: A component the library does not have, with a state machine of your own.
+description: Your own state machine, with the same contract.
 ---
 
 import { Code } from 'astro:components';
@@ -9,12 +9,8 @@ import CounterDemo from '../demos/counter.astro';
 import counterSource from '../demos/counter.astro?raw';
 import machineSource from '../demos/counter/counter.machine.ts?raw';
 
-The components of the library are Zag's machines with a thin layer around them. Yours work the same
-way: the server renders the markup in its first state, and the component takes over once it mounts.
-
-Not every piece of a page needs a machine. A toggle that only adds a class is a `mountAll()`
-callback that returns nothing, see [API](/api). A machine pays off once the behaviour has states,
-rules or keyboard handling you would otherwise write and test yourself.
+The components here are Zag's machines with a thin layer on top. Yours get the same: markers, server rendering, mounting
+and a [contract](/contract).
 
 <Example id="counter" name="counter" astro={counterSource}>
     <CounterDemo />
@@ -22,21 +18,12 @@ rules or keyboard handling you would otherwise write and test yourself.
 
 ## The machine
 
-A component of your own needs what a Zag package has: an anatomy, a machine and a `connect`
-function. The anatomy names the parts, which become the markers `data-counter-value`. The machine
-holds the state and the rules. `connect` turns the running machine into the attributes and event
-handlers of each part, `getValueProps()` and alike. Zag's guide [Custom
-machines](https://zagjs.com/overview/custom-machine) explains each piece; the counter of this page
-follows it.
+It has three pieces. The **anatomy** names the parts. The **machine** holds the state and the rules. **`connect`** turns
+that into the attributes and listeners of each part. Zag has [a guide](https://zagjs.com/overview/custom-machine).
 
 <Code code={machineSource} lang="ts" />
 
 ## The component
-
-`defineComponent()` turns the module into a component, as for the packages of the library. Its
-render loop finds every part by its marker and spreads the props of its getter onto it. The options
-say what the markup cannot: `texts` the text a part shows, `keys` what tells the elements of a part
-apart, `lists` the lists the machine derives.
 
 ```ts
 import { defineComponent } from 'html-primitives';
@@ -51,25 +38,24 @@ export class Counter extends defineComponent(
 ) {}
 ```
 
-Mount it like any other: `mountAll('counter', ({ props }) => new Counter(props).init())`. For a
-machine that does not fit, extend `Component` and write `initMachine()`, `initApi()` and `render()`
-yourself.
+The options say what the markup cannot, see [`defineComponent()`](/api#define-a-component). Any Zag package without a
+component here takes one line: `defineComponent('carousel', carousel)`.
 
-## Render it
+## Render it and mount it
 
-`Counter.ssr(collector, props)` runs your machine on the server, and every part gets its attributes
-from the start. A template in another language writes the markers, the props and what shows, the same
-as for the components of the library:
+`Counter.ssr(collector, props)` runs your machine on the server, and `mountAll('counter', …)` starts it. For a server in
+another language, `contractOf(Counter)` returns its contract.
 
-```twig
-{% set counter = component('counter', { defaultValue: 2, max: 5 }) %}
+## Without a machine
 
-<div {{ counter.root() }}>
-    <button {{ counter.decrementTrigger() }}>−</button>
-    <span {{ counter.value() }}>2</span>
-    <button {{ counter.incrementTrigger() }}>+</button>
-</div>
+A machine pays off once there are states, rules or keys to get right. For less, a callback that returns nothing runs once
+per instance:
+
+```ts
+// <ul data-rule-list-list="rules">, <button data-rule-list-add="rules">
+mountAll('ruleList', ({ part }) => {
+    part('add')?.addEventListener('click', () =>
+        part('list')?.append(document.createElement('li'))
+    );
+});
 ```
-
-`debug()` in development warns when mounting changed how a part looks, so you see what the template
-left out.

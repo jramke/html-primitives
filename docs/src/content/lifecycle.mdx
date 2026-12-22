@@ -1,84 +1,52 @@
 ---
-title: Render and hydrate
-description: The server writes the first state, Zag takes over in the browser.
+title: How it works
+description: The server writes the first state. The browser takes over.
 ---
 
-A component lives in two places. Your server writes its HTML, and a state machine in the browser makes
-that HTML work. The whole model is who writes what:
+A browser shows HTML as it arrives, long before a script runs. So the HTML has to be right from the start: what is
+closed is hidden, the selected tab is marked. Then a script can take over without anything moving.
 
-```
-your server     elements + markers + props + first state
-your browser    finds the elements, starts the machine on them
-```
+That splits every component in two:
 
-The browser shows HTML as it arrives, long before a script runs. So the HTML has to be in its first state
-already: closed content hidden, the selected tab marked. Then mounting changes nothing you can see.
+| Your server writes                                | The browser adds              |
+| ------------------------------------------------- | ----------------------------- |
+| the elements                                      | roles, ids and ARIA relations |
+| a **marker** on each: `data-tabs-trigger="about"` | focus and the keyboard        |
+| the **props**, all in one block of JSON           | positions and sizes           |
+| the **first state**: `hidden`, `aria-selected`    | every state after the first   |
 
 ## The life of a component
 
-1. **Render.** The server writes every part with a marker, `data-tabs-trigger="<id>"`, the props of all
-   components in one JSON block, and the first state.
-2. **Mount.** `mountAll('tabs', callback)` reads the block and runs the callback once per instance:
-   `({ props }) => new Tabs(props).init()`. Callbacks such as `onValueChange` only exist in the
-   browser, so you add them here.
-3. **Hydrate.** `init()` builds the machine from the props, spreads Zag's attributes and listeners on every
-   part, and starts it.
-4. **Update.** A click changes the state of the machine, and the component spreads the props of its parts
-   again. That is all a render is: attributes on elements you wrote.
-5. **Destroy.** Once every element of an instance left the page, its machine stops.
+1. **Render.** The server writes the parts, the props and the first state. With JavaScript `ssr()` does it, in any other
+   language [a small function](/connectors).
+2. **Mount.** `mountAll('tabs', callback)` reads the props and runs the callback once per instance.
+3. **Hydrate.** `init()` starts the state machine and puts Zag's attributes and listeners on every part.
+4. **Update.** A click changes the state, and the parts get their new attributes. The elements stay yours.
+5. **Destroy.** The machine stops once its elements left the page.
 
-## The first state
+## When the page changes
 
-`hidden` on what is closed, and the attributes your styles read on what is selected, checked or open. What
-is off needs no attribute: no `aria-selected` is as good as `aria-selected="false"`.
+Markup that arrives later, from HTMX, Turbo, a view transition or a `fetch()`, brings its own block of props and
+mounts by itself. Markup that leaves is destroyed, and keeps its state if it comes right back.
 
-**In Node**, `ssr()` writes all of it. It builds the machine without starting it, and its getters return
-the exact attributes Zag writes:
+`mountWithin(element)` and `destroyWithin(element)` do it at once.
 
-1. **Create a collector** per request: `createCollector()`.
-2. **Render a component**: `Tabs.ssr(collector, props)` records the props in the collector.
-3. **Spread the parts**: `tabs.trigger({ value })`.
-4. **Write the block last**: `collector.toScript()` once the page rendered, since the getters add to
-   it while they run.
+## How parts are found
 
-**In any other language** your template writes it, with a few helpers: see [PHP, Rails, any
-server](/connectors).
-
-`debug()` tells you what you missed. In development it warns when mounting changed how a part looks,
-and names the part and the attribute.
+- **By marker**, anywhere in the document. A trigger in the header can open a dialog in the footer.
+- **By key**, where there are several: `data-value`, `data-index`, or one a component declares, such as the
+  `data-orientation` of a scrollbar.
+- **By what is around them.** A part without a key takes it from the closest part that has one, so the trigger
+  inside an item needs none.
 
 ## What only the browser knows
 
-Some of the first state no server knows, such as how wide the selected tab is. The component writes it
-when it mounts, a moment after the rest. Most of it you can avoid or cover:
+No server knows how wide the selected tab is. The component writes that when it mounts, a moment after the rest:
 
-| Component        | What the server cannot know        | What helps                                                                           |
-| ---------------- | ---------------------------------- | ------------------------------------------------------------------------------------ |
-| Tabs, RadioGroup | where the indicator sits           | style the selected trigger while it has `data-indicator-pending`                     |
-| Slider           | the size of a thumb                | pass it as `thumbSize`, or use `thumbAlignment: 'center'`: the server then places it |
-| Avatar           | whether the image loaded           | the fallback shows until it did                                                      |
-| DatePicker       | today, in an `inline` calendar     | give the table its height, so the page does not move when the days appear            |
-| Marquee          | how many copies fill an `autoFill` | content as wide as its root needs none                                               |
-
-## While the page changes
-
-- **Markup that arrives** - a view transition, HTMX, a `fetch()` - brings its own block, and its
-  instances mount. Parts of a mounted instance render when they arrive.
-- **Markup that leaves** is destroyed once every element of an instance is gone. Put back in time,
-  it keeps its state.
-- `mountWithin(element)` and `destroyWithin(element)` do it right away.
-
-## Parts, keys and items
-
-- **A part** is found by its marker, anywhere in the document.
-- **Keys** tell two elements of one part apart: `value` and `index`, and what a component declares,
-  such as the `orientation` of a scrollbar. A key is read from `data-<key>`.
-- **Inheritance**: a part without a key takes it from the closest part of the same instance around
-  it, the way an item passes its value to its trigger.
-- **Items**: the other arguments of an item, such as `disabled`, come from the block, by value.
-
-## Items from client state
-
-Render one item into a `<template>`, its components with `{ stencil: true }`, and clone it in the
-browser with `new Template(templateElement, { value })`. Every clone gets ids of its own and mounts
-once it is in the page. See [Template](/utilities/template).
+| Component        | Not known before               | What helps                                                       |
+| ---------------- | ------------------------------ | ---------------------------------------------------------------- |
+| Tabs, RadioGroup | where the indicator sits       | style the selected trigger while it has `data-indicator-pending` |
+| Slider           | the size of a thumb            | pass `thumbSize`, or `thumbAlignment: 'center'`                  |
+| Avatar           | whether the image loaded       | the fallback shows until it did                                  |
+| DatePicker       | today, in an `inline` calendar | give the table its height                                        |
+| Marquee          | how many copies fill the row   | content as wide as its root needs none                           |

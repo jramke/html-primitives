@@ -1,9 +1,7 @@
 ---
 title: Install
-description: One package, for a server that runs JavaScript or any other.
+description: One package. What you do next depends on your server.
 ---
-
-## Install the package
 
 ```sh
 npm install html-primitives
@@ -11,11 +9,49 @@ npm install html-primitives
 
 The `@zag-js` packages come with it, at one exact version.
 
-## Collect the props
+## In the browser
 
-Each request gets a collector. It holds the props of every component of the page and writes them into
-the head once the page rendered. Here with an Astro middleware, the same fits any JSX or template
-renderer:
+The same for every server. One line per component you use, in one bundle for all pages:
+
+```ts
+import { mountAll } from 'html-primitives';
+import { Tabs } from 'html-primitives/tabs';
+
+mountAll('tabs', ({ props }) => new Tabs(props).init());
+```
+
+Callbacks only exist here, so they go here too: `new Tabs({ ...props, onValueChange })`.
+
+## On a server without JavaScript
+
+PHP, Ruby, Python, Go: your templates write the markers, the props and the first state. Go on with
+[Any server language](/connectors).
+
+## On a server with JavaScript
+
+`ssr()` writes all of it, here in Astro:
+
+```astro
+---
+import { Tabs } from 'html-primitives/tabs';
+
+const tabs = Tabs.ssr(Astro.locals.collector, { defaultValue: 'one' });
+---
+
+<div {...tabs.root()}>
+    <div {...tabs.list()}>
+        <button {...tabs.trigger({ value: 'one' })}>One</button>
+        <button {...tabs.trigger({ value: 'two' })}>Two</button>
+    </div>
+    <div {...tabs.content({ value: 'one' })}>First</div>
+    <div {...tabs.content({ value: 'two' })}>Second</div>
+</div>
+```
+
+There is a getter per part, with the arguments of Zag's `get<Part>Props()`.
+
+The collector holds the props of every component of a request and writes them into the head once the page
+rendered. In Astro that is a middleware, and the same fits any JSX or template renderer:
 
 ```ts
 // src/middleware.ts
@@ -49,48 +85,8 @@ declare namespace App {
 
 It reads the whole page before it answers, so a page rendered on demand no longer streams.
 
-## Render a component and mount it
-
-```astro
----
-import { Tabs } from 'html-primitives/tabs';
-
-const tabs = Tabs.ssr(Astro.locals.collector, { defaultValue: 'one' });
----
-
-<div {...tabs.root()}>
-    <div {...tabs.list()}>
-        <button {...tabs.trigger({ value: 'one' })}>One</button>
-        <button {...tabs.trigger({ value: 'two' })}>Two</button>
-    </div>
-    <div {...tabs.content({ value: 'one' })}>First</div>
-    <div {...tabs.content({ value: 'two' })}>Second</div>
-</div>
-
-<script>
-    import { mountAll } from 'html-primitives';
-    import { Tabs } from 'html-primitives/tabs';
-
-    mountAll('tabs', ({ props }) => new Tabs(props).init());
-</script>
-```
-
-The getters take the arguments of Zag's `get<Part>Props()`, typed from Zag. Callbacks only exist in
-the browser, so add them in `mountAll()`:
-
-```ts
-mountAll('tabs', ({ props }) =>
-    new Tabs({ ...props, onValueChange: ({ value }) => console.log(value) }).init()
-);
-```
-
-## Without JavaScript on the server
-
-The browser side is the same. Your templates write the markers, the props and the first state
-themselves: see [PHP, Rails, any server](/connectors).
-
 ## While you develop
 
-In a dev server that sets `process.env.NODE_ENV` to `development` - Vite, Astro, webpack - `debug()`
-turns itself on: the hydration data and the instances are on `window.htmlPrimitives`, and a component
-that looked different before it mounted gets a warning with the part and the attribute.
+With `process.env.NODE_ENV` set to `development`, as Vite, Astro and webpack do, `debug()` is on. It warns
+when a component looked different before it mounted, with the part and the attribute, and puts the instances
+on `window.htmlPrimitives`.

@@ -1,0 +1,168 @@
+---
+title: Forms
+description: Real form controls, one place for every error, and any server behind it.
+---
+
+import Example from '../components/Example.astro';
+import Demo from '../demos/form.astro';
+import source from '../demos/form.astro?raw';
+
+A form is HTML your server already understands. HTML Primitives adds what the browser leaves to you: errors that show
+at the right moment, on the right field, whether they come from the browser, a schema or your server.
+
+<Example id="form" name="form" astro={source}>
+    <Demo />
+</Example>
+
+Eight components, all optional: `Form`, `Field`, `FieldArray`, `Fieldset`, `CheckboxGroup`, `Input`, `Textarea` and
+`Button`. A `Field` works without a `Form`, and every other component, a Select or a DatePicker, works in a `Field`.
+
+## A field
+
+A field is a control with its label, help and errors. The constraints of HTML are the rules:
+
+```astro
+<div {...email.root()}>
+    <label {...email.label()}>Email</label>
+    <input {...email.control()} type="email" />
+    <p {...email.helperText()}>We only write when it matters.</p>
+    <p {...email.errorText({ match: 'valueMissing' })}>Enter your email address.</p>
+    <p {...email.errorText()} />
+</div>
+```
+
+`errorText()` shows any message. With `match` it shows your own text for one constraint: a key of the browser's
+[`ValidityState`](https://developer.mozilla.org/en-US/docs/Web/API/ValidityState). The control is
+described by the help and the error, and a new error is read out.
+
+**When errors show.** A field stays quiet while somebody types. It validates when they leave it after an edit, then on
+every change until it is fixed. A submit validates everything and moves the focus to the first invalid field. Another
+`validationMode` changes that, for the form or one field: `onBlur`, `onChange` or `onSubmit`.
+
+## Send it
+
+The values go where you send them. `onSubmit` runs once every field is valid, and what it returns is the result:
+
+```ts
+mountAll('field', ({ props }) => new Field(props).init());
+
+mountAll('form', ({ props }) =>
+    new Form({
+        ...props,
+        onSubmit: async ({ api }) => {
+            const form = api.getFormEl()!;
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: new FormData(form),
+                headers: { Accept: 'application/json' },
+            });
+            if (response.status === 422) return response.json();
+            return response.ok;
+        },
+    }).init()
+);
+```
+
+| Return                                     | The form                                       |
+| ------------------------------------------ | ---------------------------------------------- |
+| `true`                                     | shows `successText`, in place of its `content` |
+| `false`, or it throws                      | shows `errorText`, in place of its `content`   |
+| messages by field: `{ email: ['Taken.'] }` | shows each on its field and focuses the first  |
+
+`form.indicator({ value: 'submitting' })` shows while it waits. `api.setErrorText()` and `api.setSuccessText()` write a
+text from the server, and a `type="reset"` button starts over.
+
+Until the script runs, a submit is a normal one: give the form an `action` and a `method`.
+
+## Errors from your server
+
+Any server can answer. It sends the messages by the name of the field, with a status such as `422`:
+
+```json
+{
+    "email": ["This address has an account already."],
+    "guests.0.name": ["Enter a name."]
+}
+```
+
+- `guests.0.name` and `guests[0][name]` are the same field.
+- With `objectName: 'signup'`, `signup.email` is the field `email`, and `signup` alone is a message for the whole form.
+- Laravel nests them, so return `(await response.json()).errors`. In Rails, render `user.errors.to_hash`.
+
+A server's error belongs to the value it was about. It leaves when the value changes, and returns with the same value.
+
+## Validate in the browser
+
+It is quicker for people, and never a replacement for your server.
+
+**A schema** for the whole form: Zod, Valibot, or any [Standard Schema](https://standardschema.dev), as long as it is
+synchronous. Values are strings or files, so coerce numbers.
+
+```ts
+new Form({
+    ...props,
+    validation: z.object({
+        email: z.email('Enter an email address.'),
+        guests: z.coerce.number().max(10, 'Ten at most.'),
+    }),
+});
+```
+
+**A function** for rules across fields:
+
+```ts
+validation: ({ values }) =>
+    values.get('password') === values.get('repeat')
+        ? null
+        : { repeat: { messages: ['The passwords differ.'] } },
+```
+
+**One field**, which may ask your server. An answer that is no longer current is dropped, and a submit waits for it:
+
+```ts
+new Field({
+    ...props,
+    validate: async ({ value }) => ((await isFree(value)) ? null : 'This name is taken.'),
+});
+```
+
+## Any component in a field
+
+A component inside a Field takes its `name`, `disabled`, `readOnly`, `required` and `invalid`, and is described by its
+texts. In the browser that happens by itself. On the server, say where it is:
+
+```ts
+const country = Field.ssr(collector, { name: 'country', required: true });
+const select = Select.ssr(collector, { collection }, { inside: country });
+```
+
+Checkboxes with one name go into a `CheckboxGroup`, which is inside the Field: `Checkbox.ssr(collector, { value: 'basil' },
+{ inside: group })`. A [`Fieldset`](/components/fieldset) disables all of its fields and describes them.
+
+## Rows that come and go
+
+A [`FieldArray`](/components/field-array) adds and removes rows of fields. A new row is a clone of a `<template>`
+whose fields are named `guests[][name]`. The third row gets `guests[2][name]`, and later rows move up when one leaves.
+`minItems` and `maxItems` set the limits.
+
+## Fields that depend on each other
+
+With `listenTo: ['type']` a field hears when the field `type` changes. It validates again, and you can change it:
+
+```ts
+mountAll('field', ({ props }) => {
+    const field = new Field(props).init();
+    field.api.addDependencyChangeListener(({ values }) => {
+        field.api.setRequired(values.get('type') === 'business');
+    });
+    return field;
+});
+```
+
+From outside, `form.api.getField('company')` returns the same handle.
+
+## In any language
+
+The markers are the ones of [any component](/connectors): `data-form-root="signup"`, `data-field-control="email"`. The
+[component pages](/components/field) list them all. The props of a Field that a template passes are `name`,
+`required`, `disabled`, `readOnly`, `invalid`, `validationMode` and `listenTo`.
