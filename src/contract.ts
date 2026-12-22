@@ -663,34 +663,39 @@ function addConditions(
                 !entry.values && rows.some(row => row.on) && (isKnown || !isAlways)
                     ? simplest(rows)
                     : undefined;
-            const oneOf = entry.values?.flatMap(value => {
+            const off = new Set(values.filter(value => !isOn(value)));
+            // one that is off with a word here and without one there: only an item of a menu that can be
+            // checked is `unchecked`
+            const word = when && off.size === 2 && off.has(undefined) ? [...off].find(Boolean) : '';
+            const listed = entry.values ?? (word ? [entry.value ?? '', word] : undefined);
+            const oneOf = listed?.flatMap(value => {
                 const own = rowsOf(one => one === value);
                 const found = own.some(row => row.on) && simplest(own);
                 return found ? [{ value, when: found }] : [];
             });
+            const isListed = !!oneOf && oneOf.length === listed!.length;
             if (onlyOff && (!when || isAlways)) {
                 if (!before) continue;
                 firstState[attr] = before;
                 continue;
             }
-            const off = new Set(values.filter(value => !isOn(value)));
-            firstState[attr] = when
+            firstState[attr] = isListed
                 ? {
-                      ...entry,
-                      when,
+                      oneOf,
                       ...(off.size === 1 && !off.has(undefined) && { off: [...off][0] }),
-                      description: describeWhen(when, isList),
+                      description: oneOf
+                          .map(
+                              one =>
+                                  `\`${one.value}\` ${describeWhen(one.when, isList).replace('When', 'when')}`
+                          )
+                          .join('; '),
                   }
-                : oneOf && oneOf.length === entry.values!.length
+                : when
                   ? {
-                        oneOf,
+                        ...entry,
+                        when,
                         ...(off.size === 1 && !off.has(undefined) && { off: [...off][0] }),
-                        description: oneOf
-                            .map(
-                                one =>
-                                    `\`${one.value}\` ${describeWhen(one.when, isList).replace('When', 'when')}`
-                            )
-                            .join('; '),
+                        description: describeWhen(when, isList),
                     }
                   : entry;
         }

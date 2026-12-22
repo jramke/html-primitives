@@ -48,6 +48,25 @@ const field = {
 const link = {
     link: [{ value: 'a' }, { value: 'a', current: true }, { value: 'a', current: false }],
 };
+// a content with a value belongs to the trigger of that value, one without shows whenever it is open
+const contents = { content: [{}, { value: 'a' }, { value: 'b' }] };
+const opened = args => [
+    { props: {}, args },
+    { props: { defaultOpen: true }, args },
+    { props: { defaultOpen: true, defaultTriggerValue: 'a' }, args },
+];
+// only an item with a type can be checked
+const options = [
+    { value: 'a' },
+    { value: 'a', disabled: true },
+    { value: 'b' },
+    ...['checkbox', 'radio'].flatMap(type => [
+        { value: 'a', type },
+        { value: 'a', type, checked: true },
+        { value: 'a', type, disabled: true },
+        { value: 'b', type, checked: true, disabled: true },
+    ]),
+];
 
 /** @type {Record<string, import('../dist/contract.js').ContractState[]>} */
 export const states = {
@@ -125,6 +144,7 @@ export const states = {
         { props: { selectionMode: 'multiple', defaultValue: ['a', 'b'] } },
         { props: { selectionMode: 'extended', defaultValue: ['a'], disabled: true } },
     ],
+    menu: opened({ ...contents, item: options }),
     navigationMenu: [
         { props: {}, args: link },
         { props: { defaultValue: 'a' }, args: link },
@@ -135,6 +155,7 @@ export const states = {
             limits => ({ props: { defaultValue, ...limits } })
         )
     ),
+    popover: opened(contents),
     // complete at `max`, whatever that is, and indeterminate without a value
     progress: [
         ...[null, 0, 40, 100].map(defaultValue => ({ props: { defaultValue } })),
@@ -180,4 +201,5 @@ export const states = {
         { props: { items: toc, defaultActiveIds: ['a'] } },
         { props: { items: toc, activeIds: ['a', 'b'] } },
     ],
+    tooltip: opened(contents),
 };

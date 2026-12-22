@@ -23,7 +23,7 @@ foreach ($read('contract-cases.json')['cases'] as ['component' => $component, 'p
         $expected = array_filter(
             array_intersect_key($expected, $known),
             // Zag writes "closed" for some instances and nothing for others: both say off
-            static fn (string $value, string $name): bool => isset($known[$name]['off']) || $value === ($known[$name]['value'] ?? '') || !in_array($value, $off, true),
+            static fn (string $value, string $name): bool => isset($known[$name]['off']) || isset($known[$name]['oneOf']) || $value === ($known[$name]['value'] ?? '') || !in_array($value, $off, true),
             ARRAY_FILTER_USE_BOTH,
         );
         $actual = $contract->firstState($component, $part, $props, $args);

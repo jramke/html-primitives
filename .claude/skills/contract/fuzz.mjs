@@ -186,7 +186,7 @@ for (const [name, comp] of Object.entries(components)) {
                 const isOff = x => x === undefined || off.includes(x) || x === r.off;
                 const one = r.oneOf?.filter(o => on(o.when, all, args)).map(o => o.value);
                 const want = r.oneOf
-                    ? isOff(v)
+                    ? isOff(v) && !r.oneOf.some(o => o.value === v)
                         ? ''
                         : v
                     : r.value && off.includes(r.value)
