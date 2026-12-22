@@ -84,7 +84,7 @@ export interface ComponentContract {
     control?: string;
     /**
      * The parts the browser can clone from a `<template>` of the part, for the entries the markup does
-     * not have, see Derived markup in the docs.
+     * not have, see Templates in the docs.
      */
     templates?: string[];
     parts: Record<string, PartContract>;

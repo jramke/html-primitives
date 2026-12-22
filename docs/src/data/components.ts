@@ -175,7 +175,7 @@ export const components: ComponentPage[] = [
     {
         slug: 'input',
         title: 'Input',
-        summary: 'A text input with a word count.',
+        summary: 'A text input with a character count.',
         detail: "With `maxLengthBehavior: 'warn'` the input lets you go over `maxLength` and the count says by how much; `invalid` makes a Field around it invalid, `block` leaves it to the browser. Screen readers hear the count as you type.",
     },
     {
@@ -342,7 +342,7 @@ export const components: ComponentPage[] = [
     {
         slug: 'textarea',
         title: 'Textarea',
-        summary: 'A text area with a word count.',
+        summary: 'A text area with a character count.',
         detail: 'Past `maxLength` it turns invalid and the count says by how much. Screen readers hear the count as you type, after a pause.',
     },
     {

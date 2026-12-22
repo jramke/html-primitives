@@ -1,0 +1,86 @@
+---
+title: Why
+description: What this is for, how to think about it, and when to take something else.
+---
+
+Sooner or later every website needs a dropdown. Or a dialog, or a search field with suggestions. Opening and closing it
+is done in an hour. Then somebody uses the keyboard and ends up behind the dialog, the page scrolls underneath it on an
+iPhone, and a screen reader says "button" and nothing else.
+
+In a React, Vue or Svelte project you install a library where other people have dealt with all of that. When your HTML
+comes from PHP, Rails or Astro, there is much less to pick from. You can take a UI kit such as Bootstrap and work around
+its styles. More often you copy the dropdown from the last project, add `aria-expanded` somewhere and hope for the best.
+
+That is the gap this library is meant to fill: components with the behaviour done and the design left to you, for any
+HTML that a server renders.
+
+## Same UI, different frameworks
+
+Which framework fits is a question for each project. Say the shop runs on Laravel because the team knows PHP, the
+landing page is built with Astro, the intranet is TYPO3, and one dashboard needs React. A select should do the same
+thing in all four, and still each of them usually gets its own.
+
+With HTML Primitives the UI layer stays the same while the framework changes. The parts of a select have the same names
+in Blade, Twig and Astro, an open one carries the same attributes, and so one stylesheet fits all of them. That makes a
+shared design system a realistic plan: you work out the markup and the CSS of a component once, and every project wraps
+them in its own templates. The React dashboard uses Ark UI, where the same state machines give you the same behaviour.
+
+## The first state, written twice
+
+HTML from a server has one more problem. The browser shows the page long before its JavaScript runs. If the script is
+what closes an accordion, every section is open at first, then they collapse and the page jumps.
+
+So the server has to render a closed section closed, and to do that it needs to know which ones are open. The state
+machine in the browser knows that already, but it is written in JavaScript. You end up with the same logic twice, once
+there and once in your templates. For an accordion that is one line. For a date picker, or a select in a disabled field,
+it is more, and with each update the two can drift apart.
+
+When your server runs JavaScript, the state machine renders the first state itself. For every other language the package
+contains [`contract.json`](/contract), which describes the first state of each component as data. You write one function
+that reads it, and there are test cases to check that function with.
+
+## How to think about it
+
+The server renders a component in its first state and puts its props into the page as JSON. The browser reads the props,
+starts a state machine, and the machine takes over the elements that are already there. Everything else on these pages is
+a detail of that.
+
+It also helps to see a component as attributes rather than as a tag. The button stays your button, with your classes and
+your content, and one attribute makes it the trigger of a dialog. [How it works](/lifecycle) follows one component all the
+way through.
+
+## Where it sits
+
+- [Zag.js](https://zagjs.com) is the layer below. It holds the state machines, which know what each key does and where the
+  focus goes. HTML Primitives finds your elements, starts the machines and writes their attributes.
+- [Ark UI](https://ark-ui.com) is the neighbour. It runs the same machines for React, Vue, Solid and Svelte.
+- [Fluid Primitives](https://fluid-primitives.com) is a layer on top, for TYPO3 Fluid. It gives you template components
+  such as `<ui:dialog.trigger>` and does the PHP side for you.
+
+Fluid Primitives is also where this library comes from. The same components were needed for a docs site built with
+Astro, and very little of the browser code had anything to do with TYPO3. That part became this package. The page you are
+reading is built with it too.
+
+A layer like that is possible for Blade or for Rails helpers. [Any server language](/connectors) shows what goes into one.
+
+## Native elements and web components
+
+Browsers have good elements of their own. `<details>`, `<dialog>`, `popover` and `<select>` need little or no script, and on
+many pages that is enough. They also have edges you find late. A modal `<dialog>` covers everything else, including the
+toast or the support chat that should stay usable, and `overflow: hidden` does not hold the page still on iOS. The React
+Aria team [wrote down more of them](https://github.com/adobe/react-spectrum/discussions/9696). And some things have no
+element yet, such as a menu with submenus, a range of dates or a slider with two thumbs.
+
+You don't have to choose one or the other. A part is an element of yours, so your buttons, inputs and forms stay native.
+
+A web component packages everything as one tag. That works well for a widget on pages you don't control. On your own
+pages plain attributes are easier to live with, mostly because there is no shadow root in between. Your classes reach
+every part, a label or an ARIA reference can point at any element on the page, inputs belong to the form around them, and
+a part can be a table row. If you like the tag, a custom element can [start a component](/composition#start-a-component-from-a-custom-element)
+too.
+
+## When to take something else
+
+- **Your app is in React, Vue, Solid or Svelte.** Ark UI is made for it.
+- **You need three questions that open and close.** `<details>` does that without a library.
+- **You want something that looks finished today.** Nothing here has styles, so a UI kit gets you there faster.

@@ -1,66 +1,77 @@
 ---
 title: Composition
-description: A part is a set of attributes. Everything else follows from that.
+description: Use your own elements as parts, and combine components on one element, inside each other or side by side.
 ---
 
 import Example from '../components/Example.astro';
 import Share from '../demos/share.astro';
 import shareSource from '../demos/share.astro?raw';
 
-## Any element can be a part
+A part is a set of attributes, so you can put it on any element. Most of what you want to combine follows from that.
 
-There are no wrappers, so there is no `asChild` to undo them. The element you put the attributes on is the part:
+## Use your own element as a part
+
+A tooltip on a link, and a dialog that opens from your own button component:
 
 ```astro
 <a {...tooltip.trigger()} href="/shipping">Delivery information</a>
-<Button {...dialog.trigger()}>Open</Button>
+<Button {...dialog.trigger()}>Open the size guide</Button>
 ```
 
-Your own `Button` only has to pass the attributes on to its element, in whatever your stack calls a component: an Astro
-component, a Blade component, a Twig macro.
+Your `Button` has to pass the attributes on to its element. That works with whatever your stack calls a component: an
+Astro component, a Blade component, a Twig macro.
 
-## Two components on one element
+Keep the element accessible. A trigger on a `<div>` lacks the keyboard support that a `<button>` has from the browser.
 
-A button that opens a popover and shows a tooltip carries the parts of both. Each finds it by its own marker.
+## Put two components on one element
+
+This button opens a popover, and it also has a tooltip:
 
 <Example id="share" name="share" astro={shareSource}>
     <Share />
 </Example>
 
-They share the `id` of the button, so give both the same one with `ids`. Both write `data-state`, so style it by
-something only one of them writes: `aria-expanded` for the popover.
+It carries the parts of both, and each component finds its own by the marker. Two attributes are shared:
 
-## One inside another
+- **The `id`** - give both components the same one through `ids`, as the demo does. Otherwise the last one wins and the
+  ARIA links of the other point nowhere.
+- **`data-state`** - both write it, so style the button by something that belongs to one of them. For the popover that is
+  `aria-expanded`.
 
-A Select in a Dialog, a Menu in a Popover: Escape and a click outside close the innermost first, and the focus goes back
-where it came from. Nothing to set up.
+## Nest components
 
-## One drives another
+Put a Select in a Dialog, or a Menu in a Popover. Escape and a click outside close the innermost one first, and the focus
+goes back to where it came from. You don't have to connect them.
 
-A component rendered with `{ autoMount: false }` waits. Mount it from another one, and use its api:
+This also works for markup that doesn't exist yet. Put a Dialog with a form in a `<template>` and clone it when somebody
+needs it, see [Templates](/templates).
+
+## Let one component control another
+
+In a checkout, the switch "Ship to a different address" opens a Collapsible with the address fields. Render both with
+`{ autoMount: false }`, so `mountAll()` leaves them to you, and connect them where you start them:
 
 ```ts
-mountAll('example', ({ id }) => {
-    const code = mount('collapsible', `${id}-code`, ({ props }) => new Collapsible(props).init());
+import { mount } from 'html-primitives';
+import { Collapsible } from 'html-primitives/collapsible';
+import { Switch } from 'html-primitives/switch';
 
-    mount('tabs', `${id}-tabs`, ({ props }) =>
-        new Tabs({ ...props, onValueChange: () => code?.api.setOpen(true) }).init()
-    );
-});
+const address = mount('collapsible', 'address', ({ props }) => new Collapsible(props).init());
+
+mount('switch', 'other-address', ({ props }) =>
+    new Switch({
+        ...props,
+        onCheckedChange: ({ checked }) => address?.api.setOpen(checked),
+    }).init()
+);
 ```
 
-The frame around the example above is made of these two. From anywhere else, `getInstance('tabs', id)` returns the
-instance, `.api` is Zag's, and `updateProps()` changes its props.
-
-## Compose now, render later
-
-Everything on this page works inside a `<template>` too. Put a Dialog with a form in one, and clone it when somebody needs
-it. See [Templates](/templates).
+`api` is the one from the Zag.js docs. From any other script, `getInstance('collapsible', 'address')` gives you the running
+instance, and `updateProps()` on it changes its props.
 
 ## Change what a part gets
 
-`withParts()` adds to the attributes and listeners of a part, typed by Zag, on the server too. These tabs also switch on
-hover:
+With `withParts()` you add attributes and listeners to a part. These tabs switch when the pointer is over them:
 
 ```ts
 import { mergeProps, mountAll } from 'html-primitives';
@@ -74,5 +85,39 @@ const HoverTabs = Tabs.withParts({
 mountAll('tabs', ({ props }) => new HoverTabs(props).init());
 ```
 
-`mergeProps()` keeps Zag's listener next to yours. Call `withParts()` again on the result to add more: a design system
-adds its part, an app adds its own on top.
+`mergeProps()` keeps the listeners from Zag.js and adds yours. Attributes you add this way are rendered by
+`HoverTabs.ssr()` too.
+
+You can call `withParts()` again on the result. A design system can add its part that way, and a project adds something
+on top.
+
+## Start a component from a custom element
+
+If you like to write `<product-tabs>` in your templates, let the custom element start the component. The parts are normal
+elements inside it, without a shadow root:
+
+```html
+<product-tabs id="product" value="shipping">
+    <div data-tabs-root="product">…</div>
+</product-tabs>
+```
+
+```ts
+import { Tabs } from 'html-primitives/tabs';
+
+class ProductTabs extends HTMLElement {
+    #tabs?: Tabs;
+
+    connectedCallback() {
+        this.#tabs = new Tabs({ id: this.id, defaultValue: this.getAttribute('value') }).init();
+    }
+
+    disconnectedCallback() {
+        this.#tabs?.destroy();
+    }
+}
+
+customElements.define('product-tabs', ProductTabs);
+```
+
+The props come from the attributes of the tag, so you need neither the block of JSON nor `mountAll()` for it.

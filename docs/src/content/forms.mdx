@@ -1,49 +1,69 @@
 ---
 title: Forms
-description: Real form controls, one place for every error, and any server behind it.
+description: Validate fields, send them to your server and show its errors where they belong.
 ---
 
 import Example from '../components/Example.astro';
 import Demo from '../demos/form.astro';
 import source from '../demos/form.astro?raw';
 
-A form is HTML your server already understands. HTML Primitives adds what the browser leaves to you: errors that show
-at the right moment, on the right field, whether they come from the browser, a schema or your server.
+Submit this signup empty first, then with `taken@example.com`. The first errors come from the browser, the second one is
+what a server would answer.
 
 <Example id="form" name="form" astro={source}>
     <Demo />
 </Example>
 
-Eight components, all optional: `Form`, `Field`, `FieldArray`, `Fieldset`, `CheckboxGroup`, `Input`, `Textarea` and
-`Button`. A `Field` works without a `Form`, and every other component, a Select or a DatePicker, works in a `Field`.
+It is a normal `<form>` with normal inputs. `Field` takes care of one input with its label and its errors, and `Form`
+looks after all fields and the submit. You can use a `Field` without a `Form`.
 
-## A field
+There is more for special cases: `Fieldset`, `CheckboxGroup`, `FieldArray` for rows, `Input` and `Textarea` with a
+character count, and a `Button` that shows it is loading. Every other component, a Select or a DatePicker for example,
+[works in a field](#put-any-component-in-a-field) as well.
 
-A field is a control with its label, help and errors. The constraints of HTML are the rules:
+## Set up a field
+
+A field holds the control, its label, a help text and the errors:
 
 ```astro
+---
+import { Field } from 'html-primitives/field';
+
+const email = Field.ssr(Astro.locals.collector, { name: 'email', required: true });
+---
+
 <div {...email.root()}>
     <label {...email.label()}>Email</label>
     <input {...email.control()} type="email" />
-    <p {...email.helperText()}>We only write when it matters.</p>
+    <p {...email.helperText()}>We send your ticket here.</p>
     <p {...email.errorText({ match: 'valueMissing' })}>Enter your email address.</p>
     <p {...email.errorText()} />
 </div>
 ```
 
-`errorText()` shows any message. With `match` it shows your own text for one constraint: a key of the browser's
-[`ValidityState`](https://developer.mozilla.org/en-US/docs/Web/API/ValidityState). The control is
-described by the help and the error, and a new error is read out.
+The rules are the ones HTML has already: `required`, `type="email"`, `pattern`, `min`, `max` and so on. `errorText()`
+shows whatever message there is, in the words of the browser. For your own words, name the rule with `match`. The names are
+the keys of the browser's [`ValidityState`](https://developer.mozilla.org/en-US/docs/Web/API/ValidityState).
 
-**When errors show.** A field stays quiet while somebody types. It validates when they leave it after an edit, then on
-every change until it is fixed. A submit validates everything and moves the focus to the first invalid field. Another
-`validationMode` changes that, for the form or one field: `onBlur`, `onChange` or `onSubmit`.
+The help text and the errors are linked to the control, and a new error is read out by screen readers.
 
-## Send it
+### Change when errors show
 
-The values go where you send them. `onSubmit` runs once every field is valid, and what it returns is the result:
+Nobody likes a form that complains while they are still typing. A field first validates when somebody leaves it after an
+edit. While it shows an error it validates on every change, so the error goes away as soon as the value is right. A
+submit validates all fields and puts the focus on the first invalid one.
+
+To change that, pass `validationMode` to the form or to a single field: `onBlur`, `onChange` or `onSubmit`.
+
+## Submit the form
+
+`onSubmit` runs when all fields are valid. Send the values where you want, and return what came of it:
 
 ```ts
+import { mountAll } from 'html-primitives';
+import { Field } from 'html-primitives/field';
+import { Form } from 'html-primitives/form';
+
 mountAll('field', ({ props }) => new Field(props).init());
 
 mountAll('form', ({ props }) =>
@@ -63,20 +83,24 @@ mountAll('form', ({ props }) =>
 );
 ```
 
-| Return                                     | The form                                       |
-| ------------------------------------------ | ---------------------------------------------- |
-| `true`                                     | shows `successText`, in place of its `content` |
-| `false`, or it throws                      | shows `errorText`, in place of its `content`   |
-| messages by field: `{ email: ['Taken.'] }` | shows each on its field and focuses the first  |
+| You return                                 | What the form does                            |
+| ------------------------------------------ | --------------------------------------------- |
+| `true`                                     | hides its `content` and shows `successText`   |
+| `false`, or `onSubmit` throws              | hides its `content` and shows `errorText`     |
+| messages by field: `{ email: ['Taken.'] }` | shows each on its field and focuses the first |
 
-`form.indicator({ value: 'submitting' })` shows while it waits. `api.setErrorText()` and `api.setSuccessText()` write a
-text from the server, and a `type="reset"` button starts over.
+You must pass an `onSubmit`, or a valid form shows its success text without sending anything.
 
-Until the script runs, a submit is a normal one: give the form an `action` and a `method`.
+While the request runs, `form.indicator({ value: 'submitting' })` is visible, which is the spinner in the demo. If the text
+for the result comes from your server, set it with `api.setSuccessText()` or `api.setErrorText()` before you return. A
+button with `type="reset"` brings the form back to the start.
 
-## Errors from your server
+Give the `<form>` an `action` and a `method` too. If somebody submits before the script has loaded, the browser sends the
+form the normal way.
 
-Any server can answer. It sends the messages by the name of the field, with a status such as `422`:
+## Show errors from your server
+
+Your server answers with the messages, sorted by the name of the field, and a status such as `422`:
 
 ```json
 {
@@ -85,39 +109,53 @@ Any server can answer. It sends the messages by the name of the field, with a st
 }
 ```
 
-- `guests.0.name` and `guests[0][name]` are the same field.
-- With `objectName: 'signup'`, `signup.email` is the field `email`, and `signup` alone is a message for the whole form.
-- Laravel nests them, so return `(await response.json()).errors`. In Rails, render `user.errors.to_hash`.
+Return that from `onSubmit` and each message appears on its field. The field keeps the error for as long as it has the
+value the server complained about. With another value it is gone, and if somebody types the old one again, it is back.
 
-A server's error belongs to the value it was about. It leaves when the value changes, and returns with the same value.
+Nested names work with dots and with brackets, so `guests.0.name` finds the field `guests[0][name]`. If your server puts the
+name of an object in front, as in `signup.email`, pass `objectName: 'signup'` to the form. A message for `signup` alone
+is then about the whole form and becomes its error text.
+
+In Laravel the messages are one level deeper, so return `(await response.json()).errors`. In Rails you can render
+`user.errors.to_hash`.
 
 ## Validate in the browser
 
-It is quicker for people, and never a replacement for your server.
+Checks in the browser give a quicker answer. Your server has to check again, because anybody can send it a request.
 
-**A schema** for the whole form: Zod, Valibot, or any [Standard Schema](https://standardschema.dev), as long as it is
-synchronous. Values are strings or files, so coerce numbers.
+### Use a schema
+
+Pass a Zod or Valibot schema as `validation`, or any other that follows
+[Standard Schema](https://standardschema.dev). The keys are the names of the fields:
 
 ```ts
+import { z } from 'zod';
+
 new Form({
     ...props,
     validation: z.object({
         email: z.email('Enter an email address.'),
-        guests: z.coerce.number().max(10, 'Ten at most.'),
+        tickets: z.coerce.number().max(10, 'You can order ten tickets at most.'),
     }),
 });
 ```
 
-**A function** for rules across fields:
+Form values are strings or files, which is why `tickets` is coerced to a number. The schema has to be synchronous.
+
+### Compare fields with each other
+
+Without a library, `validation` is a function that gets all values and returns the errors:
 
 ```ts
 validation: ({ values }) =>
     values.get('password') === values.get('repeat')
         ? null
-        : { repeat: { messages: ['The passwords differ.'] } },
+        : { repeat: { messages: ['The passwords are different.'] } },
 ```
 
-**One field**, which may ask your server. An answer that is no longer current is dropped, and a submit waits for it:
+### Ask your server about one field
+
+The `validate` of a field can be async, for example to look up whether a name is free:
 
 ```ts
 new Field({
@@ -126,28 +164,40 @@ new Field({
 });
 ```
 
-## Any component in a field
+If the value changes in the meantime, the old answer is dropped. A submit waits for the latest one.
 
-A component inside a Field takes its `name`, `disabled`, `readOnly`, `required` and `invalid`, and is described by its
-texts. In the browser that happens by itself. On the server, say where it is:
+## Put any component in a field
+
+A Select, a DatePicker or a Switch inside a field gets the label, the errors, and the field's `name`, `required`,
+`disabled`, `readOnly` and `invalid`, as long as it doesn't set them itself. In the browser it finds the field around it. On
+the server, tell it which one that is:
 
 ```ts
 const country = Field.ssr(collector, { name: 'country', required: true });
 const select = Select.ssr(collector, { collection }, { inside: country });
 ```
 
-Checkboxes with one name go into a `CheckboxGroup`, which is inside the Field: `Checkbox.ssr(collector, { value: 'basil' },
-{ inside: group })`. A [`Fieldset`](/components/fieldset) disables all of its fields and describes them.
+Several checkboxes with one name go into a `CheckboxGroup`, and the group goes into the field:
 
-## Rows that come and go
+```ts
+const toppings = Field.ssr(collector, { name: 'toppings' });
+const group = CheckboxGroup.ssr(collector, {}, { inside: toppings });
+const basil = Checkbox.ssr(collector, { value: 'basil' }, { inside: group });
+```
 
-A [`FieldArray`](/components/field-array) adds and removes rows of fields. A new row is a clone of a `<template>`
-whose fields are named `guests[][name]`. The third row gets `guests[2][name]`, and later rows move up when one leaves.
-`minItems` and `maxItems` set the limits.
+A [`Fieldset`](/components/fieldset) goes around several fields. Disable it, and all of them are disabled.
 
-## Fields that depend on each other
+## Add and remove rows
 
-With `listenTo: ['type']` a field hears when the field `type` changes. It validates again, and you can change it:
+For a list of guests or order lines use a [`FieldArray`](/components/field-array). You write one row in a `<template>`
+and name its fields with empty brackets, `guests[][name]`. The browser clones it for each new row and fills in the
+number, so the third row submits `guests[2][name]`. When a row is removed, the later ones move up. `minItems` and
+`maxItems` limit how many there can be.
+
+## React to another field
+
+A VAT number is required when somebody orders as a company. With `listenTo: ['type']` the field hears about each change of
+the field `type`:
 
 ```ts
 mountAll('field', ({ props }) => {
@@ -159,10 +209,17 @@ mountAll('field', ({ props }) => {
 });
 ```
 
-From outside, `form.api.getField('company')` returns the same handle.
+The field also validates again. From outside the field you get the same functions with `form.api.getField('vatNumber')`.
 
-## In any language
+## Use it in any language
 
-The markers are the ones of [any component](/connectors): `data-form-root="signup"`, `data-field-control="email"`. The
-[component pages](/components/field) list them all. The props of a Field that a template passes are `name`,
-`required`, `disabled`, `readOnly`, `invalid`, `validationMode` and `listenTo`.
+A form is marked like [any other component](/connectors), with `data-form-root="signup"` on the form and
+`data-field-control="email"` on an input. Two things are particular to a field:
+
+- Write `hidden` on the error texts and indicators yourself. The contract has no rule for them, since what shows depends on
+  the value.
+- A component inside a field needs the `disabled`, `required` and `invalid` of the field when your server renders its first
+  state.
+
+The props a template passes to a field are `name`, `required`, `disabled`, `readOnly`, `invalid`, `validationMode` and
+`listenTo`. The parts are on the pages of [Field](/components/field) and [Form](/components/form).

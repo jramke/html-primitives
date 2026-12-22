@@ -1,57 +1,70 @@
 ---
 title: Install
-description: One package. What you do next depends on your server.
+description: Add the package, start the components in the browser, and render them on your server.
 ---
 
 ```sh
 npm install html-primitives
 ```
 
-The `@zag-js` packages come with it, at one exact version.
+The `@zag-js` packages come with it, pinned to one version.
 
-## In the browser
+## Start the components in the browser
 
-The same for every server. One line per component you use, in one bundle for all pages:
+This part is the same for every server. Add one line for each component you use, in a script that all your pages load:
 
 ```ts
 import { mountAll } from 'html-primitives';
+import { Dialog } from 'html-primitives/dialog';
 import { Tabs } from 'html-primitives/tabs';
 
+mountAll('dialog', ({ props }) => new Dialog(props).init());
 mountAll('tabs', ({ props }) => new Tabs(props).init());
 ```
 
-Callbacks only exist here, so they go here too: `new Tabs({ ...props, onValueChange })`.
+`mountAll()` finds every instance on the page and hands you the props your server gave it. Callbacks can't travel in
+HTML, so add them here:
 
-## On a server without JavaScript
+```ts
+mountAll('tabs', ({ props }) =>
+    new Tabs({ ...props, onValueChange: ({ value }) => console.log(value) }).init()
+);
+```
 
-PHP, Ruby, Python, Go: your templates write the markers, the props and the first state. Go on with
-[Any server language](/connectors).
+Keep it to one call per component. A second `mountAll('tabs', …)` replaces the callback of the first.
 
-## On a server with JavaScript
+How you render the HTML depends on your server. For PHP, Ruby, Python or Go, go on with
+[Any server language](/connectors). For Astro and JSX, stay here.
 
-`ssr()` writes all of it, here in Astro:
+## Render with Astro or JSX
+
+Every component has an `ssr()` function. It takes the props and returns one function per part, which gives you the
+attributes for your element:
 
 ```astro
 ---
 import { Tabs } from 'html-primitives/tabs';
 
-const tabs = Tabs.ssr(Astro.locals.collector, { defaultValue: 'one' });
+const tabs = Tabs.ssr(Astro.locals.collector, { defaultValue: 'shipping' });
 ---
 
 <div {...tabs.root()}>
     <div {...tabs.list()}>
-        <button {...tabs.trigger({ value: 'one' })}>One</button>
-        <button {...tabs.trigger({ value: 'two' })}>Two</button>
+        <button {...tabs.trigger({ value: 'shipping' })}>Shipping</button>
+        <button {...tabs.trigger({ value: 'returns' })}>Returns</button>
     </div>
-    <div {...tabs.content({ value: 'one' })}>First</div>
-    <div {...tabs.content({ value: 'two' })}>Second</div>
+    <div {...tabs.content({ value: 'shipping' })}>Delivered in 2 to 3 working days.</div>
+    <div {...tabs.content({ value: 'returns' })}>Send it back within 30 days.</div>
 </div>
 ```
 
-There is a getter per part, with the arguments of Zag's `get<Part>Props()`.
+The parts and their arguments are the ones from Zag.js: `getTriggerProps({ value })` in its docs is
+`trigger({ value })` here.
 
-The collector holds the props of every component of a request and writes them into the head once the page
-rendered. In Astro that is a middleware, and the same fits any JSX or template renderer:
+### Collect the props
+
+The first argument of `ssr()` is a collector. It gathers the props of all components while the page renders, and writes
+them into the `<head>` at the end. You need one per request, which in Astro is a job for a middleware:
 
 ```ts
 // src/middleware.ts
@@ -83,10 +96,17 @@ declare namespace App {
 }
 ```
 
-It reads the whole page before it answers, so a page rendered on demand no longer streams.
+The middleware waits for the whole page, so a page rendered on demand is sent in one piece and doesn't stream.
 
-## While you develop
+With another renderer it is the same three steps: create a collector, render the page, then put `collector.toScript()`
+into the HTML.
 
-With `process.env.NODE_ENV` set to `development`, as Vite, Astro and webpack do, `debug()` is on. It warns
-when a component looked different before it mounted, with the part and the attribute, and puts the instances
+## Check your markup while you develop
+
+In development the console warns you when a component looked different before it started, with the part and the
+attribute. In most cases your template forgot a `hidden`. You can also inspect the props and the running instances
 on `window.htmlPrimitives`.
+
+This is on when your bundler sets `process.env.NODE_ENV` to `development`, as Vite, Astro and webpack do in their dev
+servers. Without a bundler, call `debug()` yourself before the first `mountAll()`, and leave it out in production: it
+exposes the state of every component to any script on the page.

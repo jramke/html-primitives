@@ -1,11 +1,16 @@
 ---
 title: The contract
-description: Every component as data, for a server in any language.
+description: The first state of every component as data, so your server language can render it.
 ---
 
-`html-primitives/contract.json` says what a server writes: the parts of every component, their markers and keys, and
-for each attribute of the first state the rule that turns it on. Write one function that reads it, and your language
-renders all of them.
+To render an accordion, your server has to know that an open item gets `aria-expanded="true"` on its trigger, and a closed
+one gets `hidden` on its content. A select needs other attributes. You could work that out for each component, write it in
+PHP or Ruby, and check it again with every update.
+
+`html-primitives/contract.json` saves you from that. It lists each component with its parts, and for each part the
+attributes of the first state and when they apply. Your side is one function that reads the file.
+
+This is the trigger of the tabs in it:
 
 ```json
 "tabs": {
@@ -29,32 +34,40 @@ renders all of them.
 }
 ```
 
-| Field        | What a server does with it                                                    |
-| ------------ | ----------------------------------------------------------------------------- |
-| `marker`     | writes it with the id of the instance: `data-tabs-trigger="about"`            |
-| `keys`       | writes each as `data-<key>`: `data-value="work"`                              |
-| `item`       | puts these arguments into the `items` of the block                            |
-| `firstState` | writes each attribute while its `when` holds, with its `value` or bare        |
-| `props`      | the props the block carries, with their types. Callbacks are for the browser  |
-| `text`       | may write the text the component shows                                        |
-| `control`    | the part a [Field](/forms) around it labels                                   |
-| `templates`  | the parts the browser clones from a `<template>`, see [Templates](/templates) |
+Read it like this: write `data-tabs-trigger` and `data-value` on the button, and `aria-selected="true"` if the value of the
+button is the selected value of the tabs.
 
-## Rules
+| Field        | What your server does with it                                                                |
+| ------------ | -------------------------------------------------------------------------------------------- |
+| `marker`     | writes it with the id of the component, `data-tabs-trigger="product"`                        |
+| `keys`       | writes each one as `data-<key>`, here `data-value="shipping"`                                |
+| `item`       | puts these arguments into the `items` of the [block](/connectors#pass-what-else-an-item-has) |
+| `firstState` | writes each attribute whose `when` applies, with its `value`, or bare if it has none         |
+| `props`      | knows which props the block can carry, with their types                                      |
+| `text`       | can write the text that the component shows in this part                                     |
+| `control`    | knows which part a [Field](/forms) around the component labels                               |
+| `templates`  | knows which parts the browser clones from a [`<template>`](/templates)                       |
 
-A `when` holds if `any` or `all` of its conditions do. An `all` without conditions always holds. There are three
-conditions, and `"not": true` turns each around:
+An attribute that is off can be left out, or written with its `off` value.
 
-| Condition                | Holds when                                                                            |
-| ------------------------ | ------------------------------------------------------------------------------------- |
-| `{ "prop": "open" }`     | the prop is not empty. `null`, `false`, `""` and `[]` are empty, `0` is not           |
-| `{ "item": "disabled" }` | the same for an argument of the item. With a `prop`, that decides if it is not passed |
-| `{ "valueIn": "value" }` | the value of the item is the prop's or in its list, compared as strings               |
+## Read a rule
 
-`open` means `open`, or `defaultOpen` if that is not passed. Inside a Field, `disabled`, `invalid`, `readOnly` and
-`required` come from the Field first.
+A `when` contains a list of conditions. With `any`, one of them has to be true. With `all`, every one of them, so an empty
+`all` is true. There are three kinds of condition:
 
-That is the whole language. In PHP:
+| Condition                | True when                                                                                                   |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `{ "prop": "open" }`     | the prop has a value. `null`, `false`, `""` and `[]` count as empty, `0` counts as a value                  |
+| `{ "item": "disabled" }` | the same for an argument of the item. If a `prop` is named too, it decides for an item without the argument |
+| `{ "valueIn": "value" }` | the value of the item equals the prop, or is in its list. Compare them as strings                           |
+
+With `"not": true` a condition means the opposite.
+
+A prop has two names. If `open` isn't passed, look at `defaultOpen`, and the same for `value` and all others. A component
+inside a [Field](/forms#put-any-component-in-a-field) also takes `disabled`, `invalid`, `readOnly` and `required` from the
+Field when it doesn't set them itself, so pass them on before you evaluate the rules.
+
+In PHP a condition comes down to this:
 
 ```php
 $prop = fn (string $name) => $props[$name] ?? $props['default' . ucfirst($name)] ?? null;
@@ -72,23 +85,29 @@ $holds = match (true) {
 return $holds !== ($condition['not'] ?? false);
 ```
 
-[`Contract.php`](https://github.com/jramke/html-primitives/blob/main/examples/php/src/Contract.php) is the whole class.
+The whole class is
+[`Contract.php`](https://github.com/jramke/html-primitives/blob/main/examples/php/src/Contract.php) in the PHP example.
 
-### Attributes without a rule
+## Write the rest yourself
 
-About one in six has no `when`. Its rule needs a calculation, so you write it yourself where your styles read it:
+About one in six attributes has no `when`, because it needs a calculation. Write those in the
+template of the component, where they hide something or your CSS uses them:
 
-- **Pages, steps and limits**: a Pagination or Steps trigger at the end, a NumberInput outside of `min` and `max`, a text
-  over its `maxLength`.
-- **More than on and off**: a Checkbox that is `indeterminate`, the state of a Progress.
-- **Something else on the page**: an item group without items, one of several triggers.
+- the current page of a Pagination and the current step of Steps, and the "Next" button at the end
+- a NumberInput with a value outside of `min` and `max`, or a text that is longer than `maxLength`
+- a Checkbox that is `indeterminate`, or a Progress that is complete
+- a part that depends on others, such as an item group without items
+- `hidden` on the error texts and indicators of a [Field](/forms#use-it-in-any-language)
 
-The cases below show what Zag writes for them.
+To see what Zag.js writes for them, look into the test cases below.
 
-## Test it
+Styles are not in the file either, for example the position of a slider thumb. And the Toaster is missing because its
+toasts are created in the browser.
 
-`html-primitives/contract-cases.json` holds more than a thousand rendered instances: the props, and for each part the
-arguments and the attributes Zag writes.
+## Test your function
+
+`html-primitives/contract-cases.json` contains more than a thousand rendered components. Each case has the props, and for
+every part the arguments and the attributes Zag.js writes:
 
 ```json
 {
@@ -105,24 +124,27 @@ arguments and the attributes Zag writes.
 }
 ```
 
-Run your function over them, now and after every update.
-[`check.php`](https://github.com/jramke/html-primitives/blob/main/examples/php/check.php) does it in a few lines. An
-attribute whose value is in `firstState.off`, such as `aria-expanded="false"`, counts as not there.
+Run your function over all of them and compare, and do it again after each update of the package.
+[`check.php`](https://github.com/jramke/html-primitives/blob/main/examples/php/check.php) shows how, it is one loop. Two
+things to know for the comparison: skip the attributes that have no `when`, and treat a value from the list
+`firstState.off` at the top of the contract, such as `aria-expanded="false"`, like a missing attribute.
 
-## Can you trust it?
+## Where the rules come from
 
-Nobody writes the contract by hand. Every build renders each component on the server: in all its states, in pairs, in
-hundreds of random mixes, and in the edge cases found by reading the code of the machines. A rule is only in the file if
-it gives what Zag rendered every time. That is a test and not a proof, so if you find a case it misses,
+The file is generated on every build. The build renders each component with Zag.js in as many states as it can find: each
+prop alone, in pairs, in hundreds of random combinations, and in edge cases collected from the code of the machines. A
+rule goes into the file if it gives the same result as Zag.js in all of them.
+
+That is a lot of testing, and still no proof. If you find a state where a rule is wrong, please
 [open an issue](https://github.com/jramke/html-primitives/issues).
 
-## Your own components
+## Get the contract of your own component
+
+`contractOf()` does the same for a [component you wrote](/custom-components):
 
 ```ts
 import { contractOf } from 'html-primitives/contract';
+import { Counter } from './counter';
 
 console.log(JSON.stringify(contractOf(Counter), null, 2));
 ```
-
-Styles, such as the place of a slider's thumb, are not in the contract. Neither is the Toaster, which only exists in the
-browser.

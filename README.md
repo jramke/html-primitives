@@ -1,34 +1,45 @@
 # HTML Primitives
 
-Accessible components for every server. Your server writes the HTML, in any language. HTML Primitives makes it work.
+More than 50 UI components for HTML that a server renders, such as dialogs, selects, comboboxes, date pickers and
+forms. You write the elements and the styles, in PHP, Ruby, Astro or whatever renders your pages. HTML Primitives adds the
+behaviour in the browser, with the state machines of [Zag.js](https://zagjs.com).
 
-Dialogs, menus, comboboxes, date pickers, forms and 50 more. Unstyled, on your own elements, powered by the state
-machines of [Zag.js](https://zagjs.com).
+If your app is written in React, Vue, Solid or Svelte, take [Ark UI](https://ark-ui.com), which runs the same machines.
+With both of them a team can pick the framework for each project and still have one UI layer.
+[Why](docs/src/content/why.mdx) explains the idea.
 
 ```sh
 npm install html-primitives
 ```
 
-## One contract, two sides
+## How it looks
 
-**The server writes what it knows**: the elements, which one is which part, and what shows first.
+Your server renders the elements, marks each part, and writes the props into the page as JSON. What is closed is `hidden`,
+so the page looks right before any script runs:
 
 ```html
 <script type="application/json" data-html-primitives>
-    { "components": { "tabs": { "me": { "props": { "id": "me", "defaultValue": "work" } } } } }
+    {
+        "components": {
+            "tabs": { "product": { "props": { "id": "product", "defaultValue": "shipping" } } }
+        }
+    }
 </script>
 
-<div data-tabs-root="me">
-    <div data-tabs-list="me">
-        <button data-tabs-trigger="me" data-value="work" aria-selected="true">Work</button>
-        <button data-tabs-trigger="me" data-value="life">Life</button>
+<div data-tabs-root="product">
+    <div data-tabs-list="product">
+        <button data-tabs-trigger="product" data-value="shipping" aria-selected="true">
+            Shipping
+        </button>
+        <button data-tabs-trigger="product" data-value="returns">Returns</button>
     </div>
-    <div data-tabs-content="me" data-value="work">Things I made.</div>
-    <div data-tabs-content="me" data-value="life" hidden>Who I am.</div>
+    <div data-tabs-content="product" data-value="shipping">Delivered in 2 to 3 working days.</div>
+    <div data-tabs-content="product" data-value="returns" hidden>Send it back within 30 days.</div>
 </div>
 ```
 
-**The browser adds what only it can**: focus, keyboard, ARIA, position and everything that moves.
+In the browser, one line starts all tabs on the page, and also the ones that arrive later through HTMX, Turbo or a
+`fetch()`:
 
 ```ts
 import { mountAll } from 'html-primitives';
@@ -37,41 +48,13 @@ import { Tabs } from 'html-primitives/tabs';
 mountAll('tabs', ({ props }) => new Tabs(props).init());
 ```
 
-The page looks right before the script runs, and nothing jumps when it does. Markup that arrives later, from HTMX, Turbo
-or a `fetch()`, mounts by itself.
-
-## In any language
-
-What a server writes is data. `html-primitives/contract.json` lists every part of every component, with the rule that
-turns each attribute on. One small function in PHP, Ruby, Python or Go reads it and renders all of them, and
-`html-primitives/contract-cases.json` tests that function.
-
-- [`examples/php`](examples/php) has the function, for Twig: copy or translate it.
-- [fluid-primitives](https://fluid-primitives.com) is a complete connector, for TYPO3 Fluid.
-
-## In Node
-
-With Astro or any JSX there is nothing to build. `ssr()` runs the machine on the server and returns the attributes:
-
-```astro
----
-import { Tabs } from 'html-primitives/tabs';
-
-const tabs = Tabs.ssr(Astro.locals.collector, { defaultValue: 'work' });
----
-
-<button {...tabs.trigger({ value: 'work' })}>Work</button>
-<div {...tabs.content({ value: 'work' })}>Things I made.</div>
-```
-
-The collector writes the block of props, from [a small middleware](docs/src/content/install.mdx).
+You rarely write those attributes by hand. In Astro and JSX, `Tabs.ssr()` returns them. For other languages
+`html-primitives/contract.json` describes the first state of every component as data, and one function in your language
+reads it. [`examples/php`](examples/php) has that function for Twig, and
+[Fluid Primitives](https://fluid-primitives.com) builds on this package for TYPO3 Fluid.
 
 ## Docs
 
-A page per component and the guides are in [`docs/`](docs):
-[how it works](docs/src/content/lifecycle.mdx),
-[any server language](docs/src/content/connectors.mdx),
-[the contract](docs/src/content/contract.mdx),
-[forms](docs/src/content/forms.mdx),
-[composition](docs/src/content/composition.mdx) and
-[your own components](docs/src/content/custom-components.mdx).
+The docs site is in [`docs/`](docs). Start with [Install](docs/src/content/install.mdx) or
+[Any server language](docs/src/content/connectors.mdx), and see [How it works](docs/src/content/lifecycle.mdx) for the
+whole picture.

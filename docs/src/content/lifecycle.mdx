@@ -1,52 +1,66 @@
 ---
 title: How it works
-description: The server writes the first state. The browser takes over.
+description: What the server writes, what the browser adds, and what happens when the page changes.
 ---
 
-A browser shows HTML as it arrives, long before a script runs. So the HTML has to be right from the start: what is
-closed is hidden, the selected tab is marked. Then a script can take over without anything moving.
+A browser shows HTML as it arrives. The script comes later, on a slow phone a lot later. Until then your visitor looks at
+what the server wrote, so that has to be right already: the closed panel is hidden, the selected tab looks selected.
+When the script takes over, nothing has to move.
 
-That splits every component in two:
+This gives the server and the browser different jobs:
 
-| Your server writes                                | The browser adds              |
-| ------------------------------------------------- | ----------------------------- |
-| the elements                                      | roles, ids and ARIA relations |
-| a **marker** on each: `data-tabs-trigger="about"` | focus and the keyboard        |
-| the **props**, all in one block of JSON           | positions and sizes           |
-| the **first state**: `hidden`, `aria-selected`    | every state after the first   |
+| Your server writes                                    | The browser adds              |
+| ----------------------------------------------------- | ----------------------------- |
+| the elements                                          | roles, ids and the ARIA links |
+| a marker on each part, `data-tabs-trigger="product"`  | the focus and the keyboard    |
+| the props of all components, in one block of JSON     | positions and sizes           |
+| the first state, such as `hidden` and `aria-selected` | every state that comes after  |
 
-## The life of a component
+## From the template to the first click
 
-1. **Render.** The server writes the parts, the props and the first state. With JavaScript `ssr()` does it, in any other
-   language [a small function](/connectors).
-2. **Mount.** `mountAll('tabs', callback)` reads the props and runs the callback once per instance.
-3. **Hydrate.** `init()` starts the state machine and puts Zag's attributes and listeners on every part.
-4. **Update.** A click changes the state, and the parts get their new attributes. The elements stay yours.
-5. **Destroy.** The machine stops once its elements left the page.
+Take the tabs of a product page.
+
+1. The server renders the buttons and the panels, marks them, and hides the panels that are closed. It also writes the
+   props into the page, `{ "id": "product", "defaultValue": "shipping" }`. In Astro and JSX `ssr()` does this, in other
+   languages [a small function of yours](/connectors).
+2. The browser shows the page. The tabs look right, a click does nothing yet.
+3. Your script calls `mountAll('tabs', …)`. It reads the props and runs your callback once for each tabs component.
+4. `init()` starts the state machine, which adds the remaining attributes and the event listeners to your elements. The
+   tabs work.
+5. Somebody clicks "Returns". The machine changes its state, and the attributes of the parts change with it. Your
+   elements stay in place, together with anything else you did to them.
 
 ## When the page changes
 
-Markup that arrives later, from HTMX, Turbo, a view transition or a `fetch()`, brings its own block of props and
-mounts by itself. Markup that leaves is destroyed, and keeps its state if it comes right back.
+Load more HTML with HTMX, Turbo, a view transition or your own `fetch()`, and the components in it start by themselves.
+The new HTML brings its own block of props.
 
-`mountWithin(element)` and `destroyWithin(element)` do it at once.
+When all elements of a component have left the page, the component stops and cleans up. If you move an element, or put it
+back right away, the component keeps running with its state. If the same markup returns later, it starts again from its
+props.
 
-## How parts are found
+All of this happens a moment after the change. If you need the instances on the next line of your code, call
+`mountWithin(element)`. `destroyWithin(element)` is the counterpart for markup you are about to remove.
 
-- **By marker**, anywhere in the document. A trigger in the header can open a dialog in the footer.
-- **By key**, where there are several: `data-value`, `data-index`, or one a component declares, such as the
-  `data-orientation` of a scrollbar.
-- **By what is around them.** A part without a key takes it from the closest part that has one, so the trigger
-  inside an item needs none.
+## How a part is found
 
-## What only the browser knows
+A part is found by its marker, anywhere in the document. A trigger in the header can open a dialog whose markup is at
+the end of the `<body>`.
 
-No server knows how wide the selected tab is. The component writes that when it mounts, a moment after the rest:
+Where a part exists several times, a second attribute tells the elements apart. In most components that is `data-value`,
+in some it is `data-index` or one of their own, such as `data-orientation` for the two scrollbars of a scroll area.
 
-| Component        | Not known before               | What helps                                                       |
-| ---------------- | ------------------------------ | ---------------------------------------------------------------- |
-| Tabs, RadioGroup | where the indicator sits       | style the selected trigger while it has `data-indicator-pending` |
-| Slider           | the size of a thumb            | pass `thumbSize`, or `thumbAlignment: 'center'`                  |
-| Avatar           | whether the image loaded       | the fallback shows until it did                                  |
-| DatePicker       | today, in an `inline` calendar | give the table its height                                        |
-| Marquee          | how many copies fill the row   | content as wide as its root needs none                           |
+You can leave it out on a part inside another one. A trigger inside an accordion item takes the value from the item.
+
+## What the server can't know
+
+How wide the selected tab is depends on the font and the screen, so the server has no answer for that. The component
+fills in such things when it starts. For the ones you would notice, this is what you can do:
+
+| Component        | Unknown until it starts        | What helps                                                           |
+| ---------------- | ------------------------------ | -------------------------------------------------------------------- |
+| Tabs, RadioGroup | where the indicator sits       | style the selected item itself while it has `data-indicator-pending` |
+| Slider           | the size of a thumb            | pass `thumbSize`, or `thumbAlignment: 'center'`                      |
+| Avatar           | whether the image loads        | the fallback shows until it does                                     |
+| DatePicker       | today, in an `inline` calendar | give the table a fixed height                                        |
+| Marquee          | how many copies fill the row   | content as wide as the row needs none                                |

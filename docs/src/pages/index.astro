@@ -5,82 +5,66 @@ import AccordionDemo from '../demos/accordion.astro';
 import accordionSource from '../demos/accordion.astro?raw';
 import Docs from '../layouts/Docs.astro';
 
-const html = `<!-- your server -->
-<button data-tabs-trigger="about" data-value="work" aria-selected="true">Work</button>
-<button data-tabs-trigger="about" data-value="life">Life</button>
+const html = `<button data-tabs-trigger="product" data-value="shipping" aria-selected="true">
+    Shipping
+</button>
+<button data-tabs-trigger="product" data-value="returns">Returns</button>
 
-<div data-tabs-content="about" data-value="work">Things I made.</div>
-<div data-tabs-content="about" data-value="life" hidden>Who I am.</div>`;
-const js = `// your browser
-mountAll('tabs', ({ props }) => new Tabs(props).init());`;
+<div data-tabs-content="product" data-value="shipping">
+    Delivered in 2 to 3 working days.
+</div>
+<div data-tabs-content="product" data-value="returns" hidden>
+    Send it back within 30 days.
+</div>`;
+const js = `mountAll('tabs', ({ props }) => new Tabs(props).init());`;
 ---
 
-<Docs title="Accessible components for every server" description="Your server writes the HTML. HTML Primitives makes it work.">
+<Docs title="HTML Primitives" description="UI components for HTML that a server renders.">
     <p>
-        The best component libraries are made for React, Vue or Svelte. Pages from Laravel, Rails, TYPO3 or Astro are
-        HTML. This is the component library for them: dialogs, menus, comboboxes, date pickers and 50 more, unstyled,
-        on elements you write in any language.
+        Your page comes from PHP, Rails, Astro or anything else that renders HTML, and it needs a dialog, a select or a
+        date picker. You write the elements and the styles. HTML Primitives adds the behaviour in the browser: the
+        keyboard, the focus, what a screen reader hears, and the many small things around that.
+    </p>
+    <p>
+        There are more than 50 <a href="/components">components</a>, all unstyled. This accordion is one of them. Tab
+        into it and try the arrow keys:
     </p>
 
     <Example id="overview" name="accordion" astro={accordionSource}>
         <AccordionDemo />
     </Example>
 
-    <h2>One contract, two sides</h2>
+    <h2>The idea</h2>
     <p>
-        <strong>The server writes what it knows</strong>: the elements, which one is which part, and what shows first.{' '}
-        <strong>The browser adds what only it can</strong>: focus, keyboard, ARIA, position and everything that moves.
+        A component here is a set of attributes on elements you wrote. These are the tabs of a product page, shortened to
+        the parts that matter:
     </p>
     <Code code={html} lang="html" theme="github-light" />
+    <p>
+        <code>data-tabs-trigger="product"</code> says that this button is a trigger of the tabs named <code>product</code>.
+        The first tab is marked as selected and the second panel is <code>hidden</code>, so the page looks right while its
+        JavaScript is still loading. Once it is there, this line starts every tabs component on the page:
+    </p>
     <Code code={js} lang="ts" theme="github-light" />
     <p>
-        The page looks right before a script runs, and nothing jumps when it does. See <a href="/lifecycle">How it works</a>.
+        From then on a state machine from <a href="https://zagjs.com">Zag.js</a> runs the tabs. In Astro or another
+        JavaScript renderer a function writes the attributes for you. For other languages the package describes every
+        component as data, and a small function in your language can read that. <a href="/lifecycle">How it works</a>{' '}
+        goes through it step by step.
     </p>
 
-    <h2>Any language</h2>
+    <h2>Is it for you?</h2>
     <p>
-        What a server has to write is data. <a href="/contract"><code>contract.json</code></a> lists every part of every
-        component, with the rule that turns each attribute on. One small function in PHP, Ruby, Python or Go reads it
-        and renders all of them. The package ships the cases to test that function with.
-    </p>
-    <p>
-        On a server that runs JavaScript there is nothing to build: <code>Tabs.ssr()</code> returns the attributes.
+        If a server renders your HTML and you want to bring your own design, probably yes. It helps most when you have
+        several projects on different stacks and want the same components in all of them. If your app is written in React,
+        Vue, Solid or Svelte, take <a href="https://ark-ui.com">Ark UI</a>, which runs the same state machines.{' '}
+        <a href="/why">Why</a> has the longer answer.
     </p>
 
-    <h2>What you get</h2>
+    <h2>Where to go next</h2>
     <ul>
-        <li>
-            <strong>Behaviour that is done.</strong> The state machines are <a href="https://zagjs.com">Zag.js</a>, the
-            ones that run Ark UI. You don't write focus traps and typeahead again.
-        </li>
-        <li>
-            <strong>Your markup.</strong> A part is an attribute on your element. No wrappers, no shadow root, no styles to
-            undo.
-        </li>
-        <li>
-            <strong>One design system for every stack.</strong> The shop in Laravel and the site in Astro share the same
-            parts, the same states and the same CSS.
-        </li>
-        <li>
-            <strong>Forms included.</strong> Validation, server errors on the right field, rows that come and go. See{' '}
-            <a href="/forms">Forms</a>.
-        </li>
-    </ul>
-
-    <h2>How it compares</h2>
-    <ul>
-        <li><strong>Ark UI</strong> runs the same machines, for React, Vue, Solid and Svelte.</li>
-        <li><strong>Bootstrap, Flowbite, Preline</strong> work with any server too, and bring their own look and behaviour.</li>
-        <li>
-            <strong>Native elements and web components</strong> are good company. <a href="/platform">The platform</a> says
-            what each is for.
-        </li>
-    </ul>
-
-    <h2>Next</h2>
-    <ul>
-        <li><a href="/install">Install</a> it</li>
-        <li><a href="/connectors">Use it from your language</a></li>
-        <li><a href="/components">See the components</a></li>
+        <li><a href="/install">Install</a> - the package, and the setup for Astro and JSX</li>
+        <li><a href="/connectors">Any server language</a> - the same for PHP, Ruby, Python or Go</li>
+        <li><a href="/components">Components</a> - a demo of each, with its source and its parts</li>
     </ul>
 </Docs>

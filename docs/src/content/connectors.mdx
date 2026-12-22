@@ -1,75 +1,93 @@
 ---
 title: Any server language
-description: PHP, Ruby, Python, Go. What a template writes, and how to have it written for you.
+description: Render the components from PHP, Ruby, Python, Go or whatever writes your HTML.
 ---
 
-There is no JavaScript to run on your server. A component works once its HTML has three things:
+There is no JavaScript on your server, so your templates write the attributes. Start with one component by hand to see
+what is needed. After that you can put it into a few helpers and forget about it.
+
+## Write a component by hand
+
+This is a complete page with the tabs of a product:
 
 ```html
 <head>
     <script type="application/json" data-html-primitives>
         {
             "components": {
-                "tabs": { "about": { "props": { "id": "about", "defaultValue": "work" } } }
+                "tabs": { "product": { "props": { "id": "product", "defaultValue": "shipping" } } }
             }
         }
     </script>
     <script type="module" src="/build/components.js"></script>
 </head>
 <body>
-    <div data-tabs-root="about">
-        <div data-tabs-list="about">
-            <button data-tabs-trigger="about" data-value="work" aria-selected="true">Work</button>
-            <button data-tabs-trigger="about" data-value="life">Life</button>
+    <div data-tabs-root="product">
+        <div data-tabs-list="product">
+            <button data-tabs-trigger="product" data-value="shipping" aria-selected="true">
+                Shipping
+            </button>
+            <button data-tabs-trigger="product" data-value="returns">Returns</button>
         </div>
-        <div data-tabs-content="about" data-value="work">Things I made.</div>
-        <div data-tabs-content="about" data-value="life" hidden>Who I am.</div>
+        <div data-tabs-content="product" data-value="shipping">
+            Delivered in 2 to 3 working days.
+        </div>
+        <div data-tabs-content="product" data-value="returns" hidden>
+            Send it back within 30 days.
+        </div>
     </div>
 </body>
 ```
 
-1. **Markers**: `data-<component>-<part>="<id>"` in kebab-case, with `data-value` where a part repeats.
-2. **Props**: one block of JSON for the page, by component and id.
-3. **The first state**: `hidden` on what is closed, and the attributes your styles read on what is on. Leave out what
-   is off.
+`components.js` is your script with the [`mountAll()` calls](/install#start-the-components-in-the-browser). The rest is
+what your server is responsible for:
 
-Zag adds the rest when it mounts. In development, `debug()` tells you what you forgot.
+- **The markers** - `data-<component>-<part>="<id>"`, in kebab-case. Where a part exists several times, `data-value` tells
+  them apart. The id is yours to choose, unique within the page.
+- **The props** - one block of JSON for the whole page, sorted by component and id.
+- **The first state** - `hidden` on everything that is closed, and the attributes your CSS looks at on what is selected,
+  open or disabled.
 
-## Have it written for you
+Roles, ids and the other ARIA attributes are added in the browser. If you forgot something, the console
+[tells you in development](/install#check-your-markup-while-you-develop).
 
-For one component you can write this by hand. For a design system you write a **connector**, once:
+Each [component page](/components) lists the parts and their attributes under "In any language".
+
+## Let your templates write it
+
+By hand is fine for one component. For a whole site you want your template language to do it, so that a template looks
+like this:
 
 ```twig
-{% set tabs = component('tabs', { defaultValue: 'work' }) %}
+{% set tabs = component('tabs', { defaultValue: 'shipping' }) %}
 
-<button {{ tabs.trigger({ value: 'work' }) }}>Work</button>
-<div {{ tabs.content({ value: 'work' }) }}>Things I made.</div>
+<button {{ tabs.trigger({ value: 'shipping' }) }}>Shipping</button>
+<div {{ tabs.content({ value: 'shipping' }) }}>Delivered in 2 to 3 working days.</div>
 ```
 
-It is three small pieces in any language:
+We call that a connector. It consists of three small pieces:
 
-- **A component** that turns a part and its arguments into attributes: the marker, the key, the first state.
-- **The contract**, a function that reads [`contract.json`](/contract) and says which attributes are on. This one
-  function covers every component.
-- **A collector** per request that keeps the props and writes the block.
+- **A component object** - `tabs` in the template above. It turns a part and its arguments into attributes.
+- **A function for the first state** - it reads [`contract.json`](/contract) and tells the component object which
+  attributes are on. The same function covers all components.
+- **A collector** - it keeps the props of every component on the page and writes the block of JSON.
 
-[`examples/php`](https://github.com/jramke/html-primitives/tree/main/examples/php) has all three for Twig, ready to
-copy or to translate. [fluid-primitives](https://fluid-primitives.com) is a complete one, for TYPO3 Fluid.
+The [PHP example](https://github.com/jramke/html-primitives/tree/main/examples/php) has all three for Twig, in four short
+classes. Copy them, or translate them into your language. For TYPO3 Fluid there is
+[Fluid Primitives](https://fluid-primitives.com), so you can skip this page.
 
-Two things to get right:
+Two details matter when you write your own:
 
-- **Write the block last.** It is complete once the page rendered, so render the body first and the layout around it.
-- **Escape it.** No prop may close the script element: `JSON_HEX_TAG` in PHP, `json_escape` in Rails.
+- The block must be written after the page body is rendered, or the components rendered later are missing in it. Render the
+  body first and the layout around it afterwards.
+- The JSON must be escaped, or a prop that contains `</script>` ends the block. In PHP that is `JSON_HEX_TAG`, in Rails
+  `json_escape`.
 
-## Items
+## Pass what else an item has
 
-What an item has besides its value, such as `disabled`, goes into the block next to `props`, by value. The browser
-then knows it too:
+A single tab can be disabled. The server writes that on the element, and the state machine has to know it as well. Put it
+into `items` next to the `props`, by the value of the item:
 
 ```json
-{ "props": { "id": "about" }, "items": { "life": { "disabled": true } } }
+{ "props": { "id": "product" }, "items": { "returns": { "disabled": true } } }
 ```
-
-## Look up a component
-
-Every [component page](/components) lists the parts, the keys and the first state under _In any language_.

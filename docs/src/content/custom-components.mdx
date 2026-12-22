@@ -1,6 +1,6 @@
 ---
 title: Custom components
-description: Your own state machine, with the same contract.
+description: Build a component of your own that works like the ones in the package.
 ---
 
 import { Code } from 'astro:components';
@@ -9,21 +9,25 @@ import CounterDemo from '../demos/counter.astro';
 import counterSource from '../demos/counter.astro?raw';
 import machineSource from '../demos/counter/counter.machine.ts?raw';
 
-The components here are Zag's machines with a thin layer on top. Yours get the same: markers, server rendering, mounting
-and a [contract](/contract).
+This ticket counter is no component of the package. It is written with the same tools, so it renders on the server, starts
+with `mountAll()` and has a [contract](/contract) for other languages:
 
 <Example id="counter" name="counter" astro={counterSource}>
     <CounterDemo />
 </Example>
 
-## The machine
+If yours is smaller than that, you may get by [without a state machine](#build-one-without-a-machine).
 
-It has three pieces. The **anatomy** names the parts. The **machine** holds the state and the rules. **`connect`** turns
-that into the attributes and listeners of each part. Zag has [a guide](https://zagjs.com/overview/custom-machine).
+## Write the machine
+
+The counter is one file with three pieces. The anatomy names the parts. The machine holds the value and says what can
+happen to it. `connect` turns the current state into the attributes and listeners of each part.
 
 <Code code={machineSource} lang="ts" />
 
-## The component
+Machines are a topic of their own, and Zag.js has [a guide](https://zagjs.com/overview/custom-machine) for them.
+
+## Turn it into a component
 
 ```ts
 import { defineComponent } from 'html-primitives';
@@ -38,24 +42,48 @@ export class Counter extends defineComponent(
 ) {}
 ```
 
-The options say what the markup cannot, see [`defineComponent()`](/api#define-a-component). Any Zag package without a
-component here takes one line: `defineComponent('carousel', carousel)`.
+The first argument is the name, and all markers start with it: `data-counter-root`. The options describe what can't be
+read from the machine. Here `texts` says that the `value` part shows the number. The others are in the
+[API](/api#define-a-component).
 
-## Render it and mount it
+The Tabs of this package need no options at all: `class Tabs extends defineComponent('tabs', tabs) {}`. If Zag.js has a
+machine that is missing here, start with that line.
 
-`Counter.ssr(collector, props)` runs your machine on the server, and `mountAll('counter', …)` starts it. For a server in
-another language, `contractOf(Counter)` returns its contract.
+## Render and start it
 
-## Without a machine
-
-A machine pays off once there are states, rules or keys to get right. For less, a callback that returns nothing runs once
-per instance:
+`Counter` works like any other component:
 
 ```ts
-// <ul data-rule-list-list="rules">, <button data-rule-list-add="rules">
-mountAll('ruleList', ({ part }) => {
-    part('add')?.addEventListener('click', () =>
-        part('list')?.append(document.createElement('li'))
+// on the server
+const counter = Counter.ssr(collector, { defaultValue: 2, min: 0, max: 5 });
+
+// in the browser
+mountAll('counter', ({ props }) => new Counter(props).init());
+```
+
+For a server in another language, [`contractOf(Counter)`](/contract#get-the-contract-of-your-own-component) returns its
+contract.
+
+## Build one without a machine
+
+A machine is worth it when there are several states or keys to get right. A button that copies a coupon code needs neither.
+Mark the elements, and let `mountAll()` run a few lines of your own:
+
+```html
+<p>
+    <span data-coupon-code="summer">SUMMER26</span>
+    <button data-coupon-copy="summer">Copy</button>
+</p>
+```
+
+```ts
+mountAll('coupon', ({ part }) => {
+    part('copy')?.addEventListener('click', () =>
+        navigator.clipboard.writeText(part('code')!.textContent!)
     );
 });
 ```
+
+The callback runs once for each instance in the block of props, so it needs an entry there too. In Astro and JSX that is
+`collector.add('coupon', { props: { id: 'summer' } })`, in other languages
+`"coupon": { "summer": { "props": { "id": "summer" } } }`.

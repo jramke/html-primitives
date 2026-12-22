@@ -1,82 +1,124 @@
 ---
 title: Templates
-description: Markup for later. Your server writes it once, the browser clones it when it is needed.
+description: Let your server write markup that the browser needs later.
 ---
 
 import Example from '../components/Example.astro';
 import Demo from '../demos/template.astro';
 import source from '../demos/template.astro?raw';
 
-Some of a page does not exist when the server renders it: a preview of a picked file, a search result, a dialog for the
-row somebody clicked, a toast. The server still writes its markup, in a `<template>`. The browser clones it, and the
-components inside come to life.
+Some markup isn't needed when the page loads. The preview of a photo somebody is about to upload, the dialog for the
+order they click on, a toast, another row in a list. You still want to write it where you write the rest of your HTML,
+with the same classes and components, and not a second time as strings in JavaScript.
+
+Put it into a `<template>`. Your server renders it once, the browser clones it when it is needed, and the components inside
+start with each clone. Here every new row brings a working Switch:
 
 <Example id="template" name="template" astro={source}>
     <Demo />
 </Example>
 
-## Clone anything
+## Clone a template
 
-A template holds one root element, and in it whatever you compose: a card with a Menu, a Dialog with Tabs and a form.
+A template can hold anything you can compose: a card with a Menu, a Dialog with Tabs and a form in it. It needs exactly one
+element at the top level.
+
+```html
+<template id="photo">
+    <figure>
+        <img alt="" />
+        <figcaption></figcaption>
+    </figure>
+</template>
+```
 
 ```ts
 import { Template } from 'html-primitives';
 
-const preview = new Template(document.querySelector('template#preview')!);
-preview.root.querySelector('h3')!.textContent = file.name;
-panel.append(preview);
+const photo = new Template(document.querySelector('template#photo')!);
+photo.root.querySelector('img')!.src = URL.createObjectURL(file);
+photo.root.querySelector('figcaption')!.textContent = file.name;
+document.querySelector('#photos')!.append(photo);
 ```
 
-Clone it once or a hundred times, and append it where you like. Every clone is on its own: its components get ids of
-their own and mount once it is in the page.
+`root` is the element at the top. Fill it in, then append the clone wherever you want it.
 
-## Components inside
+## Put components inside
 
-Render them with `{ stencil: true }`. Their props are in the block, and nothing mounts until there is a clone:
+Render a component in a template with `{ stencil: true }`:
 
 ```ts
-const tabs = Tabs.ssr(collector, { defaultValue: 'info' }, { stencil: true });
+const menu = Menu.ssr(collector, { id: 'photo-menu' }, { stencil: true });
 ```
 
-In another language, write `"stencil": true` next to the `props`.
+In another language write `"stencil": true` next to its `props` in the block. The component in the template stays idle. Each
+clone gets a copy with an id of its own, and [`mountAll()`](/install#start-the-components-in-the-browser) starts it when
+the clone is in the page.
 
-A clone can stand for an item: `new Template(template, { value: '3' })`. A field or a switch named `notify[]` in it
-becomes `notify[3]`, and a part of a component around it gets `data-value="3"`.
-
-## Keep many in step
-
-`repeat()` is for data that changes. It compares the entries with what is on the page, clones what is missing, removes
-what is gone and leaves the rest alone, focus included. The demo above uses it:
+If the clone is one of several items, pass its value:
 
 ```ts
-import { repeat } from 'html-primitives';
-
-repeat(
-    list,
-    rules.map((title, index) => ({ part: 'row', index, args: { title } })),
-    {
-        componentName: 'ruleList',
-        id: 'rules',
-        placed: (row, { args }) => (row.querySelector('h3')!.textContent = String(args!.title)),
-    }
-);
+new Template(template, { value: '3' });
 ```
 
-Entries can hold entries, with a template inside the template: the weeks of a month and their days.
+A field or a switch named `notify[]` then becomes `notify[3]` in the clone. If the clone joins a component around it, its
+parts get `data-value="3"`.
 
-## Templates a component clones
+## Keep a list in step with your data
 
-Some components know what is missing themselves. Give them a template for a part, and they do the rest:
+For a list that changes, such as a cart, `repeat()` does the cloning. You give it your data each time it changes. It clones
+what is new, removes what is gone, and leaves the other elements alone, so nobody loses the focus or what they typed.
 
-| Component        | It clones                  | From                                     |
-| ---------------- | -------------------------- | ---------------------------------------- |
-| Toaster          | a toast                    | `store.create()`                         |
-| FileUpload       | a file                     | what somebody picked                     |
-| TagsInput        | a tag                      | what somebody typed                      |
-| DatePicker       | a week, a day              | the month and the locale                 |
-| Pagination       | a page, an ellipsis        | `count`, `pageSize` and the current page |
-| Select, Combobox | a group of items           | `groupByKey`, `groupSort`                |
-| Marquee          | the content, to fill a row | `autoFill` and the size of the root      |
+The template sits in the list, and the markers use a name of your choice, here `cart`:
+
+```html
+<ul data-cart-lines="cart">
+    <template data-cart-template="cart" data-template-part="line">
+        <li data-cart-line="cart"><span data-cart-title="cart"></span></li>
+    </template>
+</ul>
+```
+
+```ts
+import { Markers, repeat } from 'html-primitives';
+
+const cart = new Markers('cart', 'cart');
+
+function showCart(products: { id: string; title: string }[]) {
+    repeat(
+        cart.part('lines')!,
+        products.map(({ id, title }) => ({ part: 'line', value: id, args: { title } })),
+        {
+            componentName: 'cart',
+            id: 'cart',
+            placed: (line, { args }) => {
+                cart.part('title', line)!.textContent = String(args!.title);
+            },
+        }
+    );
+}
+```
+
+`value` tells the entries apart. Use `index` for data that has no id. `placed` runs for every element, new or kept, which is
+where you write your data into it. An entry can have `children`, with a template inside the template, such as the days in a
+week.
+
+## Fill the templates of a component
+
+Some components create elements themselves. A FileUpload lists the files somebody picked, and only the browser knows those.
+You write the template for one, and the component does the rest:
+
+| Component        | What it clones               | Where the data comes from                 |
+| ---------------- | ---------------------------- | ----------------------------------------- |
+| Toaster          | a toast                      | `store.create()`                          |
+| FileUpload       | a file                       | what somebody picked                      |
+| TagsInput        | a tag                        | what somebody typed                       |
+| DatePicker       | a week and a day             | the month and the locale                  |
+| Pagination       | a page and an ellipsis       | `count`, `pageSize` and the current page  |
+| Select, Combobox | an item and a group of items | the collection, `groupByKey`, `groupSort` |
+| Marquee          | its content, to fill the row | `autoFill` and the width of the root      |
+
+For the pages of a Pagination it looks like this:
 
 ```astro
 <ul>
@@ -87,13 +129,13 @@ Some components know what is missing themselves. Give them a template for a part
 </ul>
 ```
 
-In plain HTML that is `data-pagination-template="<id>" data-template-part="item"`.
+The pages your server renders are there from the start and stay. The template is for the ones that come later. In plain HTML it
+is marked with `data-pagination-template="<id>" data-template-part="item"`.
 
-- What you render yourself shows from the start, and is reused.
-- One part can have several templates: `toaster.template('toast', { type: 'error' })`. The one with the most conditions
-  that fit wins.
+A part can have several templates. `toaster.template('toast', { type: 'error' })` is for errors only, in plain HTML
+`data-when-type="error"`. If more than one fits, the one with the most conditions is used.
 
-## Template or fetch?
+## Clone or fetch
 
-Clone when the browser has the data. When the server has it, fetch the HTML: it brings its own block of props, and its
-components [mount the same way](/lifecycle#when-the-page-changes).
+Clone when the browser has the data already. If your server has it, fetch finished HTML instead. That HTML brings its own
+props, and its components [start the same way](/lifecycle#when-the-page-changes).
