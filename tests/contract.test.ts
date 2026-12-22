@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { contractOf } from '../src/contract';
+import { contractOf, createContract, type ContractState } from '../src/contract';
 import { findWhen } from '../src/core/contract-rules';
 import { Accordion } from '../src/components/accordion/accordion';
+import { Button } from '../src/components/button/button';
 import { Collapsible } from '../src/components/collapsible/collapsible';
 import { DatePicker } from '../src/components/date-picker/date-picker';
 import { Dialog } from '../src/components/dialog/dialog';
@@ -136,6 +137,36 @@ describe('the contract of a component', () => {
         const { input } = contractOf(NumberInput, { props: () => types }).parts;
         expect(input.firstState['data-invalid']).toBeDefined();
         expect(input.firstState['data-invalid']).not.toHaveProperty('when');
+    });
+
+    it('drops a condition that a state found by reading the machine disproves', () => {
+        const when = (states?: () => ContractState[]) =>
+            contractOf(Button, { states }).parts.root.firstState['data-disabled'].when;
+        expect(when()).toEqual({ any: [{ prop: 'disabled' }] });
+        expect(when(() => [{ props: { loading: true } }])).toEqual({
+            any: [{ prop: 'disabled' }, { prop: 'loading' }],
+        });
+    });
+
+    it('renders a part with the arguments a state names, and refuses a state that does not render', () => {
+        const states = ['idle', 'loading'].map(state => ({
+            props: {},
+            args: { indicator: [{ value: state }] },
+        }));
+        const { cases } = createContract([{ module: 'button', Ctor: Button }], '0', () => ({
+            states: () => states,
+        })).cases;
+        const shown = cases
+            .flatMap(({ parts }) => parts)
+            .filter(({ args }) =>
+                states.some(({ args: own }) => own.indicator[0].value === args.value)
+            );
+        expect(shown.map(({ args, attributes }) => [args.value, attributes.hidden])).toEqual([
+            ['idle', undefined],
+            ['loading', ''],
+        ]);
+        const unknown = { props: { collection: 1 } };
+        expect(() => contractOf(Select, { states: () => [unknown] })).toThrow('no state for');
     });
 
     it('lists the props that go into the hydration data, not the callbacks', () => {

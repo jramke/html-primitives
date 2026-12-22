@@ -19,7 +19,8 @@ export interface MountData {
     /** The `id` of the instance. */
     id: string;
     /** The props the server rendered, `id` included. Add the ones only the client has, such as callbacks. */
-    props: Record<string, any> & { id: string };
+    // `name`: a Field and a FieldArray require it, and the entry has what `ssr()` was given
+    props: Record<string, any> & { id: string; name: any };
     /** `false` when the server rendered it with `autoMount: false`: only `mount()` mounts it. */
     autoMount: boolean;
     /** The first element of a part of the instance, see `Markers.part()`. */
@@ -235,7 +236,7 @@ function mountEntry(name: string, id: string, entry: HydrationEntry, callback: M
     try {
         instance = callback({
             id,
-            props: entry.props,
+            props: entry.props as MountData['props'],
             autoMount: entry.autoMount !== false,
             part: (part, parent) => markers.part(part, parent),
             parts: (part, parent) => markers.parts(part, parent),

@@ -3,6 +3,7 @@
 // renders for them, from the build: `pnpm build` runs it.
 // What it holds is documented in docs/src/content/contract.mdx.
 
+import { states } from './contract-states.mjs';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const root = new URL('../', import.meta.url);
@@ -36,10 +37,23 @@ const docs = component => ({
                 type,
             ])
         ),
+    states: () => states[component],
 });
 
-const { contract, cases } = createContract(classes, pkg.version, docs);
+const { contract, cases, untried } = createContract(classes, pkg.version, docs);
 writeFileSync(new URL('dist/contract.json', root), JSON.stringify(contract, null, 2) + '\n');
 writeFileSync(new URL('dist/contract-cases.json', root), JSON.stringify(cases) + '\n');
 console.log(`dist/contract.json: ${Object.keys(contract.components).length} components`);
 console.log(`dist/contract-cases.json: ${cases.cases.length} instances`);
+if (process.argv.includes('--untried')) {
+    // texts, ids and places: none of them is in the first state
+    const known = new Set(['ids', 'translations', 'positioning', 'formatOptions', 'dir']);
+    for (const [component, all] of Object.entries(untried)) {
+        const props = all.filter(prop => !known.has(prop));
+        if (props.length === 0) continue;
+        const types = contract.components[component].props;
+        console.log(
+            `${component}: ${props.map(p => `${p} (${types[p] || 'no type'})`).join(', ')}`
+        );
+    }
+}

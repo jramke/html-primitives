@@ -21,6 +21,8 @@ Reports and commits are persisted text: write them in plain language, not in cav
   stacks, and nested popups close their parent.
 - Run `pnpm types`, `pnpm test`, `pnpm build` and `pnpm --filter ./docs build`. Every failure belongs to the
   report under "Needs a change".
+- Then the `contract` skill, for the components whose machine or connect function changed: `pnpm build` writes a new
+  `dist/contract.json`, and its rules are only as good as the states they were held against.
 
 ## 2. Collect what changed
 

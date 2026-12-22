@@ -57,6 +57,9 @@ Add the component to the table in `tests/parity.test.ts`: what `ssr()` writes ha
 renders. Test only what this package adds on top of Zag: a key, a text, a list, an override. Run the
 `test-audit` skill on anything more.
 
+Then the `contract` skill for the new component: the rules in `contract.json` are guessed from rendered states, and the
+machine you just read knows the states that matter.
+
 ## 4. Docs
 
 - `docs/src/demos/<component>.astro`: one demo, styled, with its `mountAll()`. Copy the shape of

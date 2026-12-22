@@ -97,12 +97,21 @@ export type ComponentClass = (new (props: any) => ZagComponent<any, any>) &
         'componentName' | 'zag' | 'keys' | 'texts' | 'lists' | 'control' | 'templates'
     > & { ssr: (collector: Collector, props: never) => unknown };
 
-/** What the docs of a Zag package say about a component. */
+/** A state to render besides the ones found by the types of the props, from reading the machine. */
+export interface ContractState {
+    props: Record<string, unknown>;
+    /** The arguments to call a getter with, by its name: `{ item: [{ type: 'page', value: 3 }] }`. */
+    args?: Record<string, Array<Record<string, unknown>>>;
+}
+
+/** What is known about a component beyond its class: the docs of its Zag package, and states of our own. */
 export interface ZagDocs {
     /** When Zag sets an attribute of a part. */
     attribute?(part: string, attr: string): string | undefined;
     /** The types of the props, by name. */
     props?(): Record<string, string> | undefined;
+    /** The states its types do not lead to, see `scripts/contract-states.mjs`. */
+    states?(): ContractState[] | undefined;
 }
 
 // the types as the hydration data carries them: a collection as its wire shape, a date as an ISO
@@ -291,7 +300,7 @@ function shownIn(
     rendered: Rendered,
     getters: Getter[],
     values: unknown[] = ['a', 'b'],
-    items: Array<Record<string, unknown>> = ITEMS
+    collection?: Array<Record<string, unknown>>
 ): ContractCase['parts'] {
     if (!rendered) return [];
     return getters.flatMap(({ getter, part, args: read, flags }) => {
@@ -301,7 +310,10 @@ function shownIn(
         const isTrigger = isItem && /trigger$/i.test(part) && 'triggerValue' in rendered.api;
         const elements = isItem || takes('index') ? values : [undefined];
         return [...elements, ...(isTrigger ? [undefined] : [])].flatMap((value, index) => {
-            const item = items.find(entry => entry.value === value);
+            const known: Array<Record<string, unknown>> = collection ?? ITEMS;
+            const item = known.find(entry => entry.value === value);
+            // no template renders an item its collection does not have
+            if (collection && isItem && value !== undefined && !item) return [];
             const own: Record<string, unknown> = {
                 ...(isItem && value !== undefined && { value }),
                 ...(takes('index') && { index }),
@@ -345,18 +357,36 @@ function casesOf(
     base: Record<string, unknown>,
     getters: Getter[],
     props: string[] | undefined,
-    types: Record<string, string>
-): { cases: ContractCase[]; random: ContractCase[] } {
+    types: Record<string, string>,
+    known: ContractState[] = []
+): { cases: ContractCase[]; random: ContractCase[]; untried: string[] } {
     // pages, steps of a slider: the values of the parts are numbers where the prop's is
     const values = /number/.test(types.value ?? types.page ?? '') ? [1, 2, 50] : ['a', 'b'];
-    const render = (own: Record<string, unknown>): ContractCase | undefined => {
+    // the props with a value the machine took: `'a'` is no `min` of a DatePicker
+    const tried = new Set<string>();
+    const render = (
+        own: Record<string, unknown>,
+        args: ContractState['args'] = {}
+    ): ContractCase | undefined => {
         const all = { ...base, ...own };
         const items = (all.collection as typeof DISABLED_ITEM.collection | undefined)?.items;
-        const parts = shownIn(ssr(Ctor, all), getters, values, items);
+        const rendered = ssr(Ctor, all);
+        if (rendered) Object.keys(own).forEach(prop => tried.add(prop));
+        const parts = shownIn(rendered, getters, values, items);
+        for (const { getter, part } of rendered ? getters : []) {
+            for (const passed of args[getter] ?? []) {
+                const { item: _, ...rest } = passed;
+                parts.push({
+                    part,
+                    args: rest,
+                    attributes: firstStateOf(rendered![getter](passed)),
+                });
+            }
+        }
         return parts.length > 0 ? { component: Ctor.componentName, props: all, parts } : undefined;
     };
     const first = render({});
-    if (!first) return { cases: [], random: [] };
+    if (!first) return { cases: [], random: [], untried: [] };
     const changes = (own: Record<string, unknown>) => {
         const result = render(own);
         return !!result && JSON.stringify(result.parts) !== JSON.stringify(first.parts);
@@ -372,7 +402,7 @@ function casesOf(
             // without a type, only a value the machine does something with is one it takes
             return VALUES.map(value => ({ [prop]: value })).filter(changes);
         });
-    if (base.collection) settings.push([DISABLED_ITEM]);
+    if (base.collection) settings.push([DISABLED_ITEM, { collection: { items: [] } }]);
 
     const relevant = settings.filter(group => group.some(changes));
     const states: Array<Record<string, unknown>> = relevant.flat();
@@ -398,9 +428,19 @@ function casesOf(
         }
         return picked;
     });
+    const cases = [
+        first,
+        ...states.flatMap(state => render(state) ?? []),
+        ...known.map(state => {
+            const result = render(state.props, state.args);
+            if (result) return result;
+            throw new Error(`${Ctor.componentName}: no state for ${JSON.stringify(state)}.`);
+        }),
+    ];
     return {
-        cases: [first, ...states.flatMap(state => render(state) ?? [])],
+        cases,
         random: random.flatMap(state => render(state) ?? []),
+        untried: (props ?? []).filter(prop => !tried.has(prop) && !(prop in base)),
     };
 }
 
@@ -557,7 +597,7 @@ export function contractOf(Ctor: ComponentClass, docs: ZagDocs = {}): ComponentC
 function inspect(
     Ctor: ComponentClass,
     docs: ZagDocs = {}
-): { contract: ComponentContract; cases: ContractCase[] } {
+): { contract: ComponentContract; cases: ContractCase[]; untried: string[] } {
     const listed = (Ctor.zag as unknown as { props?: unknown }).props;
     const props = Array.isArray(listed) ? (listed as string[]) : undefined;
     const has = (prop: string) => !props || props.includes(prop);
@@ -677,7 +717,9 @@ function inspect(
         // marker no state showed, a day cell that takes a date, is one of a part of the anatomy
         const name = markerPart(marker);
         if (!confirmed && anatomy && !anatomy.includes(name)) continue;
-        getters.push({ getter: part, part: name, args, flags: [...flags] });
+        // the cells of a calendar take a date, and only the browser renders them
+        const isCell = Ctor.templates?.includes(name) && args.includes('value');
+        if (!isCell) getters.push({ getter: part, part: name, args, flags: [...flags] });
         const merged = parts[name];
         parts[name] = merged
             ? {
@@ -698,7 +740,7 @@ function inspect(
               };
     }
 
-    const { cases, random } = casesOf(Ctor, base, getters, props, types);
+    const { cases, random, untried } = casesOf(Ctor, base, getters, props, types, docs.states?.());
     // the ones that disproved a condition are cases of their own, for the code of another language
     cases.push(...addConditions(parts, cases, random, getters));
 
@@ -722,6 +764,7 @@ function inspect(
             parts,
         },
         cases: shipped,
+        untried: untried.filter(prop => prop !== 'id' && !isFunction(prop, types[prop])),
     };
 }
 
@@ -752,20 +795,23 @@ export interface ContractCases {
  * @param classes - The component classes, by the module they come from, e.g. `html-primitives/tabs`.
  * @param version - The version of the package.
  * @param docs - What the docs of Zag say about a component, by its name.
+ * @returns Also `untried`: the props by component that no state gave a value, which a rule may miss.
  */
 export function createContract(
     classes: Array<{ module: string; Ctor: ComponentClass }>,
     version: string,
     docs?: (component: string) => ZagDocs
-): { contract: Contract; cases: ContractCases } {
+): { contract: Contract; cases: ContractCases; untried: Record<string, string[]> } {
     const components: Contract['components'] = {};
     const cases: ContractCase[] = [];
+    const untried: Record<string, string[]> = {};
     for (const { module, Ctor } of classes.toSorted((a, b) =>
         a.Ctor.componentName.localeCompare(b.Ctor.componentName)
     )) {
         const result = inspect(Ctor, docs?.(Ctor.componentName));
         components[Ctor.componentName] = { module, ...result.contract };
         cases.push(...result.cases);
+        if (result.untried.length > 0) untried[Ctor.componentName] = result.untried;
     }
     return {
         contract: {
@@ -774,5 +820,6 @@ export function createContract(
             components,
         },
         cases: { version, cases },
+        untried,
     };
 }
