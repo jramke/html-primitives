@@ -23,7 +23,8 @@ import { ToggleGroup } from '../src/components/toggle-group/toggle-group';
 
 // The contract is found by rendering each component on the server in several states: these hold
 // the probing to what a template in another language has to write.
-describe('the contract of a component', () => {
+// Each contract renders hundreds of states, which takes a CI runner several seconds.
+describe('the contract of a component', { timeout: 30_000 }, () => {
     it('has the marker, the keys and the item arguments of every part, from its getter', () => {
         const { parts } = contractOf(Tabs);
         expect(parts.trigger).toMatchObject({
