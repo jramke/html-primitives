@@ -31,5 +31,8 @@ prerelease goes to the dist-tag of its identifier (`next`, `beta`), never to `la
 creates the GitHub release from the section of the changelog (`github-release.yml`). The tag must
 be the version of `package.json`, or the publish stops.
 
-Before the first release, npm needs to know the repository: on npmjs.com, add `jramke/html-primitives`
-with the workflow `npm-release.yml` as a trusted publisher of the package.
+npm only takes a trusted publisher for a package that exists, so `0.0.1` is published by hand, with
+`npm login`, `pnpm build` and `npm publish`. Its tag still creates the GitHub release, but the npm
+workflow fails, as the version is already there. Right before the release after it, add
+`jramke/html-primitives` with the workflow `npm-release.yml` as a trusted publisher on npmjs.com: npm
+drops one that publishes nothing within two days.

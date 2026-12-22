@@ -1,3 +1,17 @@
 # Changelog
 
-## Unreleased
+## 0.0.1
+
+_2026-12-22_
+
+The first release under the name html-primitives. The package was called `vanilla-primitives` before.
+
+- More than 50 accessible, unstyled components for HTML that a server renders, on the state machines of Zag.js
+  2.0.0-next.4. You write the elements and the styles, and mark each part with a `data-<component>-<part>` attribute.
+- `mountAll()` starts every component of a kind on the page, and also the ones that arrive later. The props come from a
+  JSON block in the page.
+- `html-primitives/contract.json` describes the first state of every component as data, so a server in any language can
+  render it. `html-primitives/contract-cases.json` has cases to test that against, and `html-primitives/vite` copies the
+  contract to where your server reads it.
+- `ssr()` returns the attributes of every part in Astro, JSX and other templates that run on Node.
+- Forms with validation, and `defineComponent()` for components of your own.
