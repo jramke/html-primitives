@@ -111,9 +111,13 @@ what is closed, and the attributes your styles read on what is on.
 ```
 
 Zag adds the rest when it mounts. In development, `debug()` warns about a state you left out, with the
-part and the attribute. `html-primitives/contract.json` lists the parts, keys and first-state attributes
-of every component. [`examples/php`](examples/php) has two small classes that write the markers and
-the block, for Twig; [fluid-primitives](https://fluid-primitives.com) does the same for TYPO3 Fluid.
+part and the attribute.
+
+You do not have to write the state by hand. `html-primitives/contract.json` lists the parts, keys and
+first-state attributes of every component, with the conditions that turn most of them on as data: one small
+function in your language reads it for all components. `html-primitives/contract-cases.json` holds what Zag
+renders, to test that function against. [`examples/php`](examples/php) has three small classes that write the
+markers, the state and the block, for Twig; [fluid-primitives](https://fluid-primitives.com) does the same for TYPO3 Fluid.
 
 ## In the browser
 

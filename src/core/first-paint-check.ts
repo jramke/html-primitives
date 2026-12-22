@@ -3,7 +3,8 @@ import { hasMarker, markerPrefix, toKebabCase } from './kebab';
 /**
  * @internal
  *
- * What decides how a part looks before and after it mounts: the first state a template writes.
+ * The first state a template writes: what decides how a part looks before and after it mounts, and
+ * what a form submits or assistive technology reads until then.
  * `style` is left out: the browser may serialize the same properties in another order.
  */
 export const SHOWN = [
@@ -23,6 +24,10 @@ export const SHOWN = [
     'data-checked',
     'aria-current',
     'disabled',
+    'checked',
+    'required',
+    'aria-disabled',
+    'aria-invalid',
 ];
 
 /** @internal What a template may leave out: an attribute that is missing looks like one that says "off". */

@@ -4,6 +4,7 @@
     "type": "module",
     "scripts": {
         "build": "tsdown",
+        "check": "php check.php",
         "serve": "php -S localhost:4331"
     },
     "dependencies": {

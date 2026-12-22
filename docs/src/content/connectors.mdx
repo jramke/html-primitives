@@ -47,38 +47,43 @@ the browser knows](/lifecycle#what-only-the-browser-knows).
 
 Each component page has a section _In any language_: every part with its marker, its keys and the
 attributes of its first state, from [the contract](/contract). The same as JSON is
-`html-primitives/contract.json`, to build the helpers of your language from or to test your templates
-against.
+`html-primitives/contract.json`, with the conditions as data: one function that reads it writes the first
+state of every component.
 
-## Two helpers
+## Three helpers
 
-Writing ids and JSON by hand gets old. Two small classes do it in any language, here in PHP for Twig:
+Writing ids, JSON and state by hand gets old. Three small classes do it in any language, here in PHP for
+Twig:
 
 ```twig
-{% set selected = 'work' %}
-{% set tabs = component('tabs', { defaultValue: selected }) %}
+{% set tabs = component('tabs', { defaultValue: 'work' }) %}
 
 <div {{ tabs.root() }}>
-    <button {{ tabs.trigger({ value: 'work' }) }} {{ selected == 'work' ? 'aria-selected="true"' }}>Work</button>
-    <div {{ tabs.content({ value: 'work' }) }} {{ selected != 'work' ? 'hidden' }}>Things I made.</div>
+    <button {{ tabs.trigger({ value: 'work' }) }}>Work</button>
+    <div {{ tabs.content({ value: 'work' }) }}>Things I made.</div>
 </div>
 ```
 
-**A component** writes the markers. Every method is a part:
+**A component** writes the markers and the first state. Every method is a part:
 
 ```php
 final class Component
 {
     public function __construct(
         private readonly Collector $collector,
+        private readonly Contract $contract,
         public readonly string $name,
         public readonly string $id,
+        private readonly array $props,
     ) {}
 
     public function __call(string $part, array $arguments): Markup
     {
         $args = $arguments[0] ?? [];
-        $attributes = ['data-' . kebab($this->name) . '-' . kebab($part) => $this->id];
+        $attributes = [
+            'data-' . kebab($this->name) . '-' . kebab($part) => $this->id,
+            ...$this->contract->firstState($this->name, $part, $this->props, $args),
+        ];
 
         $value = $args['value'] ?? null;
         unset($args['value']);
@@ -95,6 +100,9 @@ final class Component
     }
 }
 ```
+
+**The contract** reads `html-primitives/contract.json` and gives the attributes of the first state that are
+on, for every component: see [Conditions](/contract#conditions).
 
 **A collector** per request keeps the props and writes the block. Encode it with `JSON_HEX_TAG`, so no
 prop can close the script element. Render the body first and the layout last, so the collector is

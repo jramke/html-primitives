@@ -5,8 +5,8 @@ description: What a template in any language writes for every component, as one 
 
 `html-primitives/contract.json` describes every component for a template that is not JavaScript: its
 parts, the marker and the keys of each part, the arguments of its items and the attributes of its first
-state. Every component page shows it under _In any language_. Build the helpers of your language from
-the file, or test your templates against it.
+state, with the conditions that turn each one on. Every component page shows it under _In any language_.
+One function that reads the file writes the first state of every component, in any language.
 
 ```sh
 node_modules/html-primitives/dist/contract.json
@@ -14,8 +14,10 @@ node_modules/html-primitives/dist/contract.json
 
 It is made from the components themselves on every build, so it cannot drift from what the browser
 does. The arguments of a part are what its getter reads. The first state comes from rendering each
-component on the server in all its states: open, checked, disabled, selected, every `default*` prop.
-When Zag sets an attribute is taken from Zag's docs.
+component on the server in its states, alone and in pairs: open, checked, disabled, selected, every
+`default*` prop, and in 300 random mixes of its props. A condition is only in the file if it gives what
+Zag rendered in every one of them. That is a test, not a proof: a mix nobody rendered can still differ,
+so [test your code](#test-your-code) with the cases.
 
 ## What it holds
 
@@ -38,17 +40,24 @@ When Zag sets an attribute is taken from Zag's docs.
                     "firstState": {
                         "aria-selected": {
                             "value": "true",
+                            "off": "false",
+                            "when": { "any": [{ "valueIn": "value" }] },
                             "description": "When its value is the `value`"
                         },
-                        "data-selected": { "description": "When its value is the `value`" },
-                        "data-disabled": { "description": "When its item is `disabled`" }
+                        "data-disabled": {
+                            "when": { "any": [{ "item": "disabled" }] },
+                            "description": "When its item is `disabled`"
+                        }
                     }
                 },
                 "content": {
                     "marker": "data-tabs-content",
                     "keys": ["value"],
                     "firstState": {
-                        "hidden": { "description": "When its value is not the `value`" }
+                        "hidden": {
+                            "when": { "any": [{ "valueIn": "value", "not": true }] },
+                            "description": "When its value is not the `value`"
+                        }
                     }
                 }
             }
@@ -93,15 +102,13 @@ fluid-primitives writes both with one ViewHelper: `{ui:part(name: 'trigger', val
 ## The first state
 
 The browser shows the page before any script runs. `firstState` is what makes it look right until then:
-the attributes your styles read and the ones that hide what is closed. Everything else, the roles, the
+the attributes your styles read, the ones that hide what is closed, and what a form submits, such as
+`checked`. Everything else, the roles, the
 ids, `aria-controls`, `tabindex`, Zag writes when the component mounts.
 
-A part lists every attribute of the first state it can carry, and its `description` says when it is
-on, in the props your template has: _when not `open`_, _when its value is the `value`_, _when its item is
-`disabled`_. _Always_ is an attribute the server writes in every state, such as the `hidden` of a
-tab indicator, which the browser shows once it placed it. Your template turns that into code, as
-fluid-primitives does: the selected tab gets `aria-selected="true"` and `data-selected`, its content
-no `hidden`.
+A part lists every attribute of the first state it can carry. `when` says when it is on, as data, and
+`description` says the same in words. The selected tab gets `aria-selected="true"` and `data-selected`, its
+content no `hidden`:
 
 ```html
 <!-- selected: the attributes that are on -->
@@ -116,11 +123,94 @@ no `hidden`.
 `firstState.attributes` is the whole list of what counts, the same list `debug()` compares when a
 component mounts.
 
+## Conditions
+
+`when` is either `any`, one of its conditions has to hold, or `all`, every one has to. An `all` without
+conditions is always on, such as the `hidden` of a tab indicator, which the browser shows once it placed
+it. There are three conditions, and `"not": true` turns each around:
+
+| Condition                | It holds when                                                                             |
+| ------------------------ | ----------------------------------------------------------------------------------------- |
+| `{ "prop": "open" }`     | the prop is not empty: `null`, `false`, an empty string and an empty list are, `0` is not |
+| `{ "item": "disabled" }` | the same for an argument of the item                                                      |
+| `{ "valueIn": "value" }` | the value of the item is the one of the prop, or in its list. Both compared as strings    |
+
+An `item` can name a `prop` too: `{ "item": "disabled", "prop": "disabled" }`. The prop then decides for an
+item that does not pass the argument, and `disabled: false` keeps an item of a disabled Accordion enabled.
+
+A prop is the one with that name, or its default: `open` is `open`, or `defaultOpen` where `open` is not
+passed. Inside a Field, take `disabled`, `invalid`, `readOnly` and `required` from it first.
+
+That is the whole language. In PHP, the part that evaluates a condition:
+
+```php
+$prop = fn (string $name) => $props[$name] ?? $props['default' . ucfirst($name)] ?? null;
+$isFilled = fn (mixed $value) => !in_array($value, [null, false, '', []], true);
+
+$holds = match (true) {
+    isset($condition['item']) => $isFilled(
+        $args[$condition['item']] ?? (isset($condition['prop']) ? $prop($condition['prop']) : null)
+    ),
+    isset($condition['prop']) => $isFilled($prop($condition['prop'])),
+    isset($condition['valueIn']) => isset($args['value'])
+        && in_array((string) $args['value'], array_map(strval(...), (array) $prop($condition['valueIn'])), true),
+};
+
+return $holds !== ($condition['not'] ?? false);
+```
+
+The whole class is
+[`Contract.php`](https://github.com/jramke/html-primitives/blob/main/examples/php/src/Contract.php) of the
+PHP example, and works for every component.
+
+### Without a condition
+
+About one attribute in ten has no `when`, because it takes a calculation or something the contract does
+not know. Write these yourself where your styles need them:
+
+- **Calculated:** the pages and the triggers of a Pagination, the triggers of a Carousel, the items of a
+  RatingGroup, the `data-state` of a Meter, a Progress and the markers of a Slider. A NumberInput is
+  also invalid with a value outside of `min` and `max`, and at one of them a trigger is disabled.
+- **More than two states:** the `data-state` of a Checkbox, which can be `indeterminate`.
+- **About something else on the page:** the `hidden` of an item group without items, the `aria-expanded` of
+  a trigger that can be one of several.
+
+Styles such as the place of a Slider's thumb, and lists such as the days of a calendar, are not in the
+contract at all. A Collapsible or an Accordion with `hiddenUntilFound` takes `hidden="until-found"` where
+the contract says `hidden`.
+
+## Test your code
+
+`html-primitives/contract-cases.json` holds what Zag renders for every component in its states: the
+props, and for each part the arguments and the attributes Zag writes, a bare one as an empty string.
+
+```json
+{
+    "component": "accordion",
+    "props": { "defaultValue": ["a"] },
+    "parts": [
+        { "part": "itemContent", "args": { "value": "a" }, "attributes": {} },
+        {
+            "part": "itemContent",
+            "args": { "value": "b" },
+            "attributes": { "hidden": "", "data-state": "closed" }
+        }
+    ]
+}
+```
+
+Run your function over the cases and compare the attributes that have a `when`:
+[`check.php`](https://github.com/jramke/html-primitives/blob/main/examples/php/check.php) does it in a few
+lines. Run it again after an update of html-primitives.
+
+The attributes without a `when` are in the cases too, to test what you calculate yourself.
+
 ## Off
 
 An attribute whose value is in `firstState.off` is the same as no attribute: `aria-selected="false"`,
 `aria-expanded="false"`, `data-state="closed"`, `data-state="unchecked"`. Write it or leave it out, both
-look the same and `debug()` takes them as the same. Leaving it out is less to write:
+look the same and `debug()` takes them as the same. `off` of an attribute is the value Zag writes then, for
+a template that writes it too. Leaving it out is less to write:
 
 ```html
 <!-- the same closed accordion item, twice -->

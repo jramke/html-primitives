@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Writes dist/contract.json, the contract of every component, from the build: `pnpm build` runs it.
+// Writes dist/contract.json, the contract of every component, and dist/contract-cases.json, what Zag
+// renders for them, from the build: `pnpm build` runs it.
 // What it holds is documented in docs/src/content/contract.mdx.
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -37,6 +38,8 @@ const docs = component => ({
         ),
 });
 
-const contract = createContract(classes, pkg.version, docs);
+const { contract, cases } = createContract(classes, pkg.version, docs);
 writeFileSync(new URL('dist/contract.json', root), JSON.stringify(contract, null, 2) + '\n');
+writeFileSync(new URL('dist/contract-cases.json', root), JSON.stringify(cases) + '\n');
 console.log(`dist/contract.json: ${Object.keys(contract.components).length} components`);
+console.log(`dist/contract-cases.json: ${cases.cases.length} instances`);

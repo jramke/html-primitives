@@ -8,7 +8,7 @@ use Twig\Markup;
 
 /**
  * One instance in a template: `{{ tabs.trigger({ value: 'a' }) }}` writes the attributes of a part,
- * the marker `data-tabs-trigger="<id>"` and its key.
+ * the marker `data-tabs-trigger="<id>"`, its key and its first state, such as `aria-selected="true"`.
  *
  * - `value`, or the `value` of an `item`, becomes `data-value`; the other arguments of a part with a
  *   value are its item's, sent with the hydration data: `{ value: 'b', disabled: true }`.
@@ -21,8 +21,11 @@ final class Component
 {
     public function __construct(
         private readonly Collector $collector,
+        private readonly Contract $contract,
         public readonly string $name,
         public readonly string $id,
+        /** @var array<string, mixed> */
+        private readonly array $props = [],
     ) {}
 
     /** @param array<string, mixed> $when */
@@ -40,7 +43,10 @@ final class Component
     public function __call(string $part, array $arguments): Markup
     {
         $args = $arguments[0] ?? [];
-        $attributes = ['data-' . self::kebab($this->name) . '-' . self::kebab($part) => $this->id];
+        $attributes = [
+            'data-' . self::kebab($this->name) . '-' . self::kebab($part) => $this->id,
+            ...$this->contract->firstState($this->name, $part, $this->props, $args),
+        ];
 
         $value = $args['value'] ?? $args['item']['value'] ?? null;
         unset($args['value'], $args['item']);

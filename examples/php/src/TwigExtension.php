@@ -13,7 +13,10 @@ use Twig\TwigFunction;
  */
 final class TwigExtension extends AbstractExtension
 {
-    public function __construct(private readonly Collector $collector) {}
+    public function __construct(
+        private readonly Collector $collector,
+        private readonly Contract $contract,
+    ) {}
 
     public function getFunctions(): array
     {
@@ -29,6 +32,6 @@ final class TwigExtension extends AbstractExtension
      */
     public function component(string $name, array $props = [], array $options = []): Component
     {
-        return new Component($this->collector, $name, $this->collector->add($name, $props, $options));
+        return new Component($this->collector, $this->contract, $name, $this->collector->add($name, $props, $options), $props);
     }
 }

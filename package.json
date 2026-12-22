@@ -41,6 +41,7 @@
             "import": "./dist/ssr.js"
         },
         "./contract.json": "./dist/contract.json",
+        "./contract-cases.json": "./dist/contract-cases.json",
         "./*": {
             "types": "./dist/*.d.ts",
             "import": "./dist/*.js"

@@ -2,10 +2,22 @@
 // the classes themselves. `scripts/contract.mjs` writes it to `dist/contract.json` on every build.
 
 import { createCollector, type Collector } from './core/collector';
+import {
+    describeWhen,
+    findWhen,
+    firstStateOf,
+    isOnIn,
+    valuesOfType,
+    type Condition,
+    type Row,
+    type When,
+} from './core/contract-rules';
 import { OFF, SHOWN } from './core/first-paint-check';
 import { markerPrefix, toKebabCase } from './core/kebab';
 import type { Entry } from './core/repeat';
 import type { ZagComponent } from './core/zag-component';
+
+export type { Condition, When };
 
 /**
  * An attribute of the first state: what a template writes while it is on. Without `value` and
@@ -16,8 +28,29 @@ export interface FirstStateAttribute {
     value?: string;
     /** Its values, for an attribute that has several: `data-state="optimal"` or `"suboptimal"`. */
     values?: string[];
-    /** When Zag sets it, from Zag's docs where they have it. */
+    /**
+     * When it is on. Missing where no conditions give what Zag renders in every state it was compared
+     * in, such as the `data-state` of a Slider's marker: `description` tells then. An `all` without
+     * conditions is always on.
+     */
+    when?: When;
+    /** What Zag writes while it is not on, `closed` or `false`. Missing where it writes nothing then. */
+    off?: string;
+    /** The same in words, from Zag's docs where `when` is missing. */
     description?: string;
+}
+
+/** What Zag renders for one instance: a test of the code that writes the first state in another language. */
+export interface ContractCase {
+    component: string;
+    props: Record<string, unknown>;
+    parts: Array<{
+        part: string;
+        /** The keys of the part and the arguments of its item. */
+        args: Record<string, unknown>;
+        /** The attributes of the first state Zag writes, `''` for a bare one. */
+        attributes: Record<string, string>;
+    }>;
 }
 
 /** What a template writes for one part. */
@@ -99,6 +132,8 @@ const FLAGS = [
     'readOnly',
     'required',
 ];
+// `hidden="until-found"` for a bare `hidden`: when it is on stays the same
+const SPECIAL = new Set(['hiddenUntilFound']);
 // a value in every shape a machine takes one, a list first: `'a'` is in `['a']` and in `'a'`. The
 // ones a machine rejects throw and are skipped
 const VALUES: unknown[] = [['a'], 'a', ['2026-12-24'], [50], 50, 2, true];
@@ -106,6 +141,7 @@ const ITEMS = [
     { value: 'a', label: 'A' },
     { value: 'b', label: 'B' },
 ];
+const DISABLED_ITEM = { collection: { items: [{ ...ITEMS[0], disabled: true }, ITEMS[1]] } };
 // when an attribute is on, where neither the states nor Zag's docs tell
 const GENERIC: Record<string, string> = {
     hidden: 'When it does not show',
@@ -115,6 +151,10 @@ const GENERIC: Record<string, string> = {
     'aria-checked': 'When checked, "mixed" when indeterminate',
     'aria-pressed': 'When pressed',
     'aria-current': 'When current',
+    'aria-disabled': 'When disabled',
+    'aria-invalid': 'When invalid',
+    checked: 'When checked',
+    required: 'When required',
     'data-disabled': 'When disabled',
     'data-invalid': 'When invalid',
     'data-readonly': 'When read-only',
@@ -148,9 +188,9 @@ function argsOf(instance: ZagComponent<any, any>, part: string): string[] {
     return [...read];
 }
 
-// each with a label: the item `a`, `b`, `1` or `2`, or `a` that is `disabled` or `checked`
-function argVariants(args: string[]): Array<{ label: string; args: Record<string, unknown> }> {
-    if (args.length === 0) return [{ label: 'a', args: {} }];
+// the item `a`, `b`, `1` or `2`, and `a` that is `disabled` or `checked`
+function argVariants(args: string[]): Array<Record<string, unknown>> {
+    if (args.length === 0) return [{}];
     // a value that is a string and one that is a number, such as a page
     const pick = (value: string, variant: number) => {
         const values: Record<string, unknown> = {
@@ -162,74 +202,21 @@ function argVariants(args: string[]): Array<{ label: string; args: Record<string
         return Object.fromEntries(args.filter(a => a in values).map(a => [a, values[a]]));
     };
     return [
-        { label: 'a', args: pick('a', 0) },
-        { label: 'b', args: pick('b', 1) },
-        { label: '1', args: pick('1', 0) },
-        { label: '2', args: pick('2', 1) },
-        { label: 'disabled', args: { ...pick('a', 0), disabled: true } },
-        { label: 'checked', args: { ...pick('a', 0), checked: true } },
+        pick('a', 0),
+        pick('b', 1),
+        pick('1', 0),
+        pick('2', 1),
+        { ...pick('a', 0), disabled: true },
+        { ...pick('a', 0), checked: true },
     ];
 }
 
-/** One state a component is rendered in: its props, and the prop that makes it this state. */
-interface Variant {
-    props: Record<string, unknown>;
-    /** A flag set to `true`, such as `open`. */
-    flag?: string;
-    /** A `default*` prop and its value. */
-    prop?: string;
-    value?: unknown;
-}
+// the arguments of an item that are on or off
+const ITEM_FLAGS = ['disabled', 'checked', 'invalid', 'readOnly'];
 
 // `defaultOpen` is about `open`
 const stateProp = (prop: string) =>
     prop.replace(/^default([A-Z])/, (_, c: string) => c.toLowerCase());
-
-/**
- * When an attribute is on, from the states it was rendered in: the flag, the argument of the item or
- * the value that turns it on or off, in the props a template has. `undefined` when no state tells.
- */
-function conditionOf(
-    on: (variant: number, label: string) => boolean | undefined,
-    variants: Variant[],
-    types: Record<string, string>
-): string | undefined {
-    const causes: string[] = [];
-    const add = (cause: string) => !causes.includes(cause) && causes.push(cause);
-    const flips = (a: boolean | undefined, b: boolean | undefined) =>
-        a !== undefined && b !== undefined && a !== b;
-
-    variants.forEach(({ flag }, index) => {
-        if (!flag || !flips(on(index, 'a'), on(0, 'a'))) return;
-        add(on(index, 'a') ? `\`${stateProp(flag)}\`` : `not \`${stateProp(flag)}\``);
-    });
-    for (const arg of ['disabled', 'checked']) {
-        if (!flips(on(0, arg), on(0, 'a'))) continue;
-        add(on(0, arg) ? `its item is \`${arg}\`` : `its item is not \`${arg}\``);
-    }
-    for (const [index, { prop, value }] of variants.entries()) {
-        if (!prop) continue;
-        const values = Array.isArray(value) ? value : [value];
-        const own = values.includes('a') ? 'a' : values.includes(2) ? '2' : undefined;
-        if (!own || !flips(on(index, own), on(index, own === 'a' ? 'b' : '1'))) continue;
-        const name = stateProp(prop);
-        const relation = Array.isArray(value) || /\[\]/.test(types[name] ?? '') ? 'in' : 'the';
-        add(
-            on(index, own)
-                ? `its value is ${relation} \`${name}\``
-                : `its value is not ${relation} \`${name}\``
-        );
-        break;
-    }
-    // a `default*` that is a flag, such as `defaultEdit`
-    for (const [index, { prop, value }] of variants.entries()) {
-        if (causes.length > 0 || !prop || value !== true || !flips(on(index, 'a'), on(0, 'a'))) {
-            continue;
-        }
-        add(on(index, 'a') ? `\`${stateProp(prop)}\`` : `not \`${stateProp(prop)}\``);
-    }
-    return causes.length > 0 ? `When ${causes.join(', or ')}` : undefined;
-}
 
 function ssr(Ctor: ComponentClass, props: Record<string, unknown>) {
     try {
@@ -239,6 +226,20 @@ function ssr(Ctor: ComponentClass, props: Record<string, unknown>) {
     }
 }
 
+/** An attribute with the values it was seen with, `''` for a bare one. */
+function attributeOf(seen: Iterable<string>, description?: string): FirstStateAttribute {
+    const values = [...new Set(seen)].filter(Boolean).toSorted();
+    // Zag's "Present when" as "When"; a list of values, for an attribute that has several, says no when
+    const text = values.length > 1 ? description : asCondition(description);
+    return {
+        ...(values.length === 1 && { value: values[0] }),
+        ...(values.length > 1 && { values }),
+        ...(text && { description: text }),
+    };
+}
+
+const valuesIn = ({ values, value = '' }: FirstStateAttribute) => values ?? [value];
+
 function mergeFirstState(
     a: PartContract['firstState'],
     b: PartContract['firstState']
@@ -246,23 +247,12 @@ function mergeFirstState(
     const merged = { ...a };
     for (const [attr, entry] of Object.entries(b)) {
         const before = merged[attr];
-        if (!before) {
-            merged[attr] = entry;
-            continue;
-        }
-        const values = [
-            ...new Set([
-                ...(before.values ?? (before.value ? [before.value] : [])),
-                ...(entry.values ?? (entry.value ? [entry.value] : [])),
-            ]),
-        ].toSorted();
-        merged[attr] = {
-            ...(values.length === 1 && { value: values[0] }),
-            ...(values.length > 1 && { values }),
-            ...((before.description || entry.description) && {
-                description: before.description || entry.description,
-            }),
-        };
+        merged[attr] = before
+            ? attributeOf(
+                  [...valuesIn(before), ...valuesIn(entry)],
+                  before.description ?? entry.description
+              )
+            : entry;
     }
     return merged;
 }
@@ -285,6 +275,273 @@ function templatesOf(Ctor: ComponentClass, apis: unknown[]): string[] {
     return [...parts];
 }
 
+/** A getter of the server api, the part it writes and the arguments it reads. */
+interface Getter {
+    getter: string;
+    part: string;
+    args: string[];
+    /** The `ITEM_FLAGS` that change its first state. */
+    flags: string[];
+}
+
+type Rendered = ReturnType<typeof ssr>;
+
+/** The first state of every part of a rendered instance, with the arguments a template has for it. */
+function shownIn(
+    rendered: Rendered,
+    getters: Getter[],
+    values: unknown[] = ['a', 'b'],
+    items: Array<Record<string, unknown>> = ITEMS
+): ContractCase['parts'] {
+    if (!rendered) return [];
+    return getters.flatMap(({ getter, part, args: read, flags }) => {
+        const takes = (arg: string) => read.includes(arg);
+        const isItem = takes('value') || takes('item');
+        // one of several triggers of a Dialog has a value, the only one has none
+        const isTrigger = isItem && /trigger$/i.test(part) && 'triggerValue' in rendered.api;
+        const elements = isItem || takes('index') ? values : [undefined];
+        return [...elements, ...(isTrigger ? [undefined] : [])].flatMap((value, index) => {
+            const item = items.find(entry => entry.value === value);
+            const own: Record<string, unknown> = {
+                ...(isItem && value !== undefined && { value }),
+                ...(takes('index') && { index }),
+                ...(takes('type') && { type: 'checkbox' }),
+                ...(item?.disabled === true && { disabled: true }),
+            };
+            // `false` is not the same as leaving it out: it can win over the prop of the root
+            const variants = [
+                own,
+                ...flags.flatMap(flag => [true, false].map(on => ({ ...own, [flag]: on }))),
+            ];
+            return variants.flatMap(args => {
+                try {
+                    const html = rendered[getter](takes('item') ? { ...args, item } : args);
+                    return [{ part, args, attributes: firstStateOf(html) }];
+                } catch {
+                    return []; // it takes another kind of value, such as a date
+                }
+            });
+        });
+    });
+}
+
+// how many states of props picked at random a condition is held against
+const RANDOM_STATES = 300;
+
+/** The same numbers from 0 to 1 on every build, so the contract only changes with what Zag renders. */
+function randomNumbers(): () => number {
+    let seed = 1;
+    return () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+}
+
+/**
+ * What Zag renders for the instances of a component. `cases`: every value of the props that change its
+ * first state, alone and in pairs, so a condition that is only right on its own shows. `random`: two to
+ * four of all its props with any of their values, for what only shows together, such as a `value` below
+ * `min`.
+ */
+function casesOf(
+    Ctor: ComponentClass,
+    base: Record<string, unknown>,
+    getters: Getter[],
+    props: string[] | undefined,
+    types: Record<string, string>
+): { cases: ContractCase[]; random: ContractCase[] } {
+    // pages, steps of a slider: the values of the parts are numbers where the prop's is
+    const values = /number/.test(types.value ?? types.page ?? '') ? [1, 2, 50] : ['a', 'b'];
+    const render = (own: Record<string, unknown>): ContractCase | undefined => {
+        const all = { ...base, ...own };
+        const items = (all.collection as typeof DISABLED_ITEM.collection | undefined)?.items;
+        const parts = shownIn(ssr(Ctor, all), getters, values, items);
+        return parts.length > 0 ? { component: Ctor.componentName, props: all, parts } : undefined;
+    };
+    const first = render({});
+    if (!first) return { cases: [], random: [] };
+    const changes = (own: Record<string, unknown>) => {
+        const result = render(own);
+        return !!result && JSON.stringify(result.parts) !== JSON.stringify(first.parts);
+    };
+
+    const settings = (props ?? [...FLAGS, 'defaultValue'])
+        .filter(prop => !SPECIAL.has(prop) && !(prop in base))
+        .map(prop => {
+            const type = types[prop];
+            if (type) return valuesOfType(type).map(value => ({ [prop]: value }));
+            if (FLAGS.includes(prop)) return [true, false].map(value => ({ [prop]: value }));
+            if (!/^default[A-Z]/.test(prop)) return [];
+            // without a type, only a value the machine does something with is one it takes
+            return VALUES.map(value => ({ [prop]: value })).filter(changes);
+        });
+    if (base.collection) settings.push([DISABLED_ITEM]);
+
+    const relevant = settings.filter(group => group.some(changes));
+    const states: Array<Record<string, unknown>> = relevant.flat();
+    for (const [index, group] of relevant.entries()) {
+        for (const other of relevant.slice(index + 1).flat()) {
+            for (const one of group) {
+                // a template passes `open` or `defaultOpen`, not both
+                const [a, b] = [one, other].map(state => stateProp(Object.keys(state)[0]));
+                if (a !== b) states.push({ ...one, ...other });
+            }
+        }
+    }
+
+    const next = randomNumbers();
+    const pick = <T>(list: T[]): T => list[Math.floor(next() * list.length)];
+    const groups = settings.filter(group => group.length > 0);
+    const random = Array.from({ length: groups.length > 1 ? RANDOM_STATES : 0 }, () => {
+        const picked: Record<string, unknown> = {};
+        for (let left = 2 + Math.floor(next() * 3); left > 0; left--) {
+            const [[prop, value]] = Object.entries(pick(pick(groups)));
+            const isTaken = Object.keys(picked).some(other => stateProp(other) === stateProp(prop));
+            if (!isTaken) picked[prop] = value;
+        }
+        return picked;
+    });
+    return {
+        cases: [first, ...states.flatMap(state => render(state) ?? [])],
+        random: random.flatMap(state => render(state) ?? []),
+    };
+}
+
+/** Without the elements two getters render differently for the same part, a Toolbar's button and link. */
+function withoutContradictions(instance: ContractCase): ContractCase {
+    const byArgs = new Map<string, Set<string>>();
+    const key = ({ part, args }: ContractCase['parts'][number]) => JSON.stringify([part, args]);
+    for (const part of instance.parts) {
+        const seen = byArgs.get(key(part)) ?? new Set();
+        byArgs.set(key(part), seen.add(JSON.stringify(part.attributes)));
+    }
+    const parts = instance.parts.filter(part => byArgs.get(key(part))!.size === 1);
+    return { ...instance, parts };
+}
+
+/**
+ * Adds when each attribute is on: the conditions that give what Zag rendered in every case and every
+ * random state. An attribute without them keeps the description of Zag's docs.
+ *
+ * @returns The random states the conditions of the cases alone were wrong about.
+ */
+function addConditions(
+    parts: Record<string, PartContract>,
+    cases: ContractCase[],
+    random: ContractCase[],
+    getters: Getter[]
+): ContractCase[] {
+    const states = [...cases, ...random];
+    const disproved = new Set<ContractCase>();
+    const passed = states.flatMap(({ props }) => Object.entries(props));
+    const isList = (name: string) =>
+        passed.some(([prop, value]) => stateProp(prop) === name && Array.isArray(value));
+    // an item of a collection carries its own `disabled`, no getter reads it
+    const flags = [...new Set(['disabled', ...getters.flatMap(getter => getter.flags)])];
+    // what a template passes: a prop that is on or off, one that names values, an argument of an item
+    const names = [...new Set(passed.map(([prop]) => stateProp(prop)))].filter(
+        prop => !['collection', 'count', 'panels'].includes(prop)
+    );
+    const named = new Set(
+        passed.flatMap(([prop, value]) => (typeof value === 'boolean' ? [] : [stateProp(prop)]))
+    );
+    const conditions = [
+        ...names.map(prop => ({ prop })),
+        ...flags.map(item => ({ item })),
+        ...names.filter(prop => named.has(prop)).map(valueIn => ({ valueIn })),
+    ].flatMap((condition): Condition[] => [condition, { ...condition, not: true }]);
+    // an item that does not say takes the prop: only where the simple ones do not do
+    const inherited = flags
+        .filter(flag => names.includes(flag))
+        .map((flag): Condition => ({ item: flag, prop: flag }));
+
+    type StateRow = Row & { state: ContractCase; isRandom: boolean };
+    // a search over the cases, again with every random state that says otherwise: far fewer rows than all
+    const search = (rows: StateRow[], possible: Condition[]): When | undefined => {
+        const used = rows.filter(row => !row.isRandom);
+        for (;;) {
+            const when = findWhen(used, possible);
+            const wrong = when && rows.find(row => isOnIn(when, row) !== row.on);
+            if (!wrong) return when;
+            disproved.add(wrong.state);
+            used.push(wrong);
+        }
+    };
+
+    for (const [name, { firstState }] of Object.entries(parts)) {
+        const shown = states.flatMap((state, index) =>
+            state.parts
+                .filter(({ part }) => part === name)
+                .map(part => ({
+                    ...part,
+                    props: state.props,
+                    state,
+                    isRandom: index >= cases.length,
+                }))
+        );
+        const takesValue = shown.some(({ args }) => 'value' in args);
+        // "in every case" says little of a getter with arguments: no case has the group of an
+        // `itemGroup` or the state of an `indicator`
+        const isKnown = getters.every(({ part, args }) => part !== name || args.length === 0);
+        const possible = conditions.filter(condition => takesValue || !('valueIn' in condition));
+        const attributes = new Set([
+            ...Object.keys(firstState),
+            ...shown.flatMap(part => Object.keys(part.attributes)),
+        ]);
+        for (const attr of attributes) {
+            const values = shown.map((part): string | undefined => part.attributes[attr]);
+            const isOff = (value?: string) => value === undefined || OFF.test(value);
+            // one that only ever says off, the `closed` of a content that is open without a word, is on
+            // while it says so
+            const onlyOff = values.every(isOff);
+            // one with two values and no word for off, `visible` and `hidden`: the last is on
+            const [other, last, ...more] = [...new Set(values)].toSorted();
+            const before = firstState[attr];
+            const isPair =
+                last !== undefined &&
+                more.length === 0 &&
+                !values.some(isOff) &&
+                (!before || valuesIn(before).every(value => value === other || value === last));
+            const isOn = (value?: string) => {
+                if (isPair) return value === last;
+                return onlyOff ? value !== undefined : !isOff(value);
+            };
+            const entry = attributeOf(
+                [
+                    ...(before ? valuesIn(before) : []).filter(value => !isPair || value !== other),
+                    ...values.filter((value): value is string => isOn(value)),
+                ],
+                before?.description ?? GENERIC[attr]
+            );
+            const rows = shown.map(({ props, args, state, isRandom }, index) => ({
+                props,
+                args,
+                on: isOn(values[index]),
+                state,
+                isRandom,
+            }));
+            // one that no case turned on is not known well enough
+            const isAlways = rows.every(row => row.on);
+            const when =
+                !entry.values && rows.some(row => row.on) && (isKnown || !isAlways)
+                    ? (search(rows, possible) ?? search(rows, [...possible, ...inherited]))
+                    : undefined;
+            if (onlyOff && (!when || isAlways)) {
+                if (!before) continue;
+                firstState[attr] = before;
+                continue;
+            }
+            const off = new Set(values.filter(value => !isOn(value)));
+            firstState[attr] = when
+                ? {
+                      ...entry,
+                      when,
+                      ...(off.size === 1 && !off.has(undefined) && { off: [...off][0] }),
+                      description: describeWhen(when, isList),
+                  }
+                : entry;
+        }
+    }
+    return [...disproved];
+}
+
 /**
  * The contract of one component class: its parts, their markers and keys, the arguments of its
  * items and the attributes of the first state, found by rendering it on the server in several
@@ -294,6 +551,13 @@ function templatesOf(Ctor: ComponentClass, apis: unknown[]): string[] {
  * @param docs - What the docs of its Zag package say about it.
  */
 export function contractOf(Ctor: ComponentClass, docs: ZagDocs = {}): ComponentContract {
+    return inspect(Ctor, docs).contract;
+}
+
+function inspect(
+    Ctor: ComponentClass,
+    docs: ZagDocs = {}
+): { contract: ComponentContract; cases: ContractCase[] } {
     const listed = (Ctor.zag as unknown as { props?: unknown }).props;
     const props = Array.isArray(listed) ? (listed as string[]) : undefined;
     const has = (prop: string) => !props || props.includes(prop);
@@ -306,19 +570,17 @@ export function contractOf(Ctor: ComponentClass, docs: ZagDocs = {}): ComponentC
     const first = ssr(Ctor, base);
     if (!first) throw new Error(`${Ctor.componentName}: ssr() fails without props.`);
 
-    const variants: Variant[] = [
-        { props: base },
-        ...FLAGS.filter(has).map(flag => ({ props: { ...base, [flag]: true }, flag })),
+    const states: Array<Record<string, unknown>> = [
+        base,
+        ...FLAGS.filter(has).map(flag => ({ ...base, [flag]: true })),
         // a collection in groups, which the browser can build from a template too
         ...(base.collection
             ? [
                   {
-                      props: {
-                          ...base,
-                          collection: {
-                              items: ITEMS.map(item => ({ ...item, group: 'g' })),
-                              groupByKey: 'group',
-                          },
+                      ...base,
+                      collection: {
+                          items: ITEMS.map(item => ({ ...item, group: 'g' })),
+                          groupByKey: 'group',
                       },
                   },
               ]
@@ -326,22 +588,28 @@ export function contractOf(Ctor: ComponentClass, docs: ZagDocs = {}): ComponentC
         // every state a machine starts in: `defaultValue`, `defaultPage`, `defaultStep`, …
         ...(props ?? ['defaultValue'])
             .filter(prop => /^default[A-Z]/.test(prop) && !FLAGS.includes(prop))
-            .flatMap(prop =>
-                VALUES.map(value => ({ props: { ...base, [prop]: value }, prop, value }))
-            ),
+            .flatMap(prop => VALUES.map(value => ({ ...base, [prop]: value }))),
     ];
-    // by the index of their variant, `undefined` for one the machine rejects
-    const rendered = variants.map(variant => ssr(Ctor, variant.props));
-    const types = docs.props?.() ?? {};
+    // without the ones the machine rejects
+    const rendered = states.flatMap(state => ssr(Ctor, state) ?? []);
+    // `boolean | undefined` is a `boolean`
+    const types = Object.fromEntries(
+        Object.entries(docs.props?.() ?? {}).map(([prop, type]) => [
+            prop,
+            wire(type.replace(/ \| undefined$/, '')),
+        ])
+    );
     const prefix = markerPrefix(Ctor.componentName);
     const anatomy = (Ctor.zag as unknown as { anatomy?: { keys(): string[] } }).anatomy?.keys();
     const markerPart = (marker: string) =>
         marker.slice(prefix.length).replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());
     const instance = new Ctor({ ...base, id: 'contract' }).build();
     const parts: Record<string, PartContract> = {};
+    // the part of every getter: `optionItem` is an `item`
+    const getters: Getter[] = [];
     const templates = templatesOf(
         Ctor,
-        rendered.flatMap(result => (result ? [result.api] : []))
+        rendered.map(result => result.api)
     );
 
     for (const part of Object.keys(first).filter(key => !RESERVED.has(key))) {
@@ -353,23 +621,30 @@ export function contractOf(Ctor: ComponentClass, docs: ZagDocs = {}): ComponentC
             ...declared.filter(key => key !== 'value' && key !== 'index'),
         ];
         const seen = new Map<string, Set<string>>();
-        // the attributes that are on, by `<variant>:<label>` of the state and the item
-        const onIn = new Map<string, Set<string>>();
+        const flags = new Set<string>();
         // the marker the server writes: a getter of a variant writes the one of its part, such as
         // `dayTableCellTrigger` the one of `tableCellTrigger`
         let marker = prefix + toKebabCase(part);
         let confirmed = false;
-        for (const [index, result] of rendered.entries()) {
-            if (!result) continue;
-            for (const { label, args } of argVariants(argsOf(instance, part))) {
+        for (const result of rendered) {
+            const [one] = argVariants(args);
+            for (const flag of ITEM_FLAGS) {
+                try {
+                    const [without, with_] = [one, { ...one, [flag]: true }].map(variant =>
+                        JSON.stringify(firstStateOf(result[part](variant)))
+                    );
+                    if (without !== with_) flags.add(flag);
+                } catch {
+                    // it takes another kind of value, such as a date
+                }
+            }
+            for (const variant of argVariants(args)) {
                 let html: Record<string, string>;
                 try {
-                    html = result[part](args);
+                    html = result[part](variant);
                 } catch {
                     continue;
                 }
-                const attributes = new Set<string>();
-                onIn.set(`${index}:${label}`, attributes);
                 const own = Object.keys(html).find(
                     name => name.startsWith(prefix) && html[name] === result.id
                 );
@@ -377,12 +652,9 @@ export function contractOf(Ctor: ComponentClass, docs: ZagDocs = {}): ComponentC
                     marker = own;
                     confirmed = true;
                 }
-                for (const attr of SHOWN) {
-                    const value = html[attr];
-                    if (value === undefined || OFF.test(value)) continue;
-                    attributes.add(attr);
-                    if (!seen.has(attr)) seen.set(attr, new Set());
-                    seen.get(attr)!.add(value === attr ? '' : value);
+                for (const [attr, value] of Object.entries(firstStateOf(html))) {
+                    if (OFF.test(value)) continue;
+                    seen.set(attr, (seen.get(attr) ?? new Set()).add(value));
                 }
             }
         }
@@ -398,33 +670,14 @@ export function contractOf(Ctor: ComponentClass, docs: ZagDocs = {}): ComponentC
                 : [];
 
         const firstState: PartContract['firstState'] = {};
-        for (const [attr, seenValues] of seen) {
-            const on = (variant: number, label: string) =>
-                onIn.get(`${variant}:${label}`)?.has(attr);
-            const values = [...seenValues].filter(Boolean).toSorted();
-            // on in every state: the server always writes it, the browser changes it once it mounted.
-            // Not for a part with keys, whose items the states do not all reach
-            const always =
-                keys.length === 0 &&
-                values.length <= 1 &&
-                [...onIn.values()].every(attributes => attributes.has(attr));
-            const zag = docs.attribute?.(part, attr);
-            const description =
-                conditionOf(on, variants, types) ??
-                (always ? 'Always' : undefined) ??
-                // the values of an attribute that has several, as Zag lists them
-                (values.length > 1 ? zag : asCondition(zag)) ??
-                GENERIC[attr];
-            firstState[attr] = {
-                ...(values.length === 1 && { value: values[0] }),
-                ...(values.length > 1 && { values }),
-                ...(description && { description }),
-            };
+        for (const [attr, values] of seen) {
+            firstState[attr] = attributeOf(values, docs.attribute?.(part, attr) ?? GENERIC[attr]);
         }
         // under the part of its marker, together with the getters of its variants. A variant whose
         // marker no state showed, a day cell that takes a date, is one of a part of the anatomy
         const name = markerPart(marker);
         if (!confirmed && anatomy && !anatomy.includes(name)) continue;
+        getters.push({ getter: part, part: name, args, flags: [...flags] });
         const merged = parts[name];
         parts[name] = merged
             ? {
@@ -445,14 +698,30 @@ export function contractOf(Ctor: ComponentClass, docs: ZagDocs = {}): ComponentC
               };
     }
 
+    const { cases, random } = casesOf(Ctor, base, getters, props, types);
+    // the ones that disproved a condition are cases of their own, for the code of another language
+    cases.push(...addConditions(parts, cases, random, getters));
+
+    const seen = new Set<string>();
+    const shipped = cases.map(withoutContradictions).filter(({ props: own, parts: elements }) => {
+        // two props that render what others did add nothing to test
+        const key = JSON.stringify(elements);
+        const isNew = !seen.has(key);
+        seen.add(key);
+        return isNew || Object.keys(own).length <= Object.keys(base).length + 1;
+    });
+
     const data = props
         ?.filter(prop => prop !== 'id' && !isFunction(prop, types[prop]))
-        .map(prop => [prop, wire(types[prop]?.replace(/ \| undefined$/, '') ?? '')] as const);
+        .map(prop => [prop, types[prop] ?? ''] as const);
     return {
-        ...(data && { props: Object.fromEntries(data) }),
-        ...(Ctor.control && { control: Ctor.control }),
-        ...(templates.length > 0 && { templates }),
-        parts,
+        contract: {
+            ...(data && { props: Object.fromEntries(data) }),
+            ...(Ctor.control && { control: Ctor.control }),
+            ...(templates.length > 0 && { templates }),
+            parts,
+        },
+        cases: shipped,
     };
 }
 
@@ -469,8 +738,16 @@ export interface Contract {
     components: Record<string, ComponentContract & { module: string }>;
 }
 
+/** What Zag renders for every component, as `dist/contract-cases.json` has it. */
+export interface ContractCases {
+    /** The version of html-primitives. */
+    version: string;
+    cases: ContractCase[];
+}
+
 /**
- * The contract of the package.
+ * The contract of the package, and the cases to test the code against that writes the first state in
+ * another language.
  *
  * @param classes - The component classes, by the module they come from, e.g. `html-primitives/tabs`.
  * @param version - The version of the package.
@@ -480,17 +757,22 @@ export function createContract(
     classes: Array<{ module: string; Ctor: ComponentClass }>,
     version: string,
     docs?: (component: string) => ZagDocs
-): Contract {
+): { contract: Contract; cases: ContractCases } {
     const components: Contract['components'] = {};
+    const cases: ContractCase[] = [];
     for (const { module, Ctor } of classes.toSorted((a, b) =>
         a.Ctor.componentName.localeCompare(b.Ctor.componentName)
     )) {
-        const contract = contractOf(Ctor, docs?.(Ctor.componentName));
-        components[Ctor.componentName] = { module, ...contract };
+        const result = inspect(Ctor, docs?.(Ctor.componentName));
+        components[Ctor.componentName] = { module, ...result.contract };
+        cases.push(...result.cases);
     }
     return {
-        version,
-        firstState: { attributes: SHOWN, off: OFF.source.slice(2, -2).split('|') },
-        components,
+        contract: {
+            version,
+            firstState: { attributes: SHOWN, off: OFF.source.slice(2, -2).split('|') },
+            components,
+        },
+        cases: { version, cases },
     };
 }

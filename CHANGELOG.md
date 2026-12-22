@@ -19,8 +19,11 @@
   Zag's api, in the browser and in `ssr()`. Call it again on the result for more.
 - `html-primitives/contract.json` describes every component for a template in another language: the
   marker and the keys of each part, the arguments of its items, the attributes of its first state and
-  the props of the block. Every component page shows it. `contractOf()` of `html-primitives/contract` makes it for a component of your
-  own.
+  the props of the block. `when` says when an attribute is on, as conditions a server in any language
+  evaluates, for all but the ones that take a calculation. Every component page shows it. `contractOf()` of
+  `html-primitives/contract` makes it for a component of your own.
+- `html-primitives/contract-cases.json` holds what Zag renders for every component in its states, to test
+  the code that writes the first state in another language.
 - A getter argument left `undefined`, such as `disabled` of an item, no longer adds an empty item to the
   hydration data. A DatePicker table takes its `view` as a key: `picker.table({ view: 'month' })` writes
   `data-view`.
@@ -28,7 +31,8 @@
   a FileUpload, the strokes of a SignaturePad and the trigger item of a submenu went around it. Every
   component takes the element as its third argument.
 - `debug()` tells a template which state it left out. It takes a missing state and one that says off,
-  such as `aria-selected="false"`, as the same.
+  such as `aria-selected="false"`, as the same. It also names a missing `checked`, `required`,
+  `aria-disabled` or `aria-invalid`.
 - The Field and the form around a NumberInput, Combobox or DatePicker learn of a change Zag makes
   without an event (a stepper, a picked item or date) from a `change` event on the input. The
   dropzone and the trigger of a FileUpload are described by the Field, and its invalid state reaches
