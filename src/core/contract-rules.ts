@@ -4,39 +4,86 @@
 import { SHOWN } from './first-paint-check';
 
 /**
- * One condition, turned around by `not`:
+ * One condition, turned around by `not`, or a group of them:
  *
  * - `prop`: the prop has a value that is not empty: `null`, `false`, `''` and `[]` are, `0` is not.
  * - `item`: the same for an argument of the item, such as `disabled`. With a `prop`, the prop decides for
  *   an item that does not pass it: `disabled: false` keeps an item of a disabled Accordion enabled.
+ * - `is`: with a `prop` or an `item`, it has this value: `checked` is `'indeterminate'`, `page` is `1`.
+ * - `above`, `atLeast`, `below`, `atMost`: a number compared with a prop, by its name, or with a number:
+ *   `value` at least `max`. `length` instead of `prop` counts the characters or entries of the prop. A
+ *   number in a string counts, and nothing holds for what is no number.
  * - `valueIn`: the value of the item is the one of the prop, or one of its list, compared as strings.
+ * - `any`, `all`: a group, where no flat list of conditions is enough: `open`, and either no value or the
+ *   one that is current.
  *
  * A prop is the controlled one or its default: `open` is `open`, or `defaultOpen` where `open` is not
- * passed.
+ * passed. The `defaults` of the component are its props where none is passed.
  */
 export type Condition =
-    | { prop: string; not?: true }
-    | { item: string; prop?: string; not?: true }
-    | { valueIn: string; not?: true };
+    | { prop: string; is?: string | number | false; not?: true }
+    | { item: string; prop?: string; is?: string; not?: true }
+    | { valueIn: string; not?: true }
+    | Comparison
+    | When;
+
+/** A number that is above, below, … a prop or a number. */
+export type Comparison = { prop?: string; item?: string; length?: string } & {
+    [operator in keyof typeof OPERATORS]?: string | number;
+};
+
+const OPERATORS = {
+    above: (a: number, b: number) => a > b,
+    atLeast: (a: number, b: number) => a >= b,
+    below: (a: number, b: number) => a < b,
+    atMost: (a: number, b: number) => a <= b,
+};
+/** @internal */
+export const operators = Object.keys(OPERATORS) as Array<keyof typeof OPERATORS>;
+
+/** @internal */
+export const isComparison = (condition: Condition): condition is Comparison =>
+    operators.some(operator => operator in condition);
 
 /** When an attribute is on: one of the conditions of `any` holds, or `all` of them. */
 export type When = { any: Condition[] } | { all: Condition[] };
 
 type Values = Record<string, unknown>;
 
+// `value: null` is passed: a Progress without a value, whatever its default is
 const propOf = (props: Values, name: string) =>
-    props[name] ?? props[`default${name[0].toUpperCase()}${name.slice(1)}`];
+    name in props ? props[name] : props[`default${name[0].toUpperCase()}${name.slice(1)}`];
 const isFilled = (value: unknown) =>
     Array.isArray(value) ? value.length > 0 : value === 0 || Boolean(value);
 
+/** @internal The number a prop or an argument is, `'5'` too. */
+export const numberOf = (value: unknown): number | undefined =>
+    typeof value === 'number' || (typeof value === 'string' && /^-?\d+(\.\d+)?$/.test(value))
+        ? Number(value)
+        : undefined;
+
+function compares(condition: Comparison, props: Values, args: Values): boolean {
+    const operator = operators.find(one => one in condition)!;
+    const operand = condition[operator]!;
+    const { prop, item, length } = condition;
+    const a = length
+        ? ((propOf(props, length) as string | unknown[] | undefined)?.length ?? 0)
+        : numberOf(prop ? propOf(props, prop) : args[item!]);
+    const b = typeof operand === 'number' ? operand : numberOf(propOf(props, operand));
+    return a !== undefined && b !== undefined && OPERATORS[operator](a, b);
+}
+
 /** Whether a condition holds. A server evaluates the same in its language, see `examples/php`. */
 function holds(condition: Condition, props: Values, args: Values): boolean {
+    if ('any' in condition || 'all' in condition) return isOnIn(condition, { props, args });
+    if (isComparison(condition)) return compares(condition, props, args);
     let result: boolean;
-    if ('item' in condition) {
-        const { item, prop } = condition;
-        result = isFilled(args[item] ?? (prop && propOf(props, prop)));
-    } else if ('prop' in condition) result = isFilled(propOf(props, condition.prop));
-    else {
+    if ('item' in condition || 'prop' in condition) {
+        const { prop, is } = condition;
+        const own = 'item' in condition ? args[condition.item] : undefined;
+        const value = own ?? (prop && propOf(props, prop));
+        result = is === undefined ? isFilled(value) : value === is;
+    } else {
         const value = propOf(props, condition.valueIn) ?? [];
         result = (Array.isArray(value) ? value : [value]).map(String).includes(String(args.value));
     }
@@ -61,55 +108,103 @@ export interface Row {
  * @internal
  *
  * The shortest `any` or `all` of the conditions that gives what Zag rendered for every row, or
- * `undefined` when none does. `all: []` is on in every row.
+ * `undefined` when none does. `all: []` is on in every row. `isNested` also tries groups of two
+ * conditions, for what no flat list says.
  */
-export function findWhen(rows: Row[], conditions: Condition[]): When | undefined {
+export function findWhen(rows: Row[], conditions: Condition[], isNested = false): When | undefined {
     if (rows.every(row => row.on)) return { all: [] };
+    // one bit per row: a search looks at thousands of groups
+    const bits = (test: (row: Row) => boolean) =>
+        BigInt('0b' + rows.map(row => (test(row) ? 1 : 0)).join(''));
+    const all = bits(() => true);
+    const isOn = bits(row => row.on);
+    const held = conditions.map(condition => ({
+        condition,
+        rows: bits(row => holds(condition, row.props, row.args)),
+    }));
+    const count = (mask: bigint) => mask.toString(2).replaceAll('0', '').length;
+
     // `any`: conditions that hold for no row that is off, until they cover all that are on. `all` is
     // the same with on and off swapped
     const cover = (on: boolean): Condition[] | undefined => {
-        const candidates = conditions
-            .map(condition => ({
-                condition,
-                covers: new Set(rows.filter(r => holds(condition, r.props, r.args) === on)),
-            }))
-            .filter(({ covers }) => [...covers].every(row => row.on === on));
-        const open = new Set(rows.filter(row => row.on === on));
+        const wanted = on ? isOn : all ^ isOn;
+        const covering = held.map(one => ({ ...one, rows: on ? one.rows : all ^ one.rows }));
+        const fits = ({ rows: covers }: { rows: bigint }) =>
+            covers !== 0n && (covers & wanted) === covers;
+        const candidates = covering.filter(fits);
+        if (isNested) {
+            // a group is only chosen where it covers more than a condition
+            const rest = covering.filter(one => !fits(one) && (one.rows & wanted) !== 0n);
+            for (const [index, one] of rest.entries()) {
+                for (const other of rest.slice(index + 1)) {
+                    const both = one.rows & other.rows;
+                    if (!fits({ rows: both })) continue;
+                    const group = [one.condition, other.condition];
+                    candidates.push({
+                        condition: on ? { all: group } : { any: group },
+                        rows: both,
+                    });
+                }
+            }
+        }
+        let open = wanted;
         const chosen: Condition[] = [];
-        while (open.size > 0) {
+        while (open !== 0n) {
             let best: (typeof candidates)[number] | undefined;
             let most = 0;
             for (const candidate of candidates) {
-                const count = [...candidate.covers].filter(row => open.has(row)).length;
-                if (count > most) [best, most] = [candidate, count];
+                const covers = count(candidate.rows & open);
+                if (covers > most) [best, most] = [candidate, covers];
             }
             if (!best) return undefined;
             chosen.push(best.condition);
-            for (const row of best.covers) open.delete(row);
+            open &= ~best.rows;
         }
-        return conditions.filter(condition => chosen.includes(condition));
+        return candidates.map(({ condition }) => condition).filter(one => chosen.includes(one));
     };
-    const [any, all] = [cover(true), cover(false)];
-    if (any && (!all || any.length <= all.length)) return { any };
-    return all && { all };
+    const [any, every] = [cover(true), cover(false)];
+    if (any && (!every || any.length <= every.length)) return { any };
+    return every && { all: every };
 }
 
 /** @internal The conditions in words. `isList` tells a prop that holds several values. */
 export function describeWhen(when: When, isList: (prop: string) => boolean): string {
     const conditions = 'any' in when ? when.any : when.all;
-    if (conditions.length === 0) return 'Always';
-    const words = conditions.map(condition => {
+    return conditions.length === 0 ? 'Always' : `When ${inWords(when, isList)}`;
+}
+
+function inWords(when: When, isList: (prop: string) => boolean): string {
+    const conditions = 'any' in when ? when.any : when.all;
+    const words = conditions.map((condition): string => {
+        if ('any' in condition || 'all' in condition) return `(${inWords(condition, isList)})`;
+        if (isComparison(condition)) {
+            const { prop, item, length } = condition;
+            const operator = operators.find(one => one in condition)!;
+            const own = item === 'value' ? 'its value' : `its \`${item}\``;
+            const one = length ? `the length of \`${length}\`` : prop ? `\`${prop}\`` : own;
+            const words = operator.replace(/[A-Z]/, letter => ` ${letter.toLowerCase()}`);
+            return `${one} is ${words} \`${condition[operator]}\``;
+        }
         const not = condition.not ? 'not ' : '';
+        if ('item' in condition && condition.item === 'value' && condition.is === undefined) {
+            return `it has ${condition.not ? 'no' : 'a'} value`;
+        }
         if ('item' in condition) {
             const inherits = condition.prop
                 ? `, by itself or by the \`${condition.prop}\` prop`
                 : '';
-            return `its item is ${not}\`${condition.item}\`${inherits}`;
+            return condition.is === undefined
+                ? `its item is ${not}\`${condition.item}\`${inherits}`
+                : `its \`${condition.item}\` is ${not}\`${condition.is}\``;
         }
-        if ('prop' in condition) return `${not}\`${condition.prop}\``;
+        if ('prop' in condition) {
+            return condition.is === undefined
+                ? `${not}\`${condition.prop}\``
+                : `\`${condition.prop}\` is ${not}\`${condition.is}\``;
+        }
         return `its value is ${not}${isList(condition.valueIn) ? 'in' : 'the'} \`${condition.valueIn}\``;
     });
-    return `When ${words.join('any' in when ? ', or ' : ', and ')}`;
+    return words.join('any' in when ? ', or ' : ', and ');
 }
 
 /** @internal The attributes of the first state Zag writes, the ones that say off too, a bare one as `''`. */

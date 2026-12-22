@@ -26,8 +26,20 @@ final class Contract
      */
     public function firstState(string $component, string $part, array $props, array $args = []): array
     {
+        // what the state machine takes for a prop nobody passes
+        $props += $this->components[$component]['defaults'] ?? [];
         $attributes = [];
         foreach ($this->components[$component]['parts'][$part]['firstState'] ?? [] as $name => $attribute) {
+            // several values, each with its conditions
+            foreach ($attribute['oneOf'] ?? [] as ['value' => $value, 'when' => $when]) {
+                if (self::isOn($when, $props, $args)) {
+                    $attributes[$name] = $value;
+                    continue 2;
+                }
+            }
+            if (isset($attribute['oneOf'], $attribute['off'])) {
+                $attributes[$name] = $attribute['off'];
+            }
             // without conditions the template writes it itself
             if (!isset($attribute['when'])) {
                 continue;
@@ -58,17 +70,41 @@ final class Contract
     /** @param array<string, mixed> $condition */
     private static function holds(array $condition, array $props, array $args): bool
     {
-        // `open` is the prop `open`, or `defaultOpen`
-        $prop = static fn (string $name): mixed => $props[$name] ?? $props['default' . ucfirst($name)] ?? null;
+        if (isset($condition['any']) || isset($condition['all'])) {
+            return self::isOn($condition, $props, $args);
+        }
+
+        // `open` is the prop `open`, or `defaultOpen` where that is not passed
+        $prop = static fn (string $name): mixed => array_key_exists($name, $props) ? $props[$name] : $props['default' . ucfirst($name)] ?? null;
         $isFilled = static fn (mixed $value): bool => !in_array($value, [null, false, '', []], true);
 
-        $holds = match (true) {
+        foreach (['above', 'atLeast', 'below', 'atMost'] as $operator) {
+            if (!isset($condition[$operator])) {
+                continue;
+            }
+            $length = static fn (mixed $value): int => is_array($value) ? count($value) : mb_strlen((string) $value);
+            $left = isset($condition['length'])
+                ? $length($prop($condition['length']))
+                : (isset($condition['prop']) ? $prop($condition['prop']) : $args[$condition['item']] ?? null);
+            // the name of a prop, or a number
+            $right = is_string($condition[$operator]) ? $prop($condition[$operator]) : $condition[$operator];
+
+            return is_numeric($left) && is_numeric($right) && match ($operator) {
+                'above' => $left > $right,
+                'atLeast' => $left >= $right,
+                'below' => $left < $right,
+                'atMost' => $left <= $right,
+            };
+        }
+
+        if (isset($condition['valueIn'])) {
+            $holds = isset($args['value'])
+                && in_array((string) $args['value'], array_map(strval(...), (array) $prop($condition['valueIn'])), true);
+        } else {
             // an item that does not say takes the prop, if the condition names one
-            isset($condition['item']) => $isFilled($args[$condition['item']] ?? (isset($condition['prop']) ? $prop($condition['prop']) : null)),
-            isset($condition['prop']) => $isFilled($prop($condition['prop'])),
-            isset($condition['valueIn']) => isset($args['value'])
-                && in_array((string) $args['value'], array_map(strval(...), (array) $prop($condition['valueIn'])), true),
-        };
+            $value = $args[$condition['item'] ?? ''] ?? (isset($condition['prop']) ? $prop($condition['prop']) : null);
+            $holds = isset($condition['is']) ? $value === $condition['is'] : $isFilled($value);
+        }
 
         return $holds !== ($condition['not'] ?? false);
     }

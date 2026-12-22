@@ -1,16 +1,21 @@
 import { describe, expect, it } from 'vitest';
+import { createAnatomy } from '@zag-js/anatomy';
+import { createMachine } from '@zag-js/core';
 import { contractOf, createContract, type ContractState } from '../src/contract';
-import { findWhen } from '../src/core/contract-rules';
+import { defineComponent } from '../src/index';
+import { describeWhen, findWhen, isOnIn, type Condition } from '../src/core/contract-rules';
 import { Accordion } from '../src/components/accordion/accordion';
 import { Button } from '../src/components/button/button';
+import { Checkbox } from '../src/components/checkbox/checkbox';
 import { Collapsible } from '../src/components/collapsible/collapsible';
 import { DatePicker } from '../src/components/date-picker/date-picker';
 import { Dialog } from '../src/components/dialog/dialog';
 import { Editable } from '../src/components/editable/editable';
 import { Menu } from '../src/components/menu/menu';
-import { NumberInput } from '../src/components/number-input/number-input';
 import { Pagination } from '../src/components/pagination/pagination';
 import { PasswordInput } from '../src/components/password-input/password-input';
+import { Progress } from '../src/components/progress/progress';
+import { RatingGroup } from '../src/components/rating-group/rating-group';
 import { Select } from '../src/components/select/select';
 import { Slider } from '../src/components/slider/slider';
 import { Tabs } from '../src/components/tabs/tabs';
@@ -76,7 +81,7 @@ describe('the contract of a component', () => {
         expect(when(Dialog, 'content', 'hidden')).toBe('When not `open`');
         expect(when(Menu, 'item', 'aria-checked')).toBe('When its item is `checked`');
         // a `default*` that is a flag
-        expect(when(Editable, 'input', 'hidden')).toBe('When not `edit`');
+        expect(when(Editable, 'input', 'hidden')).toBe('When not `autoResize`, and not `edit`');
         // on in every state the server renders
         expect(when(Tabs, 'indicator', 'hidden')).toBe('Always');
     });
@@ -99,6 +104,7 @@ describe('the contract of a component', () => {
         expect(content.firstState.hidden.when).toEqual({
             all: [
                 { prop: 'collapsedHeight', not: true },
+                { prop: 'collapsedWidth', not: true },
                 { prop: 'open', not: true },
             ],
         });
@@ -126,17 +132,97 @@ describe('the contract of a component', () => {
         const { marker } = contractOf(Slider, { props: () => ({ value: 'number[]' }) }).parts;
         expect(marker.firstState['data-state'].values).toContain('over-value');
         expect(marker.firstState['data-state']).not.toHaveProperty('when');
-        // one trigger without a value, or one of several
-        const { trigger } = contractOf(Dialog).parts;
-        expect(trigger.firstState['aria-expanded']).not.toHaveProperty('when');
+    });
+
+    it('groups conditions where no flat list gives the state', () => {
+        // the only trigger has no value, and one of several is expanded when it is the current one
+        const types = { open: 'boolean', triggerValue: 'string | null' };
+        const { trigger } = contractOf(Dialog, { props: () => types }).parts;
+        expect(trigger.firstState['aria-expanded'].when).toEqual({
+            any: [
+                { all: [{ prop: 'open' }, { valueIn: 'triggerValue' }] },
+                { all: [{ prop: 'open' }, { item: 'value', not: true }] },
+            ],
+        });
+    });
+
+    it('has the conditions of each value of an attribute with several', () => {
+        const { root } = contractOf(Checkbox, { props: () => ({ checked: 'CheckedState' }) }).parts;
+        expect(root.firstState['data-state']).toMatchObject({
+            off: 'unchecked',
+            oneOf: [
+                {
+                    value: 'checked',
+                    when: {
+                        all: [
+                            { prop: 'checked' },
+                            { prop: 'checked', is: 'indeterminate', not: true },
+                        ],
+                    },
+                },
+                {
+                    value: 'indeterminate',
+                    when: { any: [{ prop: 'checked', is: 'indeterminate' }] },
+                },
+            ],
+        });
+        expect(root.firstState['data-state']).not.toHaveProperty('values');
     });
 
     it('has no condition that a mix of props disproves', () => {
-        // `invalid` alone turns it on, and so does a value outside of `min` and `max`
-        const types = { defaultValue: 'number', min: 'number', max: 'number', invalid: 'boolean' };
-        const { input } = contractOf(NumberInput, { props: () => types }).parts;
-        expect(input.firstState['data-invalid']).toBeDefined();
-        expect(input.firstState['data-invalid']).not.toHaveProperty('when');
+        // a half star needs the value rounded up, which no condition says
+        const types = { value: 'number', allowHalf: 'boolean' };
+        const states = [1.5, 2.5].map(value => ({
+            props: { value, allowHalf: true },
+            args: { item: [1, 2, 3, 4].map(index => ({ index })) },
+        }));
+        const { item } = contractOf(RatingGroup, {
+            props: () => types,
+            states: () => states,
+        }).parts;
+        expect(item.firstState['data-highlighted']).toBeDefined();
+        expect(item.firstState['data-highlighted']).not.toHaveProperty('when');
+    });
+
+    it('compares numbers, and takes what the machine takes for a prop nobody passes', () => {
+        const types = { value: 'number | null', defaultValue: 'number | null' };
+        const states = [40, 50, 60].map(value => ({ props: { value, max: 50 } }));
+        const { parts, defaults } = contractOf(Progress, {
+            props: () => types,
+            states: () => [{ props: { value: null } }, { props: { value: 100 } }, ...states],
+        });
+        const { oneOf } = parts.root.firstState['data-state'];
+        expect(defaults).toEqual({ max: 100, defaultValue: 0 });
+        expect(oneOf).toContainEqual({
+            value: 'complete',
+            when: { any: [{ prop: 'value', atLeast: 'max' }] },
+        });
+        // without a type `page` is a number the machine takes, and it starts on the first
+        const { previousTrigger } = contractOf(Pagination).parts;
+        expect(previousTrigger.firstState['data-disabled'].when).toEqual({
+            any: [{ prop: 'page', is: 1 }],
+        });
+    });
+
+    it('tries values for the props of a component without types', () => {
+        const parts = createAnatomy('vote', ['option']).build();
+        class Vote extends defineComponent('vote', {
+            machine: createMachine<any>({ initialState: () => 'open', states: { open: {} } }),
+            props: ['id', 'choice', 'locked', 'onVote'],
+            connect: ({ prop, scope }: any, normalize: any) => ({
+                getOptionProps: ({ value }: { value: string }) =>
+                    normalize.button({
+                        ...parts.option.attrs(scope.id),
+                        'data-value': value,
+                        // strict, so the list `['a']` is not the choice `a`
+                        'aria-pressed': prop('choice') === value,
+                        disabled: !!prop('locked'),
+                    }),
+            }),
+        } as any) {}
+        const { option } = contractOf(Vote as any).parts;
+        expect(option.firstState['aria-pressed'].when).toEqual({ any: [{ valueIn: 'choice' }] });
+        expect(option.firstState.disabled.when).toEqual({ any: [{ prop: 'locked' }] });
     });
 
     it('drops a condition that a state found by reading the machine disproves', () => {
@@ -156,11 +242,10 @@ describe('the contract of a component', () => {
         const { cases } = createContract([{ module: 'button', Ctor: Button }], '0', () => ({
             states: () => states,
         })).cases;
+        // the states come last
         const shown = cases
-            .flatMap(({ parts }) => parts)
-            .filter(({ args }) =>
-                states.some(({ args: own }) => own.indicator[0].value === args.value)
-            );
+            .slice(-states.length)
+            .flatMap(({ parts }) => parts.filter(({ part }) => part === 'indicator'));
         expect(shown.map(({ args, attributes }) => [args.value, attributes.hidden])).toEqual([
             ['idle', undefined],
             ['loading', ''],
@@ -176,6 +261,38 @@ describe('the contract of a component', () => {
         expect(props?.collection).toBe('CollectionWire');
         expect(props).not.toHaveProperty('onValueChange');
         expect(props).not.toHaveProperty('id');
+    });
+});
+
+describe('a comparison', () => {
+    const holds = (condition: Condition, props: object, args = {}) =>
+        isOnIn({ any: [condition] }, { props: { ...props }, args });
+
+    it('compares a prop, an argument or a length with a prop or a number', () => {
+        expect(holds({ prop: 'value', atLeast: 'max' }, { defaultValue: 5, max: 5 })).toBe(true);
+        expect(holds({ prop: 'value', above: 'max' }, { value: 5, max: 5 })).toBe(false);
+        expect(holds({ item: 'value', below: 'value' }, { value: 5 }, { value: '4' })).toBe(true);
+        expect(holds({ length: 'value', atMost: 2 }, { value: ['a', 'b'] })).toBe(true);
+        expect(holds({ length: 'value', above: 'max' }, { value: 'abc', max: 2 })).toBe(true);
+    });
+
+    it('does not hold without a number on both sides', () => {
+        expect(holds({ prop: 'value', below: 'max' }, { value: 1 })).toBe(false);
+        // passed as nothing, whatever the default is
+        expect(holds({ prop: 'value', below: 9 }, { value: null, defaultValue: 1 })).toBe(false);
+        expect(holds({ prop: 'value', atMost: 0 }, { value: '' })).toBe(false);
+    });
+
+    it('is a sentence', () => {
+        const when = {
+            any: [
+                { prop: 'value', atLeast: 'max' },
+                { length: 'tags', above: 3 },
+            ],
+        };
+        expect(describeWhen(when, () => false)).toBe(
+            'When `value` is at least `max`, or the length of `tags` is above `3`'
+        );
     });
 });
 

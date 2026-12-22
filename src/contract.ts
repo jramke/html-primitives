@@ -7,7 +7,10 @@ import {
     findWhen,
     firstStateOf,
     isOnIn,
+    numberOf,
+    operators,
     valuesOfType,
+    type Comparison,
     type Condition,
     type Row,
     type When,
@@ -28,6 +31,8 @@ export interface FirstStateAttribute {
     value?: string;
     /** Its values, for an attribute that has several: `data-state="optimal"` or `"suboptimal"`. */
     values?: string[];
+    /** When it has each of its `values`, instead of `when`. At most one of them holds. */
+    oneOf?: Array<{ value: string; when: When }>;
     /**
      * When it is on. Missing where no conditions give what Zag renders in every state it was compared
      * in, such as the `data-state` of a Slider's marker: `description` tells then. An `all` without
@@ -80,6 +85,11 @@ export interface ComponentContract {
      * Callbacks are left out: they are passed in the browser.
      */
     props?: Record<string, string>;
+    /**
+     * What the machine takes for a prop nobody passes, as far as a rule needs it: `{ defaultPage: 1 }`.
+     * They go below the props before a rule is evaluated.
+     */
+    defaults?: Record<string, string | number | true>;
     /** The part a surrounding Field labels and describes. */
     control?: string;
     /**
@@ -146,6 +156,11 @@ const SPECIAL = new Set(['hiddenUntilFound']);
 // a value in every shape a machine takes one, a list first: `'a'` is in `['a']` and in `'a'`. The
 // ones a machine rejects throw and are skipped
 const VALUES: unknown[] = [['a'], 'a', ['2026-12-24'], [50], 50, 2, true];
+const GUESSES: unknown[][] = [
+    [['a'], ['b']],
+    ['a', 'b'],
+    [1, 2],
+];
 const ITEMS = [
     { value: 'a', label: 'A' },
     { value: 'b', label: 'B' },
@@ -221,7 +236,10 @@ function argVariants(args: string[]): Array<Record<string, unknown>> {
 }
 
 // the arguments of an item that are on or off
-const ITEM_FLAGS = ['disabled', 'checked', 'invalid', 'readOnly'];
+const ITEM_FLAGS = ['disabled', 'checked', 'invalid', 'readOnly', 'current'];
+
+// the arguments the cases vary, so "in every case" says something about them
+const VARIED = new Set(['value', 'item', 'index', ...ITEM_FLAGS]);
 
 // `defaultOpen` is about `open`
 const stateProp = (prop: string) =>
@@ -358,23 +376,33 @@ function casesOf(
     getters: Getter[],
     props: string[] | undefined,
     types: Record<string, string>,
+    defaults: Record<string, unknown>,
     known: ContractState[] = []
 ): { cases: ContractCase[]; random: ContractCase[]; untried: string[] } {
     // pages, steps of a slider: the values of the parts are numbers where the prop's is
     const values = /number/.test(types.value ?? types.page ?? '') ? [1, 2, 50] : ['a', 'b'];
     // the props with a value the machine took: `'a'` is no `min` of a DatePicker
     const tried = new Set<string>();
+    // the values a part takes where the states name them, `loading` for an indicator: `a` is none
+    const named: NonNullable<ContractState['args']> = {};
+    for (const [getter, list] of known.flatMap(state => Object.entries(state.args ?? {}))) {
+        if (list.some(args => 'value' in args)) named[getter] ??= list;
+    }
     const render = (
         own: Record<string, unknown>,
         args: ContractState['args'] = {}
     ): ContractCase | undefined => {
         const all = { ...base, ...own };
+        // no range: what a machine makes of it is nothing to promise
+        const [min, max] = ['min', 'max'].map(name => numberOf(all[name] ?? defaults[name]));
+        if (min !== undefined && max !== undefined && min >= max) return undefined;
         const items = (all.collection as typeof DISABLED_ITEM.collection | undefined)?.items;
         const rendered = ssr(Ctor, all);
         if (rendered) Object.keys(own).forEach(prop => tried.add(prop));
-        const parts = shownIn(rendered, getters, values, items);
+        const usual = getters.filter(({ getter }) => !(getter in named));
+        const parts = shownIn(rendered, usual, values, items);
         for (const { getter, part } of rendered ? getters : []) {
-            for (const passed of args[getter] ?? []) {
+            for (const passed of args[getter] ?? named[getter] ?? []) {
                 const { item: _, ...rest } = passed;
                 parts.push({
                     part,
@@ -398,9 +426,18 @@ function casesOf(
             const type = types[prop];
             if (type) return valuesOfType(type).map(value => ({ [prop]: value }));
             if (FLAGS.includes(prop)) return [true, false].map(value => ({ [prop]: value }));
-            if (!/^default[A-Z]/.test(prop)) return [];
-            // without a type, only a value the machine does something with is one it takes
-            return VALUES.map(value => ({ [prop]: value })).filter(changes);
+            if (isFunction(prop)) return [];
+            // the default of the machine says what it is
+            const own = typeof defaults[prop];
+            if (own === 'number' || own === 'boolean') {
+                return valuesOfType(own).map(value => ({ [prop]: value }));
+            }
+            // without a type: a list the machine looks into, or else the first it takes, and `true`
+            const [list, ...others] = GUESSES.map(guess => guess.map(value => ({ [prop]: value })));
+            const [a, b] = list.map(state => JSON.stringify(render(state)?.parts));
+            const taken =
+                a && b && a !== b ? list : others.find(all => all.every(one => render(one)));
+            return [...(taken ?? []), { [prop]: true }];
         });
     if (base.collection) settings.push([DISABLED_ITEM, { collection: { items: [] } }]);
 
@@ -466,11 +503,15 @@ function addConditions(
     parts: Record<string, PartContract>,
     cases: ContractCase[],
     random: ContractCase[],
-    getters: Getter[]
+    getters: Getter[],
+    defaults: NonNullable<ComponentContract['defaults']>
 ): ContractCase[] {
     const states = [...cases, ...random];
     const disproved = new Set<ContractCase>();
-    const passed = states.flatMap(({ props }) => Object.entries(props));
+    const passed = [
+        ...Object.entries(defaults),
+        ...states.flatMap(({ props }) => Object.entries(props)),
+    ];
     const isList = (name: string) =>
         passed.some(([prop, value]) => stateProp(prop) === name && Array.isArray(value));
     // an item of a collection carries its own `disabled`, no getter reads it
@@ -487,6 +528,46 @@ function addConditions(
         ...flags.map(item => ({ item })),
         ...names.filter(prop => named.has(prop)).map(valueIn => ({ valueIn })),
     ].flatMap((condition): Condition[] => [condition, { ...condition, not: true }]);
+    // a value with a name, `indeterminate` or the `type` of an indicator, is no value of an item
+    const isName = (value: unknown): value is string =>
+        typeof value === 'string' && /^[a-z][a-z-]{2,}$/i.test(value);
+    const is = [
+        ...passed.map(([prop, value]) => ({ prop: stateProp(prop), is: value })),
+        ...states
+            .flatMap(state => state.parts.flatMap(({ args }) => Object.entries(args)))
+            .map(([item, value]) => ({ item, is: value })),
+    ].filter(condition => isName(condition.is)) as Array<{ is: string } & Condition>;
+    // numbers: a prop that is 0 or 1, or next to a limit, an argument or a length next to a prop
+    const numbers = names.filter(name =>
+        passed.some(([prop, value]) => stateProp(prop) === name && numberOf(value) !== undefined)
+    );
+    const isBound = (name: string) => /^(min|max|low|high)/.test(name);
+    const compare = (left: Partial<Comparison>, right: string | number) =>
+        operators.map((operator): Condition => ({ ...left, [operator]: right }));
+    const compared = [
+        ...numbers
+            .filter(prop => !isBound(prop))
+            .flatMap(prop => [
+                ...[0, 1].flatMap((is): Condition[] => [
+                    { prop, is },
+                    { prop, is, not: true },
+                ]),
+                ...[...numbers.filter(isBound), 0].flatMap(limit => compare({ prop }, limit)),
+            ]),
+        ...numbers.flatMap(prop => ['value', 'index'].flatMap(item => compare({ item }, prop))),
+        ...numbers
+            .filter(isBound)
+            .flatMap(prop => (names.includes('value') ? compare({ length: 'value' }, prop) : [])),
+        // `invalid: false` can win over what the numbers say
+        ...names
+            .filter(name =>
+                passed.some(([prop, value]) => stateProp(prop) === name && value === false)
+            )
+            .map((prop): Condition => ({ prop, is: false, not: true })),
+    ];
+    const equals = [...new Map(is.map(one => [JSON.stringify(one), one])).values()].flatMap(
+        (condition): Condition[] => [condition, { ...condition, not: true }]
+    );
     // an item that does not say takes the prop: only where the simple ones do not do
     const inherited = flags
         .filter(flag => names.includes(flag))
@@ -494,10 +575,14 @@ function addConditions(
 
     type StateRow = Row & { state: ContractCase; isRandom: boolean };
     // a search over the cases, again with every random state that says otherwise: far fewer rows than all
-    const search = (rows: StateRow[], possible: Condition[]): When | undefined => {
+    const search = (
+        rows: StateRow[],
+        possible: Condition[],
+        isNested = false
+    ): When | undefined => {
         const used = rows.filter(row => !row.isRandom);
         for (;;) {
-            const when = findWhen(used, possible);
+            const when = findWhen(used, possible, isNested);
             const wrong = when && rows.find(row => isOnIn(when, row) !== row.on);
             if (!wrong) return when;
             disproved.add(wrong.state);
@@ -511,7 +596,7 @@ function addConditions(
                 .filter(({ part }) => part === name)
                 .map(part => ({
                     ...part,
-                    props: state.props,
+                    props: { ...defaults, ...state.props },
                     state,
                     isRandom: index >= cases.length,
                 }))
@@ -519,8 +604,21 @@ function addConditions(
         const takesValue = shown.some(({ args }) => 'value' in args);
         // "in every case" says little of a getter with arguments: no case has the group of an
         // `itemGroup` or the state of an `indicator`
-        const isKnown = getters.every(({ part, args }) => part !== name || args.length === 0);
+        const isKnown = getters.every(
+            ({ part, args }) => part !== name || args.every(arg => VARIED.has(arg))
+        );
         const possible = conditions.filter(condition => takesValue || !('valueIn' in condition));
+        // one of several triggers has a value, the only one has none
+        if (takesValue && shown.some(({ args }) => !('value' in args))) {
+            possible.push({ item: 'value' }, { item: 'value', not: true });
+        }
+        const simplest = (rows: StateRow[]): When | undefined =>
+            search(rows, possible) ??
+            search(rows, [...possible, ...inherited]) ??
+            search(rows, [...possible, ...equals]) ??
+            search(rows, [...possible, ...inherited, ...equals], true) ??
+            search(rows, [...possible, ...compared]) ??
+            search(rows, [...possible, ...equals, ...compared], true);
         const attributes = new Set([
             ...Object.keys(firstState),
             ...shown.flatMap(part => Object.keys(part.attributes)),
@@ -550,19 +648,26 @@ function addConditions(
                 ],
                 before?.description ?? GENERIC[attr]
             );
-            const rows = shown.map(({ props, args, state, isRandom }, index) => ({
-                props,
-                args,
-                on: isOn(values[index]),
-                state,
-                isRandom,
-            }));
+            const rowsOf = (holds: (value?: string) => boolean): StateRow[] =>
+                shown.map(({ props, args, state, isRandom }, index) => ({
+                    props,
+                    args,
+                    on: holds(values[index]),
+                    state,
+                    isRandom,
+                }));
+            const rows = rowsOf(isOn);
             // one that no case turned on is not known well enough
             const isAlways = rows.every(row => row.on);
             const when =
                 !entry.values && rows.some(row => row.on) && (isKnown || !isAlways)
-                    ? (search(rows, possible) ?? search(rows, [...possible, ...inherited]))
+                    ? simplest(rows)
                     : undefined;
+            const oneOf = entry.values?.flatMap(value => {
+                const own = rowsOf(one => one === value);
+                const found = own.some(row => row.on) && simplest(own);
+                return found ? [{ value, when: found }] : [];
+            });
             if (onlyOff && (!when || isAlways)) {
                 if (!before) continue;
                 firstState[attr] = before;
@@ -576,7 +681,18 @@ function addConditions(
                       ...(off.size === 1 && !off.has(undefined) && { off: [...off][0] }),
                       description: describeWhen(when, isList),
                   }
-                : entry;
+                : oneOf && oneOf.length === entry.values!.length
+                  ? {
+                        oneOf,
+                        ...(off.size === 1 && !off.has(undefined) && { off: [...off][0] }),
+                        description: oneOf
+                            .map(
+                                one =>
+                                    `\`${one.value}\` ${describeWhen(one.when, isList).replace('When', 'when')}`
+                            )
+                            .join('; '),
+                    }
+                  : entry;
         }
     }
     return [...disproved];
@@ -740,9 +856,34 @@ function inspect(
               };
     }
 
-    const { cases, random, untried } = casesOf(Ctor, base, getters, props, types, docs.states?.());
+    // what the machine takes for a prop nobody passes: numbers, names and what is on
+    let taken: Record<string, unknown> = {};
+    try {
+        const { machine } = Ctor.zag as unknown as { machine: { props?(params: object): object } };
+        taken = { ...machine.props?.({ props: { ...base, id: 'contract' }, scope: {} }) };
+    } catch {
+        // its defaults need a browser
+    }
+    const defaults = Object.fromEntries(
+        Object.entries(taken).filter(
+            ([prop, value]) =>
+                prop !== 'id' &&
+                !(prop in base) &&
+                (value === true || Number.isFinite(value) || (value && typeof value === 'string'))
+        )
+    ) as NonNullable<ComponentContract['defaults']>;
+
+    const { cases, random, untried } = casesOf(
+        Ctor,
+        base,
+        getters,
+        props,
+        types,
+        taken,
+        docs.states?.()
+    );
     // the ones that disproved a condition are cases of their own, for the code of another language
-    cases.push(...addConditions(parts, cases, random, getters));
+    cases.push(...addConditions(parts, cases, random, getters, defaults));
 
     const seen = new Set<string>();
     const shipped = cases.map(withoutContradictions).filter(({ props: own, parts: elements }) => {
@@ -756,9 +897,15 @@ function inspect(
     const data = props
         ?.filter(prop => prop !== 'id' && !isFunction(prop, types[prop]))
         .map(prop => [prop, types[prop] ?? ''] as const);
+    // only the ones a rule reads
+    const rules = JSON.stringify(parts);
+    const used = Object.entries(defaults).filter(([prop]) =>
+        rules.includes(`:"${stateProp(prop)}"`)
+    );
     return {
         contract: {
             ...(data && { props: Object.fromEntries(data) }),
+            ...(used.length > 0 && { defaults: Object.fromEntries(used) }),
             ...(Ctor.control && { control: Ctor.control }),
             ...(templates.length > 0 && { templates }),
             parts,

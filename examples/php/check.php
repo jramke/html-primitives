@@ -18,8 +18,8 @@ $checked = 0;
 $failed = 0;
 foreach ($read('contract-cases.json')['cases'] as ['component' => $component, 'props' => $props, 'parts' => $parts]) {
     foreach ($parts as ['part' => $part, 'args' => $args, 'attributes' => $expected]) {
-        // the attributes without `when` are not the contract's to write
-        $known = array_filter($components[$component]['parts'][$part]['firstState'], static fn (array $attribute): bool => isset($attribute['when']));
+        // the attributes without conditions are not the contract's to write
+        $known = array_filter($components[$component]['parts'][$part]['firstState'], static fn (array $attribute): bool => isset($attribute['when']) || isset($attribute['oneOf']));
         $expected = array_filter(
             array_intersect_key($expected, $known),
             // Zag writes "closed" for some instances and nothing for others: both say off

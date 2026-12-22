@@ -21,8 +21,9 @@ pnpm build
 node scripts/contract.mjs --untried
 ```
 
-It lists the props no state gave a value. For each, look in the connect function whether the first state depends on it. Our
-own components have no types there, so the list does not name them: read all of their props.
+It lists the props no state gave a value. For each, look in the connect function whether the first state depends on it. For
+our own components, which have no types there, the build guesses a text, a list or a number, and no names such as `invalid`
+or `block`: read all of their props.
 
 ## 2. Random props
 
