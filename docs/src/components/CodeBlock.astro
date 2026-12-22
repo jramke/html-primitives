@@ -1,13 +1,75 @@
 ---
 // A code block of the MDX pages: Shiki's <pre> in a ScrollArea, a little wider than the text, so
-// the code lines up with it.
+// the code lines up with it. A long one shows its start, the rest behind a button: over
+// the end of the code while it is closed. While it is open, it stays in view and ends below the box.
+// For the source of a file: <CodeBlock code={source} lang="ts" />.
+import { Code } from 'astro:components';
+import { Collapsible } from 'html-primitives/collapsible';
+import Button from './ui/Button.astro';
 import ScrollArea from './ui/ScrollArea.astro';
 
-const { class: className, style: _style, ...attributes } = Astro.props;
+const MAX_LINES = 20;
+
+const { code, lang, class: className, style: _style, ...attributes } = Astro.props;
+const html = code ? '' : await Astro.slots.render('default');
+const lines = (code ?? html).trimEnd().split('\n').length;
+const collector = Astro.locals.collector;
+const collapsible =
+    lines > MAX_LINES
+        ? Collapsible.ssr(collector, { collapsedHeight: '320px' }, { autoMount: false })
+        : undefined;
+if (collapsible) collector.add('codeBlock', { props: { id: collapsible.id } });
+const pre = 'px-4 py-3 font-mono text-[13.5px]/[22px]';
 ---
 
-<div class="my-4 -mx-4 rounded-[10px] bg-tint">
-    <ScrollArea orientation="horizontal">
-        <pre class:list={[className, 'px-4 py-3 font-mono text-[13.5px]/[22px]']} {...attributes}><slot /></pre>
-    </ScrollArea>
+<div
+    {...collapsible?.root()}
+    class="my-4 -mx-4 scroll-mt-4 [--box:color-mix(in_srgb,black_2.4%,var(--color-page))]"
+    data-code-block-root={collapsible?.id}
+>
+    <div
+        {...collapsible?.content()}
+        class:list={[
+            'rounded-[10px] bg-(--box)',
+            collapsible &&
+                'overflow-hidden data-[state=closed]:animate-collapse data-[state=open]:animate-expand']}
+    >
+        <ScrollArea orientation="horizontal">
+            {
+                code ? (
+                    <Code code={code.trimEnd()} lang={lang} theme="github-light" class={`m-0! bg-transparent! ${pre}`} />
+                ) : (
+                    <pre class:list={[className, pre]} {...attributes}><Fragment set:html={html} /></pre>
+                )
+            }
+        </ScrollArea>
+    </div>
+    {
+        collapsible && (
+            <div class="pointer-events-none relative -mt-20 flex h-20 items-end justify-center rounded-b-[10px] bg-linear-to-b from-transparent to-(--box) to-70% pb-3 has-data-[state=open]:sticky has-data-[state=open]:bottom-3 has-data-[state=open]:mt-3 has-data-[state=open]:h-auto has-data-[state=open]:bg-none has-data-[state=open]:pb-0">
+                <Button {...collapsible.trigger()} class="group/toggle pointer-events-auto shadow-xs">
+                    <span class="group-data-[state=open]/toggle:hidden">Expand code</span>
+                    <span class="hidden group-data-[state=open]/toggle:inline">Collapse code</span>
+                </Button>
+            </div>
+        )
+    }
 </div>
+
+<script>
+    import { mount, mountAll } from 'html-primitives';
+    import { Collapsible } from 'html-primitives/collapsible';
+
+    mountAll('codeBlock', ({ id, part }) =>
+        mount('collapsible', id, ({ props }) =>
+            new Collapsible({
+                ...props,
+                onOpenChange: ({ open }) => {
+                    // closed from far below its start: the reader stays at the code
+                    const root = part('root')!;
+                    if (!open && root.getBoundingClientRect().top < 0) root.scrollIntoView();
+                },
+            }).init()
+        )
+    );
+</script>

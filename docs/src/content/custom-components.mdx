@@ -3,7 +3,7 @@ title: Custom components
 description: Build a component of your own that works like the ones in the package.
 ---
 
-import { Code } from 'astro:components';
+import CodeBlock from '../components/CodeBlock.astro';
 import Example from '../components/Example.astro';
 import QuizDemo from '../demos/quiz.astro';
 import quizSource from '../demos/quiz.astro?raw';
@@ -27,7 +27,7 @@ track of, you may get by [without a state machine](#build-one-without-a-machine)
 The quiz is one file with three pieces. The anatomy names the parts. The machine says which states there are and what
 leads from one to the next. `connect` turns the current state into the attributes and listeners of each part.
 
-<Code code={machineSource} lang="ts" />
+<CodeBlock code={machineSource} lang="ts" />
 
 The states do most of the work. `ANSWER` only exists while the quiz is `asking`, so a second click changes nothing, and
 you don't have to check for it anywhere. A visitor who has answered before comes back with a `defaultValue`, and the quiz
