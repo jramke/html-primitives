@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.3
+
+_2026-12-23_
+
+- The logo in the README shows on npm in dark mode. The code is the same as in 0.0.2.
+
 ## 0.0.2
 
 _2026-12-23_

@@ -1,6 +1,6 @@
 {
     "name": "html-primitives",
-    "version": "0.0.2",
+    "version": "0.0.3",
     "description": "Accessible, unstyled components for HTML you render yourself, in any language. Powered by Zag.js.",
     "keywords": [
         "accessibility",
