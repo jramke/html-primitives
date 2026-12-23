@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34" role="img" aria-label="html-primitives" fill="#fff">
+    <!-- logo.svg in white, for the README in dark mode -->
+    <path d="M2 0h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2z" />
+    <path d="M2 18h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V20a2 2 0 0 1 2-2z" />
+    <path d="M18 20.14A2 2 0 0 1 20.29 18.16A16 16 0 0 1 33.84 31.71A2 2 0 0 1 31.86 34H20a2 2 0 0 1-2-2z" />
+</svg>

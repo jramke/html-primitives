@@ -1,4 +1,11 @@
-# html-primitives
+<p align="center">
+    <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/public/logo-dark.svg" />
+        <img src="docs/public/logo.svg" alt="" width="68" height="68" />
+    </picture>
+</p>
+
+<h1 align="center">html-primitives</h1>
 
 More than 50 UI components for HTML that a server renders, such as dialogs, selects, comboboxes, date pickers and
 forms. You write the elements and the styles, in PHP, Ruby, Astro or whatever renders your pages. html-primitives adds the
