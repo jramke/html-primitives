@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 32 32">
+    <!-- logo.svg with a margin and a wider gap, for whole pixels at 16px, and white on a dark tab bar -->
+    <style>@media (prefers-color-scheme: dark) { path { fill: #fff } }</style>
+    <path d="M2 0h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2z" />
+    <path d="M2 16h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V18a2 2 0 0 1 2-2z" />
+    <path d="M16 18.2A2 2 0 0 1 18.4 16.24A12 12 0 0 1 27.76 25.6A2 2 0 0 1 25.8 28H18a2 2 0 0 1-2-2z" />
+</svg>
