@@ -1,6 +1,9 @@
 <p align="center">
     <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/public/logo-dark.svg" />
+        <source
+            media="(prefers-color-scheme: dark)"
+            srcset="https://raw.githubusercontent.com/jramke/html-primitives/main/docs/public/logo-dark.svg"
+        />
         <img src="docs/public/logo.svg" alt="" width="68" height="68" />
     </picture>
 </p>
