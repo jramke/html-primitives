@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.0.2
+
+_2026-12-23_
+
+### Core
+
+- `contractOf()` and `createContract()` of `html-primitives/contract` hold each rule against more mixes of props: the
+  ones the machine of the component reads, also a prop that does nothing alone, such as `min` without a value. The rules
+  in `contract.json` are the same as in 0.0.1.
+
 ## 0.0.1
 
 _2026-12-22_
