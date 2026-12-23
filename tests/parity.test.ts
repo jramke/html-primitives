@@ -388,7 +388,8 @@ describe('the attributes the server writes are the ones the client renders', () 
 
 // contract.json tells a template in another language which attributes of the first state each part
 // can carry: every one the server writes for a part of the cases above has to be in it.
-describe('the contract lists the first state the server writes', () => {
+// Each contract renders hundreds of states, which takes a CI runner several seconds.
+describe('the contract lists the first state the server writes', { timeout: 30_000 }, () => {
     it.each(cases.map(c => [c.Ctor.componentName, c] as const))(
         '%s',
         (_name, { Ctor, props, parts }) => {
