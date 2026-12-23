@@ -1,6 +1,7 @@
-// What makes `mountAll()` follow the page: one MutationObserver mounts the components of markup that
-// arrives and destroys the instances whose markup left. The elements each instance rendered onto
-// are tracked, so a removal looks at what was removed, not at every instance of the page.
+// What makes `mountAll()` and `mount()` follow the page: one MutationObserver destroys the instances
+// whose markup left and, for `mountAll()`, mounts the components of markup that arrives. The elements
+// each instance rendered onto are tracked, so a removal looks at what was removed, not at every
+// instance of the page.
 import type { Component } from './component';
 import { readHydrationDataBlocks } from './hydration';
 import { destroyRecords, mountArrived } from './mount';
