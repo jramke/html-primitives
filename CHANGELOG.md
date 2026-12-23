@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Core
+
+- An instance that `mount()` started is destroyed when its markup leaves the page, also when the page never calls
+  `mountAll()`. `mount()` starts a new instance for the next page with the same id. Before, it returned the old one with
+  its old callbacks.
+
 ## 0.0.3
 
 _2026-12-23_

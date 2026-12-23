@@ -84,7 +84,9 @@ export function mountAll(name: string, callback: MountCallback): void {
 
 /**
  * Mounts one instance by its id, also one rendered with `autoMount: false`. It skips an instance
- * that is already mounted and returns that one without calling `callback`.
+ * that is already mounted and returns that one without calling `callback`. As with `mountAll()`, the
+ * instance is destroyed once every element it rendered onto has left the page. Call `mount()` again
+ * when its markup comes back.
  *
  * @param name - The camelCase name of the component, e.g. `dialog`.
  * @param id - The `id` the instance was rendered with.
@@ -97,10 +99,11 @@ export function mount<C extends Component<any, any>>(
     callback: MountCallback<C>
 ): C | undefined {
     const mounted = getInstance<C>(name, id);
-    if (mounted) return mounted;
+    if (mounted && !destroyIfLeft(mounted)) return mounted;
 
     debugInDevelopment();
     readHydrationDataBlocks();
+    observePage();
     const entry = own(own(store().entries, name), id);
     if (!entry) {
         console.warn(`[html-primitives] mount(): no hydration data for ${name} "${id}".`);
@@ -179,7 +182,7 @@ export function mountArrived(elements: Iterable<Element>): void {
  * in it, since the data of markup that left the page stays.
  */
 function mountEntries(name: string, callback: MountCallback, parts?: PartAttributes) {
-    const { entries, instances, states, records, renderers } = store();
+    const { entries, instances, states, renderers } = store();
     const named = own(entries, name);
     if (!named) return;
 
@@ -200,10 +203,7 @@ function mountEntries(name: string, callback: MountCallback, parts?: PartAttribu
             if (!arrived.names.some(attr => attr.startsWith(prefix))) continue;
             const existing = own(mounted, id);
             if (existing) {
-                // The next page with the id of an instance whose markup already left: the old
-                // instance goes now, not a task later.
-                const record = records.get(existing);
-                if (!record || !existing.isRenderedOnlyInside()) {
+                if (!destroyIfLeft(existing)) {
                     // more parts of a mounted instance, such as markup the parser reaches after
                     // the instance mounted: they render now, not with its next state change. Not
                     // the parts its own render added, which would render again and again.
@@ -212,7 +212,6 @@ function mountEntries(name: string, callback: MountCallback, parts?: PartAttribu
                     }
                     continue;
                 }
-                destroyRecords([record], { forgetHydrationData: false });
             } else if (states.get(entry) === 'mounted') {
                 continue;
             }
@@ -222,6 +221,17 @@ function mountEntries(name: string, callback: MountCallback, parts?: PartAttribu
 
         mountEntry(name, id, entry, callback);
     }
+}
+
+/**
+ * The next page can have the id of an instance whose markup already left: the old instance goes
+ * now, not a task later.
+ */
+function destroyIfLeft(instance: Component<any, any>): boolean {
+    const record = store().records.get(instance);
+    if (!record || !instance.isRenderedOnlyInside()) return false;
+    destroyRecords([record], { forgetHydrationData: false });
+    return true;
 }
 
 function mountEntry(name: string, id: string, entry: HydrationEntry, callback: MountCallback) {
