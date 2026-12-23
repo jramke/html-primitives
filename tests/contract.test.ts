@@ -12,6 +12,7 @@ import { DatePicker } from '../src/components/date-picker/date-picker';
 import { Dialog } from '../src/components/dialog/dialog';
 import { Editable } from '../src/components/editable/editable';
 import { Menu } from '../src/components/menu/menu';
+import { NumberInput } from '../src/components/number-input/number-input';
 import { Pagination } from '../src/components/pagination/pagination';
 import { PasswordInput } from '../src/components/password-input/password-input';
 import { Progress } from '../src/components/progress/progress';
@@ -203,6 +204,36 @@ describe('the contract of a component', { timeout: 30_000 }, () => {
         expect(previousTrigger.firstState['data-disabled'].when).toEqual({
             any: [{ prop: 'page', is: 1 }],
         });
+    });
+
+    it('mixes a prop that does nothing alone with the ones that give it a meaning', () => {
+        // `min` needs a value, and `invalid: false` wins over a value below it: three props at once
+        const types = {
+            value: 'number | null',
+            defaultValue: 'number | null',
+            min: 'number',
+            max: 'number',
+            invalid: 'boolean',
+        };
+        const { root } = contractOf(NumberInput, { props: () => types }).parts;
+        const { when } = root.firstState['data-invalid'];
+        const isInvalid = (props: object) =>
+            !!when && isOnIn(when, { props: { ...props }, args: {} });
+        expect(isInvalid({ defaultValue: 1, min: 2 })).toBe(true);
+        expect(isInvalid({ defaultValue: 2, min: 2 })).toBe(false);
+        expect(isInvalid({ defaultValue: 1, min: 2, invalid: false })).toBe(false);
+    });
+
+    it('names the props without a value only where the machine reads them', () => {
+        const { untried } = createContract(
+            [{ module: 'number-input', Ctor: NumberInput }],
+            '0',
+            () => ({
+                props: () => ({ inputMode: 'InputMode', spinOnPress: 'Spin' }),
+            })
+        );
+        expect(untried.numberInput).toContain('inputMode');
+        expect(untried.numberInput).not.toContain('spinOnPress');
     });
 
     it('tries values for the props of a component without types', () => {

@@ -9,7 +9,9 @@ description: 'Check and improve the rules of html-primitives/contract.json: when
 `pnpm build` generates it: `src/contract.ts` renders each component on the server in many states and looks for the simplest
 condition that fits all of them. It is as good as those states. They come from three places:
 
-1. **The types of the props**: each prop alone, in pairs, and in 300 random mixes. Automatic.
+1. **The types of the props**: each prop alone and in pairs, then what the machine reads for the first state (`traced()`
+   follows its `prop()`): a prop that does nothing alone with every other one, and with a third where the two do something
+   together, and 300 random mixes. Automatic.
 2. **Random props with another seed**: `fuzz.mjs` in this folder, an independent check of the finished rules.
 3. **The code**: `scripts/contract-states.mjs`, states someone found by reading the machine. A length next to its limit, a
    disabled neighbour, a prop without a type. This is the part that needs you.
@@ -19,11 +21,16 @@ condition that fits all of them. It is as good as those states. They come from t
 ```bash
 pnpm build
 node scripts/contract.mjs --untried
+node scripts/contract.mjs --branches numberInput steps
 ```
 
-It lists the props no state gave a value. For each, look in the connect function whether the first state depends on it. For
+`--untried` lists the props the machine reads and no state gave a value. For each, look in the connect function whether the first state depends on it. For
 our own components, which have no types there, the build guesses a text, a list or a number, and no names such as `invalid`
 or `block`: read all of their props.
+
+`--branches` lists the code of these components, or of all without a name, that no state ran: `>>` marks where it starts. Most
+of it needs the browser (a measurement, a layer, focus, `platform`). For the rest, find the props or arguments that lead there.
+It does not see everything: a comparison that ran on both sides can still miss its limit, or a mix with another prop.
 
 ## 2. Random props
 
@@ -37,7 +44,7 @@ It prints the smallest props that prove a rule wrong, and exits with 1. Add that
 
 Start the `contract-reader` agent, in parallel, for up to five related components each. After a Zag update that is the
 components whose `*.connect.ts` or `*.machine.ts` changed, for a new component just that one, and all of them only when asked:
-it is a lot of reading. It reports wrong rules with the state that proves each.
+it is a lot of reading. Give it the `--branches` of its components. It reports wrong rules with the state that proves each.
 
 Check one finding per agent yourself by rendering it, before you take over the rest.
 

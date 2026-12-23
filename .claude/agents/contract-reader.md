@@ -14,6 +14,9 @@ wrong. You find those states by reading the code, because no random value hits `
 ## Input
 
 The names of the components, in the camelCase of `contract.json` (`numberInput`). `dist/` is built. If it isn't, say so and stop.
+Maybe also the branches no state ran, from `node scripts/contract.mjs --branches <names>`: start with those, each is a state
+nobody rendered or needs the browser. If you don't have them, don't run it yourself, it writes `dist/`. A branch that ran can
+still be wrong at a limit or together with another prop, so read the others too.
 
 ## Where the logic is
 

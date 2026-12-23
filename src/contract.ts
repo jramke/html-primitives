@@ -253,6 +253,68 @@ function ssr(Ctor: ComponentClass, props: Record<string, unknown>) {
     }
 }
 
+/**
+ * The same class, with a list of the props its machine and `connect()` read for the first state. One that
+ * is never read cannot change it, so no random state has to spend a place on it.
+ */
+function traced(Ctor: ComponentClass): { Ctor: ComponentClass; read: Set<string> } {
+    const read = new Set<string>();
+    type Reader = (params: any, ...rest: any[]) => any;
+    const spy =
+        (fn: Reader): Reader =>
+        (params, ...rest) =>
+            fn({ ...params, prop: (key: string) => (read.add(key), params.prop(key)) }, ...rest);
+    const { machine, connect } = Ctor.zag as unknown as {
+        machine: Record<'initialState' | 'context' | 'props', Reader | undefined> & {
+            computed?: Record<string, Reader>;
+        };
+        connect: Reader;
+    };
+    // what the machine makes its own props from, `modal` for `trapFocus`: read by name, not by the
+    // `...props` that copies them all. Zag makes them again for every prop it reads: once per instance,
+    // which has a scope of its own, is enough on the server
+    const madeFor = new WeakMap<object, object>();
+    const props: Reader = params => {
+        const before = madeFor.get(params.scope);
+        if (before) return before;
+        const reads = new Map<string, number>();
+        let copies = 0;
+        const watched = new Proxy(params.props, {
+            get(target, key) {
+                if (typeof key === 'string') {
+                    reads.set(key, (reads.get(key) ?? 0) + 1);
+                    if (copies === 0) read.add(key);
+                }
+                return target[key];
+            },
+            ownKeys: target => (copies++, Reflect.ownKeys(target)),
+        });
+        const made = machine.props!({ ...params, props: watched });
+        for (const [key, times] of reads) if (times > copies) read.add(key);
+        madeFor.set(params.scope, made);
+        return made;
+    };
+    const zag = {
+        ...Ctor.zag,
+        machine: {
+            ...machine,
+            ...(machine.props && { props }),
+            ...(machine.initialState && { initialState: spy(machine.initialState) }),
+            ...(machine.context && { context: spy(machine.context) }),
+            ...(machine.computed && {
+                computed: Object.fromEntries(
+                    Object.entries(machine.computed).map(([name, fn]) => [name, spy(fn)])
+                ),
+            }),
+        },
+        connect: spy(connect),
+    };
+    const Traced = class extends (Ctor as any) {
+        static zag = zag;
+    };
+    return { Ctor: Traced as unknown as ComponentClass, read };
+}
+
 /** An attribute with the values it was seen with, `''` for a bare one. */
 function attributeOf(seen: Iterable<string>, description?: string): FirstStateAttribute {
     const values = [...new Set(seen)].filter(Boolean).toSorted();
@@ -367,11 +429,11 @@ function randomNumbers(): () => number {
 /**
  * What Zag renders for the instances of a component. `cases`: every value of the props that change its
  * first state, alone and in pairs, so a condition that is only right on its own shows. `random`: two to
- * four of all its props with any of their values, for what only shows together, such as a `value` below
- * `min`.
+ * four of the props the machine reads with any of their values, for what only shows together, such as a
+ * `value` below `min`.
  */
 function casesOf(
-    Ctor: ComponentClass,
+    Original: ComponentClass,
     base: Record<string, unknown>,
     getters: Getter[],
     props: string[] | undefined,
@@ -379,6 +441,7 @@ function casesOf(
     defaults: Record<string, unknown>,
     known: ContractState[] = []
 ): { cases: ContractCase[]; random: ContractCase[]; untried: string[] } {
+    const { Ctor, read } = traced(Original);
     // pages, steps of a slider: the values of the parts are numbers where the prop's is
     const values = /number/.test(types.value ?? types.page ?? '') ? [1, 2, 50] : ['a', 'b'];
     // the props with a value the machine took: `'a'` is no `min` of a DatePicker
@@ -453,18 +516,6 @@ function casesOf(
         }
     }
 
-    const next = randomNumbers();
-    const pick = <T>(list: T[]): T => list[Math.floor(next() * list.length)];
-    const groups = settings.filter(group => group.length > 0);
-    const random = Array.from({ length: groups.length > 1 ? RANDOM_STATES : 0 }, () => {
-        const picked: Record<string, unknown> = {};
-        for (let left = 2 + Math.floor(next() * 3); left > 0; left--) {
-            const [[prop, value]] = Object.entries(pick(pick(groups)));
-            const isTaken = Object.keys(picked).some(other => stateProp(other) === stateProp(prop));
-            if (!isTaken) picked[prop] = value;
-        }
-        return picked;
-    });
     const cases = [
         first,
         ...states.flatMap(state => render(state) ?? []),
@@ -474,10 +525,60 @@ function casesOf(
             throw new Error(`${Ctor.componentName}: no state for ${JSON.stringify(state)}.`);
         }),
     ];
+
+    // after the cases, which had the machine read what it reads. Without a list of its props a component
+    // of our own may read them elsewhere, and keeps all
+    const isRead = (prop: string) => !props || read.has(prop);
+    const groups = settings.filter(
+        group => relevant.includes(group) || group.some(state => Object.keys(state).some(isRead))
+    );
+    const shows = (result?: ContractCase) => result && JSON.stringify(result.parts);
+    // `value` starts a machine like `defaultValue`: one of the two is enough here
+    const isTwin = (group: Array<Record<string, unknown>>) => {
+        const [prop] = Object.keys(group[0]);
+        const twin = `default${prop[0].toUpperCase()}${prop.slice(1)}`;
+        return groups.some(other => twin in other[0]);
+    };
+    const mixed = groups.filter(group => !isTwin(group));
+    const thirds = mixed.filter(group => relevant.includes(group)).flat();
+    const alone = new Map(mixed.flat().map(state => [state, shows(render(state))]));
+    const nameOf = (state: Record<string, unknown>) => stateProp(Object.keys(state)[0]);
+
+    // a prop that does nothing alone, `min` without a value: with each other one, and where the two do
+    // something together, with every third, for the `invalid: false` that wins over a `value` below `min`
+    const together: ContractCase[] = [];
+    for (const one of mixed.filter(group => !relevant.includes(group)).flat()) {
+        for (const other of mixed.flat()) {
+            if (nameOf(one) === nameOf(other)) continue;
+            const both = { ...one, ...other };
+            const result = render(both);
+            const shown = shows(result);
+            if (!result || shown === alone.get(one) || shown === alone.get(other)) continue;
+            together.push(result);
+            for (const third of thirds) {
+                if (![one, other].some(state => nameOf(state) === nameOf(third))) {
+                    const all = render({ ...both, ...third });
+                    if (all) together.push(all);
+                }
+            }
+        }
+    }
+
+    const next = randomNumbers();
+    const pick = <T>(list: T[]): T => list[Math.floor(next() * list.length)];
+    const random = Array.from({ length: groups.length > 1 ? RANDOM_STATES : 0 }, () => {
+        const picked: Record<string, unknown> = {};
+        for (let left = 2 + Math.floor(next() * 3); left > 0; left--) {
+            const [[prop, value]] = Object.entries(pick(pick(groups)));
+            const isTaken = Object.keys(picked).some(other => stateProp(other) === stateProp(prop));
+            if (!isTaken) picked[prop] = value;
+        }
+        return picked;
+    });
     return {
         cases,
-        random: random.flatMap(state => render(state) ?? []),
-        untried: (props ?? []).filter(prop => !tried.has(prop) && !(prop in base)),
+        random: [...together, ...random.flatMap(state => render(state) ?? [])],
+        untried: (props ?? []).filter(prop => isRead(prop) && !tried.has(prop) && !(prop in base)),
     };
 }
 
@@ -947,7 +1048,8 @@ export interface ContractCases {
  * @param classes - The component classes, by the module they come from, e.g. `html-primitives/tabs`.
  * @param version - The version of the package.
  * @param docs - What the docs of Zag say about a component, by its name.
- * @returns Also `untried`: the props by component that no state gave a value, which a rule may miss.
+ * @returns Also `untried`: the props by component that the machine reads and no state gave a value,
+ * which a rule may miss.
  */
 export function createContract(
     classes: Array<{ module: string; Ctor: ComponentClass }>,
