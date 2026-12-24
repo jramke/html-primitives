@@ -80,19 +80,17 @@ The template sits in the list, and the markers use a name of your choice, here `
 ```
 
 ```ts
-import { Markers, repeat } from 'html-primitives';
-
-const cart = new Markers('cart', 'cart');
+import { repeat } from 'html-primitives';
 
 function showCart(products: { id: string; title: string }[]) {
     repeat(
-        cart.part('lines')!,
+        document.querySelector('[data-cart-lines]')!,
         products.map(({ id, title }) => ({ part: 'line', value: id, args: { title } })),
         {
             componentName: 'cart',
             id: 'cart',
             placed: (line, { args }) => {
-                cart.part('title', line)!.textContent = String(args!.title);
+                line.querySelector('[data-cart-title]')!.textContent = String(args!.title);
             },
         }
     );

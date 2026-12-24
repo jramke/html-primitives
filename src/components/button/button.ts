@@ -1,6 +1,8 @@
+import type { AnatomyPartName } from '@zag-js/anatomy';
 import { normalizeProps } from '@zag-js/vanilla';
 import type { Machine } from '../../core/machine';
 import { ZagComponent } from '../../core/zag-component';
+import { anatomy } from './button.anatomy';
 import { connect } from './button.connect';
 import { machine } from './button.machine';
 import { splitProps } from './button.props';
@@ -12,9 +14,9 @@ export type { ButtonApi, ButtonProps, ButtonState } from './button.types';
  * A button with a loading state: disabled while it loads, an indicator per state, and focusable
  * while disabled when you need it.
  */
-export class Button extends ZagComponent<ButtonProps, ButtonApi> {
+export class Button extends ZagComponent<ButtonProps, ButtonApi, AnatomyPartName<typeof anatomy>> {
     static componentName = 'button';
-    static zag = { machine, connect: () => undefined, splitProps };
+    static zag = { anatomy, machine, connect: () => undefined, splitProps };
 
     initApi(): ButtonApi {
         return connect(this.machine as Machine<ButtonSchema>, normalizeProps);

@@ -67,11 +67,21 @@ export default defineConfig({
 });
 ```
 
-It copies the file when the dev server starts and after each build. The path starts at the `root` of your Vite config, so
+It writes the file when the dev server starts and after each build, like the `manifest.json` that many PHP projects read to
+find their assets. The path starts at the `root` of your Vite config, so
 choose a folder that you deploy anyway. Then your server reads it like any other file:
 
 ```php
 $contract = json_decode(file_get_contents(__DIR__ . '/public/build/contract.json'), true);
+```
+
+If you have [components of your own](/custom-components), say where they are, and they are in the same file:
+
+```ts
+htmlPrimitives({
+    contract: 'public/build/contract.json',
+    components: 'resources/components/**/*.ts',
+});
 ```
 
 The rules and the script in the browser now always come from the same version. This matters, because an update of the
@@ -218,18 +228,33 @@ If an attribute is wrong or missing in your project, please
 
 ## Get the contract of your own component
 
-`contractOf()` does the same for a [component you wrote](/custom-components):
+The `components` option above adds each class that your files export from `defineComponent()`. While the dev server runs,
+the file follows your changes. You can also write the template first: a component that isn't in the contract yet gets its
+markers and starts in the browser, it only has no first state.
+
+The files are loaded without a browser, so keep `mountAll()` in your entry script and not next to the class. With the
+`anatomy` in place, your server also knows all the parts and can reject a name with a typo.
+
+To find the rules, the plugin tries texts, lists, numbers and `true` for each of your props and looks at what changes. What
+it can't guess are names, such as a `size` that is `small` or `large`. If the first state depends on one, tell it the type:
 
 ```ts
-import { contractOf } from 'html-primitives/contract';
+defineComponent(
+    'poll',
+    { anatomy, machine, connect, props },
+    { propTypes: { size: '"small" | "large"' } }
+);
+```
+
+A component without a machine has no first state to look up. Your template is all there is, so it isn't in the file.
+
+Without Vite, `createContract()` from `html-primitives/contract` returns the same for a list of classes:
+
+```ts
+import { createContract } from 'html-primitives/contract';
 import { Poll } from './poll';
 
-console.log(JSON.stringify(contractOf(Poll), null, 2));
+const { contract } = createContract([{ module: './poll', Ctor: Poll }], '1.0.0');
 ```
 
-It tries texts, lists, numbers and `true` for each of your props to see what changes. What it can't guess are names, such
-as a `size` that is `small` or `large`. If the first state depends on one, tell it the type:
-
-```ts
-contractOf(Poll, { props: () => ({ size: '"small" | "large"' }) });
-```
+Add its `components` to those of the package when your server reads them.

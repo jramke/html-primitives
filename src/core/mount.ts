@@ -23,12 +23,13 @@ export interface MountData {
     props: Record<string, any> & { id: string; name: any };
     /** `false` when the server rendered it with `autoMount: false`: only `mount()` mounts it. */
     autoMount: boolean;
-    /** The first element of a part of the instance, see `Markers.part()`. */
-    part: Markers['part'];
-    /** Every element of a part of the instance, see `Markers.parts()`. */
-    parts: Markers['parts'];
-    /** The markers of the instance: `selector()`, `mark()` and the rest, see `Markers`. */
-    markers: Markers;
+    /**
+     * The first element of a part of the instance, anywhere in the document or inside `parent`. It
+     * takes any name: a callback knows its component only by its name.
+     */
+    part<T extends Element = HTMLElement>(name: string, parent?: ParentNode): T | null;
+    /** Every element of a part of the instance, see `part()`. */
+    parts<T extends Element = HTMLElement>(name: string, parent?: ParentNode): T[];
 }
 
 /**
@@ -250,7 +251,6 @@ function mountEntry(name: string, id: string, entry: HydrationEntry, callback: M
             autoMount: entry.autoMount !== false,
             part: (part, parent) => markers.part(part, parent),
             parts: (part, parent) => markers.parts(part, parent),
-            markers,
         });
     } finally {
         store().mounting = outer;

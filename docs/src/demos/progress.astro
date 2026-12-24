@@ -12,17 +12,17 @@ const progress = Progress.ssr(Astro.locals.collector, { defaultValue: 0.62, max:
     <div {...progress.track()} class="h-1 w-full overflow-hidden rounded-full bg-black/10">
         <div {...progress.range()} class="h-full bg-blue-600 transition-[width] duration-400 ease-out"></div>
     </div>
-    <button {...progress.part('step')} class="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-black/10 bg-white px-3 text-sm font-medium text-neutral-900 shadow-xs transition hover:bg-neutral-50 active:scale-97">Add 10 %</button>
+    <button data-progress-step={progress.id} class="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-black/10 bg-white px-3 text-sm font-medium text-neutral-900 shadow-xs transition hover:bg-neutral-50 active:scale-97">Add 10 %</button>
 </div>
 
 <script>
     import { mountAll } from 'html-primitives';
     import { Progress } from 'html-primitives/progress';
 
-    mountAll('progress', ({ props }) => {
+    mountAll('progress', ({ props, part }) => {
         const progress = new Progress(props).init();
-        // a part of its own, found like Zag's parts
-        progress.part('step')?.addEventListener('click', () => {
+        // an element of your own: the part() of the callback takes any name
+        part('step')?.addEventListener('click', () => {
             const next = (progress.api.value ?? 0) + 0.1;
             progress.api.setValue(next > 1 ? 0 : next);
         });

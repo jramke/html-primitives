@@ -1,7 +1,7 @@
 import * as zag from '@zag-js/date-picker';
 import { mergeProps, type Attrs } from '@zag-js/vanilla';
 import type { BaseProps } from '../../core/component';
-import { ZagComponent } from '../../core/zag-component';
+import { ZagComponent, type PartsOf } from '../../core/zag-component';
 import { dispatchChange } from '../../core/dispatch-change';
 
 type DateLike = string | zag.DateValue;
@@ -42,7 +42,7 @@ const GRID_PARTS = new Set(['table', 'tableRow', 'tableHeader']);
  * part in that row, and one of the `tableHeader` part in the head's row. With `inline` the calendar
  * shows in the page, without a trigger.
  */
-export class DatePicker extends ZagComponent<DatePickerProps, zag.Api> {
+export class DatePicker extends ZagComponent<DatePickerProps, zag.Api, PartsOf<typeof zag>> {
     static componentName = 'datePicker';
     static zag = zag;
     static control = 'input';

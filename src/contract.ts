@@ -104,7 +104,7 @@ export interface ComponentContract {
 export type ComponentClass = (new (props: any) => ZagComponent<any, any>) &
     Pick<
         typeof ZagComponent,
-        'componentName' | 'zag' | 'keys' | 'texts' | 'lists' | 'control' | 'templates'
+        'componentName' | 'zag' | 'keys' | 'texts' | 'lists' | 'control' | 'templates' | 'propTypes'
     > & { ssr: (collector: Collector, props: never) => unknown };
 
 /** A state to render besides the ones found by the types of the props, from reading the machine. */
@@ -856,13 +856,13 @@ function inspect(
     const rendered = states.flatMap(state => ssr(Ctor, state) ?? []);
     // `boolean | undefined` is a `boolean`
     const types = Object.fromEntries(
-        Object.entries(docs.props?.() ?? {}).map(([prop, type]) => [
+        Object.entries({ ...docs.props?.(), ...Ctor.propTypes }).map(([prop, type]) => [
             prop,
             wire(type.replace(/ \| undefined$/, '')),
         ])
     );
     const prefix = markerPrefix(Ctor.componentName);
-    const anatomy = (Ctor.zag as unknown as { anatomy?: { keys(): string[] } }).anatomy?.keys();
+    const anatomy = Ctor.zag.anatomy?.keys();
     const markerPart = (marker: string) =>
         marker.slice(prefix.length).replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());
     const instance = new Ctor({ ...base, id: 'contract' }).build();
@@ -960,6 +960,16 @@ function inspect(
                   ...(Ctor.texts[part] && { text: true as const }),
                   firstState,
               };
+    }
+
+    // the parts without a getter, which the component fills itself, such as an empty state: a server
+    // that takes only the parts of the contract needs their names too
+    for (const name of anatomy ?? []) {
+        parts[name] ??= {
+            marker: prefix + toKebabCase(name),
+            keys: Ctor.keys[name] ?? [],
+            firstState: {},
+        };
     }
 
     // what the machine takes for a prop nobody passes: numbers, names and what is on

@@ -2,7 +2,7 @@ import { createFilter } from '@zag-js/i18n-utils';
 import * as zag from '@zag-js/menu';
 import type { Attrs } from '@zag-js/vanilla';
 import type { BaseProps } from '../../core/component';
-import { ZagComponent } from '../../core/zag-component';
+import { ZagComponent, type PartsOf } from '../../core/zag-component';
 
 /** The props of a Menu: Zag's, and what composes and fills it in the browser. */
 export interface MenuProps extends Partial<zag.Props>, BaseProps {
@@ -25,7 +25,7 @@ type OptionArgs = zag.OptionItemProps & { name?: string };
  * A Menu. Its checkbox and radio items keep their state here: Zag only reports a click. A submenu
  * is a second Menu with `parentId`, and an input filters the items by their text while you type.
  */
-export class Menu extends ZagComponent<MenuProps, zag.Api> {
+export class Menu extends ZagComponent<MenuProps, zag.Api, PartsOf<typeof zag>> {
     static componentName = 'menu';
     static zag = zag;
     // `type` and `name` tell the option items apart, an item passes them to its text and indicator
@@ -191,7 +191,7 @@ export class Menu extends ZagComponent<MenuProps, zag.Api> {
         for (const separator of this.parts('separator')) {
             separator.hidden = text !== '';
         }
-        for (const part of ['content', 'list', 'empty']) {
+        for (const part of ['content', 'list', 'empty'] as const) {
             this.part(part)?.toggleAttribute('data-empty', visible === 0);
         }
         this.refresh();

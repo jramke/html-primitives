@@ -31,11 +31,11 @@ Astro.locals.collector.add('toaster', { props: { id: 'toaster', placement: 'bott
     import { mountAll } from 'html-primitives';
     import { Toaster } from 'html-primitives/toaster';
 
-    mountAll('toaster', ({ props }) => {
+    mountAll('toaster', ({ props, parts }) => {
         const toaster = new Toaster(props).init();
         let count = 0;
-        // its own parts: data-toaster-create="toaster"
-        for (const button of toaster.parts('create')) {
+        // elements of your own: data-toaster-create="toaster"
+        for (const button of parts('create')) {
             button.addEventListener('click', () => {
                 const error = button.dataset.value === 'error';
                 toaster.store.create({

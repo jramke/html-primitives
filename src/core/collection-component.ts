@@ -61,7 +61,8 @@ function entriesOf(collection: ListCollection<any>): Entry[] {
 export class CollectionComponent<
     Props extends CollectionProps<{ collection?: unknown }>,
     Api extends CollectionApi,
-> extends ZagComponent<Props, Api> {
+    Part extends string = string,
+> extends ZagComponent<Props, Api, Part> {
     // the items it started with: the markup still has the ones the current collection lost
     #initial!: ListCollection<any>;
 
@@ -77,7 +78,7 @@ export class CollectionComponent<
     render(): void {
         super.render();
         // an empty group label shows its group
-        for (const label of this.parts('itemGroupLabel')) {
+        for (const label of this.markers.parts('itemGroupLabel')) {
             if (!label.textContent?.trim())
                 label.textContent = label.getAttribute('data-value') ?? '';
         }

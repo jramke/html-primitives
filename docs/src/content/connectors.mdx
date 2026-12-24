@@ -81,12 +81,14 @@ A connector only returns attributes, so your templates decide about the elements
 components on top, such as `<x-dialog.trigger>` in Blade, and those do write elements. Plan for a way to swap them, as
 `asChild` does in Ark UI. [Composition](/composition#let-people-replace-the-element) has the options.
 
-Two details matter when you write your own:
+Three details matter when you write your own:
 
 - The block must be written after the page body is rendered, or the components rendered later are missing in it. Render the
   body first and the layout around it afterwards.
 - The JSON must be escaped, or a prop that contains `</script>` ends the block. In PHP that is `JSON_HEX_TAG`, in Rails
   `json_escape`.
+- A part that the contract doesn't list should be an error. Otherwise a typo such as `tabs.triger()` renders a marker that
+  nothing in the browser looks for, and you search for the reason there. In the PHP example this is `assertPart()`.
 
 ## Pass what else an item has
 
