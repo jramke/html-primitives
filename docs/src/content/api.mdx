@@ -17,30 +17,27 @@ description: What you can import. The props and the api of a component are on it
 | `new Template(templateEl, { value })`                  | Clones a `<template>` with the components inside, see [Templates](/templates)                                          |
 | `repeat(parent, entries, host)`                        | Keeps a list in step with your data                                                                                    |
 | `templateFor(templates, entry)`                        | Returns the template whose conditions fit an entry best                                                                |
-| `new Markers(name, id)`                                | Finds and marks the parts of an instance                                                                               |
 | `mergeProps(props, more)`                              | Merges the props of a part, listeners included                                                                         |
 | `toListCollection(collection)`                         | Turns the collection of a Select from the props into the `ListCollection` of Zag.js                                    |
 | `provide(el, key, value)`, `inject(el, key, listener)` | Hands a value to the components inside an element, in whatever order they start                                        |
 | `debug()`                                              | Warns when a component looked different before it started, see [Install](/install#check-your-markup-while-you-develop) |
 
-The callback of `mountAll()` and `mount()` gets `{ id, props, autoMount, part, parts, markers }` and returns the instance.
+The callback of `mountAll()` and `mount()` gets `{ id, props, autoMount, part, parts }` and returns the instance.
 
-An instance has `api`, `machine`, `part(name)`, `parts(name)`, `markers`, `updateProps(props)`, `refresh()` and
-`destroy()`.
+An instance has `api`, `machine`, `part(name)`, `parts(name)`, `updateProps(props)`, `refresh()` and `destroy()`.
 
 ## Find parts
 
-`part('itemTrigger')` returns the first `data-accordion-item-trigger` of an instance, anywhere in the document. It finds
-parts with a name of your own too. `markers` has more:
+| Member                 | What it does                        |
+| ---------------------- | ----------------------------------- |
+| `part(name, parent?)`  | Returns the first element of a part |
+| `parts(name, parent?)` | Returns all of them                 |
 
-| Member                   | What it does                                                          |
-| ------------------------ | --------------------------------------------------------------------- |
-| `part(name, parent?)`    | Returns the first element of a part                                   |
-| `parts(name, parent?)`   | Returns all of them                                                   |
-| `attr(name)`             | Returns the marker attribute of a part, `data-accordion-item-trigger` |
-| `selector(name)`         | Returns the CSS selector for a part of this instance                  |
-| `mark(el, name, value?)` | Marks an element you created in the browser                           |
-| `isPart(el)`             | Tells whether an element belongs to this instance                     |
+`accordion.part('itemTrigger')` returns the first `data-accordion-item-trigger` of that accordion, anywhere in the
+document or inside `parent`. An instance knows its parts, so TypeScript reports a name that isn't one of them.
+
+The `part()` in the callback of `mountAll()` takes any name, because it only knows the component by its name. Use it for
+elements of your own, such as a `data-accordion-close-all="<id>"`.
 
 ## On the server
 
@@ -68,9 +65,11 @@ The result has a function for each part, and:
 | Member                          | What it returns                                                  |
 | ------------------------------- | ---------------------------------------------------------------- |
 | `text(part, placeholder, args)` | The text of a part that shows one, such as the value of a Select |
-| `part(name, keys)`              | The marker of any part, for one that has no function             |
+| `part(name, keys)`              | Only the marker of a part, such as one inside a `<template>`     |
 | `template(part, when)`          | The marker of a `<template>`                                     |
 | `id`, `api`                     | The id, and the `api` of Zag.js in the first state               |
+
+`part()` and `template()` throw for a name that is no part of the component.
 
 ## Define a component
 
@@ -83,12 +82,23 @@ export class ScrollArea extends defineComponent('scrollArea', scrollArea, {
 }) {}
 ```
 
-| Option    | What it describes                                                                                              |
-| --------- | -------------------------------------------------------------------------------------------------------------- |
-| `keys`    | The arguments that tell the elements of a part apart, read from `data-<key>`. `value` and `index` are built in |
-| `texts`   | The text of a part: `valueText: api => api.valueAsString`                                                      |
-| `lists`   | The elements it creates from data: `pages: api => pageEntries(api.pages)`, or `{ in: 'list', entries }`        |
-| `control` | The part that a Field around it labels and describes                                                           |
+| Option      | What it describes                                                                                                                      |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `keys`      | The arguments that tell the elements of a part apart, read from `data-<key>`. `value` and `index` are built in                         |
+| `texts`     | The text of a part: `valueText: api => api.valueAsString`                                                                              |
+| `lists`     | The elements it creates from data: `pages: api => pageEntries(api.pages)`, or `{ in: 'list', entries }`                                |
+| `control`   | The part that a Field around it labels and describes                                                                                   |
+| `propTypes` | The types of props that the [contract](/contract#get-the-contract-of-your-own-component) can't guess: `{ size: '"small" \| "large"' }` |
+
+The names of the parts come from the `anatomy` that a Zag.js package exports. If your class fills a part that Zag.js doesn't
+have, add it there, and `part()` takes it in the browser and on the server:
+
+```ts
+defineComponent('fileUpload', {
+    ...fileUpload,
+    anatomy: fileUpload.anatomy.extendWith('emptyState'),
+});
+```
 
 To change more, override a method in your class:
 
@@ -106,6 +116,9 @@ component inside takes, `attrs` for its control, and `mounted(component)`.
 
 `import { htmlPrimitives } from 'html-primitives/vite'`
 
-| Name                           | What it does                                                                                     |
-| ------------------------------ | ------------------------------------------------------------------------------------------------ |
-| `htmlPrimitives({ contract })` | Copies `contract.json` to that path, see [The contract](/contract#get-the-file-onto-your-server) |
+`htmlPrimitives(options)` writes `contract.json` for your server, see [The contract](/contract#get-the-file-onto-your-server).
+
+| Option       | What it does                                                                        |
+| ------------ | ----------------------------------------------------------------------------------- |
+| `contract`   | The path of the file, from the `root` of your Vite config                           |
+| `components` | Where your own components are, as a glob pattern or a list of them, to add them too |

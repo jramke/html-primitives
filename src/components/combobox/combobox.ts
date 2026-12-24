@@ -6,6 +6,7 @@ import {
     itemsIn,
     type CollectionProps,
 } from '../../core/collection-component';
+import type { PartsOf } from '../../core/zag-component';
 import { dispatchChange } from '../../core/dispatch-change';
 
 /** The props of a Combobox: Zag's, with a `collection` that can also be its wire shape. */
@@ -18,7 +19,7 @@ export type ComboboxProps<T extends CollectionItem = CollectionItem> = Collectio
  * A Combobox, see `CollectionComponent` for its items. The input shows the label, so the form gets
  * the values from hidden inputs the root receives, one per value.
  */
-export class Combobox extends CollectionComponent<ComboboxProps, zag.Api> {
+export class Combobox extends CollectionComponent<ComboboxProps, zag.Api, PartsOf<typeof zag>> {
     static componentName = 'combobox';
     static zag = zag;
     static control = 'input';
@@ -66,10 +67,10 @@ export class Combobox extends CollectionComponent<ComboboxProps, zag.Api> {
             inputValue !== valueAsString;
         const values = !name ? [] : value.length > 0 ? value : custom ? [inputValue] : [];
 
-        const inputs = this.parts<HTMLInputElement>('hiddenInput', root);
+        const inputs = this.markers.parts<HTMLInputElement>('hiddenInput', root);
         while (inputs.length > values.length) inputs.pop()!.remove();
         while (inputs.length < values.length) {
-            const input = this.markers.doc.createElement('input');
+            const input = root.ownerDocument.createElement('input');
             input.type = 'hidden';
             this.markers.mark(input, 'hiddenInput');
             root.append(input);

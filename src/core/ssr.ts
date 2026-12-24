@@ -20,7 +20,7 @@ export type PartGetters<Api> = {
 };
 
 /** What `ssr()` returns: the part getters, the `id` and the api of the instance. */
-export type SsrResult<Api> = PartGetters<Api> & {
+export type SsrResult<Api, Part extends string = string> = PartGetters<Api> & {
     /**
      * The text of a part that declares one, such as a value text, for its content: what the
      * browser writes into it. `placeholder` while the text is empty, give the part the same as
@@ -32,16 +32,17 @@ export type SsrResult<Api> = PartGetters<Api> & {
         args?: Record<string, unknown>
     ): string;
     /**
-     * The marker of a part that is no Zag getter, such as a `<template>` the component clones,
-     * with its keys as `data-<key>`: `part('step')` for a button of your own.
+     * The marker of a part alone, without its first state, with its keys as `data-<key>`: for a part
+     * inside a `<template>`, or one that has no getter. Throws for a name that is no part of the
+     * component.
      */
-    part(name: string, keys?: Record<string, string | number | boolean>): HtmlAttrs;
+    part(name: Part, keys?: Record<string, string | number | boolean>): HtmlAttrs;
     /**
      * The attributes of a `<template>` that is the pattern of `part` in a list, see `repeat()`:
      * `template('item')`. `when` makes it the pattern only for the entries whose arguments, or the
      * fields of their item, have these values: `template('toast', { type: 'error' })`.
      */
-    template(part: string, when?: Record<string, string | number | boolean>): HtmlAttrs;
+    template(part: Part, when?: Record<string, string | number | boolean>): HtmlAttrs;
     /** The `id` of the instance. */
     readonly id: string;
     /** The api of the machine in its initial state, e.g. `api.valueAsString`. */
@@ -145,6 +146,17 @@ export function createSsr<C extends ZagComponent<any, any>>(
     instance.build();
     collector.add(Ctor.componentName, entry);
 
+    const getters = partsOf(instance.api);
+    // for a template nobody type checks: a typo would render a marker the browser never looks for
+    const anatomy = instance.zag.anatomy?.keys();
+    const known = anatomy && new Set([...anatomy, ...getters]);
+    const assertPart = (part: string) => {
+        if (!known || known.has(part)) return;
+        throw new Error(
+            `[html-primitives] ${Ctor.componentName} has no part "${part}". It has: ${[...known].join(', ')}.`
+        );
+    };
+
     const result: Record<string, unknown> = {
         id,
         api: instance.api,
@@ -152,6 +164,7 @@ export function createSsr<C extends ZagComponent<any, any>>(
         text: (part: string, placeholder = '', args?: Record<string, unknown>) =>
             instance.textOf(part, args) || placeholder,
         template: (part: string, when: Record<string, unknown> = {}) => {
+            assertPart(part);
             const html: HtmlAttrs = {
                 [templateAttr(Ctor.componentName)]: id,
                 'data-template-part': part,
@@ -162,6 +175,7 @@ export function createSsr<C extends ZagComponent<any, any>>(
             return html;
         },
         part: (name: string, keys: Record<string, unknown> = {}) => {
+            assertPart(name);
             const html: HtmlAttrs = { [instance.markers.attr(name)]: id };
             for (const [key, value] of Object.entries(keys)) {
                 html[`data-${toKebabCase(key)}`] = String(value);
@@ -170,7 +184,7 @@ export function createSsr<C extends ZagComponent<any, any>>(
         },
     };
     const ownMarker = markerPrefix(Ctor.componentName);
-    for (const part of partsOf(instance.api)) {
+    for (const part of getters) {
         result[part] = (args: Record<string, unknown> = {}) => {
             if (recordItem(entry, args) && collector.written) {
                 console.warn(

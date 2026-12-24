@@ -1,8 +1,10 @@
+import type { AnatomyPartName } from '@zag-js/anatomy';
 import { normalizeProps } from '@zag-js/vanilla';
 import { Machine } from '../../core/machine';
 import { destroyWithin } from '../../core/mount';
 import { Template } from '../../core/template';
 import { ZagComponent } from '../../core/zag-component';
+import { anatomy } from './field-array.anatomy';
 import { connect } from './field-array.connect';
 import { machine } from './field-array.machine';
 import { splitProps } from './field-array.props';
@@ -19,9 +21,14 @@ export type {
  * Rows of fields the user adds and removes, such as the guests of a booking: a new row is a clone
  * of the `itemTemplate`, and every row after a removed one moves up, names included.
  */
-export class FieldArray extends ZagComponent<FieldArrayProps, FieldArrayApi> {
+export class FieldArray extends ZagComponent<
+    FieldArrayProps,
+    FieldArrayApi,
+    AnatomyPartName<typeof anatomy>
+> {
     static componentName = 'fieldArray';
-    static zag = { machine, connect: () => undefined, splitProps };
+    static keys = { item: ['value'] };
+    static zag = { anatomy, machine, connect: () => undefined, splitProps };
 
     initMachine(props: FieldArrayProps & { id: string }): Machine<any> {
         const [machineProps] = splitProps(props);

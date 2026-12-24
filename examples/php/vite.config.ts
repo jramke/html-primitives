@@ -2,8 +2,9 @@ import { htmlPrimitives } from 'html-primitives/vite';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-    // PHP reads the contract from there, see index.php
-    plugins: [htmlPrimitives({ contract: 'dist/contract.json' })],
+    // PHP reads the contract from there, see index.php: the package's components and the ones in
+    // components/
+    plugins: [htmlPrimitives({ contract: 'dist/contract.json', components: 'components/**/*.ts' })],
     build: {
         rolldownOptions: {
             input: 'main.ts',

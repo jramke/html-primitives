@@ -35,7 +35,7 @@ const toggle = Switch.ssr(collector, { id: 'rule-switch', name: 'notify[]' }, { 
 
     mountAll('switch', ({ props }) => new Switch(props).init());
 
-    mountAll('ruleList', ({ part, markers }) => {
+    mountAll('ruleList', ({ id, part }) => {
         const rules: string[] = [];
         part('add')!.addEventListener('click', () => {
             rules.push(`Rule ${rules.length + 1}`);
@@ -46,8 +46,8 @@ const toggle = Switch.ssr(collector, { id: 'rule-switch', name: 'notify[]' }, { 
                 part('list')!,
                 rules.map((title, index) => ({ part: 'row', index, args: { title } })),
                 {
-                    componentName: markers.componentName,
-                    id: markers.id,
+                    componentName: 'ruleList',
+                    id,
                     placed: (row, { args }) => (part('title', row)!.textContent = String(args!.title)),
                 }
             );

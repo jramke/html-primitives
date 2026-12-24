@@ -1,16 +1,12 @@
 import { hasMarker, markerPrefix, toKebabCase } from './kebab';
 
 /**
+ * @internal
+ *
  * The markers of one instance: every part carries `data-<component>-<part>="<id>"`. `part()` and
  * `parts()` find elements by it, anywhere in the document by default, which also finds content that
- * sits away from the root. A component has `part()` and `parts()` itself and this object as
- * `this.markers`; a `mountAll()` callback gets `part`, `parts` and `markers`.
- *
- * @example
- * ```ts
- * const sidebar = new Markers('scrollArea', 'sidebar');
- * sidebar.part('viewport')?.scrollTo({ top: 0 });
- * ```
+ * sits away from the root. What Zag writes as `scope.query(scope.selector(parts.root))`. Public are
+ * the `part()` and `parts()` of a component and of a `mountAll()` callback.
  */
 export class Markers {
     readonly #doc: Document | undefined;

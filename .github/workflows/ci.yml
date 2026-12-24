@@ -32,6 +32,6 @@ jobs:
             # the rules against random props
             - run: node .claude/skills/contract/fuzz.mjs .
             - run: pnpm --filter "./examples/*" build
-            # written by html-primitives/vite
-            - run: cmp dist/contract.json examples/php/dist/contract.json
+            # written by html-primitives/vite, with the example's own component
+            - run: jq -e '.components.tabs and .components.like.parts.thanks' examples/php/dist/contract.json
             - run: pnpm --filter ./docs build

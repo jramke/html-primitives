@@ -17,7 +17,8 @@ interface TextControlApi {
 export class TextControl<
     Props extends { id?: string },
     Api extends TextControlApi,
-> extends ZagComponent<Props, Api> {
+    Part extends string = string,
+> extends ZagComponent<Props, Api, Part> {
     static texts = { wordCount: (api: TextControlApi) => api.countText ?? '' } as Record<
         string,
         (api: unknown, args: Record<string, unknown>) => string
@@ -45,14 +46,14 @@ export class TextControl<
         const props = super.getPartProps(part, args, el);
         if (part !== this.#control || !props || typeof document === 'undefined') return props;
         // described by the field's texts and by the word count
-        const count = this.part('wordCount') && this.api.getWordCountProps().id;
+        const count = this.markers.part('wordCount') && this.api.getWordCountProps().id;
         const ids = [props['aria-describedby'], count].filter(Boolean).join(' ');
         return { ...props, 'aria-describedby': ids || undefined } as Attrs;
     }
 
     render(): void {
         super.render();
-        for (const el of this.parts<HTMLInputElement>(this.#control)) {
+        for (const el of this.markers.parts<HTMLInputElement>(this.#control)) {
             this.spreadTextControlProps(el, this.getPartProps(this.#control, {}, el)!);
         }
     }

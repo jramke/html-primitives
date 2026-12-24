@@ -1,5 +1,7 @@
+import type { AnatomyPartName } from '@zag-js/anatomy';
 import { normalizeProps } from '@zag-js/vanilla';
 import { ZagComponent, type FieldContext } from '../../core/zag-component';
+import { anatomy } from './checkbox-group.anatomy';
 import { connect } from './checkbox-group.connect';
 import { machine } from './checkbox-group.machine';
 import { splitProps } from './checkbox-group.props';
@@ -12,9 +14,13 @@ export type { CheckboxGroupApi, CheckboxGroupProps } from './checkbox-group.type
  * Checkbox inside takes its `checked` state, `name`, `disabled`, `readOnly` and `invalid` from the
  * group, and a Field around the group describes the group, not every checkbox.
  */
-export class CheckboxGroup extends ZagComponent<CheckboxGroupProps, CheckboxGroupApi> {
+export class CheckboxGroup extends ZagComponent<
+    CheckboxGroupProps,
+    CheckboxGroupApi,
+    AnatomyPartName<typeof anatomy>
+> {
     static componentName = 'checkboxGroup';
-    static zag = { machine, connect, splitProps };
+    static zag = { anatomy, machine, connect, splitProps };
     static control = 'root';
 
     initApi(): CheckboxGroupApi {

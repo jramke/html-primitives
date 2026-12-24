@@ -2,6 +2,7 @@ import * as zag from '@zag-js/toast';
 import { normalizeProps, type Attrs } from '@zag-js/vanilla';
 import { Component } from '../../core/component';
 import { Machine } from '../../core/machine';
+import type { PartsOf } from '../../core/zag-component';
 
 // only on a change: the machine measures a toast again on every mutation of its content
 function setText(el: HTMLElement, text: string) {
@@ -27,7 +28,7 @@ function hasContent(nodes: Node[]) {
  * A type change can swap every part except the root for the ones of another template (see
  * `replaceContent()`), so a subclass queries its parts in `render()` and keeps none.
  */
-export class Toast extends Component<zag.Props, zag.Api> {
+export class Toast extends Component<zag.Props, zag.Api, PartsOf<typeof zag> | 'indicator'> {
     static componentName = 'toast';
 
     #ghosts?: [HTMLElement, HTMLElement];
@@ -65,7 +66,7 @@ export class Toast extends Component<zag.Props, zag.Api> {
         });
 
         if (!this.#ghosts) {
-            const doc = this.markers.doc;
+            const doc = root.ownerDocument;
             this.#ghosts = [doc.createElement('div'), doc.createElement('div')];
             root.prepend(this.#ghosts[0]);
             root.append(this.#ghosts[1]);
@@ -117,7 +118,7 @@ export class Toast extends Component<zag.Props, zag.Api> {
         const root = this.part('root');
         if (!root) return;
 
-        const active = this.markers.doc.activeElement;
+        const active = root.ownerDocument.activeElement;
         const hadFocus = active !== root && root.contains(active);
         const focusedPart = hadFocus
             ? (['actionTrigger', 'closeTrigger'] as const).find(part =>
