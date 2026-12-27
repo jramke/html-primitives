@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.5
+
+_2026-12-27_
+
+- Strict part names, and your own components in `contract.json`. This has breaking changes, see
+  [#2](https://github.com/jramke/html-primitives/pull/2).
+
 ## 0.0.4
 
 _2026-12-23_
