@@ -37,7 +37,7 @@ An instance has `api`, `machine`, `part(name)`, `parts(name)`, `updateProps(prop
 document or inside `parent`. An instance knows its parts, so TypeScript reports a name that isn't one of them.
 
 The `part()` in the callback of `mountAll()` takes any name, because it only knows the component by its name. Use it for
-elements of your own, such as a `data-accordion-close-all="<id>"`.
+elements of your own, which the server names in the [`extraParts` option](#on-the-server).
 
 ## On the server
 
@@ -54,11 +54,12 @@ The props have to be JSON. Pass functions in the browser, in the callback of `mo
 
 These are the options of `ssr()`:
 
-| Option             | What it does                                                                              |
-| ------------------ | ----------------------------------------------------------------------------------------- |
-| `autoMount: false` | Leaves the instance to `mount()`                                                          |
-| `stencil: true`    | Renders it as part of a [`<template>`](/templates#put-components-inside)                  |
-| `inside: field`    | Gives it the state of the [Field or group around it](/forms#put-any-component-in-a-field) |
+| Option                 | What it does                                                                              |
+| ---------------------- | ----------------------------------------------------------------------------------------- |
+| `extraParts: ['step']` | Names elements of your own, which `part('step')` then marks                               |
+| `autoMount: false`     | Leaves the instance to `mount()`                                                          |
+| `stencil: true`        | Renders it as part of a [`<template>`](/templates#put-components-inside)                  |
+| `inside: field`        | Gives it the state of the [Field or group around it](/forms#put-any-component-in-a-field) |
 
 The result has a function for each part, and:
 
@@ -69,7 +70,7 @@ The result has a function for each part, and:
 | `template(part, when)`          | The marker of a `<template>`                                     |
 | `id`, `api`                     | The id, and the `api` of Zag.js in the first state               |
 
-`part()` and `template()` throw for a name that is no part of the component.
+`part()` and `template()` throw for a name that is neither a part of the component nor in `extraParts`.
 
 ## Define a component
 
@@ -106,7 +107,7 @@ To change more, override a method in your class:
 - `getPartArgs(part, el)` - the arguments a part is rendered with
 - `ssrPartProps(part, args)` - what the server writes for a part, if that differs
 
-To add to a component that exists, [`withParts()`](/composition#change-what-a-part-gets) is shorter. For a component that
+To add to a component that exists, [`withPartProps()`](/composition#change-what-a-part-gets) is shorter. For a component that
 isn't built on a Zag.js machine, extend `Component` and write `initMachine()`, `initApi()` and `render()`.
 
 A component that holds others, as a Field does, implements `fieldContext()`. It returns `props(component)` for what a

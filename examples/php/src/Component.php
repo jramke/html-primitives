@@ -26,12 +26,14 @@ final class Component
         public readonly string $id,
         /** @var array<string, mixed> */
         private readonly array $props = [],
+        /** @var list<string> Names for elements of your own, besides the parts of the component. */
+        private readonly array $extraParts = [],
     ) {}
 
     /** @param array<string, mixed> $when */
     public function template(string $part, array $when = []): Markup
     {
-        $this->contract->assertPart($this->name, $part);
+        $this->contract->assertPart($this->name, $part, $this->extraParts);
         $attributes = ['data-' . self::kebab($this->name) . '-template' => $this->id, 'data-template-part' => $part];
         foreach ($when as $key => $value) {
             $attributes['data-when-' . self::kebab((string) $key)] = is_bool($value) ? ($value ? 'true' : 'false') : (string) $value;
@@ -43,7 +45,7 @@ final class Component
     /** @param array{0?: array<string, mixed>} $arguments */
     public function __call(string $part, array $arguments): Markup
     {
-        $this->contract->assertPart($this->name, $part);
+        $this->contract->assertPart($this->name, $part, $this->extraParts);
         $args = $arguments[0] ?? [];
         $attributes = [
             'data-' . self::kebab($this->name) . '-' . self::kebab($part) => $this->id,

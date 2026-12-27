@@ -43,6 +43,14 @@ describe('the names of the parts', () => {
         expect(() => tabs.template('triger' as any)).toThrow(/no part "triger"/);
     });
 
+    it('include the ones you name for elements of your own', () => {
+        const tabs = Tabs.ssr(createCollector(), { id: 't' }, { extraParts: ['step'] });
+        expect(tabs.part('step')).toEqual({ 'data-tabs-step': 't' });
+        expect(tabs.part('trigger')).toEqual({ 'data-tabs-trigger': 't' });
+        // @ts-expect-error a typo
+        expect(() => tabs.part('stepp')).toThrow(/no part "stepp"/);
+    });
+
     it('come from the anatomy of a component of your own, and are free without one', () => {
         const anatomy = createAnatomy('card', ['root']);
         class Card extends defineComponent('card', { ...module, anatomy }) {}

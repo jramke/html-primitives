@@ -28,10 +28,10 @@ final class TwigExtension extends AbstractExtension
 
     /**
      * @param array<string, mixed> $props
-     * @param array{autoMount?: bool, stencil?: bool} $options
+     * @param array{autoMount?: bool, stencil?: bool, extraParts?: list<string>} $options `extraParts` names elements of your own
      */
     public function component(string $name, array $props = [], array $options = []): Component
     {
-        return new Component($this->collector, $this->contract, $name, $this->collector->add($name, $props, $options), $props);
+        return new Component($this->collector, $this->contract, $name, $this->collector->add($name, $props, $options), $props, $options['extraParts'] ?? []);
     }
 }

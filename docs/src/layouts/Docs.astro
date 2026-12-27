@@ -134,7 +134,7 @@ const ease = 'ease-[cubic-bezier(.17,.42,0,1)]';
 
         <script>
             import '../scripts/clipboard';
-            import { mount } from 'html-primitives';
+            import { getInstance, mount } from 'html-primitives';
             import { Dialog } from 'html-primitives/dialog';
 
             // the drawer closes once the sidebar shows
@@ -145,7 +145,7 @@ const ease = 'ease-[cubic-bezier(.17,.42,0,1)]';
 
             // where the sidebar was, for the next page
             addEventListener('pagehide', () => {
-                const viewport = document.querySelector('[data-scroll-area-viewport="sidebar"]');
+                const viewport = getInstance('scrollArea', 'sidebar')?.part('viewport');
                 if (viewport) sessionStorage.setItem('sidebar-scroll', String(viewport.scrollTop));
             });
         </script>

@@ -33,8 +33,8 @@ export type SsrResult<Api, Part extends string = string> = PartGetters<Api> & {
     ): string;
     /**
      * The marker of a part alone, without its first state, with its keys as `data-<key>`: for a part
-     * inside a `<template>`, or one that has no getter. Throws for a name that is no part of the
-     * component.
+     * inside a `<template>`, one that has no getter, or an element of your own, see
+     * `SsrOptions.extraParts`. Throws for any other name.
      */
     part(name: Part, keys?: Record<string, string | number | boolean>): HtmlAttrs;
     /**
@@ -94,7 +94,13 @@ function recordItem(entry: HydrationEntry, args: Record<string, unknown>): boole
 }
 
 /** How the client treats an instance rendered on the server. */
-export interface SsrOptions {
+export interface SsrOptions<Own extends string = string> {
+    /**
+     * Names for elements of your own in this instance, which `part()` takes besides the parts of the
+     * component: `['step']` for a button next to a Progress. The `part()` of the `mountAll()` callback
+     * finds them.
+     */
+    extraParts?: readonly Own[];
     /** `false` keeps `mountAll()` from mounting it, mount it with `mount()`. */
     autoMount?: boolean;
     /**
@@ -134,7 +140,7 @@ export function createSsr<C extends ZagComponent<any, any>>(
     Ctor: ComponentClass<C>,
     collector: Collector,
     props: Record<string, unknown>,
-    { autoMount, stencil, inside }: SsrOptions = {}
+    { autoMount, stencil, inside, extraParts = [] }: SsrOptions = {}
 ): SsrResult<any> {
     for (const [key, value] of Object.entries(props)) assertJson(value, key);
     const id = typeof props.id === 'string' ? props.id : collector.nextId(Ctor.componentName);
@@ -149,11 +155,11 @@ export function createSsr<C extends ZagComponent<any, any>>(
     const getters = partsOf(instance.api);
     // for a template nobody type checks: a typo would render a marker the browser never looks for
     const anatomy = instance.zag.anatomy?.keys();
-    const known = anatomy && new Set([...anatomy, ...getters]);
+    const known = anatomy && new Set([...anatomy, ...getters, ...extraParts]);
     const assertPart = (part: string) => {
         if (!known || known.has(part)) return;
         throw new Error(
-            `[html-primitives] ${Ctor.componentName} has no part "${part}". It has: ${[...known].join(', ')}.`
+            `[html-primitives] ${Ctor.componentName} has no part "${part}". It has: ${[...known].join(', ')}. Name an element of your own in the \`extraParts\` option of ssr().`
         );
     };
 

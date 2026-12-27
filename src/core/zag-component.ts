@@ -159,7 +159,7 @@ type GetterArgs<Api, P extends string> =
             : never
         : never;
 
-/** What a part override gets besides the props, see `ZagComponent.withParts()`. */
+/** What a part override gets besides the props, see `ZagComponent.withPartProps()`. */
 export interface PartContext<C extends ZagComponent<any, any>, Args> {
     /** The arguments of the getter, such as the `value` of an item. */
     args: Args;
@@ -173,7 +173,7 @@ export interface PartContext<C extends ZagComponent<any, any>, Args> {
 
 /**
  * Changes to the props of parts, by part, typed by Zag's api: each gets the props Zag returns and
- * returns the props to spread, see `ZagComponent.withParts()`.
+ * returns the props to spread, see `ZagComponent.withPartProps()`.
  */
 export type PartOverrides<C extends ZagComponent<any, any>> = {
     [P in PartName<ApiOf<C>>]?: (
@@ -533,7 +533,7 @@ export class ZagComponent<
      *
      * @example
      * ```ts
-     * const HoverTabs = Tabs.withParts({
+     * const HoverTabs = Tabs.withPartProps({
      *     trigger: (props, { args, api }) =>
      *         mergeProps(props, { onPointerEnter: () => api.setValue(args.value) }),
      * });
@@ -541,7 +541,7 @@ export class ZagComponent<
      * mountAll('tabs', ({ props }) => new HoverTabs(props).init());
      * ```
      */
-    static withParts<C extends abstract new (...args: any[]) => ZagComponent<any, any>>(
+    static withPartProps<C extends abstract new (...args: any[]) => ZagComponent<any, any>>(
         this: C,
         overrides: PartOverrides<InstanceType<C>>
     ): C {
@@ -584,12 +584,12 @@ export class ZagComponent<
      * </div>
      * ```
      */
-    static ssr<C extends ZagComponent<any, any>>(
+    static ssr<C extends ZagComponent<any, any>, const Own extends string = never>(
         this: ComponentClass<C>,
         collector: Collector,
         props: Partial<PropsOf<C>>,
-        options?: SsrOptions
-    ): SsrResult<ApiOf<C>, PartOf<C>> {
+        options?: SsrOptions<Own>
+    ): SsrResult<ApiOf<C>, PartOf<C> | Own> {
         return createSsr(this, collector, props, options);
     }
 }
