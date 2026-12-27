@@ -5,6 +5,7 @@ import {
     itemsIn,
     type CollectionProps,
 } from '../../core/collection-component';
+import type { PartsOf } from '../../core/zag-component';
 
 /** The props of a Listbox: Zag's, with a `collection` that can also be its wire shape. */
 export type ListboxProps<T extends CollectionItem = CollectionItem> = CollectionProps<
@@ -13,7 +14,7 @@ export type ListboxProps<T extends CollectionItem = CollectionItem> = Collection
 >;
 
 /** A list to pick one or more items from, without a popup, see `CollectionComponent` for its items. */
-export class Listbox extends CollectionComponent<ListboxProps, zag.Api> {
+export class Listbox extends CollectionComponent<ListboxProps, zag.Api, PartsOf<typeof zag>> {
     static componentName = 'listbox';
     static zag = zag;
     static lists = itemsIn('content');

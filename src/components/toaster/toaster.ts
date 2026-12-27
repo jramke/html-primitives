@@ -26,7 +26,7 @@ interface MountedToast {
  * The root of a template is a toast root, marked with any id: the clone carries the id of the
  * toast instead.
  */
-export class Toaster extends Component<ToasterProps, zag.GroupApi> {
+export class Toaster extends Component<ToasterProps, zag.GroupApi, 'root' | 'template'> {
     static componentName = 'toaster';
 
     /** Creates, updates and dismisses the toasts of this toaster. */

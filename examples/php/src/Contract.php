@@ -20,6 +20,20 @@ final class Contract
     }
 
     /**
+     * Throws for a part the component does not have: a typo would render a marker the browser never
+     * looks for. A component that is not in the contract, such as one of your own, takes any name.
+     *
+     * @param list<string> $extraParts Names for elements of your own in the instance.
+     */
+    public function assertPart(string $component, string $part, array $extraParts = []): void
+    {
+        $parts = $this->components[$component]['parts'] ?? null;
+        if ($parts !== null && !isset($parts[$part]) && !in_array($part, $extraParts, true)) {
+            throw new \InvalidArgumentException(sprintf('%s has no part "%s". It has: %s.', $component, $part, implode(', ', array_keys($parts))));
+        }
+    }
+
+    /**
      * @param array<string, mixed> $props The props of the component.
      * @param array<string, mixed> $args The value of the item and its other arguments: `disabled`, …
      * @return array<string, string> A bare attribute is `''`.

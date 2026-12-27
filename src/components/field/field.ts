@@ -1,3 +1,4 @@
+import type { AnatomyPartName } from '@zag-js/anatomy';
 import { Machine } from '../../core/machine';
 import { ZagComponent, type FieldContext } from '../../core/zag-component';
 import { getFieldMessages } from '../form/form.fields';
@@ -9,6 +10,7 @@ import {
     unregisterFieldMachineForForm,
 } from '../form/form.registry';
 import { readFormValues } from '../form/form.values';
+import { anatomy } from './field.anatomy';
 import { connect } from './field.connect';
 import { FIELD_VALUE_CHANGE_EVENT } from './field.dom';
 import {
@@ -39,9 +41,13 @@ const SHIFTING = new Set(['errorText', 'indicator']);
  * `required`, `invalid` and `name` and is described by its texts, see `FieldContext`. A native
  * `<input>`, `<textarea>` or `<select>` is its `control` part.
  */
-export class Field extends ZagComponent<FieldProps, FieldClientApi> {
+export class Field extends ZagComponent<
+    FieldProps,
+    FieldClientApi,
+    AnatomyPartName<typeof anatomy>
+> {
     static componentName = 'field';
-    static zag = { machine, connect, splitProps };
+    static zag = { anatomy, machine, connect, splitProps };
     static keys = { errorText: ['match'], indicator: ['type'] };
     static texts = {
         // the messages, in the error text without a `match`; a narrowed one keeps its own text

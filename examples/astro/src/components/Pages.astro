@@ -39,10 +39,10 @@ const toc = Toc.ssr(Astro.locals.collector, { id: 'toc', items: headings });
                 )
             )
         }
-        <template {...pagination.part('itemTemplate')}>
+        <template {...pagination.template('item')}>
             <li><button {...pagination.part('item')}></button></li>
         </template>
-        <template {...pagination.part('ellipsisTemplate')}>
+        <template {...pagination.template('ellipsis')}>
             <li><span {...pagination.part('ellipsis')}>…</span></li>
         </template>
     </ul>

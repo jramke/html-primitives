@@ -18,6 +18,11 @@ export interface ZagModule {
     connect: (service: any, normalize: any) => any;
     /** Splits the machine props off the others. */
     splitProps?: (props: any) => any[];
+    /**
+     * The names of the parts, from `createAnatomy()`. With one, `part()` and `ssr()` take only the
+     * parts of the component, see `PartsOf`. `anatomy.extendWith('emptyState')` adds one.
+     */
+    anatomy?: { keys(): string[] };
 }
 
 /** The props of the machine of a Zag package. */
@@ -33,6 +38,16 @@ type ArgsOf<F> = F extends (args: infer A, ...rest: any[]) => any ? NonNullable<
 export type PartName<Api> = {
     [K in keyof Api]: K extends `get${infer P}Props` ? Uncapitalize<P> : never;
 }[keyof Api];
+
+/**
+ * The names of the parts of a Zag package: those of its anatomy, and those with a getter only, such
+ * as a hidden input. Any name for a package without an anatomy.
+ */
+export type PartsOf<Z extends { connect: (...args: any[]) => any }> = Z extends {
+    anatomy: { keys(): Array<infer P extends string> };
+}
+    ? P | Extract<PartName<ReturnType<Z['connect']>>, string>
+    : string;
 
 type GetterOf<P extends string> = `get${Capitalize<P>}Props`;
 
@@ -87,6 +102,11 @@ export interface DefineComponentOptions<Api> {
      * see `FieldContext`.
      */
     control?: PartName<Api>;
+    /**
+     * The types of the props whose values the contract cannot guess, such as names:
+     * `{ size: '"small" | "large"' }`. Only for a server in another language.
+     */
+    propTypes?: Record<string, string>;
 }
 
 /**
@@ -127,6 +147,7 @@ function decodeKey(key: string, raw: string): unknown {
 
 type PropsOf<C> = C extends Component<infer P, any> ? P : never;
 type ApiOf<C> = C extends Component<any, infer A> ? A : never;
+type PartOf<C> = C extends Component<any, any, infer P> ? P : string;
 
 // the arguments of the getter of part `P`, `{}` for a getter without
 type GetterArgs<Api, P extends string> =
@@ -138,7 +159,7 @@ type GetterArgs<Api, P extends string> =
             : never
         : never;
 
-/** What a part override gets besides the props, see `ZagComponent.withParts()`. */
+/** What a part override gets besides the props, see `ZagComponent.withPartProps()`. */
 export interface PartContext<C extends ZagComponent<any, any>, Args> {
     /** The arguments of the getter, such as the `value` of an item. */
     args: Args;
@@ -152,7 +173,7 @@ export interface PartContext<C extends ZagComponent<any, any>, Args> {
 
 /**
  * Changes to the props of parts, by part, typed by Zag's api: each gets the props Zag returns and
- * returns the props to spread, see `ZagComponent.withParts()`.
+ * returns the props to spread, see `ZagComponent.withPartProps()`.
  */
 export type PartOverrides<C extends ZagComponent<any, any>> = {
     [P in PartName<ApiOf<C>>]?: (
@@ -181,7 +202,11 @@ export function partsOf(api: object): string[] {
  * `get<Part>Props` getter of the api, onto the elements of that part. Create one with
  * `defineComponent()`, and subclass it to change what a part gets.
  */
-export class ZagComponent<Props extends BaseProps = any, Api = any> extends Component<Props, Api> {
+export class ZagComponent<
+    Props extends BaseProps = any,
+    Api = any,
+    Part extends string = string,
+> extends Component<Props, Api, Part> {
     /** The Zag package the component runs. */
     static zag: ZagModule;
     /** The keys of its parts beyond `value` and `index`, see `PartKeys`. */
@@ -195,6 +220,8 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
     static lists: Record<string, ListOf<any>> = {};
     /** The part a surrounding Field labels and describes, see `DefineComponentOptions.control`. */
     static control?: string;
+    /** The types of its props for the contract, see `DefineComponentOptions.propTypes`. */
+    static propTypes?: Record<string, string>;
     /**
      * The parts its own `render()` clones from a `<template>`, beyond those of `lists`: what a template
      * renders inside a `<template>` for it, see `contract.json`.
@@ -225,7 +252,9 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
         const control = (this.constructor as typeof ZagComponent).control;
         // on the server there is no field around it: a connector passes what it gives as props
         const el =
-            control && typeof document !== 'undefined' && (this.part('root') ?? this.part(control));
+            control &&
+            typeof document !== 'undefined' &&
+            (this.markers.part('root') ?? this.markers.part(control));
         if (el) {
             this.#stopField = inject<FieldContext>(el, 'field', (field, provider) =>
                 this.#takeField(field, provider)
@@ -254,7 +283,7 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
         super.init();
         this.#started = true;
         this.#joinField(this.#field);
-        const rootEl = this.fieldContext && this.part('root');
+        const rootEl = this.fieldContext && this.markers.part('root');
         if (rootEl) {
             const provision = provide(rootEl, 'field', this.fieldContext!());
             this.machine.subscribe(() => provision.update(this.fieldContext!()));
@@ -328,7 +357,7 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
     render(): void {
         this.renderLists();
         for (const part of partsOf(this.api as object)) {
-            for (const el of this.parts(part)) {
+            for (const el of this.markers.parts(part)) {
                 const args = this.getPartArgs(part, el);
                 if (!args) continue;
                 const text = this.textOf(part, args);
@@ -366,7 +395,7 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
         for (const list of Object.values(lists)) {
             const entries = typeof list === 'function' ? list(this.api) : list.entries(this.api);
             const parent =
-                typeof list === 'function' ? this.#listParent(entries) : this.part(list.in);
+                typeof list === 'function' ? this.#listParent(entries) : this.markers.part(list.in);
             if (!parent) continue;
             this.renderList(parent, entries, (el, entry) =>
                 this.#entryArgs.set(el, entry.args ?? {})
@@ -391,12 +420,12 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
     // where a list without `in` lives: around its templates, or around its first element
     #listParent(entries: Entry[]): Element | null {
         const parts = new Set(entries.map(entry => entry.part));
-        const template = this.parts<HTMLTemplateElement>('template').find(t =>
-            parts.has(t.getAttribute('data-template-part') ?? '')
-        );
+        const template = this.markers
+            .parts<HTMLTemplateElement>('template')
+            .find(t => parts.has(t.getAttribute('data-template-part') ?? ''));
         if (template) return template.parentElement;
         const [first] = entries;
-        return first ? (this.part(first.part)?.parentElement ?? null) : null;
+        return first ? (this.markers.part(first.part)?.parentElement ?? null) : null;
     }
 
     /**
@@ -504,7 +533,7 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
      *
      * @example
      * ```ts
-     * const HoverTabs = Tabs.withParts({
+     * const HoverTabs = Tabs.withPartProps({
      *     trigger: (props, { args, api }) =>
      *         mergeProps(props, { onPointerEnter: () => api.setValue(args.value) }),
      * });
@@ -512,7 +541,7 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
      * mountAll('tabs', ({ props }) => new HoverTabs(props).init());
      * ```
      */
-    static withParts<C extends abstract new (...args: any[]) => ZagComponent<any, any>>(
+    static withPartProps<C extends abstract new (...args: any[]) => ZagComponent<any, any>>(
         this: C,
         overrides: PartOverrides<InstanceType<C>>
     ): C {
@@ -555,12 +584,12 @@ export class ZagComponent<Props extends BaseProps = any, Api = any> extends Comp
      * </div>
      * ```
      */
-    static ssr<C extends ZagComponent<any, any>>(
+    static ssr<C extends ZagComponent<any, any>, const Own extends string = never>(
         this: ComponentClass<C>,
         collector: Collector,
         props: Partial<PropsOf<C>>,
-        options?: SsrOptions
-    ): SsrResult<ApiOf<C>> {
+        options?: SsrOptions<Own>
+    ): SsrResult<ApiOf<C>, PartOf<C> | Own> {
         return createSsr(this, collector, props, options);
     }
 }
@@ -585,9 +614,9 @@ export function defineComponent<Z extends ZagModule>(
     name: string,
     zag: Z,
     options: DefineComponentOptions<ZagApi<Z>> = {}
-): typeof ZagComponent<Partial<ZagProps<Z>> & BaseProps, ZagApi<Z>> {
+): typeof ZagComponent<Partial<ZagProps<Z>> & BaseProps, ZagApi<Z>, PartsOf<Z>> {
     assertComponentName(name);
-    return class extends ZagComponent<Partial<ZagProps<Z>> & BaseProps, ZagApi<Z>> {
+    return class extends ZagComponent<Partial<ZagProps<Z>> & BaseProps, ZagApi<Z>, PartsOf<Z>> {
         static componentName = name;
         static zag = zag;
         static keys = (options.keys ?? {}) as Record<string, string[] | undefined>;
@@ -597,5 +626,6 @@ export function defineComponent<Z extends ZagModule>(
         >;
         static lists = (options.lists ?? {}) as Record<string, ListOf<any>>;
         static control = options.control as string | undefined;
+        static propTypes = options.propTypes;
     };
 }

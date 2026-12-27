@@ -10,13 +10,14 @@ import { Template } from './template';
  *
  * @param parent - The element that holds the list and its templates.
  * @param entries - One per element, see `Entry`.
- * @param host - The instance the parts belong to: its `Markers` will do.
+ * @param host - The `componentName` and `id` of the instance the parts belong to.
  * @returns The element of each entry's part, in order.
  *
  * @example
  * ```ts
- * mountAll('ruleList', ({ part, markers }) => {
- *     repeat(part('list')!, rules.map((title, index) => ({ part: 'row', index, text: title })), markers);
+ * mountAll('ruleList', ({ id, part }) => {
+ *     const entries = rules.map((title, index) => ({ part: 'row', index, text: title }));
+ *     repeat(part('list')!, entries, { componentName: 'ruleList', id });
  * });
  * ```
  */

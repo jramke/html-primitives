@@ -1,7 +1,12 @@
 ---
 import { Progress } from 'html-primitives/progress';
 
-const progress = Progress.ssr(Astro.locals.collector, { defaultValue: 0.62, max: 1, locale: 'de-DE' });
+const progress = Progress.ssr(
+    Astro.locals.collector,
+    { defaultValue: 0.62, max: 1, locale: 'de-DE' },
+    // a button of your own
+    { extraParts: ['step'] }
+);
 ---
 
 <div {...progress.root()} class="grid w-75 justify-items-start gap-2.5">
@@ -19,10 +24,9 @@ const progress = Progress.ssr(Astro.locals.collector, { defaultValue: 0.62, max:
     import { mountAll } from 'html-primitives';
     import { Progress } from 'html-primitives/progress';
 
-    mountAll('progress', ({ props }) => {
+    mountAll('progress', ({ props, part }) => {
         const progress = new Progress(props).init();
-        // a part of its own, found like Zag's parts
-        progress.part('step')?.addEventListener('click', () => {
+        part('step')?.addEventListener('click', () => {
             const next = (progress.api.value ?? 0) + 0.1;
             progress.api.setValue(next > 1 ? 0 : next);
         });

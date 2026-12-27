@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Markers, debug, getInstance, mountAll, mountWithin, type MountCallback } from '../src';
+import { debug, getInstance, mountAll, mountWithin, type MountCallback } from '../src';
+import { Markers } from '../src/core/markers';
 import { Accordion } from '../src/components/accordion/accordion';
 import { Avatar } from '../src/components/avatar/avatar';
 import { Checkbox } from '../src/components/checkbox/checkbox';

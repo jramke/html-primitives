@@ -1,5 +1,7 @@
+import type { AnatomyPartName } from '@zag-js/anatomy';
 import { Machine } from '../../core/machine';
 import { ZagComponent } from '../../core/zag-component';
+import { anatomy } from './form.anatomy';
 import { connect } from './form.connect';
 import { machine } from './form.machine';
 import { splitProps } from './form.props';
@@ -22,9 +24,9 @@ export type {
  * A `<form>` that validates its Fields together, submits its values to your `onSubmit` and shows
  * what came of it: a state, an indicator per state, an error and a success text.
  */
-export class Form extends ZagComponent<FormProps, FormApi> {
+export class Form extends ZagComponent<FormProps, FormApi, AnatomyPartName<typeof anatomy>> {
     static componentName = 'form';
-    static zag = { machine, connect, splitProps };
+    static zag = { anatomy, machine, connect, splitProps };
 
     #fieldSubscriptions = new Map<FieldMachine, () => void>();
 

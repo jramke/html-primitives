@@ -1,7 +1,7 @@
 import * as zag from '@zag-js/pagination';
 import type { Attrs } from '@zag-js/vanilla';
 import type { BaseProps } from '../../core/component';
-import { ZagComponent } from '../../core/zag-component';
+import { ZagComponent, type PartsOf } from '../../core/zag-component';
 import type { Entry } from '../../core/repeat';
 
 /** The props of a Pagination: Zag's, and the URLs of its pages as data. */
@@ -33,7 +33,7 @@ const pageEntries = (pages: zag.Api['pages']): Entry[] =>
  * the list to the pages Zag shows. An item keeps its element while its page is shown, so a clicked
  * item keeps the focus.
  */
-export class Pagination extends ZagComponent<PaginationProps, zag.Api> {
+export class Pagination extends ZagComponent<PaginationProps, zag.Api, PartsOf<typeof zag>> {
     static componentName = 'pagination';
     static zag = zag;
     static lists = { pages: (api: zag.Api) => pageEntries(api.pages) };

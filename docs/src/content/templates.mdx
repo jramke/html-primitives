@@ -80,24 +80,29 @@ The template sits in the list, and the markers use a name of your choice, here `
 ```
 
 ```ts
-import { Markers, repeat } from 'html-primitives';
+import { mountAll, repeat } from 'html-primitives';
 
-const cart = new Markers('cart', 'cart');
+mountAll('cart', ({ id, part }) => {
+    function showCart(products: { id: string; title: string }[]) {
+        repeat(
+            part('lines')!,
+            products.map(({ id, title }) => ({ part: 'line', value: id, args: { title } })),
+            {
+                componentName: 'cart',
+                id,
+                placed: (line, { args }) => {
+                    part('title', line)!.textContent = String(args!.title);
+                },
+            }
+        );
+    }
 
-function showCart(products: { id: string; title: string }[]) {
-    repeat(
-        cart.part('lines')!,
-        products.map(({ id, title }) => ({ part: 'line', value: id, args: { title } })),
-        {
-            componentName: 'cart',
-            id: 'cart',
-            placed: (line, { args }) => {
-                cart.part('title', line)!.textContent = String(args!.title);
-            },
-        }
-    );
-}
+    // call it with the products each time they change
+});
 ```
+
+The callback runs for each cart in the block of props, so add an entry for it there, as for any
+[component without a machine](/custom-components#build-one-without-a-machine).
 
 `value` tells the entries apart. Use `index` for data that has no id. `placed` runs for every element, new or kept, which is
 where you write your data into it. An entry can have `children`, with a template inside the template, such as the days in a

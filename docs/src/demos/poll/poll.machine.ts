@@ -2,14 +2,16 @@ import { createAnatomy } from '@zag-js/anatomy';
 import { createMachine, type EventObject, type Service } from '@zag-js/core';
 import { createProps, type NormalizeProps, type PropTypes } from '@zag-js/types';
 
-const parts = createAnatomy('poll', [
+export const anatomy = createAnatomy('poll', [
     'root',
     'question',
     'option',
     'result',
     'total',
     'changeTrigger',
-]).build();
+]);
+
+const parts = anatomy.build();
 
 export interface PollProps {
     id: string;

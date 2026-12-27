@@ -6,6 +6,7 @@ import {
     itemsIn,
     type CollectionProps,
 } from '../../core/collection-component';
+import type { PartsOf } from '../../core/zag-component';
 
 /** The props of a Select: Zag's, with a `collection` that can also be its wire shape. */
 export type SelectProps<T extends CollectionItem = CollectionItem> = CollectionProps<
@@ -17,7 +18,7 @@ export type SelectProps<T extends CollectionItem = CollectionItem> = CollectionP
  * A Select, see `CollectionComponent` for its items. Render the options of the hidden `<select>`
  * yourself, Zag selects them.
  */
-export class Select extends CollectionComponent<SelectProps, zag.Api> {
+export class Select extends CollectionComponent<SelectProps, zag.Api, PartsOf<typeof zag>> {
     static componentName = 'select';
     static zag = zag;
     static control = 'trigger';

@@ -206,11 +206,11 @@ describe('getPartProps() of a subclass', () => {
     });
 });
 
-describe('withParts()', () => {
+describe('withPartProps()', () => {
     it('changes a part on the server and in the browser, the last call last', () => {
-        const Marked = Tabs.withParts({
+        const Marked = Tabs.withPartProps({
             trigger: (props, { args }) => ({ ...props, 'data-mine': args.value }),
-        }).withParts({
+        }).withPartProps({
             trigger: props => ({ ...props, 'data-mine': `${String(props['data-mine'])}!` }),
             // @ts-expect-error: Tabs has no such part
             nope: props => props,

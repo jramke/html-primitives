@@ -43,7 +43,11 @@ export interface ComponentOptions {
  * }
  * ```
  */
-export abstract class Component<Props extends BaseProps = any, Api = any> {
+export abstract class Component<
+    Props extends BaseProps = any,
+    Api = any,
+    Part extends string = string,
+> {
     /**
      * The name of the component in camelCase (`toggleGroup`). Its kebab form starts every part
      * attribute: `data-toggle-group-item`. Not `name`: every class has its own `Function.prototype.name`, which
@@ -99,14 +103,6 @@ export abstract class Component<Props extends BaseProps = any, Api = any> {
         return getInstance<C>(this.entryName, id);
     }
 
-    /**
-     * Creates the markers of the instance, which find its parts. Override it to give it markers of
-     * your own, with more lookups.
-     */
-    protected initMarkers(id: string, doc?: Document): Markers {
-        return new Markers(this.getName(), id, doc);
-    }
-
     /** Created by `init()`: reading it earlier throws. */
     get machine(): Machine<any> {
         return this.#requireInit(this.#machine, 'machine');
@@ -117,10 +113,7 @@ export abstract class Component<Props extends BaseProps = any, Api = any> {
         return this.#requireInit(this.#api, 'api');
     }
 
-    /**
-     * The markers of this instance: `selector()`, `mark()` for an element you create, `isPart()`.
-     * Created by `init()`: reading it earlier throws.
-     */
+    /** @internal Finds and marks the parts, by any name. Created by `init()`. */
     get markers(): Markers {
         return this.#requireInit(this.#markers, 'markers');
     }
@@ -128,15 +121,16 @@ export abstract class Component<Props extends BaseProps = any, Api = any> {
     /**
      * The first element of a part of this instance, anywhere in the document.
      *
-     * @param name - The camelCase name of the part, e.g. `itemTrigger`.
+     * @param name - The camelCase name of the part, e.g. `itemTrigger`. A component that knows its
+     * parts takes only those, see `PartsOf`.
      * @param parent - Where to search, the whole document by default.
      */
-    part<T extends Element = HTMLElement>(name: string, parent?: ParentNode): T | null {
+    part<T extends Element = HTMLElement>(name: Part, parent?: ParentNode): T | null {
         return this.markers.part<T>(name, parent);
     }
 
     /** Every element of a part of this instance, see `part()`. */
-    parts<T extends Element = HTMLElement>(name: string, parent?: ParentNode): T[] {
+    parts<T extends Element = HTMLElement>(name: Part, parent?: ParentNode): T[] {
         return this.markers.parts<T>(name, parent);
     }
 
@@ -188,7 +182,7 @@ export abstract class Component<Props extends BaseProps = any, Api = any> {
         if (!props.id) throw new Error(`${this.getName()}: the \`id\` prop is required.`);
         this.#userProps = props as Props & { id: string };
         this.#entryName = store().mounting ?? this.getName();
-        this.#markers = this.initMarkers(props.id, this.#options.document);
+        this.#markers = new Markers(this.getName(), props.id, this.#options.document);
         this.#machine = this.initMachine(this.#userProps);
         this.#api = this.initApi();
         return this;

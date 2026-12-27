@@ -35,15 +35,16 @@ export class Example extends defineComponent('example', zag) {}
 
 Then go through the getters in `connect.mjs` and add only what applies:
 
-| The machine has                                         | Use                                              |
-| ------------------------------------------------------- | ------------------------------------------------ |
-| A getter with arguments other than `value` and `index`  | `keys: { scrollbar: ['orientation'] }`           |
-| A part that shows a text of the api                     | `texts: { valueText: api => api.valueAsString }` |
-| A list the api derives (pages, files, weeks)            | `lists`, with a `<template>` per part            |
-| An input that submits a value                           | `control`, the part a Field labels               |
-| A collection of items                                   | extend `CollectionComponent`, as Select does     |
-| A getter that needs an argument the markup cannot carry | override `getPartProps()`, as Pagination does    |
-| Props that are no JSON (dates, colors)                  | `transformProps()`, as DatePicker does           |
+| The machine has                                         | Use                                                              |
+| ------------------------------------------------------- | ---------------------------------------------------------------- |
+| A getter with arguments other than `value` and `index`  | `keys: { scrollbar: ['orientation'] }`                           |
+| A part of ours that is not in Zag's anatomy             | `{ ...zag, anatomy: zag.anatomy.extendWith('x') }` as the module |
+| A part that shows a text of the api                     | `texts: { valueText: api => api.valueAsString }`                 |
+| A list the api derives (pages, files, weeks)            | `lists`, with a `<template>` per part                            |
+| An input that submits a value                           | `control`, the part a Field labels                               |
+| A collection of items                                   | extend `CollectionComponent`, as Select does                     |
+| A getter that needs an argument the markup cannot carry | override `getPartProps()`, as Pagination does                    |
+| Props that are no JSON (dates, colors)                  | `transformProps()`, as DatePicker does                           |
 
 A `render()` of your own is the last resort. One that spreads a part itself takes the props from
 `this.getPartProps(part, args, el)` and not from the api, so a subclass can still change them.

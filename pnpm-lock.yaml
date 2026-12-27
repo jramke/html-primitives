@@ -207,6 +207,9 @@ importers:
       valibot:
         specifier: ^1.6.0
         version: 1.6.0(typescript@7.0.2)
+      vite:
+        specifier: ^8.4.2
+        version: 8.4.2(@types/node@24.19.5)(jiti@2.7.0)(yaml@2.9.1)
       vitest:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@24.19.5)(jsdom@31.2.0)(vite@8.4.2(@types/node@24.19.5)(jiti@2.7.0)(yaml@2.9.1))
@@ -262,6 +265,15 @@ importers:
 
   examples/php:
     dependencies:
+      '@zag-js/anatomy':
+        specifier: 2.0.0-next.4
+        version: 2.0.0-next.4
+      '@zag-js/core':
+        specifier: 2.0.0-next.4
+        version: 2.0.0-next.4
+      '@zag-js/types':
+        specifier: 2.0.0-next.4
+        version: 2.0.0-next.4
       html-primitives:
         specifier: workspace:*
         version: link:../..

@@ -44,10 +44,14 @@ function fileExtension(name: string): string {
  * `data-match` (`image/*`, `.pdf`) fits the file stays. An `emptyState` part in a group shows
  * while it has no item.
  */
-export class FileUpload extends defineComponent('fileUpload', zag, {
-    control: 'hiddenInput',
-    keys: { itemGroup: ['type'] },
-}) {
+export class FileUpload extends defineComponent(
+    'fileUpload',
+    {
+        ...zag,
+        anatomy: zag.anatomy.extendWith('emptyState', 'itemError', 'itemPreviewFallback'),
+    },
+    { control: 'hiddenInput', keys: { itemGroup: ['type'] } }
+) {
     static templates = ['item'];
 
     #previewCleanups = new Map<Element, () => void>();
@@ -91,7 +95,7 @@ export class FileUpload extends defineComponent('fileUpload', zag, {
     #renderItem(item: HTMLElement, { file, type, errors }: ItemArgs) {
         const args = { file, type };
         this.spreadProps(item, this.getPartProps('item', args, item)!);
-        for (const part of ['itemName', 'itemSizeText', 'itemDeleteTrigger']) {
+        for (const part of ['itemName', 'itemSizeText', 'itemDeleteTrigger'] as const) {
             for (const el of this.parts(part, item)) {
                 this.spreadProps(el, this.getPartProps(part, args, el)!);
             }

@@ -39,11 +39,11 @@ Machines are a topic of their own, and Zag.js has [a guide](https://zagjs.com/ov
 
 ```ts
 import { defineComponent } from 'html-primitives';
-import { connect, machine, props } from './poll.machine';
+import { anatomy, connect, machine, props } from './poll.machine';
 
 export class Poll extends defineComponent(
     'poll',
-    { machine, connect, props },
+    { anatomy, machine, connect, props },
     {
         texts: {
             result: (api, { value }) => `${api.percentOf(value as string)} %`,
@@ -54,7 +54,8 @@ export class Poll extends defineComponent(
 ```
 
 The name comes first, and all markers start with it: `data-poll-root`. `props` lists the names of the props, which the
-[contract](/contract#get-the-contract-of-your-own-component) needs. What can't be read from the machine goes into the third
+[contract](/contract#get-the-contract-of-your-own-component) needs. With the `anatomy`, `part()` only takes the parts of the
+poll, so a typo doesn't go unnoticed. What can't be read from the machine goes into the third
 argument, here the texts of two parts. The other options are in the [API](/api#define-a-component).
 
 If Zag.js has a machine that is missing here, the same line is all you need:

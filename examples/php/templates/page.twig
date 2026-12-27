@@ -35,3 +35,9 @@
         </div>
     {% endfor %}
 </div>
+
+{# A component of your own, in components/like: its contract is in the same file. #}
+{% set like = component('like', { defaultLiked: true }) %}
+
+<button {{ like.trigger() }}>Like</button>
+<span {{ like.thanks() }}>Thank you!</span>

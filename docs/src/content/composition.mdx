@@ -129,13 +129,13 @@ instance, and `updateProps()` on it changes its props.
 
 ## Change what a part gets
 
-With `withParts()` you add attributes and listeners to a part. These tabs switch when the pointer is over them:
+With `withPartProps()` you add attributes and listeners to a part. These tabs switch when the pointer is over them:
 
 ```ts
 import { mergeProps, mountAll } from 'html-primitives';
 import { Tabs } from 'html-primitives/tabs';
 
-const HoverTabs = Tabs.withParts({
+const HoverTabs = Tabs.withPartProps({
     trigger: (props, { args, api }) =>
         mergeProps(props, { onPointerEnter: () => api.setValue(args.value) }),
 });
@@ -146,7 +146,7 @@ mountAll('tabs', ({ props }) => new HoverTabs(props).init());
 `mergeProps()` keeps the listeners from Zag.js and adds yours. Attributes you add this way are rendered by
 `HoverTabs.ssr()` too.
 
-You can call `withParts()` again on the result. A design system can add its part that way, and a project adds something
+You can call `withPartProps()` again on the result. A design system can add its part that way, and a project adds something
 on top.
 
 ## Start a component from a custom element
