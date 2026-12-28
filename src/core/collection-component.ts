@@ -4,7 +4,7 @@ import type { BaseProps } from './component';
 import { toListCollection, type CollectionWire } from './list-collection';
 import type { Machine } from './machine';
 import type { Entry } from './repeat';
-import { ZagComponent, type ListOf } from './zag-component';
+import { ZagComponent, type ListOf, type PartDefaults } from './zag-component';
 
 /** The props of a component with a collection: Zag's, with a `collection` that can also be its wire shape. */
 export type CollectionProps<
@@ -65,6 +65,8 @@ export class CollectionComponent<
 > extends ZagComponent<Props, Api, Part> {
     // the items it started with: the markup still has the ones the current collection lost
     #initial!: ListCollection<any>;
+    // the item texts that show the label of their item: the ones without a text of their own
+    #labelled = new WeakSet<HTMLElement>();
 
     transformProps(props: Props): Props {
         return { ...props, collection: toListCollection(props.collection ?? { items: [] }) };
@@ -84,17 +86,54 @@ export class CollectionComponent<
         }
     }
 
+    renderPart(
+        part: string,
+        args: Record<string, unknown>,
+        el: HTMLElement,
+        defaults?: PartDefaults
+    ): void {
+        let text = defaults?.text;
+        if (part === 'itemText') {
+            if (!el.textContent?.trim() && !el.firstElementChild) this.#labelled.add(el);
+            const item = this.#itemOf(args);
+            if (item && this.#labelled.has(el)) {
+                text = this.api.collection.stringifyItem(item) ?? text;
+            }
+        }
+        super.renderPart(part, args, el, { ...defaults, text });
+    }
+
+    resolvePart(
+        part: string,
+        args: Record<string, unknown>,
+        el?: HTMLElement,
+        defaults?: PartDefaults
+    ) {
+        if (part === 'itemGroup' || part === 'itemGroupLabel') {
+            return super.resolvePart(part, args, el, defaults);
+        }
+        const item = this.#itemOf(args);
+        if (!item && ITEM_PARTS.has(part)) return undefined;
+        return super.resolvePart(part, item ? { ...args, item } : args, el, defaults);
+    }
+
+    // the item of a part, also one the current collection lost, whose element is hidden
+    #itemOf({ item, value }: Record<string, unknown>): any {
+        if (item || typeof value !== 'string') return item;
+        return this.api.collection.find(value) ?? this.#initial.find(value);
+    }
+
     getPartProps(part: string, args: Record<string, unknown>, el?: HTMLElement): Attrs | undefined {
         const { collection } = this.api;
 
         if (ITEM_PARTS.has(part)) {
-            const value = args.item ? collection.getItemValue(args.item) : (args.value as string);
-            const item = args.item ?? collection.find(value) ?? this.#initial.find(value);
+            const item = this.#itemOf(args);
             if (!item) return undefined;
+            const value = collection.getItemValue(item) ?? (args.value as string);
             const props = super.getPartProps(part, { ...args, item }, el);
             if (!props) return props;
             // the key of the part, also where Zag writes none (item text, indicator)
-            const keyed = { ...props, 'data-value': collection.getItemValue(item) ?? value };
+            const keyed = { ...props, 'data-value': value };
             if (part !== 'item') return keyed;
             return { ...keyed, hidden: value != null && collection.has(value) ? undefined : true };
         }

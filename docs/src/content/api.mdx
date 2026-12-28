@@ -24,6 +24,8 @@ description: What you can import. The props and the api of a component are on it
 
 The callback of `mountAll()` and `mount()` gets `{ id, props, autoMount, part, parts }` and returns the instance.
 
+Besides its props, a component takes [`parts`](/composition#change-what-a-part-gets), which changes what its parts get.
+
 An instance has `api`, `machine`, `part(name)`, `parts(name)`, `updateProps(props)`, `refresh()` and `destroy()`.
 
 ## Find parts
@@ -54,12 +56,13 @@ The props have to be JSON. Pass functions in the browser, in the callback of `mo
 
 These are the options of `ssr()`:
 
-| Option                 | What it does                                                                              |
-| ---------------------- | ----------------------------------------------------------------------------------------- |
-| `extraParts: ['step']` | Names elements of your own, which `part('step')` then marks                               |
-| `autoMount: false`     | Leaves the instance to `mount()`                                                          |
-| `stencil: true`        | Renders it as part of a [`<template>`](/templates#put-components-inside)                  |
-| `inside: field`        | Gives it the state of the [Field or group around it](/forms#put-any-component-in-a-field) |
+| Option                 | What it does                                                                                   |
+| ---------------------- | ---------------------------------------------------------------------------------------------- |
+| `extraParts: ['step']` | Names elements of your own, which `part('step')` then marks                                    |
+| `parts: { … }`         | [Changes what a part gets](/composition#change-what-a-part-gets), pass the same in the browser |
+| `autoMount: false`     | Leaves the instance to `mount()`                                                               |
+| `stencil: true`        | Renders it as part of a [`<template>`](/templates#put-components-inside)                       |
+| `inside: field`        | Gives it the state of the [Field or group around it](/forms#put-any-component-in-a-field)      |
 
 The result has a function for each part, and:
 
@@ -107,8 +110,11 @@ To change more, override a method in your class:
 - `getPartArgs(part, el)` - the arguments a part is rendered with
 - `ssrPartProps(part, args)` - what the server writes for a part, if that differs
 
-To add to a component that exists, [`withPartProps()`](/composition#change-what-a-part-gets) is shorter. For a component that
-isn't built on a Zag.js machine, extend `Component` and write `initMachine()`, `initApi()` and `render()`.
+If your class renders a part itself, call `renderPart(part, args, el, { props, text })` for it, so
+[`parts`](/composition#change-what-a-part-gets) works on that part too. To change a part of a single instance you don't need a
+class, pass `parts`.
+
+For a component that isn't built on a Zag.js machine, extend `Component` and write `initMachine()`, `initApi()` and `render()`.
 
 A component that holds others, as a Field does, implements `fieldContext()`. It returns `props(component)` for what a
 component inside takes, `attrs` for its control, and `mounted(component)`.

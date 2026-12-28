@@ -24,7 +24,7 @@ export class SignaturePad extends defineComponent('signaturePad', zag, { control
                     segment.appendChild(
                         document.createElementNS(SVG, 'path')
                     )) as unknown as HTMLElement;
-                this.spreadProps(el, this.getPartProps('segmentPath', { path }, el)!);
+                this.renderPart('segmentPath', { path }, el);
             });
             for (const el of drawn.slice(strokes.length)) el.remove();
         }
