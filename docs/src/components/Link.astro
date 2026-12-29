@@ -1,0 +1,7 @@
+---
+// A link of the MDX pages: one to another site opens in a new tab. An `<a>` written as HTML stays as it is.
+const { href } = Astro.props;
+const target = /^https?:\/\//.test(href) ? '_blank' : undefined;
+---
+
+<a target={target} {...Astro.props}><slot /></a>
