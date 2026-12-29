@@ -21,6 +21,7 @@ export const nav = [
             { href: '/styling', label: 'Styling' },
             { href: '/templates', label: 'Templates' },
             { href: '/custom-components', label: 'Custom components' },
+            { href: '/todo-app', label: 'A todo app' },
         ],
     },
     {
