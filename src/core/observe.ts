@@ -2,13 +2,12 @@
 // whose markup left and, for `mountAll()`, mounts the components of markup that arrives. The elements
 // each instance rendered onto are tracked, so a removal looks at what was removed, not at every
 // instance of the page.
-import type { Component } from './component';
 import { readHydrationDataBlocks } from './hydration';
 import { destroyRecords, mountArrived } from './mount';
-import { store, type MountRecord } from './store';
+import { store, type Follower, type MountRecord } from './store';
 
 /** @internal Remembers that `instance` rendered onto `el`. */
-export function trackRenderedElement(el: Element, instance: Component<any, any>): void {
+export function trackRenderedElement(el: Element, instance: Follower): void {
     const { renderers } = store();
     let instances = renderers.get(el);
     if (!instances) renderers.set(el, (instances = new Set()));
@@ -16,8 +15,21 @@ export function trackRenderedElement(el: Element, instance: Component<any, any>)
 }
 
 /** @internal */
-export function untrackRenderedElement(el: Element, instance: Component<any, any>): void {
+export function untrackRenderedElement(el: Element, instance: Follower): void {
     store().renderers.get(el)?.delete(instance);
+}
+
+/**
+ * @internal
+ *
+ * Without `root`: whether all `elements` have left the page. With `root`: whether the ones still in
+ * the page are all inside `root`. False without any element to tell.
+ */
+export function areOnlyInside(elements: Set<Element>, root?: Node): boolean {
+    for (const el of elements) {
+        if (el.isConnected && !root?.contains(el)) return false;
+    }
+    return elements.size > 0;
 }
 
 /** @internal The mounted instances that rendered onto `elements` or anything inside them. */
