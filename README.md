@@ -10,61 +10,79 @@
 
 <h1 align="center">html-primitives</h1>
 
-More than 50 UI components for HTML that a server renders, such as dialogs, selects, comboboxes, date pickers and
-forms. You write the elements and the styles, in PHP, Ruby, Astro or whatever renders your pages. html-primitives adds the
-behaviour in the browser, with the state machines of [Zag.js](https://zagjs.com).
+A way to build UI components on plain HTML, with more than 50 accessible ones to start from.
 
-If your app is written in React, Vue, Solid or Svelte, take [Ark UI](https://ark-ui.com), which runs the same machines.
-With both of them a team can pick the framework for each project and still have one UI layer.
-[Why](docs/src/content/why.mdx) explains the idea.
+You don't need React to have good components. A dialog that takes care of the focus, a select that works with the keyboard,
+parts you can style and combine the way you like: all of that works on HTML too, whether PHP, Rails or Astro renders it. So
+pick the framework that fits your project. [Why](https://ui.joostramke.com/why) has more about that.
 
 ```sh
 npm install html-primitives
 ```
 
-## How it looks
+## Build a component
 
-Your server renders the elements, marks each part, and writes the props into the page as JSON. What is closed is `hidden`,
-so the page looks right before any script runs:
+A component is HTML you wrote, with a name on each part, and a function that runs for it in the browser. This is a bar with
+an announcement that people can close:
 
 ```html
-<script type="application/json" data-html-primitives>
-    {
-        "components": {
-            "tabs": { "product": { "props": { "id": "product", "defaultValue": "shipping" } } }
-        }
-    }
-</script>
-
-<div data-tabs-root="product">
-    <div data-tabs-list="product">
-        <button data-tabs-trigger="product" data-value="shipping" aria-selected="true">
-            Shipping
-        </button>
-        <button data-tabs-trigger="product" data-value="returns">Returns</button>
-    </div>
-    <div data-tabs-content="product" data-value="shipping">Delivered in 2 to 3 working days.</div>
-    <div data-tabs-content="product" data-value="returns" hidden>Send it back within 30 days.</div>
+<div data-announcement-root="summer-sale">
+    Free delivery until Sunday.
+    <button data-announcement-close="summer-sale">Close</button>
 </div>
 ```
 
-In the browser, one line starts all tabs on the page, and also the ones that arrive later through HTMX, Turbo or a
-`fetch()`:
-
 ```ts
 import { mountAll } from 'html-primitives';
+
+mountAll('announcement', ({ part }) => {
+    part('close')?.addEventListener('click', () => {
+        part('root')!.hidden = true;
+    });
+});
+```
+
+Your server lists the components of a page in a small block of JSON, and `mountAll()` calls your function for each
+announcement in it, also for one that HTMX or Turbo brings in later:
+
+```html
+<script type="application/json" data-html-primitives>
+    { "components": { "announcement": { "summer-sale": { "props": { "id": "summer-sale" } } } } }
+</script>
+```
+
+[Custom components](https://ui.joostramke.com/custom-components) goes on from here, up to a state machine of your own.
+
+## Or take one that is ready
+
+Closing a bar is easy, a date picker is not. That's why more than 50 [components](https://ui.joostramke.com/components) come
+with it. You write the elements and the styles, as before. The keyboard, the focus and what a screen reader says are done by
+a state machine from [Zag.js](https://zagjs.com). These are the tabs of a product page, shortened to the parts that matter:
+
+```html
+<button data-tabs-trigger="product" data-value="shipping" aria-selected="true">Shipping</button>
+<button data-tabs-trigger="product" data-value="returns">Returns</button>
+
+<div data-tabs-content="product" data-value="shipping">Delivered in 2 to 3 working days.</div>
+<div data-tabs-content="product" data-value="returns" hidden>Send it back within 30 days.</div>
+```
+
+```ts
 import { Tabs } from 'html-primitives/tabs';
 
 mountAll('tabs', ({ props }) => new Tabs(props).init());
 ```
 
-You rarely write those attributes by hand. In Astro and JSX, `Tabs.ssr()` returns them. For other languages
-`html-primitives/contract.json` describes the first state of every component as data, and one function in your language
-reads it. [`examples/php`](examples/php) has that function for Twig, and
-[Fluid Primitives](https://fluid-primitives.com) builds on this package for TYPO3 Fluid.
+You rarely write all these attributes by hand. In Astro and JSX, `Tabs.ssr()` returns them, and for PHP, Ruby and other
+languages there is [a guide](https://ui.joostramke.com/connectors) to a small helper that does the same.
+[`examples/php`](examples/php) has one for Twig, and [Fluid Primitives](https://fluid-primitives.com) builds on this package
+for TYPO3 Fluid.
+
+If your app is written in React, Vue, Solid or Svelte anyway, take [Ark UI](https://ark-ui.com), which runs the same state
+machines. For React there is also [Base UI](https://base-ui.com).
 
 ## Docs
 
-The docs site is in [`docs/`](docs). Start with [Install](docs/src/content/install.mdx) or
-[Any server language](docs/src/content/connectors.mdx), and see [How it works](docs/src/content/lifecycle.mdx) for the
-whole picture.
+Everything else is on [ui.joostramke.com](https://ui.joostramke.com). Start with
+[Install](https://ui.joostramke.com/install), or see [How it works](https://ui.joostramke.com/lifecycle) for the whole
+picture. The source of the site is in [`docs/`](docs).

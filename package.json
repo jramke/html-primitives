@@ -1,7 +1,7 @@
 {
     "name": "html-primitives",
     "version": "0.0.5",
-    "description": "Accessible, unstyled components for HTML you render yourself, in any language. Powered by Zag.js.",
+    "description": "A way to build UI components on plain HTML, with more than 50 accessible ones to start from.",
     "keywords": [
         "accessibility",
         "astro",
@@ -15,7 +15,7 @@
         "zag",
         "zagjs"
     ],
-    "homepage": "https://github.com/jramke/html-primitives#readme",
+    "homepage": "https://ui.joostramke.com",
     "bugs": {
         "url": "https://github.com/jramke/html-primitives/issues"
     },
