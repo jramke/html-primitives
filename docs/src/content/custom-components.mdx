@@ -109,3 +109,25 @@ On the next visit your server finds the cookie and leaves the bar out, so it doe
 The callback runs once for each instance in the block of props, so the bar needs an entry there too. In Astro and JSX
 that is `collector.add('announcement', { props: { id: 'summer-sale' } })`, in other languages
 `"announcement": { "summer-sale": { "props": { "id": "summer-sale" } } }`.
+
+### Clean up when the markup leaves
+
+The listener of the bar sits on its button, so it is gone when the button is. One on `window` stays when HTMX or a view
+transition takes the markup away, and so do timers and observers. The callback gets a `signal` for them, which aborts at
+that moment. This line at the top of an article shows how far you have read:
+
+```ts
+mountAll('readingProgress', ({ part, signal }) => {
+    const line = part('line')!;
+    const update = () => {
+        line.style.scale = `${scrollY / (document.body.scrollHeight - innerHeight)} 1`;
+    };
+    update();
+    addEventListener('scroll', update, { passive: true, signal });
+});
+```
+
+Where you can't pass a signal, listen to it: `signal.addEventListener('abort', () => observer.disconnect())`. If the markup
+comes back, the callback runs again and gets a new one.
+
+A callback that returns a component has the `signal` too, for what you add next to the component.

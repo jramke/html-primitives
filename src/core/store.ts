@@ -34,21 +34,39 @@ export interface HydrationData {
 /** @internal The selector of a hydration data block. */
 export const BLOCK_SELECTOR = 'script[type="application/json"][data-html-primitives]';
 
+/**
+ * @internal
+ *
+ * What follows the page and goes when its markup leaves: a component, or the stand-in for a mount
+ * callback that returned none, see `PlainMount`.
+ */
+export interface Follower {
+    /** See `Component.isRenderedOnlyInside()`. */
+    isRenderedOnlyInside(root?: Node): boolean;
+    /** More parts of it arrived. */
+    refresh(arrived: Iterable<Element>): void;
+    destroy(): void;
+}
+
 /** @internal */
 export interface MountRecord {
     name: string;
     id: string;
     entry: HydrationEntry;
-    instance: Component<any, any>;
+    instance: Follower;
+    /** Aborts the `signal` its mount callback got. */
+    controller: AbortController;
 }
 
 interface Store {
     entries: Record<string, Record<string, HydrationEntry>>;
     instances: Record<string, Record<string, Component<any, any>>>;
+    /** The stand-ins for the callbacks that returned no instance, which `getInstance()` does not find. */
+    plain: Record<string, Record<string, Follower>>;
     mounters: Record<string, MountCallback>;
     states: WeakMap<HydrationEntry, 'mounted' | 'left'>;
-    records: WeakMap<Component<any, any>, MountRecord>;
-    renderers: WeakMap<Element, Set<Component<any, any>>>;
+    records: WeakMap<Follower, MountRecord>;
+    renderers: WeakMap<Element, Set<Follower>>;
     /** Set by `provide()` and `inject()`. */
     context?: ContextStore;
     /** Set by `debug()`. */
@@ -66,6 +84,7 @@ export function store(): Store {
     return (target[KEY] ??= {
         entries: Object.create(null),
         instances: Object.create(null),
+        plain: Object.create(null),
         mounters: Object.create(null),
         states: new WeakMap(),
         records: new WeakMap(),

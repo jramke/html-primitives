@@ -8,6 +8,11 @@
   text, and it fills elements of your own, also in the items a component clones.
 - **Breaking:** `withPartProps()` is gone, `parts` replaces it: `trigger: (props, { args }) => …` becomes
   `trigger: ({ next, args }) => …`, where `next()` returns the props. The type `PartOverrides` is now `PartFunctions`.
+- The callback of `mountAll()` and `mount()` gets a `signal`. It aborts when the instance is destroyed, for listeners on
+  `window`, timers and observers.
+- A callback that returns no instance follows its markup too: the `signal` aborts when all its parts have left the page,
+  and the callback runs again when they come back. Before, it ran once. Return the component if you create one, or it
+  starts a second time.
 
 ### Select, Combobox, Listbox and GridList
 

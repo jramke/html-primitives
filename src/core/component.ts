@@ -1,5 +1,5 @@
 import type { Attrs } from '@zag-js/vanilla';
-import { trackRenderedElement, untrackRenderedElement } from './observe';
+import { areOnlyInside, trackRenderedElement, untrackRenderedElement } from './observe';
 import { Markers } from './markers';
 import type { Machine } from './machine';
 import { forgetInstance, getInstance } from './mount';
@@ -282,9 +282,6 @@ export abstract class Component<
      * has no element to tell.
      */
     isRenderedOnlyInside(root?: Node): boolean {
-        for (const el of this.#renderedElements) {
-            if (el.isConnected && !root?.contains(el)) return false;
-        }
-        return this.#renderedElements.size > 0;
+        return areOnlyInside(this.#renderedElements, root);
     }
 }
