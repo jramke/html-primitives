@@ -1,6 +1,8 @@
 ---
-// The pages written in MDX, in src/content/: their code blocks and tables scroll in a ScrollArea.
+// The pages written in MDX, in src/content/: their code blocks and tables scroll in a ScrollArea,
+// and their external links open in a new tab.
 import CodeBlock from '../components/CodeBlock.astro';
+import Link from '../components/Link.astro';
 import TableBlock from '../components/TableBlock.astro';
 import Docs from '../layouts/Docs.astro';
 
@@ -18,5 +20,5 @@ const { Content, frontmatter } = (Astro.props as { page: Page }).page;
 ---
 
 <Docs title={frontmatter.title} description={frontmatter.description}>
-    <Content components={{ pre: CodeBlock, table: TableBlock }} />
+    <Content components={{ a: Link, pre: CodeBlock, table: TableBlock }} />
 </Docs>
