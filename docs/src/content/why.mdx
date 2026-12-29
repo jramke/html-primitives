@@ -19,6 +19,28 @@ The library started with [Fluid Primitives](https://fluid-primitives.com), compo
 components on a docs site built with Astro, and it turned out that very little of the browser code had anything to do
 with TYPO3. That part is this library, and the page you are reading runs on it.
 
+## What "any framework" means here
+
+Many UI libraries work with any framework. Usually these are React, Vue, Solid and Svelte, sometimes a few more, and all of
+them run in JavaScript. If your app does too, that is all you need.
+
+But Laravel, Rails, Django and TYPO3 are frameworks as well. Their templates don't run JavaScript, so they can't render
+a component made for React.
+
+Often there are web components too, and a tag works in every template. But until the script has run, the browser doesn't
+know what the tag means. It shows the content without styles, or nothing, and a moment later the page can jump. A React
+island that only renders in the browser has the same gap. You can close it, for example by [hiding the tags until they
+are ready](https://webawesome.com/docs/utilities/fouce), but somebody has to think of it.
+
+What every server can do is write HTML, and that is the only thing this library asks for. Which element is which part,
+the props, what is open at first: [all of it is text in the page](/connectors), and any template language can write it.
+So [the page looks right before the script has loaded](#the-page-is-there-before-the-script). In the browser it is plain
+JavaScript, without a framework.
+
+How much is done for you depends on the language. In Astro and JSX [a function returns the attributes](/install), and for
+TYPO3 there is Fluid Primitives. For the others you write a small helper once, and there is
+[an example in PHP](https://github.com/jramke/html-primitives/tree/main/examples/php) you can copy from.
+
 ## Pick the framework for the project
 
 What the team knows, where the editors write their content, how much of it has to run in the browser: these are good

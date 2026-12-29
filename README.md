@@ -12,9 +12,10 @@
 
 A way to build UI components on plain HTML, with more than 50 accessible ones to start from.
 
-You don't need React to have good components. A dialog that takes care of the focus, a select that works with the keyboard,
-parts you can style and combine the way you like: all of that works on HTML too, whether PHP, Rails or Astro renders it. So
-pick the framework that fits your project. [Why](https://ui.joostramke.com/why) has more about that.
+You don't need React to have good components. A dialog that takes care of the focus, a select that works with the
+keyboard, parts you can style and combine the way you like: all of that works on HTML too, whether PHP, Rails or Astro
+renders it. So pick the framework that fits your project, also one that isn't written in JavaScript.
+[Why](https://ui.joostramke.com/why) has more about that.
 
 ```sh
 npm install html-primitives
