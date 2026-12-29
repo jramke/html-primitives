@@ -73,10 +73,31 @@ import { Tabs } from 'html-primitives/tabs';
 mountAll('tabs', ({ props }) => new Tabs(props).init());
 ```
 
+## Make it your own
+
 You rarely write all these attributes by hand. In Astro and JSX, `Tabs.ssr()` returns them, and for PHP, Ruby and other
 languages there is [a guide](https://ui.joostramke.com/connectors) to a small helper that does the same.
 [`examples/php`](examples/php) has one for Twig, and [Fluid Primitives](https://fluid-primitives.com) builds on this package
 for TYPO3 Fluid.
+
+Most of the time you write the attributes once for each component, in a file of your project, and your pages use that one:
+
+```astro
+<Tooltip.Root>
+    <Tooltip.Trigger as={Button}>Delivery time</Tooltip.Trigger>
+    <Tooltip.Content>Delivered in 2 to 3 working days</Tooltip.Content>
+</Tooltip.Root>
+```
+
+If you know [shadcn/ui](https://ui.shadcn.com), this is the same idea for any template language. The files are yours, with
+your styles in them, and they can be Blade, Twig or Astro.
+[Your design system](https://ui.joostramke.com/design-system) shows how to write them, and
+[A todo app](https://ui.joostramke.com/todo-app) what it looks like when there is a lot of state.
+
+## Is it for you?
+
+If a server renders your HTML and you have a design of your own, probably yes. It helps most when your projects run on
+different stacks, because the components are the same in all of them.
 
 If your app is written in React, Vue, Solid or Svelte anyway, take [Ark UI](https://ark-ui.com), which runs the same state
 machines. For React there is also [Base UI](https://base-ui.com).

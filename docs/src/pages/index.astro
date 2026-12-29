@@ -23,6 +23,10 @@ const tabsHtml = `<button data-tabs-trigger="product" data-value="shipping" aria
     Send it back within 30 days.
 </div>`;
 const tabsJs = `mountAll('tabs', ({ props }) => new Tabs(props).init());`;
+const ownTooltip = `<Tooltip.Root>
+    <Tooltip.Trigger as={Button}>Delivery time</Tooltip.Trigger>
+    <Tooltip.Content>Delivered in 2 to 3 working days</Tooltip.Content>
+</Tooltip.Root>`;
 ---
 
 <Docs title="html-primitives" description="A way to build UI components on plain HTML, with more than 50 accessible ones to start from.">
@@ -67,9 +71,17 @@ const tabsJs = `mountAll('tabs', ({ props }) => new Tabs(props).init());`;
         tooltip, and a dialog can sit at the end of the <code>&lt;body&gt;</code>, far away from the button that opens it.{' '}
         <a href="/composition">Composition</a> has more of that.
     </p>
+
+    <h2>Make it your own</h2>
     <p>
         You rarely write all these attributes by hand. In Astro and JSX a function returns them, and for PHP, Ruby and
-        other languages there is <a href="/connectors">a guide</a> to a small helper that does the same.
+        other languages there is <a href="/connectors">a guide</a> to a small helper that does the same. Most of the time you write them once for each component, in a file of your project, and your pages use that one:
+    </p>
+    <Code code={ownTooltip} lang="astro" theme="github-light" />
+    <p>
+        If you know <a href="https://ui.shadcn.com">shadcn/ui</a>, this is the same idea for any template language. The
+        files are yours, with your styles in them, and they can be Blade, Twig or Astro.{' '}
+        <a href="/design-system">Your design system</a> shows how to write them.
     </p>
 
     <h2>Is it for you?</h2>
@@ -88,6 +100,8 @@ const tabsJs = `mountAll('tabs', ({ props }) => new Tabs(props).init());`;
         <li><a href="/connectors">Any server language</a> - the same for PHP, Ruby, Python or Go</li>
         <li><a href="/lifecycle">How it works</a> - from the template to the first click</li>
         <li><a href="/custom-components">Custom components</a> - build one of your own, with or without a state machine</li>
+        <li><a href="/design-system">Your design system</a> - your own components on top of the parts</li>
+        <li><a href="/todo-app">A todo app</a> - what it looks like when there is a lot of state</li>
         <li><a href="/components">Components</a> - a demo of each, with its source and its parts</li>
     </ul>
 </Docs>

@@ -25,8 +25,15 @@ What the team knows, where the editors write their content, how much of it has t
 reasons for a framework. The UI doesn't have to be one of them.
 
 How you write a component stays up to the project. Blade has its slots, Twig its blocks, Astro its components, and none
-of that has to change. What the projects share is the behaviour. The parts of a select have the same names everywhere,
+of that has to change. The idea is the one of [shadcn/ui](https://ui.shadcn.com), but for any template language: the components
+are [files in your project](/design-system), with your styles and your names, and the package takes care of what is
+underneath. What the projects share is the behaviour. The parts of a select have the same names everywhere,
 and an open one carries the same attributes, so one stylesheet fits all of them.
+
+There is one more reason to take a framework, and that is comfort. You describe the result, and React finds out what to
+change on the page. I think this counts a bit less now that an agent writes many of these lines. What still counts is that
+you can read them, and that there aren't too many. [A todo app](/todo-app) is a try at that: a filter, undo and titles you
+can edit, in one file of plain TypeScript.
 
 ## How to think about it
 

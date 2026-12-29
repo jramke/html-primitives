@@ -60,8 +60,9 @@ const tabs = Tabs.ssr(Astro.locals.collector, { defaultValue: 'shipping' });
 </div>
 ```
 
-You write the elements, so a part can be a link or your own `<Button>` as well. If you wrap a component for your project,
-[leave that open](/composition#let-people-replace-the-element) to the people who use it.
+You write the elements, so a part can be a link or your own `<Button>` as well. For a component you use more than once,
+put this into files of your own, so that your pages only have `<Tabs.Root>` and `<Tabs.Trigger>`.
+[Your design system](/design-system) shows how.
 
 The parts and their arguments are the ones from Zag.js: `getTriggerProps({ value })` in its docs is
 `trigger({ value })` here.
