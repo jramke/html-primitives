@@ -1,0 +1,48 @@
+---
+import { Field } from 'html-primitives/field';
+import { Form } from 'html-primitives/form';
+
+const collector = Astro.locals.collector;
+const form = Form.ssr(collector, { id: 'todos-form' }, { autoMount: false });
+const task = Field.ssr(collector, { id: 'todos-task', name: 'task' }, { autoMount: false });
+---
+
+<form {...form.root()} class="flex items-start gap-2">
+    <div {...task.root()} class="min-w-0 flex-1">
+        <label {...task.label()} class="sr-only">New task</label>
+        <input {...task.control()} placeholder="What is next?" autocomplete="off" class="h-9 w-full rounded-lg border border-black/10 bg-white px-3 shadow-xs outline-blue-600 focus:outline-2 focus:-outline-offset-1 data-invalid:border-red-600 data-invalid:outline-red-600" />
+        <p {...task.errorText()} class="mt-1.5 text-xs text-red-600" />
+    </div>
+    <button class="h-9 cursor-pointer rounded-lg bg-blue-600 px-3 font-medium text-white shadow-xs hover:bg-blue-700">Add</button>
+</form>
+
+<script>
+    import { mount } from 'html-primitives';
+    import { Field } from 'html-primitives/field';
+    import { Form } from 'html-primitives/form';
+    import { add, state } from './store';
+
+    mount('field', 'todos-task', ({ props }) =>
+        new Field({
+            ...props,
+            validate: ({ value }) => {
+                const label = String(value).trim().toLowerCase();
+                if (!label) return 'Write down what to do first.';
+                const known = state.todos.some(todo => todo.label.toLowerCase() === label);
+                return known ? 'This is on the list already.' : null;
+            },
+        }).init()
+    );
+
+    mount('form', 'todos-form', ({ props }) =>
+        new Form({
+            ...props,
+            // runs when the field is valid
+            onSubmit: ({ values, api }) => {
+                add(String(values.get('task')).trim());
+                api.reset();
+                return true;
+            },
+        }).init()
+    );
+</script>

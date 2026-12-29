@@ -14,9 +14,9 @@ export interface TemplateOptions {
 }
 
 /**
- * Clones the content of a `<template>`, which must have exactly one root element, for markup that
- * does not exist when the server renders: the rows of a list built from client state, search
- * results, previews.
+ * Clones the content of a `<template>`, for markup that does not exist when the server renders: the
+ * rows of a list built from client state, search results, previews. It must have exactly one root
+ * element. A `<script>` next to that one runs once and is in no clone.
  *
  * The components inside the `<template>` are rendered on the server with `{ stencil: true }`. Every
  * clone gives them ids of their own (`<id>:1`, `<id>:2`, …) and a copy of their hydration data, so
@@ -51,6 +51,10 @@ export class Template extends Fragment {
      */
     constructor(template: HTMLTemplateElement, options: TemplateOptions = {}) {
         super();
+        // Astro writes the script of a component into the template too. It runs once, in the page,
+        // which starts the clones when the template has the only copy.
+        const beside = [...template.content.children];
+        document.head.append(...beside.filter(el => el.localName === 'script'));
         const content = template.content.cloneNode(true) as DocumentFragment;
         if (content.children.length !== 1) {
             throw new Error(

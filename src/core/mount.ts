@@ -36,6 +36,8 @@ export interface MountData {
     part<T extends Element = HTMLElement>(name: string, parent?: ParentNode): T | null;
     /** Every element of a part of the instance, see `part()`. */
     parts<T extends Element = HTMLElement>(name: string, parent?: ParentNode): T[];
+    /** The CSS selector of a part of the instance, for `closest()` and `matches()`. */
+    selector(name: string): string;
     /**
      * Aborts when the instance is destroyed, or for a callback that returns none, once all its parts
      * have left the page. Pass it to what outlives the markup, such as a listener on `window`.
@@ -313,6 +315,7 @@ function mountEntry(name: string, id: string, entry: HydrationEntry, callback: M
             autoMount: entry.autoMount !== false,
             part: (part, parent) => markers.part(part, parent),
             parts: (part, parent) => markers.parts(part, parent),
+            selector: part => markers.selector(part),
             signal: controller.signal,
         });
     } catch (error) {

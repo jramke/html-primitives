@@ -195,6 +195,23 @@ describe('Markers', () => {
         mountAll('rowList', callback);
         expect(found).toEqual([document.querySelector('button')]);
     });
+
+    it('lead up to a part around an element, past one of another instance', () => {
+        document.body.innerHTML =
+            '<script type="application/json" data-html-primitives>' +
+            '{"components":{"rowList":{"outer":{"props":{"id":"outer"}}}}}</script>' +
+            '<ul data-row-list-item="outer" data-tabs-content="outer">' +
+            '<li data-row-list-item="inner" data-tabs-content="inner"><b></b></li></ul>';
+        const el = document.querySelector('b')!;
+        let row: Element | null = null;
+        mountAll('rowList', ({ selector }) => {
+            row = el.closest(selector('item'));
+        });
+        const list = document.querySelector('ul');
+        expect(row).toBe(list);
+        const tabs = new Tabs({ id: 'outer' }).init();
+        expect(el.closest(tabs.selector('content'))).toBe(list);
+    });
 });
 
 describe('debug()', () => {
