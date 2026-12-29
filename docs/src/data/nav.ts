@@ -15,6 +15,7 @@ export const nav = [
         links: [
             { href: '/connectors', label: 'Any server language' },
             { href: '/contract', label: 'The contract' },
+            { href: '/design-system', label: 'Your design system' },
             { href: '/forms', label: 'Forms' },
             { href: '/composition', label: 'Composition' },
             { href: '/styling', label: 'Styling' },

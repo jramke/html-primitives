@@ -1,0 +1,32 @@
+---
+import Portal from '../Portal.astro';
+import { context } from './context';
+
+const { class: className, ...attributes } = Astro.props;
+const drawer = context.use();
+const ease = 'ease-[cubic-bezier(.17,.42,0,1)]';
+---
+
+<Portal>
+    <div
+        {...drawer.backdrop()}
+        class:list={[
+            'fixed inset-0 bg-black/40 backdrop-blur-xs transition-all duration-400 transition-discrete data-[state=closed]:opacity-0 data-[state=closed]:backdrop-blur-none starting:data-[state=open]:opacity-0 starting:data-[state=open]:backdrop-blur-none lg:hidden',
+            ease,
+        ]}
+    >
+    </div>
+    <div {...drawer.positioner()} class="fixed inset-0 flex items-end justify-center px-3 pt-6 lg:hidden">
+        <div
+            {...attributes}
+            {...drawer.content()}
+            class:list={[
+                'relative flex h-[90vh] w-full flex-col rounded-t-xl border border-line bg-white shadow-lg outline-none transition-all duration-400 transition-discrete data-[state=closed]:translate-y-full starting:data-[state=open]:translate-y-full',
+                ease,
+                className,
+            ]}
+        >
+            <slot />
+        </div>
+    </div>
+</Portal>

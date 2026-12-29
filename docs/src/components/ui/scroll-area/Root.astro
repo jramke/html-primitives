@@ -1,0 +1,19 @@
+---
+import { ScrollArea } from 'html-primitives/scroll-area';
+import { context } from './context';
+
+type Props = Partial<ConstructorParameters<typeof ScrollArea>[0]> & { class?: string };
+
+const { class: className, ...props } = Astro.props;
+const area = ScrollArea.ssr(Astro.locals.collector, props);
+const parts = await context.provide(area, () => Astro.slots.render('default'));
+---
+
+<div {...area.root()} class:list={['group/scroll', className]}><Fragment set:html={parts} /></div>
+
+<script>
+    import { mountAll } from 'html-primitives';
+    import { ScrollArea } from 'html-primitives/scroll-area';
+
+    mountAll('scrollArea', ({ props }) => new ScrollArea(props).init());
+</script>

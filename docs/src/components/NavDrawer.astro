@@ -1,0 +1,40 @@
+---
+// The navigation on small screens: a button in the header, and the drawer it opens.
+import NavLinks from './NavLinks.astro';
+import Button from './ui/Button.astro';
+import * as Drawer from './ui/drawer';
+import * as ScrollArea from './ui/scroll-area';
+---
+
+<Drawer.Root id="nav-drawer">
+    <Drawer.Trigger as={Button} variant="ghost" class="font-sans text-sm text-strong">
+        <svg viewBox="0 0 16 16" class="size-4 fill-none stroke-current stroke-[1.5]" aria-hidden="true">
+            <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" />
+        </svg>
+        Navigation
+    </Drawer.Trigger>
+    <Drawer.Content>
+        <Drawer.Title class="sr-only">Navigation</Drawer.Title>
+        <Drawer.CloseTrigger as={Button} variant="ghost" size="icon" class="absolute top-3 right-3 z-10" aria-label="Close">
+            <svg viewBox="0 0 16 16" class="size-4 fill-none stroke-current stroke-[1.5]" aria-hidden="true">
+                <path d="m4 4 8 8M12 4l-8 8" />
+            </svg>
+        </Drawer.CloseTrigger>
+        <ScrollArea.Root id="nav-drawer-scroll" class="min-h-0 flex-1">
+            <ScrollArea.Viewport>
+                <div class="px-6 py-5"><NavLinks /></div>
+            </ScrollArea.Viewport>
+            <ScrollArea.Scrollbar />
+        </ScrollArea.Root>
+    </Drawer.Content>
+</Drawer.Root>
+
+<script>
+    import { getInstance } from 'html-primitives';
+    import type { Dialog } from 'html-primitives/dialog';
+
+    // it closes once the sidebar shows
+    matchMedia('(min-width: 72rem)').addEventListener('change', ({ matches }) => {
+        if (matches) getInstance<Dialog>('dialog', 'nav-drawer')?.api.setOpen(false);
+    });
+</script>

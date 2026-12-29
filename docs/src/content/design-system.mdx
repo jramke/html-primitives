@@ -1,0 +1,157 @@
+---
+title: Your design system
+description: Wrap the parts in small components of your own, and build the rest of your UI from them.
+---
+
+import CodeBlock from '../components/CodeBlock.astro';
+import Example from '../components/Example.astro';
+import contextSource from '../components/ui/context.ts?raw';
+import contentSource from '../components/ui/tooltip/Content.astro?raw';
+import tooltipContextSource from '../components/ui/tooltip/context.ts?raw';
+import indexSource from '../components/ui/tooltip/index.ts?raw';
+import rootSource from '../components/ui/tooltip/Root.astro?raw';
+import triggerSource from '../components/ui/tooltip/Trigger.astro?raw';
+import DeliveryTime from '../demos/delivery-time.astro';
+import deliveryTimeSource from '../demos/delivery-time.astro?raw';
+
+This package only knows attributes. The tags, the styles and the names in your templates are up to you, and that is where
+a design system starts. If you know [shadcn/ui](https://ui.shadcn.com), the idea is the same: the components are files in
+your project, and you change them as you like. There is no command that copies them for you, but a few small files are
+enough for this:
+
+<Example id="delivery-time" name="delivery-time" astro={deliveryTimeSource}>
+    <DeliveryTime />
+</Example>
+
+The files on this page are the ones this docs site uses. They are written in Astro, but the idea is the same in Blade, Twig
+or JSX. [What differs](#use-another-template-language) is at the end.
+
+## Keep two kinds of components
+
+The parts in the package have no elements and no styles. You add both in two steps:
+
+- **Building blocks** - one component for each part, such as `Tooltip.Root` and `Tooltip.Trigger`. They have your styles and
+  few opinions. A building block doesn't know what is inside of it or which page it is on.
+- **Components** - what your pages are made of, such as a product card or a link that copies its URL. They are made of
+  building blocks and can have as many opinions as you like.
+
+Two folders are enough to tell them apart:
+
+```
+components/
+├── ui/                    building blocks
+│   ├── Button.astro
+│   ├── context.ts
+│   └── tooltip/
+│       ├── Root.astro
+│       ├── Trigger.astro
+│       ├── Content.astro
+│       ├── context.ts
+│       └── index.ts
+└── MarkdownLink.astro     components
+```
+
+A tooltip has several parts, so it gets a folder with a file for each. A button is one element, and one file will do.
+
+## Write the root
+
+The root creates the instance. It takes the props of the [Tooltip](/components/tooltip) and passes them on, so there is
+nothing new to learn or to document:
+
+<CodeBlock code={rootSource} lang="astro" />
+
+The script is in the same file. A page with a tooltip on it loads the script, and the others don't.
+
+A Tooltip has no element around its parts. For Tabs or an Accordion, the slot goes into a `<div {...tabs.root()}>` here,
+and the `class` as well.
+
+### Hand the instance to the parts
+
+`Tooltip.Trigger` needs the instance that `Tooltip.Root` created, and it can be a few components deeper. Astro has no
+context for that, but Node has `AsyncLocalStorage`, and Deno and Bun have it too. It holds a value for as long as the slot
+renders, and each root has its own, even if Astro renders several of them at once. One small file covers all your
+building blocks:
+
+<CodeBlock code={contextSource} lang="ts" />
+
+The tooltip gets one of these in `tooltip/context.ts`:
+
+<CodeBlock code={tooltipContextSource} lang="ts" />
+
+## Write the parts
+
+A part asks for the instance, and puts its attributes on an element:
+
+<CodeBlock code={triggerSource} lang="astro" />
+
+It is a `<button>`, until somebody needs something else. `as="a"` makes it a link, and `as={Button}` your own button.
+Everything else you pass ends up on the element. The attributes of the part come last, because its `id` is what the ARIA
+links point at.
+
+The content does a little more:
+
+<CodeBlock code={contentSource} lang="astro" />
+
+A Tooltip also has a positioner, and the popup should be [at the end of the `<body>`](/styling#put-popups-above-the-page).
+You have to know that once, when you write this file. In a page it is one tag. The same works for a dialog, where the
+backdrop can be in there too.
+
+What is left is an `index.ts` that gives the parts their names:
+
+<CodeBlock code={indexSource} lang="ts" />
+
+Now `import * as Tooltip from './ui/tooltip'` is all a page needs.
+
+## Build a component from them
+
+At the top of this page is a link to its Markdown version, and next to it a button that copies the URL. This is the
+template of that component:
+
+```astro
+<div {...copy.root()} class="flex items-center gap-1">
+    <a href={href}>View as Markdown</a>
+    <Tooltip.Root positioning={{ placement: 'top', gutter: 4 }}>
+        <Tooltip.Trigger as={Button} {...copy.trigger()} variant="ghost" aria-label="Copy URL">
+            <CopyIcon />
+        </Tooltip.Trigger>
+        <Tooltip.Content>Copy URL</Tooltip.Content>
+    </Tooltip.Root>
+</div>
+```
+
+One button is a `Button`, the trigger of a tooltip and the trigger of a [Clipboard](/components/clipboard). The tooltip
+knows about none of that. It takes an element and passes the attributes on, and that is enough to
+[combine them](/composition#put-two-components-on-one-element).
+
+If the same three tags are all over your templates, make them a component as well, such as `<Hint text="…">`. Keep the
+building blocks next to it, for the tooltip that needs more than a text.
+
+## Decide what goes where
+
+- **Colors, spacing and animations** belong in the building block. That is the design in your design system.
+- **Texts and icons** belong in the component that uses it.
+- **`class` and other attributes** go through to the element, so nobody needs a new prop to add a margin. A root takes its
+  `class` out first, because everything else it gets is a prop of the component.
+- **Props** keep their names from the package. Then [the page of the component](/components) is the documentation of yours
+  too.
+
+There is no need to wrap all of the components before you start. Write a building block when the first
+page needs it.
+
+## Use another template language
+
+The instance comes from your [connector](/connectors), and the two folders stay the same. What differs is how a part gets
+the instance of its root:
+
+- **JSX** - `createContext()`, if your renderer has it, as React, Preact and Hono do. The root is the provider.
+- **Blade** - pass the instance to the root, `<x-tooltip :tooltip="$tooltip">`. The parts read it with
+  [`@aware(['tooltip'])`](https://laravel.com/docs/blade#accessing-parent-data).
+- **Twig** - make the root a template with a block for each part, and use it with
+  [`{% embed %}`](https://twig.symfony.com/doc/3.x/tags/embed.html). The blocks see the variables of the root.
+- **ViewComponent** - the parts are [slots](https://viewcomponent.org/guide/slots.html) of the root, which renders them
+  itself.
+- **TYPO3 Fluid** - [Fluid Primitives](https://fluid-primitives.com/docs/core-concepts/primitives) has the context built in,
+  and a command that writes the first version of your files.
+
+In any of them, a part without a root should be an error. Otherwise it renders without its attributes, and nobody notices
+until somebody hovers over it.

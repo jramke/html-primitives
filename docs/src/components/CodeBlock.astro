@@ -5,7 +5,7 @@
 import { Code } from 'astro:components';
 import { Collapsible } from 'html-primitives/collapsible';
 import CodeToggle from './ui/CodeToggle.astro';
-import ScrollArea from './ui/ScrollArea.astro';
+import * as ScrollArea from './ui/scroll-area';
 
 const MAX_LINES = 20;
 
@@ -33,15 +33,18 @@ const pre = 'px-4 py-3 font-mono text-[13.5px]/[22px]';
             collapsible &&
                 'overflow-hidden data-[state=closed]:animate-collapse data-[state=open]:animate-expand']}
     >
-        <ScrollArea orientation="horizontal">
-            {
-                code ? (
-                    <Code code={code.trimEnd()} lang={lang} theme="github-light" class={`m-0! bg-transparent! ${pre}`} />
-                ) : (
-                    <pre class:list={[className, pre]} {...attributes}><Fragment set:html={html} /></pre>
-                )
-            }
-        </ScrollArea>
+        <ScrollArea.Root>
+            <ScrollArea.Viewport>
+                {
+                    code ? (
+                        <Code code={code.trimEnd()} lang={lang} theme="github-light" class={`m-0! bg-transparent! ${pre}`} />
+                    ) : (
+                        <pre class:list={[className, pre]} {...attributes}><Fragment set:html={html} /></pre>
+                    )
+                }
+            </ScrollArea.Viewport>
+            <ScrollArea.Scrollbar orientation="horizontal" />
+        </ScrollArea.Root>
     </div>
     {collapsible && <CodeToggle {...collapsible.trigger()} />}
 </div>
