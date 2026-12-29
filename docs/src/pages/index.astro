@@ -21,50 +21,61 @@ const js = `mountAll('tabs', ({ props }) => new Tabs(props).init());`;
 
 <Docs title="html-primitives" description="UI components for HTML that a server renders.">
     <p>
-        Your page comes from PHP, Rails, Astro or anything else that renders HTML, and it needs a dialog, a select or a
-        date picker. You write the elements and the styles. html-primitives adds the behaviour in the browser: the
-        keyboard, the focus, what a screen reader hears, and the many small things around that.
+        Your HTML comes from PHP, Rails, Astro or whatever else renders your pages, and now the design has a date picker
+        in it. Or a select you can search, or a dialog that has to work with the keyboard too.
     </p>
     <p>
-        There are more than 50 <a href="/components">components</a>, all unstyled. This accordion is one of them. Tab
-        into it and try the arrow keys:
+        There are more than 50 <a href="/components">components</a> here for that. You write the elements and the styles.
+        The keyboard, the focus, what a screen reader says and the many small things around that are done by a state
+        machine from <a href="https://zagjs.com">Zag.js</a>. This accordion is one of them. Tab into it and try the arrow
+        keys:
     </p>
 
     <Example id="overview" name="accordion" astro={accordionSource}>
         <AccordionDemo />
     </Example>
 
-    <h2>The idea</h2>
+    <h2>What it looks like</h2>
     <p>
-        A component here is a set of attributes on elements you wrote. These are the tabs of a product page, shortened to
-        the parts that matter:
+        A component is a set of attributes on elements you wrote. These are the tabs of a product page, shortened to the
+        parts that matter:
     </p>
     <Code code={html} lang="html" theme="github-light" />
     <p>
-        <code>data-tabs-trigger="product"</code> says that this button is a trigger of the tabs named <code>product</code>.
-        The first tab is marked as selected and the second panel is <code>hidden</code>, so the page looks right while its
-        JavaScript is still loading. Once it is there, this line starts every tabs component on the page:
+        <code>data-tabs-trigger="product"</code> makes the button a trigger of the tabs named <code>product</code>. The
+        second panel is already <code>hidden</code>, so the page looks right while its JavaScript is still loading. Once
+        it is there, this line starts all tabs on the page, and also the ones that HTMX or Turbo bring in later:
     </p>
     <Code code={js} lang="ts" theme="github-light" />
     <p>
-        From then on a state machine from <a href="https://zagjs.com">Zag.js</a> runs the tabs. In Astro or another
-        JavaScript renderer a function writes the attributes for you. For other languages the package describes every
-        component as data, and a small function in your language can read that. <a href="/lifecycle">How it works</a>{' '}
-        goes through it step by step.
+        The callback is yours. Change a default in there, listen for a change, or start a class of your own.
+    </p>
+    <p>
+        Since a part is only attributes, it goes on whatever element you have. One button can open a popover and have a tooltip, and a
+        dialog can sit at the end of the <code>&lt;body&gt;</code>, far away from the button that opens it.{' '}
+        <a href="/composition">Composition</a> has more of that.
+    </p>
+    <p>
+        You rarely write all these attributes by hand. In Astro and JSX a function returns them, and for PHP, Ruby and
+        other languages there is <a href="/connectors">a guide</a> to a small helper that does the same.
     </p>
 
     <h2>Is it for you?</h2>
     <p>
-        If a server renders your HTML and you want to bring your own design, probably yes. It helps most when you have
-        several projects on different stacks and want the same components in all of them. If your app is written in React,
-        Vue, Solid or Svelte, take <a href="https://ark-ui.com">Ark UI</a>, which runs the same state machines.{' '}
-        <a href="/why">Why</a> has the longer answer.
+        If a server renders your HTML and you have a design of your own, probably yes. It gets more useful with every
+        project you have on another stack, because you don't build the same select again for each of them.
+    </p>
+    <p>
+        If your app is written in React, Vue, Solid or Svelte, take <a href="https://ark-ui.com">Ark UI</a>, which runs
+        the same state machines. <a href="/why">Why</a> has the longer answer, also about web components and native
+        elements.
     </p>
 
     <h2>Where to go next</h2>
     <ul>
         <li><a href="/install">Install</a> - the package, and the setup for Astro and JSX</li>
         <li><a href="/connectors">Any server language</a> - the same for PHP, Ruby, Python or Go</li>
+        <li><a href="/lifecycle">How it works</a> - from the template to the first click</li>
         <li><a href="/components">Components</a> - a demo of each, with its source and its parts</li>
     </ul>
 </Docs>
