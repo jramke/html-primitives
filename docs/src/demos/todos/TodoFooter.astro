@@ -20,9 +20,12 @@ collector.add('todoFooter', { props: { id: 'todos-footer' } });
 const part = (name: string) => ({ [`data-todo-footer-${name}`]: 'todos-footer' });
 ---
 
-<div class="flex items-center gap-3 border-t border-black/5 px-3 py-2 text-neutral-500">
+<div class="mt-2 flex items-center gap-4 text-neutral-500">
     <span {...part('count')} role="status" class="flex-1 tabular-nums">{open} {open === 1 ? 'task' : 'tasks'} left</span>
-    <button {...part('undo')} type="button" aria-keyshortcuts="Control+Z Meta+Z" aria-disabled="true" class="cursor-pointer hover:text-neutral-900 aria-disabled:cursor-default aria-disabled:text-neutral-300">Undo</button>
+    <button {...part('undo')} type="button" aria-keyshortcuts="Control+Z Meta+Z" aria-disabled="true" class="flex cursor-pointer items-center gap-1.5 hover:text-neutral-900 aria-disabled:cursor-default aria-disabled:text-neutral-300">
+        Undo
+        <kbd {...part('undo-key')} aria-hidden="true" class="min-w-8 rounded border border-current/25 px-1 text-center font-sans text-[11px]/4 empty:invisible"></kbd>
+    </button>
     <button {...confirm.trigger()} {...part('clear')} aria-disabled={String(open === todos.length)} class="cursor-pointer hover:text-neutral-900 aria-disabled:cursor-default aria-disabled:text-neutral-300">Clear done</button>
 </div>
 
@@ -41,13 +44,13 @@ const part = (name: string) => ({ [`data-todo-footer-${name}`]: 'todos-footer' }
 </Portal>
 
 <script>
-    import { isHotKey } from '@zag-js/hotkeys';
+    import { formatHotkey } from '@zag-js/hotkeys';
     import { mount, mountAll } from 'html-primitives';
     import { Dialog } from 'html-primitives/dialog';
     import { subscribe } from 'valtio/vanilla';
     import { canUndo, clearDone, state, undo } from './store';
 
-    const confirm = mount<Dialog>('dialog', 'todos-clear', ({ props, part, signal }) => {
+    mount('dialog', 'todos-clear', ({ props, part, signal }) => {
         const dialog = new Dialog({
             ...props,
             open: false,
@@ -61,7 +64,7 @@ const part = (name: string) => ({ [`data-todo-footer-${name}`]: 'todos-footer' }
         };
         part('confirm')!.addEventListener('click', clear, { signal });
         return dialog;
-    })!;
+    });
 
     mountAll('todoFooter', ({ part, signal }) => {
         const render = () => {
@@ -72,13 +75,7 @@ const part = (name: string) => ({ [`data-todo-footer-${name}`]: 'todos-footer' }
         };
         signal.addEventListener('abort', subscribe(state, render));
         part('undo')!.addEventListener('click', undo, { signal });
-
-        const onKeyDown = (event: KeyboardEvent) => {
-            // `mod` is Cmd on a Mac and Ctrl elsewhere. In an input it is the undo of the browser.
-            if (confirm.api.open || !isHotKey('mod+z', event)) return;
-            event.preventDefault();
-            undo();
-        };
-        document.addEventListener('keydown', onKeyDown, { signal });
+        // the server can't know if it is Cmd or Ctrl
+        part('undoKey')!.textContent = formatHotkey('mod+z');
     });
 </script>

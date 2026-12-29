@@ -33,8 +33,8 @@ to know about it. Many people would take React for that. This one does without:
 </Example>
 
 Rename a task with a double click, delete a few, and take it all back with Undo. The arrow keys go from row to row, and from
-a row to the buttons in it. The first file puts the app together, `store.ts` has the state, and each of the others is one part
-of the page.
+a row to the buttons in it. The first file puts the app together and has the shortcuts, `store.ts` has the state, and each of
+the others is one part of the page.
 
 ## See what does what
 
@@ -160,27 +160,28 @@ validate: ({ value }) => {
 The form calls `onSubmit` only when the field is valid. There the task goes to `add()`, and `api.reset()` empties the
 input for the next one. [Forms](/forms) has more about when errors show, and about the ones that come from your server.
 
-## Add a shortcut
+## Add shortcuts
 
-Ctrl+Z takes the last change back, or Cmd+Z on a Mac. The check for the keys comes from [Zag.js](https://zagjs.com), which
-the components are built on:
+Cmd+Z takes the last change back, and Cmd+A, Cmd+O and Cmd+D set the filter to "All", "Open" and "Done". On Windows and
+Linux it is Ctrl. The keys have a store of their own, from [Zag.js](https://zagjs.com), which the components are built on:
 
 ```ts
-import { isHotKey } from '@zag-js/hotkeys';
+import { createHotkeyStore } from '@zag-js/hotkeys';
 
-document.addEventListener('keydown', event => {
-    if (confirm.api.open || !isHotKey('mod+z', event)) return;
-    event.preventDefault();
-    undo();
-});
+const hotkeys = createHotkeyStore({ target: part('root')! });
+hotkeys.register([
+    { id: 'undo', hotkey: 'mod+z', action: undo, enabled },
+    { id: 'done', hotkey: 'mod+d', action: show('done'), enabled, options },
+]);
 ```
 
-While you type, `isHotKey()` says no, so an input keeps the undo of the browser. The first condition is the dialog: nothing
-should change behind it.
+It listens on the element of the app, not on the whole page. So Cmd+D still makes a bookmark while you read this text, and
+nothing changes behind the dialog, which sits at the end of the page.
 
-Zag.js has more packages that are useful on their own. [`@zag-js/hotkeys`](https://zagjs.com/utilities/hotkeys) also knows
-sequences such as `g > h`, [`@zag-js/collection`](https://zagjs.com/guides/collection) searches, filters and reorders
-a list, and `@zag-js/virtualizer` is for very long ones.
+`enabled` is a function that says no while you type, because Cmd+Z and Cmd+A have a job in an input already. `options` stops
+the event for the other listeners. GridList ticks all rows with Cmd+A, and you would get both.
+
+The hint next to Undo comes from `formatHotkey('mod+z')`. It is `⌘ Z` on a Mac and `Ctrl Z` elsewhere.
 
 ## Look after what is in between
 
@@ -197,9 +198,7 @@ them.
 
 ## Start smaller, or go further
 
-If everything fits in one script, a variable for the state and a `render()` that you call after each change are enough. The
-components don't care where their props come from, so you can take another store as well.
-[Nano Stores](https://github.com/nanostores/nanostores) works without a framework too.
+If everything fits in one script, a variable for the state and a `render()` that you call after each change are enough.
 
 Each change goes through the whole list. With 500 tasks, a tick took about 50 milliseconds on a laptop, so you can wait with
 anything smarter until you notice it.

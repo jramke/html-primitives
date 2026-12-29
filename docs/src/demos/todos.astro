@@ -16,11 +16,35 @@ const todos: Todo[] = [
 Astro.locals.collector.add('todos', { props: { id: 'todos', todos } });
 ---
 
-<div class="w-full max-w-100 text-sm text-neutral-900">
+<div data-todos-root="todos" tabindex="-1" class="w-full max-w-100 text-sm text-neutral-900 outline-none">
     <TodoForm />
-    <div class="mt-3 rounded-xl border border-black/10 bg-white shadow-xs">
-        <TodoHeader todos={todos}><span id="todos-title">Before the trip</span></TodoHeader>
-        <TodoList todos={todos} labelId="todos-title" />
-        <TodoFooter todos={todos} />
-    </div>
+    <TodoHeader todos={todos}><span id="todos-title">Before the trip</span></TodoHeader>
+    <TodoList todos={todos} labelId="todos-title" />
+    <TodoFooter todos={todos} />
 </div>
+
+<script>
+    import { createHotkeyStore } from '@zag-js/hotkeys';
+    import { mountAll } from 'html-primitives';
+    import { state, undo } from './todos/store';
+
+    // The shortcuts work while the focus is in the app. A click next to a button counts as well,
+    // that is what the tabindex is for.
+    mountAll('todos', ({ part, signal }) => {
+        const hotkeys = createHotkeyStore({ target: part('root')! });
+        // these keys do something else while you type
+        const enabled = () => !document.activeElement?.matches('input:not([type="checkbox"])');
+        const show = (filter: string) => () => (state.filter = filter);
+        // the list would tick all tasks with the first one
+        const options = { stopPropagation: true };
+
+        // `mod` is Cmd on a Mac and Ctrl elsewhere
+        hotkeys.register([
+            { id: 'undo', hotkey: 'mod+z', action: undo, enabled },
+            { id: 'all', hotkey: 'mod+a', action: show('all'), enabled, options },
+            { id: 'open', hotkey: 'mod+o', action: show('open'), enabled, options },
+            { id: 'done', hotkey: 'mod+d', action: show('done'), enabled, options },
+        ]);
+        signal.addEventListener('abort', () => hotkeys.destroy());
+    });
+</script>

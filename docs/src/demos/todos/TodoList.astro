@@ -24,10 +24,10 @@ const list = GridList.ssr(
 ---
 
 <div {...list.root()}>
-    <div {...list.content()} class="divide-y divide-black/5 outline-blue-600 -outline-offset-2 focus-visible:outline-2">
+    <div {...list.content()} class="-mx-2 rounded-lg outline-blue-600 focus-visible:outline-2">
         {todos.map(todo => <TodoItem list={list} todo={todo} />)}
         <template {...list.template('item')}><TodoItem list={list} /></template>
-        <div {...list.empty()} class="px-3 py-6 text-center text-neutral-500"><span {...list.cell()}>Nothing here</span></div>
+        <div {...list.empty()} class="px-2 py-6 text-center text-neutral-500"><span {...list.cell()}>Nothing here</span></div>
     </div>
 </div>
 
@@ -60,7 +60,9 @@ const list = GridList.ssr(
 
             // a row that left takes the focus with it, so the one next to it gets it
             if (row && !items.some(todo => todo.value === row)) {
-                if (neighbour) list.api.setFocusedValue(neighbour);
+                // with another filter, that one can be gone too
+                const next = items.find(todo => todo.value === neighbour) ?? items[0];
+                if (next) list.api.setFocusedValue(next.value);
                 else part('content')!.focus();
             }
         }

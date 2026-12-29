@@ -29,7 +29,7 @@ const button = 'grid size-7 cursor-pointer place-items-center rounded-md text-ne
 const icon = { viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.5', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' } as const;
 ---
 
-<div {...(item ? list.item(item) : list.part('item'))} {...title.part('row')} aria-label={todo?.label} class="group/row flex h-11 items-center gap-0.5 pr-2 pl-3 outline-blue-600 -outline-offset-2 focus-visible:outline-2">
+<div {...(item ? list.item(item) : list.part('item'))} {...title.part('row')} aria-label={todo?.label} class="group/row flex h-10 items-center gap-0.5 rounded-lg px-2 outline-blue-600 -outline-offset-2 focus-visible:outline-2">
     <div {...list.cell({ index: 0 })} class="mr-2.5">
         <button {...(item ? list.itemCheckbox(item) : list.part('itemCheckbox'))} class="grid size-4.5 shrink-0 cursor-pointer place-items-center rounded border border-black/25 bg-white text-transparent data-[state=checked]:border-blue-600 data-[state=checked]:bg-blue-600 data-[state=checked]:text-white">
             <svg {...icon} class="size-3"><path d="m3.5 8.5 3 3 6-7" /></svg>
@@ -38,7 +38,7 @@ const icon = { viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', 'stro
     <div {...list.cell({ index: 1 })} class="min-w-0 flex-1">
         <div {...title.root()} class="flex items-center gap-1">
             <div {...title.area()} class="min-w-0 flex-1">
-                <input {...title.input()} class="w-full rounded bg-transparent outline-blue-600 focus:outline-2 focus:outline-offset-4" />
+                <input {...title.input()} class="w-[calc(100%-8px)] rounded bg-transparent outline-blue-600 focus:outline-2 focus:outline-offset-4" />
                 <span {...title.preview()} class="block truncate group-data-selected/row:text-neutral-400 group-data-selected/row:line-through">{title.text('preview')}</span>
             </div>
             <button {...title.editTrigger()} class={button}>
