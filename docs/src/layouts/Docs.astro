@@ -1,8 +1,8 @@
 ---
 import '../styles/global.css';
-import { Clipboard } from 'html-primitives/clipboard';
 import { Dialog } from 'html-primitives/dialog';
 import pkg from '../../../package.json';
+import MarkdownLink from '../components/MarkdownLink.astro';
 import NavLinks from '../components/NavLinks.astro';
 import Button from '../components/ui/Button.astro';
 import Portal from '../components/ui/Portal.astro';
@@ -19,7 +19,6 @@ const description = Astro.props.description ?? Astro.props.frontmatter?.descript
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const collector = Astro.locals.collector;
 
-const install = Clipboard.ssr(collector, { id: 'install', value: 'npm install html-primitives' });
 // the navigation on small screens, mounted below
 const drawer = Dialog.ssr(collector, { id: 'nav-drawer' }, { autoMount: false });
 const ease = 'ease-[cubic-bezier(.17,.42,0,1)]';
@@ -110,21 +109,13 @@ const ease = 'ease-[cubic-bezier(.17,.42,0,1)]';
             </aside>
 
             <main class="isolate mx-auto w-full max-w-[calc(var(--spacing-column)+3rem)] min-w-0 px-6 pt-6 pb-30 lg:col-start-3 lg:max-w-none lg:px-0 lg:pt-15">
-                <div class="mb-10 flex justify-end">
-                    <div {...install.root()} class="flex items-center gap-2 font-mono text-sm">
-                        <input
-                            {...install.input()}
-                            aria-label="Install command"
-                            class="w-[min(31ch,70vw)] bg-transparent text-right text-muted outline-none"
-                        />
-                        <button {...install.trigger()} class="cursor-pointer overflow-clip font-mono text-[13px] text-faint hover:text-strong">
-                            <span data-copy-label data-copied="copied">copy</span>
-                        </button>
-                    </div>
-                </div>
-                <h1 class="text-lg/7 font-semibold tracking-[-0.3px] text-strong">{title}</h1>
-                {description && <p class="mt-1 text-muted">{description}</p>}
-                <div class="prose mt-10"><slot /></div>
+                <div class="mb-10 flex justify-end"><MarkdownLink /></div>
+                {/* what the Markdown version of the page has */}
+                <article>
+                    <h1 class="text-lg/7 font-semibold tracking-[-0.3px] text-strong">{title}</h1>
+                    {description && <p class="mt-1 text-muted">{description}</p>}
+                    <div class="prose mt-10"><slot /></div>
+                </article>
                 <footer class="mt-24 border-t border-line pt-4 text-sm text-muted">
                     Made by <a href="https://joostramke.com/" class="text-inherit underline decoration-dotted">Joost</a>, on top
                     of the state machines of <a href="https://zagjs.com" class="text-inherit underline decoration-dotted">Zag.js</a>.
@@ -133,7 +124,6 @@ const ease = 'ease-[cubic-bezier(.17,.42,0,1)]';
         </div>
 
         <script>
-            import '../scripts/clipboard';
             import { getInstance, mount } from 'html-primitives';
             import { Dialog } from 'html-primitives/dialog';
 

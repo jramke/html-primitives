@@ -1,0 +1,62 @@
+---
+// The link to the Markdown version of a page, and a button that copies its URL: a Clipboard and a
+// Tooltip on one element.
+import { Clipboard } from 'html-primitives/clipboard';
+import { Tooltip } from 'html-primitives/tooltip';
+import { markdownUrl } from '../data/markdown';
+import Button from './ui/Button.astro';
+import Portal from './ui/Portal.astro';
+
+const href = markdownUrl(Astro.url.pathname);
+const collector = Astro.locals.collector;
+// mounted below, next to the ones a demo on the page mounts
+const copy = Clipboard.ssr(collector, { id: 'markdown-url', value: href, timeout: 1500 }, { autoMount: false });
+const tooltip = Tooltip.ssr(
+    collector,
+    { id: 'markdown-url-tooltip', positioning: { placement: 'top', gutter: 4 } },
+    { autoMount: false }
+);
+// both icons share one place and cross over by the `data-copied` of the button
+const icon =
+    'col-start-1 row-start-1 size-4 fill-none stroke-current stroke-[1.5] transition-[opacity,scale,filter] duration-150 ease-out motion-reduce:transition-none';
+---
+
+<div {...copy.root()} class="flex shrink-0 items-center gap-1 text-sm">
+    <a href={href} class="text-muted hover:text-strong">View as Markdown</a>
+    <Button {...copy.trigger()} {...tooltip.trigger()} variant="ghost" class="group/copy size-7 px-0" aria-label="Copy URL">
+        <span class="grid">
+            <svg class:list={[icon, 'group-data-copied/copy:scale-75 group-data-copied/copy:opacity-0 group-data-copied/copy:blur-[2px]']} viewBox="0 0 16 16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" /><path d="M10.5 3.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1" />
+            </svg>
+            <svg class:list={[icon, 'not-group-data-copied/copy:scale-75 not-group-data-copied/copy:opacity-0 not-group-data-copied/copy:blur-[2px]']} viewBox="0 0 16 16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m3.5 8.5 3 3 6-7" />
+            </svg>
+        </span>
+    </Button>
+</div>
+<Portal>
+    <div {...tooltip.positioner()}>
+        <div
+            {...tooltip.content()}
+            class="origin-(--transform-origin) rounded-md bg-neutral-900 px-1.5 py-1 text-xs/4 font-medium text-white transition-[opacity,scale,display] duration-120 ease-out transition-discrete data-[state=closed]:scale-95 data-[state=closed]:opacity-0 starting:data-[state=open]:scale-95 starting:data-[state=open]:opacity-0"
+        >
+            Copy URL
+        </div>
+    </div>
+</Portal>
+
+<script>
+    import { mount } from 'html-primitives';
+    import { Clipboard } from 'html-primitives/clipboard';
+    import { Tooltip } from 'html-primitives/tooltip';
+
+    mount('clipboard', 'markdown-url', ({ props }) =>
+        new Clipboard({
+            ...props,
+            // with the host, which only the browser knows
+            value: new URL(props.value!, location.href).href,
+            translations: { triggerLabel: copied => (copied ? 'Copied' : 'Copy URL') },
+        }).init()
+    );
+    mount('tooltip', 'markdown-url-tooltip', ({ props }) => new Tooltip(props).init());
+</script>

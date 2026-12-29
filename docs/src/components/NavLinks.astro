@@ -1,48 +1,13 @@
 ---
 // The links of the docs, in the sidebar and in the drawer on small screens.
-import { components } from '../data/components';
+import { nav } from '../data/nav';
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
-const groups = [
-    {
-        label: 'Overview',
-        links: [
-            { href: '/why', label: 'Why' },
-            { href: '/install', label: 'Install' },
-            { href: '/lifecycle', label: 'How it works' },
-        ],
-    },
-    {
-        label: 'Guides',
-        links: [
-            { href: '/connectors', label: 'Any server language' },
-            { href: '/contract', label: 'The contract' },
-            { href: '/forms', label: 'Forms' },
-            { href: '/composition', label: 'Composition' },
-            { href: '/styling', label: 'Styling' },
-            { href: '/templates', label: 'Templates' },
-            { href: '/custom-components', label: 'Custom components' },
-        ],
-    },
-    {
-        label: 'Reference',
-        links: [
-            { href: '/api/browser', label: 'In the browser' },
-            { href: '/api/server', label: 'On the server' },
-            { href: '/api/define-component', label: 'Define a component' },
-            { href: '/api/vite', label: 'Vite plugin' },
-        ],
-    },
-    {
-        label: 'Components',
-        links: components.map(page => ({ href: `/components/${page.slug}`, label: page.title })),
-    },
-];
 ---
 
 <nav aria-label="Docs" class="text-sm/[22px]">
     {
-        groups.map(group => (
+        nav.map(group => (
             <>
                 <div class="mt-5 mb-1 text-xs text-faint first:mt-0">{group.label}</div>
                 <ul>

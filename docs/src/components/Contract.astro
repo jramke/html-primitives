@@ -173,17 +173,49 @@ const groups = [
     { kind: 'props', label: 'Props' },
     { kind: 'args', label: 'Item' },
 ] as const;
+const { markdown } = Astro.locals;
+// the parts as rows of a table, for the Markdown version: what the server writes and when
+const rowsOf = ({ marker, keys, rules, open, attributes }: (typeof components)[number]['parts'][number]) => {
+    const off = attributes.flatMap(({ texts }) => texts.filter(({ isOff }) => isOff).map(({ text }) => text));
+    return [
+        [[`${marker}="id"`, ...keys.map(({ key }) => `data-${kebab(key)}="…"`)], 'Always'],
+        ...rules.map(([words, names]) => [names, words]),
+        ...(off.length > 0 ? [[off, 'While no rule above gives the attribute another value. It can be left out']] : []),
+        ...open.map(({ attribute, entry }) => [
+            [write(attribute, entry.value ?? entry.values?.join(' | '))],
+            `${entry.description ?? 'No rule'} ([write it yourself](/contract#write-the-rest-yourself))`,
+        ]),
+    ] as Array<[string[], string]>;
+};
 const row = 'grid gap-x-4 gap-y-0.5 py-2 pr-9 pl-4 sm:grid-cols-[8.5rem_1fr]';
 ---
 
 <p>
-    What your server writes for each part.{' '}
-    {components.some(({ states, fields }) => states.length + fields.length > 0) && 'Change its state to see the attributes. '}Open a part to
-    read when each one applies. The same rules are in <a href="/contract">contract.json</a>.
+    What your server writes for each part
+    {markdown ? ', and when each attribute applies. ' : '. '}
+    {!markdown && components.some(({ states, fields }) => states.length + fields.length > 0) && 'Change its state to see the attributes. '}
+    {!markdown && 'Open a part to read when each one applies. '}
+    The same rules are in <a href="/contract">contract.json</a>.
 </p>
 
 {
-    components.map(({ states, fields, defaults, hasValue, parts }) => (
+    markdown && components.map(({ parts }) => (
+        <>
+            <table>
+                <thead><tr><th>Part</th><th>Attributes</th><th>When</th></tr></thead>
+                <tbody>
+                    {parts.flatMap(part => rowsOf(part).map(([names, words]) => (
+                        <tr><td>{part.part}</td><td><code>{names.join(' ')}</code></td><td><Inline text={words} /></td></tr>
+                    )))}
+                </tbody>
+            </table>
+            <ul>{parts.flatMap(({ part, notes }) => notes.map(note => <li><code>{part}</code>: <Inline text={note} /></li>))}</ul>
+        </>
+    ))
+}
+
+{
+    !markdown && components.map(({ states, fields, defaults, hasValue, parts }) => (
         <div
             class="not-prose -mx-4 my-6 overflow-hidden rounded-xl border border-line bg-white text-[13px]/5"
             data-contract

@@ -15,10 +15,12 @@
         "@zag-js/types": "2.0.0-next.4",
         "astro": "^7.5.1",
         "html-primitives": "workspace:*",
-        "torph": "0.2.0"
+        "torph": "0.2.0",
+        "turndown": "^7.2.5"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.3.5",
+        "@types/turndown": "^5.0.6",
         "@zag-js/docs": "2.0.0-next.4",
         "tailwindcss": "^4.3.5"
     }

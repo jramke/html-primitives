@@ -30,9 +30,12 @@ const collapsible = long
     ? Collapsible.ssr(collector, { id: `${id}-collapsible`, collapsedHeight: '220px' }, { autoMount: false })
     : undefined;
 const tabs = Tabs.ssr(collector, { id: `${id}-tabs`, defaultValue: files[0]?.value }, { autoMount: false });
+const { markdown } = Astro.locals;
 ---
 
-<div class="not-prose -mx-4 my-10" data-example-root={id}>
+{markdown && files.map(file => <><p><code>{file.label}</code></p><Code code={file.code} lang={file.lang as any} /></>)}
+
+{!markdown && <div class="not-prose -mx-4 my-10" data-example-root={id}>
     <div
         class:list={[
             'grid min-h-70 place-items-center border border-line bg-white px-4 py-14 text-[15px]/6 sm:px-8',
@@ -96,7 +99,7 @@ const tabs = Tabs.ssr(collector, { id: `${id}-tabs`, defaultValue: files[0]?.val
             </div>
         )
     }
-</div>
+</div>}
 
 <script>
     import { mount, mountAll } from 'html-primitives';

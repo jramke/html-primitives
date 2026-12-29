@@ -68,7 +68,7 @@ const tables = [
                     {rows.flatMap(([part, entries]) =>
                         entries.map(([name, value], index) => (
                             <tr>
-                                <td>{index === 0 ? part : ''}</td>
+                                <td>{index === 0 || Astro.locals.markdown ? part : ''}</td>
                                 <td><code>{name}</code></td>
                                 <td><Inline text={value.replaceAll('{{widget}}', page.title.toLowerCase())} /></td>
                             </tr>

@@ -14,6 +14,7 @@ const keyboard = (accessibility as Record<string, { keyboard?: Array<{ keys: str
 const props = Object.entries(machine?.context ?? {}).toSorted(
     ([a], [b]) => Number(a.startsWith('on') || a === 'ids') - Number(b.startsWith('on') || b === 'ids')
 );
+const { markdown } = Astro.locals;
 const short = (type: string) => type.replace(/ \| undefined$/, '');
 ---
 
@@ -27,7 +28,7 @@ const short = (type: string) => type.replace(/ \| undefined$/, '');
                     {props.map(([name, prop]) => (
                         <tr>
                             <td><code>{name}</code></td>
-                            <td><code class="type">{short(prop.type)}</code>{prop.defaultValue && <div class="mt-0.5 font-mono text-xs text-faint">= {prop.defaultValue}</div>}</td>
+                            <td><code class="type">{short(prop.type)}</code>{prop.defaultValue && (markdown ? <>, default <code>{prop.defaultValue}</code></> : <div class="mt-0.5 font-mono text-xs text-faint">= {prop.defaultValue}</div>)}</td>
                             <td>{prop.description}</td>
                         </tr>
                     ))}
@@ -62,7 +63,8 @@ const short = (type: string) => type.replace(/ \| undefined$/, '');
                     {keyboard.map(({ keys, description }) => (
                         <tr>
                             <td>{keys.map(key => <kbd>{key}</kbd>)}</td>
-                            <td>{description}</td>
+                            {/* some of them are HTML */}
+                            <td set:html={description} />
                         </tr>
                     ))}
                 </tbody>
