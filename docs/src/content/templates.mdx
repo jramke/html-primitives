@@ -21,7 +21,8 @@ start with each clone. Here every new row brings a working Switch:
 ## Clone a template
 
 A template can hold anything you can compose: a card with a Menu, a Dialog with Tabs and a form in it. It needs exactly one
-element at the top level.
+element at the top level. A `<script>` next to it is fine, as Astro writes one for a component that has a script. It runs once,
+with the first clone.
 
 ```html
 <template id="photo">
