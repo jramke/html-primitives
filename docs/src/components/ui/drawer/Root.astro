@@ -1,0 +1,19 @@
+---
+// A Dialog that comes up from the bottom, on small screens only.
+import { Dialog } from 'html-primitives/dialog';
+import { context } from './context';
+
+type Props = Partial<ConstructorParameters<typeof Dialog>[0]>;
+
+const drawer = Dialog.ssr(Astro.locals.collector, Astro.props);
+const parts = await context.provide(drawer, () => Astro.slots.render('default'));
+---
+
+<Fragment set:html={parts} />
+
+<script>
+    import { mountAll } from 'html-primitives';
+    import { Dialog } from 'html-primitives/dialog';
+
+    mountAll('dialog', ({ props }) => new Dialog(props).init());
+</script>

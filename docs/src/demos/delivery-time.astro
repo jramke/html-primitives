@@ -1,0 +1,9 @@
+---
+import Button from '../components/ui/Button.astro';
+import * as Tooltip from '../components/ui/tooltip';
+---
+
+<Tooltip.Root openDelay={200} positioning={{ placement: 'top' }}>
+    <Tooltip.Trigger as={Button}>Delivery time</Tooltip.Trigger>
+    <Tooltip.Content>Delivered in 2 to 3 working days</Tooltip.Content>
+</Tooltip.Root>

@@ -6,7 +6,7 @@ import { Collapsible } from 'html-primitives/collapsible';
 import { Tabs } from 'html-primitives/tabs';
 import CodeToggle from './ui/CodeToggle.astro';
 import CopyButton from './ui/CopyButton.astro';
-import ScrollArea from './ui/ScrollArea.astro';
+import * as ScrollArea from './ui/scroll-area';
 
 interface Props {
     /** Unique on the page: the ids of the components in the frame start with it. */
@@ -15,13 +15,15 @@ interface Props {
     name?: string;
     /** The Astro source of the demo, imported with `?raw`. */
     astro?: string;
+    /** More files of the demo, each in a tab of its own: the source by file name. */
+    files?: Record<string, string>;
 }
 
-const { id, name = id, astro } = Astro.props;
+const { id, name = id, astro, files: more } = Astro.props;
 const collector = Astro.locals.collector;
-const files = [{ value: 'astro', lang: 'astro', code: astro?.trim() }]
-    .filter((file): file is { value: string; lang: string; code: string } => Boolean(file.code))
-    .map(file => ({ ...file, label: `${name}.${file.value}` }));
+const files = Object.entries({ [`${name}.astro`]: astro ?? '', ...more })
+    .map(([label, code], index) => ({ label, code: code.trim(), lang: label.split('.').pop()!, value: `file-${index}` }))
+    .filter(file => file.code);
 
 collector.add('example', { props: { id } });
 // long code shows its start, the rest behind a button
@@ -82,14 +84,17 @@ const { markdown } = Astro.locals;
                     >
                         {files.map(file => (
                             <div {...tabs.content({ value: file.value })}>
-                                <ScrollArea id={`${id}-${file.value}-scroll`} orientation="horizontal">
-                                    <Code
-                                        code={file.code}
-                                        lang={file.lang as any}
-                                        theme="github-light"
-                                        class="m-0! bg-transparent! px-4 pt-1 pb-4 font-mono text-[13.5px]/[22px]"
-                                    />
-                                </ScrollArea>
+                                <ScrollArea.Root id={`${id}-${file.value}-scroll`}>
+                                    <ScrollArea.Viewport>
+                                        <Code
+                                            code={file.code}
+                                            lang={file.lang as any}
+                                            theme="github-light"
+                                            class="m-0! bg-transparent! px-4 pt-1 pb-4 font-mono text-[13.5px]/[22px]"
+                                        />
+                                    </ScrollArea.Viewport>
+                                    <ScrollArea.Scrollbar orientation="horizontal" />
+                                </ScrollArea.Root>
                             </div>
                         ))}
                     </div>

@@ -1,0 +1,15 @@
+---
+// The icon of a copy button that is a `group/copy`: a check while the button is `data-copied`. Both
+// share one place and cross over.
+const icon =
+    'col-start-1 row-start-1 size-4 fill-none stroke-current stroke-[1.5] transition-[opacity,scale,filter] duration-150 ease-out motion-reduce:transition-none';
+---
+
+<span class="grid">
+    <svg class:list={[icon, 'group-data-copied/copy:scale-75 group-data-copied/copy:opacity-0 group-data-copied/copy:blur-[2px]']} viewBox="0 0 16 16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" /><path d="M10.5 3.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1" />
+    </svg>
+    <svg class:list={[icon, 'not-group-data-copied/copy:scale-75 not-group-data-copied/copy:opacity-0 not-group-data-copied/copy:blur-[2px]']} viewBox="0 0 16 16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m3.5 8.5 3 3 6-7" />
+    </svg>
+</span>

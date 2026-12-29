@@ -1,0 +1,15 @@
+---
+// What scrolls, with the content that Zag measures.
+import { context } from './context';
+
+const { class: className, ...attributes } = Astro.props;
+const area = context.use();
+---
+
+<div
+    {...attributes}
+    {...area.viewport()}
+    class:list={['h-full [scrollbar-width:none] data-overflow-y:overscroll-y-contain [&::-webkit-scrollbar]:hidden', className]}
+>
+    <div {...area.content()}><slot /></div>
+</div>

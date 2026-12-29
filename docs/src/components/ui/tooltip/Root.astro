@@ -1,0 +1,18 @@
+---
+import { Tooltip } from 'html-primitives/tooltip';
+import { context } from './context';
+
+type Props = Partial<ConstructorParameters<typeof Tooltip>[0]>;
+
+const tooltip = Tooltip.ssr(Astro.locals.collector, Astro.props);
+const parts = await context.provide(tooltip, () => Astro.slots.render('default'));
+---
+
+<Fragment set:html={parts} />
+
+<script>
+    import { mountAll } from 'html-primitives';
+    import { Tooltip } from 'html-primitives/tooltip';
+
+    mountAll('tooltip', ({ props }) => new Tooltip(props).init());
+</script>

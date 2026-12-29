@@ -1,0 +1,9 @@
+---
+import { context } from './context';
+
+const { as: Element = 'button', ...attributes } = Astro.props;
+const type = Element === 'button' ? 'button' : undefined;
+const drawer = context.use();
+---
+
+<Element type={type} {...attributes} {...drawer.trigger()}><slot /></Element>

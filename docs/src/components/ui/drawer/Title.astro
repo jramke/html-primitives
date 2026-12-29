@@ -1,0 +1,7 @@
+---
+import { context } from './context';
+
+const drawer = context.use();
+---
+
+<h2 {...Astro.props} {...drawer.title()}><slot /></h2>

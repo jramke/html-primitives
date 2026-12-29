@@ -1,0 +1,129 @@
+---
+import { Checkbox } from 'html-primitives/checkbox';
+import { Editable } from 'html-primitives/editable';
+import { Field } from 'html-primitives/field';
+import { Form } from 'html-primitives/form';
+import { GridList } from 'html-primitives/gridlist';
+import { ToggleGroup } from 'html-primitives/toggle-group';
+import type { Todo } from './todos/todos';
+
+// from your database
+const todos: Todo[] = [
+    { value: 'flights', label: 'Book the flights', done: true },
+    { value: 'passport', label: 'Renew the passport', done: false },
+    { value: 'neighbour', label: 'Ask Kim to water the plants', done: false },
+];
+const open = todos.filter(todo => !todo.done).length;
+
+const collector = Astro.locals.collector;
+collector.add('todos', { props: { id: 'todos', todos } });
+const app = (part: string) => ({ [`data-todos-${part}`]: 'todos' });
+
+// the app starts these itself
+const own = { autoMount: false };
+const form = Form.ssr(collector, { id: 'todos-form' }, own);
+const task = Field.ssr(collector, { id: 'todos-task', name: 'task' }, own);
+const all = Checkbox.ssr(collector, { id: 'todos-all', defaultChecked: 'indeterminate' }, own);
+const filter = ToggleGroup.ssr(collector, { id: 'todos-filter', defaultValue: ['all'], deselectable: false }, own);
+const list = GridList.ssr(
+    collector,
+    {
+        id: 'todos-list',
+        collection: { items: todos },
+        selectionMode: 'multiple',
+        value: todos.filter(todo => todo.done).map(todo => todo.value),
+    },
+    own
+);
+
+// a row for each todo, and one in the template for those that come later
+const rows = [...todos, undefined].map(todo => ({
+    todo,
+    title: Editable.ssr(
+        collector,
+        { id: `todo-${todo?.value ?? 'new'}`, defaultValue: todo?.label, activationMode: 'dblclick', translations: { edit: 'Rename', input: 'Task' } },
+        { stencil: !todo, parts: { preview: ({ next }) => ({ ...next(), 'aria-label': undefined }) } }
+    ),
+}));
+const button = 'grid size-7 cursor-pointer place-items-center rounded-md text-neutral-400 hover:bg-black/5 hover:text-neutral-900';
+const box = 'grid size-4.5 shrink-0 cursor-pointer place-items-center rounded border border-black/25 bg-white text-transparent data-[state=checked]:border-blue-600 data-[state=checked]:bg-blue-600 data-[state=checked]:text-white';
+const icon = { viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.5', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' } as const;
+---
+
+<div {...app('root')} class="w-full max-w-100 text-sm text-neutral-900">
+    <form {...form.root()} class="flex items-start gap-2">
+        <div {...task.root()} class="min-w-0 flex-1">
+            <label {...task.label()} class="sr-only">New task</label>
+            <input {...task.control()} {...app('input')} placeholder="What is next?" autocomplete="off" class="h-9 w-full rounded-lg border border-black/10 bg-white px-3 shadow-xs outline-blue-600 focus:outline-2 focus:-outline-offset-1 data-invalid:border-red-600 data-invalid:outline-red-600" />
+            <p {...task.errorText()} class="mt-1.5 text-xs text-red-600" />
+        </div>
+        <button class="h-9 cursor-pointer rounded-lg bg-blue-600 px-3 font-medium text-white shadow-xs hover:bg-blue-700">Add</button>
+    </form>
+
+    <div {...list.root()} class="mt-3 rounded-xl border border-black/10 bg-white shadow-xs">
+        <div class="flex items-center justify-between gap-3 border-b border-black/5 py-2 pr-2 pl-3">
+            <label {...all.root()} class="flex cursor-pointer items-center gap-3 font-medium">
+                <input {...all.hiddenInput()} />
+                <span {...all.control()} class:list={[box, 'data-[state=indeterminate]:border-blue-600 data-[state=indeterminate]:bg-blue-600 data-[state=indeterminate]:text-white data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-blue-600']}>
+                    <svg {...icon} class="size-3">
+                        <path class="in-data-[state=indeterminate]:hidden" d="m3.5 8.5 3 3 6-7" />
+                        <path class="hidden in-data-[state=indeterminate]:block" d="M4 8h8" />
+                    </svg>
+                </span>
+                <span {...list.label()}>Before the trip</span>
+            </label>
+            <div {...filter.root()} aria-label="Show" class="flex gap-0.5">
+                {
+                    ['all', 'open', 'done'].map(value => (
+                        <button {...filter.item({ value })} class="cursor-pointer rounded-md px-2 py-1 text-neutral-500 capitalize hover:text-neutral-900 aria-pressed:bg-black/5 aria-pressed:text-neutral-900 aria-checked:bg-black/5 aria-checked:text-neutral-900">{value}</button>
+                    ))
+                }
+            </div>
+        </div>
+
+        <div {...list.content()} class="divide-y divide-black/5 outline-none">
+            {
+                rows.map(({ todo, title }) => {
+                    const item = todo && { item: todo };
+                    const row = (
+                        <div {...(item ? list.item(item) : list.part('item'))} aria-label={todo?.label} class="group/row flex h-11 items-center gap-3 pr-2 pl-3 outline-blue-600 -outline-offset-2 focus-visible:outline-2">
+                            <div {...list.cell({ index: 0 })}>
+                                <button {...(item ? list.itemCheckbox(item) : list.part('itemCheckbox'))} class={box}>
+                                    <svg {...icon} class="size-3"><path d="m3.5 8.5 3 3 6-7" /></svg>
+                                </button>
+                            </div>
+                            <div {...list.cell({ index: 1 })} class="min-w-0 flex-1">
+                                <div {...title.root()} class="flex items-center gap-1">
+                                    <div {...title.area()} class="min-w-0 flex-1">
+                                        <input {...title.input()} class="w-full rounded bg-transparent outline-blue-600 focus:outline-2 focus:outline-offset-4" />
+                                        <span {...title.preview()} class="block truncate group-data-selected/row:text-neutral-400 group-data-selected/row:line-through">{title.text('preview')}</span>
+                                    </div>
+                                    <button {...title.editTrigger()} class={button}>
+                                        <svg {...icon} class="size-4"><path d="m10.5 3 2.5 2.5L6 12.5l-3 .5.5-3z" /></svg>
+                                    </button>
+                                </div>
+                            </div>
+                            <div {...list.cell({ index: 2 })}>
+                                <button {...app('delete')} data-value={todo?.value} class={button} aria-label="Delete">
+                                    <svg {...icon} class="size-4"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.5 8.5h6l.5-8.5" /></svg>
+                                </button>
+                            </div>
+                        </div>
+                    );
+                    return todo ? row : <template {...list.template('item')}>{row}</template>;
+                })
+            }
+            <div {...list.empty()} class="px-3 py-6 text-center text-neutral-500"><span {...list.cell()}>Nothing here</span></div>
+        </div>
+
+        <div class="flex items-center gap-3 border-t border-black/5 px-3 py-2 text-neutral-500">
+            <span {...app('count')} role="status" class="flex-1 tabular-nums">{open} tasks left</span>
+            <button {...app('undo')} type="button" aria-disabled="true" class="cursor-pointer hover:text-neutral-900 aria-disabled:cursor-default aria-disabled:text-neutral-300">Undo</button>
+            <button {...app('clear')} type="button" class="cursor-pointer hover:text-neutral-900 aria-disabled:cursor-default aria-disabled:text-neutral-300">Clear done</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    import './todos/todos';
+</script>

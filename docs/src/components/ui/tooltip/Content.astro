@@ -1,0 +1,22 @@
+---
+import Portal from '../Portal.astro';
+import { context } from './context';
+
+const { class: className, ...attributes } = Astro.props;
+const tooltip = context.use();
+---
+
+<Portal>
+    <div {...tooltip.positioner()}>
+        <div
+            {...attributes}
+            {...tooltip.content()}
+            class:list={[
+                'origin-(--transform-origin) rounded-md bg-neutral-900 px-1.5 py-1 text-xs/4 font-medium text-white transition-[opacity,scale,display] duration-120 ease-out transition-discrete data-[state=closed]:scale-95 data-[state=closed]:opacity-0 starting:data-[state=open]:scale-95 starting:data-[state=open]:opacity-0',
+                className,
+            ]}
+        >
+            <slot />
+        </div>
+    </div>
+</Portal>

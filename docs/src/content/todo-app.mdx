@@ -1,0 +1,125 @@
+---
+title: A todo app
+description: An interface with a lot of state, in plain TypeScript.
+---
+
+import Example from '../components/Example.astro';
+import Todos from '../demos/todos.astro';
+import source from '../demos/todos.astro?raw';
+import script from '../demos/todos/todos.ts?raw';
+
+In an app, one click changes several things. Tick a task, and the counter, the filter and the checkbox at the top all have
+to know about it. Many people would take React for that. This one does without:
+
+<Example id="todos-demo" name="todos" astro={source} files={{ 'todos/todos.ts': script }}>
+    <Todos />
+</Example>
+
+Rename a task with a double click, delete a few, and take it all back with Undo. The arrow keys go from row to row, and from
+a row to the buttons in it. The first file is what the server renders, the second one is everything that happens in the
+browser.
+
+## See what does what
+
+Six components from the package do the parts that are hard to get right:
+
+- [GridList](/components/gridlist) - the rows, the arrow keys and the ticks. A selected row is a task that is done.
+- [Editable](/components/editable) - a title that becomes an input, with Enter to save and Escape to cancel.
+- [Checkbox](/components/checkbox) - the one at the top, which is half ticked while some tasks are open.
+- [ToggleGroup](/components/toggle-group) - the filter.
+- [Form](/components/form) and [Field](/components/field) - the input for a new task, and what it says when something is wrong.
+
+The rest is a few buttons and one file of TypeScript. The server renders the list, as everywhere else on this site,
+so the tasks are there before the script is.
+
+## Keep the state in one place
+
+The state is two variables, and one more that remembers how the list was before:
+
+```ts
+let todos: Todo[] = props.todos;
+let filter = 'all';
+const history: Todo[][] = [];
+
+function change(next: Todo[]) {
+    history.push(todos);
+    todos = next;
+    render();
+}
+```
+
+Everything that changes a task makes a new list and gives it to `change()`. So undo is two lines, because the old lists are
+all still there:
+
+```ts
+todos = history.pop() ?? todos;
+render();
+```
+
+`change()` is also where you tell your server about it. The demo doesn't, and your tasks are gone when you reload.
+
+## Show it
+
+`render()` doesn't ask what has changed. It gives each component what it should show now:
+
+```ts
+list.updateProps({ collection: { items }, value: done.map(todo => todo.value) });
+all.updateProps({ checked: done.length > 0 && (open === 0 || 'indeterminate') });
+part('count')!.textContent = `${open} ${open === 1 ? 'task' : 'tasks'} left`;
+```
+
+The components work out the difference. A new task gets a row from the [`<template>`](/templates) in the list, one that is
+gone takes its row with it, and the other rows stay the elements they were.
+
+The other direction is a callback. The list says which rows are selected, and the script makes tasks out of that:
+
+```ts
+new GridList({
+    ...props,
+    onValueChange: ({ value }) => change(/* the tasks in `value` are done */),
+});
+```
+
+Because the list gets its `value` from you, it never ticks a row by itself. It asks, and shows what your state says.
+
+## Check what people type
+
+A new task needs a name, and one that is not on the list yet. The field gets a function for that, and it can look at the
+state like everything else in the script:
+
+```ts
+validate: ({ value }) => {
+    const label = String(value).trim().toLowerCase();
+    if (!label) return 'Write down what to do first.';
+    const known = todos.some(todo => todo.label.toLowerCase() === label);
+    return known ? 'This is on the list already.' : null;
+},
+```
+
+The form calls `onSubmit` only when the field is valid. There the task goes to `change()`, and `api.reset()` empties the
+input for the next one. [Forms](/forms) has more about when errors show, and about the ones that come from your server.
+
+## Look after what is in between
+
+Each component knows its own keys and its own focus. What happens between two of them is up to you, and in this app that is
+two things:
+
+- The list and the title both listen to the arrow keys. While you type, they should move the cursor, so the input keeps its
+  keys to itself.
+- With the filter on "Open", a task you tick leaves the list, and the focus would leave with it. It goes to the next row
+  instead.
+
+You would have to do both in React as well. Put the mouse away for a minute and use what you built, and you will find
+them.
+
+## When the state grows
+
+For one list, a variable and a function are enough. If several scripts on a page share the state, take a small store such as
+[Nano Stores](https://github.com/nanostores/nanostores) or [Valtio](https://valtio.dev). Both work without a framework. The
+store then replaces `change()`, and calls your `render()`.
+
+`render()` goes through the whole list on each change. With 500 tasks, a tick took less than 30 milliseconds on a laptop,
+so you can wait with anything smarter until you notice it.
+
+There is a point where a framework is less work, for example an app with many screens that all live in the browser. For
+that, see [when to take something else](/why#when-to-take-something-else).
