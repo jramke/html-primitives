@@ -140,6 +140,42 @@ is marked with `data-pagination-template="<id>" data-template-part="item"`.
 A part can have several templates. `toaster.template('toast', { type: 'error' })` is for errors only, in plain HTML
 `data-when-type="error"`. If more than one fits, the one with the most conditions is used.
 
+## Show more in an item
+
+A cloned item of a Select or Combobox shows its label in the `itemText` part. For more than that, add elements of your own to
+the template and fill them with [`parts`](/composition#change-what-a-part-gets):
+
+```astro
+---
+const people = Combobox.ssr(collector, { id: 'people' }, { extraParts: ['itemAvatar', 'itemEmail'] });
+---
+
+<ul {...people.list()}>
+    <template {...people.template('item')}>
+        <li {...people.part('item')}>
+            <img {...people.part('itemAvatar')} />
+            <span {...people.part('itemText')}></span>
+            <span {...people.part('itemEmail')}></span>
+        </li>
+    </template>
+</ul>
+```
+
+```ts
+new Combobox({
+    ...props,
+    parts: {
+        itemAvatar: ({ args }) => ({ src: args.item.avatar, alt: '' }),
+        itemEmail: ({ args }) => ({ children: args.item.email }),
+    },
+});
+```
+
+The template decides which elements there are, `parts` only fills them. `args` has the data of the item around the element:
+`item` in a Select or Combobox, `file` in a FileUpload, `date` for a day in a DatePicker.
+
+The days of a DatePicker have a part per view: `dayTableCell` and `dayTableCellTrigger`, and the same for `month` and `year`.
+
 ## Clone or fetch
 
 Clone when the browser has the data already. If your server has it, fetch finished HTML instead. That HTML brings its own

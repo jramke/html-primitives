@@ -23,6 +23,8 @@ const FILE_PARTS = new Set([
     'itemPreview',
     'itemPreviewImage',
     'itemDeleteTrigger',
+    'itemError',
+    'itemPreviewFallback',
 ]);
 
 // `*`, `.*` and no pattern match every file, Zag's isValidFileType() takes `.*` for an extension
@@ -94,19 +96,21 @@ export class FileUpload extends defineComponent(
 
     #renderItem(item: HTMLElement, { file, type, errors }: ItemArgs) {
         const args = { file, type };
-        this.spreadProps(item, this.getPartProps('item', args, item)!);
-        for (const part of ['itemName', 'itemSizeText', 'itemDeleteTrigger'] as const) {
-            for (const el of this.parts(part, item)) {
-                this.spreadProps(el, this.getPartProps(part, args, el)!);
-            }
+        this.renderPart('item', args, item);
+        for (const el of this.parts('itemDeleteTrigger', item)) {
+            this.renderPart('itemDeleteTrigger', args, el);
         }
-        for (const el of this.parts('itemName', item)) el.textContent = file.name;
+        for (const el of this.parts('itemName', item)) {
+            this.renderPart('itemName', args, el, { text: file.name });
+        }
         for (const el of this.parts('itemSizeText', item)) {
-            el.textContent = this.api.getFileSize(file);
+            this.renderPart('itemSizeText', args, el, { text: this.api.getFileSize(file) });
         }
         for (const el of this.parts('itemError', item)) {
-            el.hidden = errors.length === 0;
-            el.textContent = errors.join(', ');
+            this.renderPart('itemError', { ...args, errors }, el, {
+                props: { hidden: errors.length === 0 },
+                text: errors.join(', '),
+            });
         }
         if (!this.#previewCleanups.has(item)) this.#renderPreview(item, args);
     }
@@ -119,17 +123,18 @@ export class FileUpload extends defineComponent(
         // the variants are alternatives and the match is final for a file
         for (const el of previews) if (el !== match) el.remove();
 
-        this.spreadProps(match, this.getPartProps('itemPreview', args, match)!);
+        this.renderPart('itemPreview', args, match);
         const fallback = this.part('itemPreviewFallback', match);
-        if (fallback) fallback.textContent = fileExtension(args.file.name);
+        if (fallback) {
+            this.renderPart('itemPreviewFallback', args, fallback, {
+                text: fileExtension(args.file.name),
+            });
+        }
 
         const image = this.part<HTMLImageElement>('itemPreviewImage', match);
         if (!image || !args.file.type.startsWith('image/')) return;
         const cleanup = this.api.createFileUrl(args.file, url => {
-            this.spreadProps(
-                image,
-                this.getPartProps('itemPreviewImage', { ...args, url }, image)!
-            );
+            this.renderPart('itemPreviewImage', { ...args, url }, image);
         });
         this.#previewCleanups.set(item, cleanup);
     }

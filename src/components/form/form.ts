@@ -1,6 +1,6 @@
 import type { AnatomyPartName } from '@zag-js/anatomy';
 import { Machine } from '../../core/machine';
-import { ZagComponent } from '../../core/zag-component';
+import { ZagComponent, type PartDefaults } from '../../core/zag-component';
 import { anatomy } from './form.anatomy';
 import { connect } from './form.connect';
 import { machine } from './form.machine';
@@ -49,11 +49,22 @@ export class Form extends ZagComponent<FormProps, FormApi, AnatomyPartName<typeo
         const formEl = this.part<HTMLFormElement>('root');
         if (formEl) this.#subscribeToFields(formEl);
         super.render();
-        for (const el of this.parts('errorText')) statusText(el, this.api.getErrorText());
-        for (const el of this.parts('successText')) {
-            statusText(el, this.api.getSuccessText());
-        }
         this.api._userRenderFn?.(this);
+    }
+
+    renderPart(
+        part: string,
+        args: Record<string, unknown>,
+        el: HTMLElement,
+        defaults?: PartDefaults
+    ): void {
+        const text =
+            part === 'errorText'
+                ? statusText(el, this.api.getErrorText())
+                : part === 'successText'
+                  ? statusText(el, this.api.getSuccessText())
+                  : defaults?.text;
+        super.renderPart(part, args, el, { ...defaults, text });
     }
 
     destroy(): void {
@@ -76,8 +87,7 @@ export class Form extends ZagComponent<FormProps, FormApi, AnatomyPartName<typeo
 
 // the text the server rendered stays the default, a status text replaces it while there is one
 const defaults = new WeakMap<HTMLElement, string>();
-function statusText(el: HTMLElement, text: string | null) {
+function statusText(el: HTMLElement, text: string | null): string {
     if (!defaults.has(el)) defaults.set(el, el.textContent ?? '');
-    const next = text ?? defaults.get(el)!;
-    if (el.textContent !== next) el.textContent = next;
+    return text ?? defaults.get(el)!;
 }

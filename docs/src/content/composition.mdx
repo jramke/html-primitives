@@ -129,25 +129,67 @@ instance, and `updateProps()` on it changes its props.
 
 ## Change what a part gets
 
-With `withPartProps()` you add attributes and listeners to a part. These tabs switch when the pointer is over them:
+A component gives each part its attributes and listeners again on every render. With `parts` you put a function around that,
+one per part. `next()` returns what the part would get, and what you return is what it gets. These tabs switch when the
+pointer is over them:
 
 ```ts
 import { mergeProps, mountAll } from 'html-primitives';
 import { Tabs } from 'html-primitives/tabs';
 
-const HoverTabs = Tabs.withPartProps({
-    trigger: (props, { args, api }) =>
-        mergeProps(props, { onPointerEnter: () => api.setValue(args.value) }),
-});
-
-mountAll('tabs', ({ props }) => new HoverTabs(props).init());
+mountAll('tabs', ({ props }) =>
+    new Tabs({
+        ...props,
+        parts: {
+            trigger: ({ args, next, api }) =>
+                mergeProps(next(), { onPointerEnter: () => api.setValue(args.value) }),
+        },
+    }).init()
+);
 ```
 
-`mergeProps()` keeps the listeners from Zag.js and adds yours. Attributes you add this way are rendered by
-`HoverTabs.ssr()` too.
+`mergeProps()` keeps the listeners from Zag.js and adds yours.
 
-You can call `withPartProps()` again on the result. A design system can add its part that way, and a project adds something
-on top.
+You can also change what goes in. `args` are the arguments of the part, such as the `value` of an item, and `next()` takes the
+ones you want to change. Here the menu stays in the page while a router swaps the content, so the browser has to know which
+link is the current one:
+
+```ts
+const navigation = new NavigationMenu({
+    ...props,
+    parts: {
+        link: ({ args, next }) => next({ current: args.value === location.pathname }),
+    },
+}).init();
+
+document.addEventListener('astro:after-swap', () => navigation.refresh());
+```
+
+The function reads the URL each time it runs. `refresh()` tells the component to run it again, because nothing else does when
+something outside the component changes.
+
+| The function gets | What it is                                                        |
+| ----------------- | ----------------------------------------------------------------- |
+| `args`            | The arguments of the part                                         |
+| `next(changes?)`  | Returns the props of the part, with your changes to the arguments |
+| `api`             | The api of the component                                          |
+| `component`       | The instance                                                      |
+| `el`              | The element. There is none on the server                          |
+
+Return `children` to set the text of a part. It is always text, never HTML:
+
+```ts
+valueText: ({ api, next }) => ({
+    ...next(),
+    children: api.value.length > 2 ? `${api.value.length} selected` : api.valueAsString,
+}),
+```
+
+Pass `parts` in the options of `ssr()` too if it changes something the server should write already. The Toaster and its
+toasts don't take `parts`.
+
+A name that isn't a part is an element of your own. That is how you
+[fill the items a component clones](/templates#show-more-in-an-item).
 
 ## Start a component from a custom element
 

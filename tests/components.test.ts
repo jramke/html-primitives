@@ -205,26 +205,3 @@ describe('getPartProps() of a subclass', () => {
         upload.destroy();
     });
 });
-
-describe('withPartProps()', () => {
-    it('changes a part on the server and in the browser, the last call last', () => {
-        const Marked = Tabs.withPartProps({
-            trigger: (props, { args }) => ({ ...props, 'data-mine': args.value }),
-        }).withPartProps({
-            trigger: props => ({ ...props, 'data-mine': `${String(props['data-mine'])}!` }),
-            // @ts-expect-error: Tabs has no such part
-            nope: props => props,
-        });
-        const collector = createCollector();
-        expect(
-            Marked.ssr(collector, { id: 't', defaultValue: 'a' }).trigger({ value: 'a' })
-        ).toMatchObject({
-            'data-mine': 'a!',
-        });
-
-        document.body.innerHTML = `${collector.toScript()}<button data-tabs-trigger="t" data-value="a"></button>`;
-        const tabs = new Marked({ id: 't', defaultValue: 'a' }).init();
-        expect(document.querySelector('button')!.getAttribute('data-mine')).toBe('a!');
-        tabs.destroy();
-    });
-});

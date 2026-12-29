@@ -54,7 +54,7 @@ export class TextControl<
     render(): void {
         super.render();
         for (const el of this.markers.parts<HTMLInputElement>(this.#control)) {
-            this.spreadTextControlProps(el, this.getPartProps(this.#control, {}, el)!);
+            this.spreadTextControlProps(el, this.resolvePart(this.#control, {}, el)!.props);
         }
     }
 }

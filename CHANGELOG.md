@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Core
+
+- `parts` changes what a part gets: a function per part, around its getter. It can change the arguments, the props and the
+  text, and it fills elements of your own, also in the items a component clones.
+- **Breaking:** `withPartProps()` is gone, `parts` replaces it: `trigger: (props, { args }) => …` becomes
+  `trigger: ({ next, args }) => …`, where `next()` returns the props. The type `PartOverrides` is now `PartFunctions`.
+
+### Select, Combobox, Listbox and GridList
+
+- The `itemText` of an item cloned from a template shows the label of the item. It was empty before.
+
 ## 0.0.5
 
 _2026-12-27_

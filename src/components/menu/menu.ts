@@ -66,7 +66,8 @@ export class Menu extends ZagComponent<MenuProps, zag.Api, PartsOf<typeof zag>> 
     }
 
     getPartArgs(part: string, el: HTMLElement): Record<string, unknown> | null {
-        // a submenu's trigger item carries this menu's item marker too, the parent renders it
+        // the parent renders the trigger item of a submenu, which carries its item marker too
+        if (part === 'triggerItem') return null;
         if (part === 'item' && el.hasAttribute('data-menu-trigger-item')) return null;
         return super.getPartArgs(part, el);
     }
@@ -129,7 +130,7 @@ export class Menu extends ZagComponent<MenuProps, zag.Api, PartsOf<typeof zag>> 
             if (!child.machine.context.get('isSubmenu')) return;
             const el = child.part('triggerItem');
             if (!el) return;
-            this.spreadProps(el, this.getPartProps('triggerItem', { submenu: child.api }, el)!);
+            this.renderPart('triggerItem', { submenu: child.api }, el);
         });
     }
 

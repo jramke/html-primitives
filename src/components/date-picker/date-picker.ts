@@ -1,5 +1,5 @@
 import * as zag from '@zag-js/date-picker';
-import { mergeProps, type Attrs } from '@zag-js/vanilla';
+import type { Attrs } from '@zag-js/vanilla';
 import type { BaseProps } from '../../core/component';
 import { ZagComponent, type PartsOf } from '../../core/zag-component';
 import { dispatchChange } from '../../core/dispatch-change';
@@ -32,8 +32,8 @@ const parse = <T extends DateLike | DateLike[] | undefined>(date: T) =>
           ? date.map(d => (typeof d === 'string' ? zag.parse(d) : d))
           : date) as any;
 
-// the grid is rendered by #renderTables(), not by the loop over the getters
-const GRID_PARTS = new Set(['table', 'tableRow', 'tableHeader']);
+// rendered by render() below, not by the loop over the getters
+const GRID_PARTS = new Set(['table', 'tableRow', 'tableHeader', 'rangeText']);
 
 /**
  * A DatePicker. Its grid is not in the server's markup: how many weeks a month has, its first day
@@ -98,7 +98,7 @@ export class DatePicker extends ZagComponent<DatePickerProps, zag.Api, PartsOf<t
         const { start, end } = this.api.visibleRangeText;
         const range = start === end ? start : `${start} – ${end}`;
         for (const el of this.parts('rangeText')) {
-            if (el.textContent !== range) el.textContent = range;
+            this.renderPart('rangeText', {}, el, { text: range });
         }
         for (const table of this.parts('table')) this.#renderTable(table);
     }
@@ -108,23 +108,13 @@ export class DatePicker extends ZagComponent<DatePickerProps, zag.Api, PartsOf<t
     #renderTable(table: HTMLElement) {
         const view = (table.dataset.view ?? 'day') as zag.DateView;
         const offset = Number(table.dataset.offset ?? 0);
-        this.spreadProps(
-            table,
-            mergeProps(
-                this.getPartProps(
-                    'table',
-                    { view, id: offset ? String(offset) : undefined },
-                    table
-                )!,
-                {
-                    ...(view === 'day' && {
-                        'aria-label': this.api.getOffset({ months: offset }).visibleRangeText.start,
-                    }),
-                }
-            )
-        );
-        const row = (el: HTMLElement) =>
-            this.spreadProps(el, this.getPartProps('tableRow', { view }, el)!);
+        const label =
+            view === 'day'
+                ? this.api.getOffset({ months: offset }).visibleRangeText.start
+                : undefined;
+        const tableArgs = { view, id: offset ? String(offset) : undefined };
+        this.renderPart('table', tableArgs, table, { props: { 'aria-label': label } });
+        const row = (el: HTMLElement) => this.renderPart('tableRow', { view }, el);
 
         const headRow = this.part('tableRow', this.part('tableHead', table) ?? table);
         if (view === 'day' && headRow?.closest('thead')) {
@@ -138,13 +128,10 @@ export class DatePicker extends ZagComponent<DatePickerProps, zag.Api, PartsOf<t
                 })),
                 (el, { args }) => {
                     const { long, narrow } = args!.day as { long: string; narrow: string };
-                    this.spreadProps(
-                        el,
-                        mergeProps(this.getPartProps('tableHeader', { view }, el)!, {
-                            'aria-label': long,
-                        })
-                    );
-                    if (el.textContent !== narrow) el.textContent = narrow;
+                    this.renderPart('tableHeader', { view, ...args }, el, {
+                        props: { 'aria-label': long },
+                        text: narrow,
+                    });
                 }
             );
         }
@@ -152,11 +139,10 @@ export class DatePicker extends ZagComponent<DatePickerProps, zag.Api, PartsOf<t
         const body = this.part('tableBody', table);
         if (!body) return;
         // Zag has a getter per view: `dayTableCell` and `dayTableCellTrigger`
-        const cell = (el: HTMLElement, args: Record<string, unknown>, label: string) => {
-            this.spreadProps(el, this.getPartProps(`${view}TableCell`, args, el)!);
+        const cell = (el: HTMLElement, args: Record<string, unknown>, text: string) => {
+            this.renderPart(`${view}TableCell`, args, el);
             const trigger = this.part('tableCellTrigger', el) ?? el;
-            this.spreadProps(trigger, this.getPartProps(`${view}TableCellTrigger`, args, trigger)!);
-            if (trigger.textContent !== label) trigger.textContent = label;
+            this.renderPart(`${view}TableCellTrigger`, args, trigger, { text });
         };
         if (view === 'day') {
             const { weeks, visibleRange } = this.api.getOffset({ months: offset });

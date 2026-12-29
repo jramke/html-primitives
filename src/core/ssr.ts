@@ -5,7 +5,7 @@ import { markerPrefix, toKebabCase } from './kebab';
 import { templateAttr } from './repeat';
 import type { ComponentClass } from './mount';
 import type { HydrationEntry } from './store';
-import { partsOf, type FieldContext, type ZagComponent } from './zag-component';
+import { partsOf, type FieldContext, type PartFunctions, type ZagComponent } from './zag-component';
 
 /** Attributes as HTML has them: every value a string. */
 export type HtmlAttrs = Record<string, string>;
@@ -94,13 +94,18 @@ function recordItem(entry: HydrationEntry, args: Record<string, unknown>): boole
 }
 
 /** How the client treats an instance rendered on the server. */
-export interface SsrOptions<Own extends string = string> {
+export interface SsrOptions<Own extends string = string, Api = any> {
     /**
      * Names for elements of your own in this instance, which `part()` takes besides the parts of the
      * component: `['step']` for a button next to a Progress. The `part()` of the `mountAll()` callback
      * finds them.
      */
     extraParts?: readonly Own[];
+    /**
+     * The `parts` the browser gets too, for the ones that change what the server writes: functions
+     * are no JSON, so pass them there again, see `PartFunctions`.
+     */
+    parts?: PartFunctions<Api>;
     /** `false` keeps `mountAll()` from mounting it, mount it with `mount()`. */
     autoMount?: boolean;
     /**
@@ -140,14 +145,14 @@ export function createSsr<C extends ZagComponent<any, any>>(
     Ctor: ComponentClass<C>,
     collector: Collector,
     props: Record<string, unknown>,
-    { autoMount, stencil, inside, extraParts = [] }: SsrOptions = {}
+    { autoMount, stencil, inside, parts, extraParts = [] }: SsrOptions = {}
 ): SsrResult<any> {
     for (const [key, value] of Object.entries(props)) assertJson(value, key);
     const id = typeof props.id === 'string' ? props.id : collector.nextId(Ctor.componentName);
     const entry: HydrationEntry = { props: { ...props, id } };
     if (autoMount === false) entry.autoMount = false;
     if (stencil) entry.stencil = true;
-    const instance = new Ctor(entry.props);
+    const instance = new Ctor({ ...entry.props, parts });
     if (inside?.field) instance.takeField(inside.field);
     instance.build();
     collector.add(Ctor.componentName, entry);
@@ -168,7 +173,9 @@ export function createSsr<C extends ZagComponent<any, any>>(
         api: instance.api,
         field: instance.fieldContext?.(),
         text: (part: string, placeholder = '', args?: Record<string, unknown>) =>
-            instance.textOf(part, args) || placeholder,
+            (parts?.[part]
+                ? instance.resolvePart(part, args ?? {})?.text
+                : instance.textOf(part, args)) || placeholder,
         template: (part: string, when: Record<string, unknown> = {}) => {
             assertPart(part);
             const html: HtmlAttrs = {
@@ -197,7 +204,7 @@ export function createSsr<C extends ZagComponent<any, any>>(
                     `[html-primitives] ${Ctor.componentName} "${id}": ${part}() recorded the item "${String(args.value)}" after toScript(), so the browser does not get it. Write the block after the page rendered.`
                 );
             }
-            const html = toHtmlAttrs(instance.ssrPartProps(part, args) ?? {});
+            const html = toHtmlAttrs(instance.resolvePart(part, args)?.props ?? {});
             // the keys the client reads back, see ZagComponent.getPartArgs(): Zag writes most itself
             for (const key of instance.keysOf(part)) {
                 if (args[key] != null) html[`data-${toKebabCase(key)}`] ??= String(args[key]);

@@ -1,7 +1,7 @@
 import type { Machine as MachineDefinition } from '@zag-js/core';
 import { mergeProps, normalizeProps, type Attrs } from '@zag-js/vanilla';
 import type { Collector } from './collector';
-import { Component, type BaseProps } from './component';
+import { Component, type BaseProps, type ComponentOptions } from './component';
 import { inject, provide } from './context';
 import { assertComponentName, toKebabCase } from './kebab';
 import { Machine } from './machine';
@@ -149,38 +149,65 @@ type PropsOf<C> = C extends Component<infer P, any> ? P : never;
 type ApiOf<C> = C extends Component<any, infer A> ? A : never;
 type PartOf<C> = C extends Component<any, any, infer P> ? P : string;
 
-// the arguments of the getter of part `P`, `{}` for a getter without
+// the arguments of the getter of part `P`, `{}` for a getter without, anything for an element of your own
 type GetterArgs<Api, P extends string> =
     GetterOf<P> extends keyof Api
         ? Api[GetterOf<P>] extends (args: infer A, ...rest: any[]) => any
             ? unknown extends A
                 ? {}
-                : NonNullable<A>
+                : Extract<A, object>
             : never
-        : never;
+        : any;
 
-/** What a part override gets besides the props, see `ZagComponent.withPartProps()`. */
-export interface PartContext<C extends ZagComponent<any, any>, Args> {
+// the keys every part has, where its getter does not type them itself
+type KeyedArgs<Args> = Args & Omit<{ value?: string; index?: number }, keyof Args>;
+
+/** What a function of `parts` gets, see `PartFunctions`. */
+export interface PartContext<Api, Args> {
     /** The arguments of the getter, such as the `value` of an item. */
-    args: Args;
+    args: KeyedArgs<Args>;
+    /**
+     * Calls the getter and returns its props, `{}` for an element of your own. `changes` are merged
+     * over `args`.
+     */
+    next(changes?: Partial<Args>): Attrs;
     /** The api of the machine. */
-    api: ApiOf<C>;
+    api: Api;
     /** The instance. */
-    component: C;
+    component: ZagComponent<any, Api>;
     /** The element, in the browser. On the server there is none. */
     el?: HTMLElement;
 }
 
 /**
- * Changes to the props of parts, by part, typed by Zag's api: each gets the props Zag returns and
- * returns the props to spread, see `ZagComponent.withPartProps()`.
+ * The `parts` of a component: one function around the getter of a part, typed by Zag's api. It runs
+ * on every render and returns the props to spread, usually those of `next()` with changes. A
+ * `children` string or number becomes the text of the element, never HTML. A name that is no part
+ * of the component is an element of your own, marked like a part.
+ *
+ * @example
+ * ```ts
+ * new NavigationMenu({
+ *     ...props,
+ *     parts: {
+ *         link: ({ args, next }) => next({ current: args.value === location.pathname }),
+ *     },
+ * });
+ * ```
  */
-export type PartOverrides<C extends ZagComponent<any, any>> = {
-    [P in PartName<ApiOf<C>>]?: (
-        props: Attrs,
-        context: PartContext<C, GetterArgs<ApiOf<C>, P & string>>
-    ) => Attrs | undefined;
+export type PartFunctions<Api> = {
+    [P in PartName<Api> | (string & {})]?: (
+        context: PartContext<Api, GetterArgs<Api, P & string>>
+    ) => Attrs;
 };
+
+/** What a component adds to a part itself, see `ZagComponent.renderPart()`. */
+export interface PartDefaults {
+    /** Props on top of those of the getter: `next()` returns them too. */
+    props?: Attrs;
+    /** The text, unless a function of `parts` returns `children`. */
+    text?: string;
+}
 
 const cloneEntry = (template: HTMLTemplateElement, { value }: Entry) =>
     new Template(template, { value }).root;
@@ -228,6 +255,7 @@ export class ZagComponent<
      */
     static templates?: string[];
 
+    #parts: Record<string, ((context: PartContext<any, any>) => Attrs) | undefined>;
     #field: FieldContext | undefined;
     #fieldProvider: Element | undefined;
     // props the server took from the Field: not the component's own until you change them
@@ -238,6 +266,16 @@ export class ZagComponent<
 
     // the arguments of each element a list placed, for its getter and its text
     #entryArgs = new WeakMap<Element, Record<string, unknown>>();
+
+    /**
+     * @param props - The props of the machine, and `parts` to change what its parts get, see
+     * `PartFunctions`.
+     */
+    constructor(props: Props & { parts?: PartFunctions<Api> }, options?: ComponentOptions) {
+        const { parts, ...machineProps } = props;
+        super(machineProps as unknown as Props, options);
+        this.#parts = parts ?? {};
+    }
 
     /** The Zag package of the class. */
     get zag(): ZagModule {
@@ -356,25 +394,87 @@ export class ZagComponent<
     /** Renders the lists, then spreads the props of every part onto its elements. */
     render(): void {
         this.renderLists();
-        for (const part of partsOf(this.api as object)) {
-            for (const el of this.markers.parts(part)) {
-                const args = this.getPartArgs(part, el);
-                if (!args) continue;
-                const text = this.textOf(part, args);
-                const props = this.getPartProps(part, args, el);
-                if (props) {
-                    // a text Zag renders as `children`, such as Editable's preview: text, never HTML
-                    const { children, ...rest } = props as Attrs & { children?: unknown };
-                    this.spreadProps(el, rest);
-                    if (typeof children === 'string' && el.textContent !== children)
-                        el.textContent = children;
-                }
-                if (text === undefined) continue;
-                // text, never `children`: Zag would write that with innerHTML
-                const next = text || el.getAttribute('data-placeholder') || '';
-                if (el.textContent !== next) el.textContent = next;
-            }
+        for (const part of partsOf(this.api as object)) this.#renderElements(part);
+        this.#renderOwnElements();
+    }
+
+    #renderElements(part: string, parent?: ParentNode) {
+        for (const el of this.markers.parts(part, parent)) {
+            const args = this.getPartArgs(part, el);
+            if (args) this.renderPart(part, args, el);
         }
+    }
+
+    // the elements of your own, which only `parts` knows
+    #renderOwnElements(parent?: ParentNode) {
+        for (const part of Object.keys(this.#parts)) {
+            if (!(getterName(part) in (this.api as object))) this.#renderElements(part, parent);
+        }
+    }
+
+    /**
+     * Renders one element of a part: its props, with what `parts` makes of them, and its text. A
+     * component that renders a part itself calls it, so `parts` reaches that part too.
+     *
+     * @param part - The name of the part, e.g. `itemTrigger`.
+     * @param args - The arguments of its getter.
+     * @param el - The element.
+     * @param defaults - What the component adds to the getter.
+     */
+    renderPart(
+        part: string,
+        args: Record<string, unknown>,
+        el: HTMLElement,
+        defaults?: PartDefaults
+    ): void {
+        const resolved = this.resolvePart(part, args, el, defaults);
+        if (!resolved) return;
+        this.spreadProps(el, resolved.props);
+        if (resolved.text === undefined) return;
+        // text, never `children`: Zag would write that with innerHTML
+        const next = resolved.text || el.getAttribute('data-placeholder') || '';
+        if (el.textContent !== next) el.textContent = next;
+    }
+
+    /**
+     * What `part` gets for `args`, in the browser and, without `el`, on the server: the props of
+     * `getPartProps()` with what `parts` makes of them, and the text.
+     *
+     * @returns `undefined` for a part without a getter that nothing else gives props or a text.
+     */
+    resolvePart(
+        part: string,
+        args: Record<string, unknown>,
+        el?: HTMLElement,
+        defaults: PartDefaults = {}
+    ): { props: Attrs; text?: string } | undefined {
+        // the text is of the arguments the getter got
+        let used = args;
+        const next = (changes?: Record<string, unknown>) => {
+            used = { ...args, ...changes };
+            const props = el ? this.getPartProps(part, used, el) : this.ssrPartProps(part, used);
+            return props && defaults.props
+                ? mergeProps(props, defaults.props)
+                : (props ?? defaults.props);
+        };
+        const own = Object.hasOwn(this.#parts, part) ? this.#parts[part] : undefined;
+        const result = own
+            ? own({
+                  args,
+                  api: this.api,
+                  component: this,
+                  el,
+                  next: changes => next(changes) ?? {},
+              })
+            : next();
+        if (!result && defaults.text === undefined) return undefined;
+        // `children` is a text Zag renders, such as Editable's preview, or one of `parts`
+        const { children, ...props } = result ?? {};
+        const text =
+            typeof children === 'string' || typeof children === 'number'
+                ? String(children)
+                : (this.textOf(part, used) ?? defaults.text);
+        return { props, text };
     }
 
     /**
@@ -397,9 +497,7 @@ export class ZagComponent<
             const parent =
                 typeof list === 'function' ? this.#listParent(entries) : this.markers.part(list.in);
             if (!parent) continue;
-            this.renderList(parent, entries, (el, entry) =>
-                this.#entryArgs.set(el, entry.args ?? {})
-            );
+            this.#repeat(parent, entries);
         }
     }
 
@@ -413,8 +511,26 @@ export class ZagComponent<
         entries: Entry[],
         placed: (el: HTMLElement, entry: Entry) => void
     ): void {
+        this.#repeat(parent, entries, placed);
+        // `render()` ran before these elements were there
+        this.#renderOwnElements(parent);
+    }
+
+    #repeat(
+        parent: Element,
+        entries: Entry[],
+        placed?: (el: HTMLElement, entry: Entry) => void
+    ): void {
         const { componentName, id } = this.markers;
-        repeatParts(parent, entries, { componentName, id, clone: cloneEntry, placed });
+        repeatParts(parent, entries, {
+            componentName,
+            id,
+            clone: cloneEntry,
+            placed: (el, entry) => {
+                this.#entryArgs.set(el, entry.args ?? {});
+                placed?.(el, entry);
+            },
+        });
     }
 
     // where a list without `in` lives: around its templates, or around its first element
@@ -482,8 +598,9 @@ export class ZagComponent<
 
     /**
      * The props of `part` for `args`: what the api's `get<Part>Props()` returns. Override it to change
-     * what a part gets, in the browser and in `ssr()` alike. It runs before the props reach the
-     * element, on every render, so nothing is written twice.
+     * what a part of your component gets, in the browser and in `ssr()` alike. It runs before the
+     * props reach the element, on every render, so nothing is written twice. To change a part of one
+     * instance, pass `parts` instead, see `PartFunctions`.
      *
      * @param part - The name of the getter, e.g. `itemTrigger` for `getItemTriggerProps()`.
      * @param args - The arguments of the getter.
@@ -525,47 +642,6 @@ export class ZagComponent<
     }
 
     /**
-     * A subclass that changes the props of some parts, typed by Zag's api. It overrides
-     * `getPartProps()`, so the server writes the same. Call it again on the result to add more:
-     * the overrides of the last call run last.
-     *
-     * @param overrides - One function per part, which gets the props and returns the new ones.
-     *
-     * @example
-     * ```ts
-     * const HoverTabs = Tabs.withPartProps({
-     *     trigger: (props, { args, api }) =>
-     *         mergeProps(props, { onPointerEnter: () => api.setValue(args.value) }),
-     * });
-     *
-     * mountAll('tabs', ({ props }) => new HoverTabs(props).init());
-     * ```
-     */
-    static withPartProps<C extends abstract new (...args: any[]) => ZagComponent<any, any>>(
-        this: C,
-        overrides: PartOverrides<InstanceType<C>>
-    ): C {
-        const Base = this as unknown as typeof ZagComponent;
-        const byPart = overrides as Record<
-            string,
-            ((props: Attrs, context: PartContext<any, any>) => Attrs | undefined) | undefined
-        >;
-        return class extends Base {
-            getPartProps(
-                part: string,
-                args: Record<string, unknown>,
-                el?: HTMLElement
-            ): Attrs | undefined {
-                const props = super.getPartProps(part, args, el);
-                const override = byPart[part];
-                return props && override
-                    ? override(props, { args, api: this.api, component: this, el })
-                    : props;
-            }
-        } as unknown as C;
-    }
-
-    /**
      * Renders an instance on the server: registers its props with `collector` and returns the
      * attributes of every part, to spread on your own elements.
      *
@@ -588,7 +664,7 @@ export class ZagComponent<
         this: ComponentClass<C>,
         collector: Collector,
         props: Partial<PropsOf<C>>,
-        options?: SsrOptions<Own>
+        options?: SsrOptions<Own, ApiOf<C>>
     ): SsrResult<ApiOf<C>, PartOf<C> | Own> {
         return createSsr(this, collector, props, options);
     }
