@@ -1,6 +1,5 @@
 ---
-// A row of the list. Without a todo it is the one in the template, for the tasks that come later. Its
-// script is the one of the list: Astro would write it into the template too.
+// A row of the list. Without a todo it is the one in the template, for the tasks that come later.
 import { Editable } from 'html-primitives/editable';
 import type { GridList } from 'html-primitives/gridlist';
 import type { Todo } from './store';
@@ -30,8 +29,8 @@ const button = 'grid size-7 cursor-pointer place-items-center rounded-md text-ne
 const icon = { viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.5', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' } as const;
 ---
 
-<div {...(item ? list.item(item) : list.part('item'))} {...title.part('row')} aria-label={todo?.label} class="group/row flex h-11 items-center gap-3 pr-2 pl-3 outline-blue-600 -outline-offset-2 focus-visible:outline-2">
-    <div {...list.cell({ index: 0 })}>
+<div {...(item ? list.item(item) : list.part('item'))} {...title.part('row')} aria-label={todo?.label} class="group/row flex h-11 items-center gap-0.5 pr-2 pl-3 outline-blue-600 -outline-offset-2 focus-visible:outline-2">
+    <div {...list.cell({ index: 0 })} class="mr-2.5">
         <button {...(item ? list.itemCheckbox(item) : list.part('itemCheckbox'))} class="grid size-4.5 shrink-0 cursor-pointer place-items-center rounded border border-black/25 bg-white text-transparent data-[state=checked]:border-blue-600 data-[state=checked]:bg-blue-600 data-[state=checked]:text-white">
             <svg {...icon} class="size-3"><path d="m3.5 8.5 3 3 6-7" /></svg>
         </button>
@@ -53,3 +52,49 @@ const icon = { viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', 'stro
         </button>
     </div>
 </div>
+
+<script>
+    import { mountAll } from 'html-primitives';
+    import { Editable } from 'html-primitives/editable';
+    import { subscribe } from 'valtio/vanilla';
+    import { remove, rename, state } from './store';
+
+    // runs for each row, also for those that come later
+    mountAll('editable', ({ props, part, signal }) => {
+        const value = part('row')!.dataset.value!;
+        const label = () => state.todos.find(todo => todo.value === value)?.label;
+
+        const title = new Editable({
+            ...props,
+            defaultValue: label(),
+            onValueCommit: details => {
+                const next = details.value.trim();
+                if (next) {
+                    rename(value, next);
+                    // without the spaces around it
+                    render();
+                } else {
+                    // the input is about to go, and the list looks where the focus is
+                    part('row')!.focus();
+                    remove(value);
+                }
+            },
+            // read as the task, while the button next to it says "Rename"
+            parts: { preview: ({ next }) => ({ ...next(), 'aria-label': undefined }) },
+        }).init();
+
+        const render = () => {
+            const next = label();
+            if (next && next !== title.api.value) title.api.setValue(next);
+        };
+        signal.addEventListener('abort', subscribe(state, render));
+        part('delete')!.addEventListener('click', () => remove(value), { signal });
+
+        // the row listens to keys and clicks too: an arrow key moves the cursor here, not the row
+        const stop = (event: Event) => event.stopPropagation();
+        part('input')!.addEventListener('keydown', stop, { signal });
+        part('editTrigger')!.addEventListener('click', stop, { signal });
+        part('delete')!.addEventListener('click', stop, { signal });
+        return title;
+    });
+</script>

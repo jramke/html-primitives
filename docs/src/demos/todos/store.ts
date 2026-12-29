@@ -58,7 +58,6 @@ export function tickAll(done: boolean) {
 }
 
 export function clearDone() {
-    if (!state.todos.some(todo => todo.done)) return;
     change(() => (state.todos = state.todos.filter(todo => !todo.done)));
 }
 

@@ -32,11 +32,10 @@ const list = GridList.ssr(
 </div>
 
 <script>
-    import { mount, mountAll } from 'html-primitives';
-    import { Editable } from 'html-primitives/editable';
+    import { mount } from 'html-primitives';
     import { GridList } from 'html-primitives/gridlist';
     import { subscribe } from 'valtio/vanilla';
-    import { remove, rename, state, tick, visible } from './store';
+    import { state, tick, visible } from './store';
 
     mount('gridlist', 'todos-list', ({ props, part, signal }) => {
         const list = new GridList({
@@ -67,44 +66,5 @@ const list = GridList.ssr(
         }
         signal.addEventListener('abort', subscribe(state, render));
         return list;
-    });
-
-    // the title and the Delete button of each row, also of those that come later
-    mountAll('editable', ({ props, part, signal }) => {
-        const value = part('row')!.dataset.value!;
-        const label = () => state.todos.find(todo => todo.value === value)?.label;
-
-        const title = new Editable({
-            ...props,
-            defaultValue: label(),
-            onValueCommit: details => {
-                const next = details.value.trim();
-                if (next) {
-                    rename(value, next);
-                    // without the spaces around it
-                    render();
-                } else {
-                    // the input is about to go, and the list looks where the focus is
-                    part('row')!.focus();
-                    remove(value);
-                }
-            },
-            // read as the task, while the button next to it says "Rename"
-            parts: { preview: ({ next }) => ({ ...next(), 'aria-label': undefined }) },
-        }).init();
-
-        const render = () => {
-            const next = label();
-            if (next && next !== title.api.value) title.api.setValue(next);
-        };
-        signal.addEventListener('abort', subscribe(state, render));
-        part('delete')!.addEventListener('click', () => remove(value), { signal });
-
-        // the row listens to keys and clicks too: an arrow key moves the cursor here, not the row
-        const stop = (event: Event) => event.stopPropagation();
-        part('input')!.addEventListener('keydown', stop, { signal });
-        part('editTrigger')!.addEventListener('click', stop, { signal });
-        part('delete')!.addEventListener('click', stop, { signal });
-        return title;
     });
 </script>

@@ -38,12 +38,13 @@ of the page.
 
 ## See what does what
 
-Six components from the package do the parts that are hard to get right:
+Seven components from the package do the parts that are hard to get right:
 
 - [GridList](/components/gridlist) - the rows, the arrow keys and the ticks. A selected row is a task that is done.
 - [Editable](/components/editable) - a title that becomes an input, with Enter to save and Escape to cancel.
 - [Checkbox](/components/checkbox) - the one at the top, which is half ticked while some tasks are open.
 - [ToggleGroup](/components/toggle-group) - the filter.
+- [Dialog](/components/dialog) - asks before the done tasks go.
 - [Form](/components/form) and [Field](/components/field) - the input for a new task, and what it says when something is wrong.
 
 The rest is a few buttons and a small store. The server renders the list, as everywhere else on this site,
@@ -74,11 +75,8 @@ export function rename(value: string, label: string) {
 `change()` keeps the list as it was before, which is all that undo needs. It is also where you tell your server about it. The
 demo doesn't, and your tasks are gone when you reload.
 
-If you install Valtio, ask for version 2. Without the number you currently get an alpha of version 3:
-
-```sh
-npm install valtio@2
-```
+You can do this without a store library too. Keep the state in a normal object, let `change()` send an event of your own on
+`document`, and have the scripts listen to that one.
 
 ## Give each part its own file
 
@@ -103,8 +101,8 @@ mountAll('todoFooter', ({ part, signal }) => {
 The footer doesn't know about the list or the form, only about the store. The same goes for the others. Add a task while the
 filter is on "Done", and the store sets it back to "All". The header shows that, and the form has nothing to do with it.
 
-One file has no script: `TodoItem.astro`, the row. It is also in the [`<template>`](/templates) of the list, and Astro would
-write the script into that one too. So `TodoList.astro` starts the rows.
+`TodoItem.astro` is there for every row, and once more in the [`<template>`](/templates) of the list. Its script starts
+each of them, also a row that comes later.
 
 ## Show it
 
@@ -131,6 +129,20 @@ new GridList({
 
 Because the list gets its `value` from you, it never ticks a row by itself. It asks, and shows what your state says.
 
+The dialog works like that as well. It asks to open, and you say no when there is nothing to clear:
+
+```ts
+new Dialog({
+    ...props,
+    open: false,
+    onOpenChange: ({ open }) =>
+        dialog.updateProps({ open: open && state.todos.some(todo => todo.done) }),
+});
+```
+
+The server renders it with `role: 'alertdialog'`. Then the focus starts on Cancel, and a click next to the dialog doesn't close
+it.
+
 ## Check what people type
 
 A new task needs a name, and one that is not on the list yet. The field gets a function for that, and it can look at the
@@ -148,6 +160,28 @@ validate: ({ value }) => {
 The form calls `onSubmit` only when the field is valid. There the task goes to `add()`, and `api.reset()` empties the
 input for the next one. [Forms](/forms) has more about when errors show, and about the ones that come from your server.
 
+## Add a shortcut
+
+Ctrl+Z takes the last change back, or Cmd+Z on a Mac. The check for the keys comes from [Zag.js](https://zagjs.com), which
+the components are built on:
+
+```ts
+import { isHotKey } from '@zag-js/hotkeys';
+
+document.addEventListener('keydown', event => {
+    if (confirm.api.open || !isHotKey('mod+z', event)) return;
+    event.preventDefault();
+    undo();
+});
+```
+
+While you type, `isHotKey()` says no, so an input keeps the undo of the browser. The first condition is the dialog: nothing
+should change behind it.
+
+Zag.js has more packages that are useful on their own. [`@zag-js/hotkeys`](https://zagjs.com/utilities/hotkeys) also knows
+sequences such as `g > h`, [`@zag-js/collection`](https://zagjs.com/guides/collection) searches, filters and reorders
+a list, and `@zag-js/virtualizer` is for very long ones.
+
 ## Look after what is in between
 
 Each component knows its own keys and its own focus. What happens between two of them is up to you, and in this app that is
@@ -163,9 +197,9 @@ them.
 
 ## Start smaller, or go further
 
-If everything fits in one script, you don't need a store. A variable for the state and a `render()` that you call after each
-change do the same, and the components don't care where their props come from. That also means that you can take another
-store. [Nano Stores](https://github.com/nanostores/nanostores) works without a framework as well.
+If everything fits in one script, a variable for the state and a `render()` that you call after each change are enough. The
+components don't care where their props come from, so you can take another store as well.
+[Nano Stores](https://github.com/nanostores/nanostores) works without a framework too.
 
 Each change goes through the whole list. With 500 tasks, a tick took about 50 milliseconds on a laptop, so you can wait with
 anything smarter until you notice it.
