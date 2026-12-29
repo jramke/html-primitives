@@ -34,7 +34,9 @@ mountAll('tabs', ({ props }) =>
 Keep it to one call per component. A second `mountAll('tabs', …)` replaces the callback of the first.
 
 How you render the HTML depends on your server. For PHP, Ruby, Python or Go, go on with
-[Any server language](/connectors). For Astro and JSX, stay here.
+[Any server language](/connectors). A server like that reads the first state of each component from a file, and the
+[Vite plugin](/contract#get-the-file-onto-your-server) puts it where your server finds it. For Astro and JSX, stay here.
+You don't need the plugin, because `ssr()` works out the first state itself.
 
 ## Render with Astro or JSX
 
