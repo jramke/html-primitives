@@ -37,7 +37,7 @@ const icon = { viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', 'stro
     <div {...filter.root()} aria-label="Show" class="flex gap-0.5">
         {
             ['all', 'open', 'done'].map(value => (
-                <button {...filter.item({ value })} aria-keyshortcuts={`Control+${value[0].toUpperCase()} Meta+${value[0].toUpperCase()}`} class="cursor-pointer rounded-md px-2 py-1 text-neutral-500 capitalize hover:text-neutral-900 aria-pressed:bg-black/5 aria-pressed:text-neutral-900 aria-checked:bg-black/5 aria-checked:text-neutral-900">{value}</button>
+                <button {...filter.item({ value })} aria-keyshortcuts={`Alt+${value[0].toUpperCase()}`} class="cursor-pointer rounded-md px-2 py-1 text-neutral-500 capitalize hover:text-neutral-900 aria-pressed:bg-black/5 aria-pressed:text-neutral-900 aria-checked:bg-black/5 aria-checked:text-neutral-900">{value}</button>
             ))
         }
     </div>

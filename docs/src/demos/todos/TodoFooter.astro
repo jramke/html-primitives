@@ -24,7 +24,7 @@ const part = (name: string) => ({ [`data-todo-footer-${name}`]: 'todos-footer' }
     <span {...part('count')} role="status" class="flex-1 tabular-nums">{open} {open === 1 ? 'task' : 'tasks'} left</span>
     <button {...part('undo')} type="button" aria-keyshortcuts="Control+Z Meta+Z" aria-disabled="true" class="flex cursor-pointer items-center gap-1.5 hover:text-neutral-900 aria-disabled:cursor-default aria-disabled:text-neutral-300">
         Undo
-        <kbd {...part('undo-key')} aria-hidden="true" class="min-w-8 rounded border border-current/25 px-1 text-center font-sans text-[11px]/4 empty:invisible"></kbd>
+        <kbd aria-hidden="true" class="rounded border border-current/25 px-1 font-sans text-[11px]/4">⌘ Z</kbd>
     </button>
     <button {...confirm.trigger()} {...part('clear')} aria-disabled={String(open === todos.length)} class="cursor-pointer hover:text-neutral-900 aria-disabled:cursor-default aria-disabled:text-neutral-300">Clear done</button>
 </div>
@@ -44,7 +44,6 @@ const part = (name: string) => ({ [`data-todo-footer-${name}`]: 'todos-footer' }
 </Portal>
 
 <script>
-    import { formatHotkey } from '@zag-js/hotkeys';
     import { mount, mountAll } from 'html-primitives';
     import { Dialog } from 'html-primitives/dialog';
     import { subscribe } from 'valtio/vanilla';
@@ -75,7 +74,5 @@ const part = (name: string) => ({ [`data-todo-footer-${name}`]: 'todos-footer' }
         };
         signal.addEventListener('abort', subscribe(state, render));
         part('undo')!.addEventListener('click', undo, { signal });
-        // the server can't know if it is Cmd or Ctrl
-        part('undoKey')!.textContent = formatHotkey('mod+z');
     });
 </script>

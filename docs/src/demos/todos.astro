@@ -16,7 +16,7 @@ const todos: Todo[] = [
 Astro.locals.collector.add('todos', { props: { id: 'todos', todos } });
 ---
 
-<div data-todos-root="todos" tabindex="-1" class="w-full max-w-100 text-sm text-neutral-900 outline-none">
+<div data-todos-root="todos" class="w-full max-w-100 text-sm text-neutral-900">
     <TodoForm />
     <TodoHeader todos={todos}><span id="todos-title">Before the trip</span></TodoHeader>
     <TodoList todos={todos} labelId="todos-title" />
@@ -25,25 +25,26 @@ Astro.locals.collector.add('todos', { props: { id: 'todos', todos } });
 
 <script>
     import { createHotkeyStore } from '@zag-js/hotkeys';
-    import { mountAll } from 'html-primitives';
+    import { getInstance, mountAll } from 'html-primitives';
+    import type { Dialog } from 'html-primitives/dialog';
     import { state, undo } from './todos/store';
 
-    // The shortcuts work while the focus is in the app. A click next to a button counts as well,
-    // that is what the tabindex is for.
-    mountAll('todos', ({ part, signal }) => {
-        const hotkeys = createHotkeyStore({ target: part('root')! });
-        // these keys do something else while you type
-        const enabled = () => !document.activeElement?.matches('input:not([type="checkbox"])');
+    mountAll('todos', ({ signal }) => {
+        const hotkeys = createHotkeyStore({ target: document.body });
+        // not while you type, and not behind a dialog
+        const enabled = () =>
+            !document.activeElement?.matches('input:not([type="checkbox"])') &&
+            !getInstance<Dialog>('dialog', 'todos-clear')?.api.open;
         const show = (filter: string) => () => (state.filter = filter);
-        // the list would tick all tasks with the first one
+        // the list would jump to a task that starts with the letter
         const options = { stopPropagation: true };
 
-        // `mod` is Cmd on a Mac and Ctrl elsewhere
+        // `mod` is Cmd on a Mac and Ctrl elsewhere, `alt` is Option on a Mac
         hotkeys.register([
             { id: 'undo', hotkey: 'mod+z', action: undo, enabled },
-            { id: 'all', hotkey: 'mod+a', action: show('all'), enabled, options },
-            { id: 'open', hotkey: 'mod+o', action: show('open'), enabled, options },
-            { id: 'done', hotkey: 'mod+d', action: show('done'), enabled, options },
+            { id: 'all', hotkey: 'alt+a', action: show('all'), enabled, options },
+            { id: 'open', hotkey: 'alt+o', action: show('open'), enabled, options },
+            { id: 'done', hotkey: 'alt+d', action: show('done'), enabled, options },
         ]);
         signal.addEventListener('abort', () => hotkeys.destroy());
     });

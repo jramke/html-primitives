@@ -162,26 +162,24 @@ input for the next one. [Forms](/forms) has more about when errors show, and abo
 
 ## Add shortcuts
 
-Cmd+Z takes the last change back, and Cmd+A, Cmd+O and Cmd+D set the filter to "All", "Open" and "Done". On Windows and
-Linux it is Ctrl. The keys have a store of their own, from [Zag.js](https://zagjs.com), which the components are built on:
+Cmd+Z takes the last change back, or Ctrl+Z on Windows and Linux. Option or Alt with A, O and D sets the filter to "All",
+"Open" and "Done". The keys have a store of their own, from [Zag.js](https://zagjs.com), which the components are built on:
 
 ```ts
 import { createHotkeyStore } from '@zag-js/hotkeys';
 
-const hotkeys = createHotkeyStore({ target: part('root')! });
+const hotkeys = createHotkeyStore({ target: document.body });
 hotkeys.register([
     { id: 'undo', hotkey: 'mod+z', action: undo, enabled },
-    { id: 'done', hotkey: 'mod+d', action: show('done'), enabled, options },
+    { id: 'done', hotkey: 'alt+d', action: show('done'), enabled, options },
 ]);
 ```
 
-It listens on the element of the app, not on the whole page. So Cmd+D still makes a bookmark while you read this text, and
-nothing changes behind the dialog, which sits at the end of the page.
+They work on the whole page, so take keys that the browser doesn't need. Cmd+D would be easier to remember, but then nobody
+can bookmark the page.
 
-`enabled` is a function that says no while you type, because Cmd+Z and Cmd+A have a job in an input already. `options` stops
-the event for the other listeners. GridList ticks all rows with Cmd+A, and you would get both.
-
-The hint next to Undo comes from `formatHotkey('mod+z')`. It is `⌘ Z` on a Mac and `Ctrl Z` elsewhere.
+`enabled` is a function that says no while you type, because an input has an undo of its own, and while a dialog is open.
+`options` stops the event for the other listeners. Without it, GridList would also jump to a task that starts with the letter.
 
 ## Look after what is in between
 
