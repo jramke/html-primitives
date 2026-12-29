@@ -12,7 +12,7 @@ export interface Todo {
     done: boolean;
 }
 
-mountAll('todos', ({ props, part }) => {
+mountAll('todos', ({ props, part, selector }) => {
     // the state
     let todos: Todo[] = props.todos;
     let filter = 'all';
@@ -35,7 +35,7 @@ mountAll('todos', ({ props, part }) => {
         const done = todos.filter(todo => todo.done);
         const open = todos.length - done.length;
 
-        const focused = document.activeElement?.closest<HTMLElement>('[data-gridlist-item]');
+        const focused = document.activeElement?.closest<HTMLElement>(list.selector('item'));
         const row = focused?.dataset.value;
         const { collection } = list.api;
         const neighbour = row && (collection.getNextValue(row) ?? collection.getPreviousValue(row));
@@ -100,7 +100,7 @@ mountAll('todos', ({ props, part }) => {
     // one title per row, also for the rows that come later
     const titles = new Map<string, Editable>();
     mountAll('editable', ({ props, part, signal }) => {
-        const { value } = part('root')!.closest<HTMLElement>('[data-gridlist-item]')!.dataset;
+        const { value } = part('root')!.closest<HTMLElement>(list.selector('item'))!.dataset;
         const title = new Editable({
             ...props,
             defaultValue: todos.find(todo => todo.value === value)!.label,
@@ -147,7 +147,7 @@ mountAll('todos', ({ props, part }) => {
     );
 
     part('root')!.addEventListener('click', ({ target }) => {
-        const button = (target as Element).closest<HTMLElement>('[data-todos-delete]');
+        const button = (target as Element).closest<HTMLElement>(selector('delete'));
         if (button) remove(button.dataset.value!);
     });
     part('clear')!.addEventListener('click', () => {
