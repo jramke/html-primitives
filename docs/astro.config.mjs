@@ -4,6 +4,7 @@ import { defineConfig } from 'astro/config';
 
 export default defineConfig({
     integrations: [mdx()],
+    redirects: { '/api': '/api/browser' },
     markdown: {
         shikiConfig: { theme: 'github-light' },
     },

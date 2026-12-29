@@ -1,87 +1,121 @@
 ---
 title: Why
-description: What this is for, how to think about it, and when to take something else.
+description: Why good components shouldn't decide which framework you use, how to think about this, and when to take something else.
 ---
 
-Sooner or later every website needs a dropdown. Or a dialog, or a search field with suggestions. Opening and closing it
-is done in an hour. Then somebody uses the keyboard and ends up behind the dialog, the page scrolls underneath it on an
-iPhone, and a screen reader says "button" and nothing else.
+The best components are mostly made for React. [Base UI](https://base-ui.com) is a good example, and it sets a very high
+standard: the components are accessible, they come without styles, and you can take their parts and combine them the way
+you need.
 
-In a React, Vue or Svelte project you install a library where other people have dealt with all of that. When your HTML
-comes from PHP, Rails or Astro, there is much less to pick from. You can take a UI kit such as Bootstrap and work around
-its styles. More often you copy the dropdown from the last project, add `aria-expanded` somewhere and hope for the best.
+I don't think that should be the reason to pick React. A select is a few elements, the keyboard, the focus and what a
+screen reader says, and none of that is different between PHP, Rails and Astro. React can be the right choice for a
+project, but then because of the project, and not because of the select in it.
 
-That is the gap this library is meant to fill: components with the behaviour done and the design left to you, for any
-HTML that a server renders.
+html-primitives is a way to build components like that on plain HTML. Each part of a component has a name, your server
+writes how it looks at first, and a function of yours takes over in the browser. More than 50 [components](/components)
+come with it, and you build your own the same way.
 
-## Same UI, different frameworks
+The library started with [Fluid Primitives](https://fluid-primitives.com), components for TYPO3. Later I wanted the same
+components on a docs site built with Astro, and it turned out that very little of the browser code had anything to do
+with TYPO3. That part is this library, and the page you are reading runs on it.
 
-Which framework fits is a question for each project. Say the shop runs on Laravel because the team knows PHP, the
-landing page is built with Astro, the intranet is TYPO3, and one dashboard needs React. A select should do the same
-thing in all four, and still each of them usually gets its own.
+## Pick the framework for the project
 
-With html-primitives the UI layer stays the same while the framework changes. The parts of a select have the same names
-in Blade, Twig and Astro, an open one carries the same attributes, and so one stylesheet fits all of them. That makes a
-shared design system a realistic plan: you work out the markup and the CSS of a component once, and every project wraps
-them in its own templates. The React dashboard uses Ark UI, where the same state machines give you the same behaviour.
+What the team knows, where the editors write their content, how much of it has to run in the browser: these are good
+reasons for a framework. The UI doesn't have to be one of them.
 
-## The first state, written twice
-
-HTML from a server has one more problem. The browser shows the page long before its JavaScript runs. If the script is
-what closes an accordion, every section is open at first, then they collapse and the page jumps.
-
-So the server has to render a closed section closed, and to do that it needs to know which ones are open. The state
-machine in the browser knows that already, but it is written in JavaScript. You end up with the same logic twice, once
-there and once in your templates. For an accordion that is one line. For a date picker, or a select in a disabled field,
-it is more, and with each update the two can drift apart.
-
-When your server runs JavaScript, the state machine renders the first state itself. For every other language the package
-contains [`contract.json`](/contract), which describes the first state of each component as data. You write one function
-that reads it, and there are test cases to check that function with.
+How you write a component stays up to the project. Blade has its slots, Twig its blocks, Astro its components, and none
+of that has to change. What the projects share is the behaviour. The parts of a select have the same names everywhere,
+and an open one carries the same attributes, so one stylesheet fits all of them.
 
 ## How to think about it
 
-The server renders a component in its first state and puts its props into the page as JSON. The browser reads the props,
-starts a state machine, and the machine takes over the elements that are already there. Everything else on these pages is
-a detail of that.
+A component here is a set of attributes, not a tag. The button stays your button, with your classes and your content,
+and one attribute makes it the trigger of a dialog. A few things follow from that:
 
-It also helps to see a component as attributes rather than as a tag. The button stays your button, with your classes and
-your content, and one attribute makes it the trigger of a dialog. Libraries for React need a prop such as `asChild` or
-`render` to use your element, here it is yours from the start. [How it works](/lifecycle) follows one component all the
-way through.
+- A button can open a popover and have a tooltip. It [carries the parts of both](/composition#put-two-components-on-one-element).
+- A part can be a link, a table row or the `<Button>` you already have. Base UI has the `render` prop to swap an element.
+  Here it is yours to begin with.
+- A dialog can sit at the end of the `<body>` while its button is up in the header, so it can be
+  [above the page without a `z-index`](/styling#put-popups-above-the-page).
+- An open part says so in an attribute, and CSS does the rest, [animations](/styling#animate-a-part-that-opens-and-closes)
+  included.
 
-## Where it sits
+In the browser there is a small layer. It finds your elements, calls your function for each component on the page, and
+tells you when the elements are gone. What happens in that function is up to you:
 
-- [Zag.js](https://zagjs.com) is the layer below. It holds the state machines, which know what each key does and where the
-  focus goes. html-primitives finds your elements, starts the machines and writes their attributes.
-- [Ark UI](https://ark-ui.com) is the neighbour. It runs the same machines for React, Vue, Solid and Svelte.
-- [Fluid Primitives](https://fluid-primitives.com) is a layer on top, for TYPO3 Fluid. It gives you template components
-  such as `<ui:dialog.trigger>` and does the PHP side for you.
+- **A few lines of your own** - a bar with an announcement that people can close
+  [needs nothing more](/custom-components#build-one-without-a-machine).
+- **A state machine of your own** - once there are several states to keep track of,
+  [as in a poll](/custom-components#write-the-machine).
+- **One that is ready** - for a dialog, a select or a date picker. Nearly all of these machines come from
+  [Zag.js](https://zagjs.com).
 
-Fluid Primitives is also where this library comes from. The same components were needed for a docs site built with
-Astro, and very little of the browser code had anything to do with TYPO3. That part became this package. The page you are
-reading is built with it too.
+Why state machines? Take a tooltip: it is closed, about to open, open, or about to close. It is always in one of these
+four states, and for each of them the machine knows what it means when the pointer leaves. A select is the same idea
+with a lot more in it. It opens with the arrow keys, jumps to "Berlin" when you type "ber", gives the focus back when it
+closes and tells a screen reader which option you are on.
 
-A layer like that is possible for Blade or for Rails helpers. [Any server language](/connectors) shows what goes into one.
+If you know [Stimulus](https://stimulus.hotwired.dev), think of it as Stimulus with the hard controllers already
+written.
 
-## Native elements and web components
+## The page is there before the script
 
-Browsers have good elements of their own. `<details>`, `<dialog>`, `popover` and `<select>` need little or no script, and on
-many pages that is enough. They also have edges you find late. A modal `<dialog>` covers everything else, including the
-toast or the support chat that should stay usable, and `overflow: hidden` does not hold the page still on iOS. The React
-Aria team [wrote down more of them](https://github.com/adobe/react-spectrum/discussions/9696). And some things have no
-element yet, such as a menu with submenus, a range of dates or a slider with two thumbs.
+A browser shows the page before its JavaScript runs. An accordion that waits for the script to close it is open at
+first, and then the page jumps.
 
-You don't have to choose one or the other. A part is an element of yours, so your buttons, inputs and forms stay native.
+So your server writes the first state: what is closed is `hidden`, and the selected tab is marked as selected. The page
+looks right from the start, and when the script takes over, nothing moves. The browser adds the listeners, the ARIA
+links and [what a server can't know](/lifecycle#what-the-server-cant-know), such as how wide the selected tab is. (A
+stylesheet that loads late still flashes. There is nothing we can do about that one.)
 
-A web component packages everything as one tag. That works well for a widget on pages you don't control. On your own
-pages plain attributes are easier to live with, mostly because there is no shadow root in between. Your classes reach
-every part, a label or an ARIA reference can point at any element on the page, inputs belong to the form around them, and
-a part can be a table row. If you like the tag, a custom element can [start a component](/composition#start-a-component-from-a-custom-element)
-too.
+The catch is that you need the same logic twice, once in the machine and once in your templates. In Astro and anywhere
+else your server runs JavaScript, you don't: the machine works without a browser and gives you the attributes. For PHP,
+Ruby and the others there is [a file that lists them](/contract). Somebody writes a helper that reads it, once, and the
+people who write the templates never have to think about it. It doesn't cover everything. For fewer than one in ten
+attributes you decide yourself, or leave them to the browser.
+
+## What about web components?
+
+Write it once and use it in every framework: that is what they are for, and they have come a long way.
+[Elena](https://elenajs.com), for example, starts with HTML and CSS and does without Shadow DOM unless you ask for it.
+
+A custom element is a way to package a component, though. What a select does when you type "ber" is still up to whoever
+writes it, and that is the part this library is about. A few things are also easier with attributes:
+
+- An element can only be one custom element. For a button with a popover and a tooltip, you put wrappers around it.
+- HTML has opinions about where a tag can go. Put a custom element between a `<table>` and its rows, and the browser moves
+  it out of the table. An attribute on the `<tr>` is fine.
+- When a component renders its own HTML in the browser, the server has to write the same HTML, or the page changes once
+  the script runs. Here all the HTML is yours, so it is there from the start.
+
+In return, a custom element starts by itself. It needs no `mountAll()` and no props as JSON in the page. For a widget on
+pages you don't control, that is what I would take. And if you like the tag, a custom element can [start a
+component](/composition#start-a-component-from-a-custom-element) too.
+
+## And native elements?
+
+Use them, also together with this. `<details>`, `<dialog>`, `popover` and `<select>` need little or no script, and on
+many pages that is enough. The parts are elements of yours, so your buttons, inputs and forms stay native anyway.
+
+New patterns show up in libraries first, and I think they always will. A library can try something and change it in the
+next release. A browser can't take an element back, so a new one is discussed for a long time, and then every browser
+has to build it. Popovers, accordions that keep one panel open and selects you can style were all in libraries long
+before HTML had them, and that select is still not in every browser.
+
+I like to see it as libraries paving the way. [Open UI](https://open-ui.org/charter), the group where those three were
+worked out for the browser, looks at what the libraries already do. And it goes in both directions: once the native
+version is good enough, a component can use it on the inside, and you keep working with the same parts.
+
+Until then there is a gap. HTML has no menu with submenus, no range of dates and no slider with two thumbs. A modal
+`<dialog>` covers everything else, including a toast or a support chat that should stay usable. The React Aria team
+[wrote down more of these](https://github.com/adobe/react-spectrum/discussions/9696).
 
 ## When to take something else
 
-- **Your app is in React, Vue, Solid or Svelte.** Ark UI is made for it.
+- **Your app is in React, Vue, Solid or Svelte.** [Ark UI](https://ark-ui.com) runs the same state machines and is made for
+  it. For React there is also Base UI.
 - **You need three questions that open and close.** `<details>` does that without a library.
 - **You want something that looks finished today.** Nothing here has styles, so a UI kit gets you there faster.
+
+If you're still here, [How it works](/lifecycle) follows one component from the template to the first click.
