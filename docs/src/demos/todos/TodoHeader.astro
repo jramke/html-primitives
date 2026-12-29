@@ -1,0 +1,75 @@
+---
+import { Checkbox } from 'html-primitives/checkbox';
+import { ToggleGroup } from 'html-primitives/toggle-group';
+import type { Todo } from './store';
+
+interface Props {
+    todos: Todo[];
+}
+
+const { todos } = Astro.props;
+const done = todos.filter(todo => todo.done).length;
+const collector = Astro.locals.collector;
+const all = Checkbox.ssr(
+    collector,
+    { id: 'todos-all', checked: done > 0 && (done === todos.length || 'indeterminate') },
+    { autoMount: false }
+);
+const filter = ToggleGroup.ssr(
+    collector,
+    { id: 'todos-filter', value: ['all'], deselectable: false },
+    { autoMount: false }
+);
+const icon = { viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.5', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' } as const;
+---
+
+<div class="flex items-center justify-between gap-3 border-b border-black/5 py-2 pr-2 pl-3">
+    <label {...all.root()} class="flex cursor-pointer items-center gap-3 font-medium">
+        <input {...all.hiddenInput()} />
+        <span {...all.control()} class="grid size-4.5 shrink-0 cursor-pointer place-items-center rounded border border-black/25 bg-white text-transparent data-[state=checked]:border-blue-600 data-[state=checked]:bg-blue-600 data-[state=checked]:text-white data-[state=indeterminate]:border-blue-600 data-[state=indeterminate]:bg-blue-600 data-[state=indeterminate]:text-white data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-blue-600">
+            <svg {...icon} class="size-3">
+                <path class="in-data-[state=indeterminate]:hidden" d="m3.5 8.5 3 3 6-7" />
+                <path class="hidden in-data-[state=indeterminate]:block" d="M4 8h8" />
+            </svg>
+        </span>
+        <slot />
+    </label>
+    <div {...filter.root()} aria-label="Show" class="flex gap-0.5">
+        {
+            ['all', 'open', 'done'].map(value => (
+                <button {...filter.item({ value })} class="cursor-pointer rounded-md px-2 py-1 text-neutral-500 capitalize hover:text-neutral-900 aria-pressed:bg-black/5 aria-pressed:text-neutral-900 aria-checked:bg-black/5 aria-checked:text-neutral-900">{value}</button>
+            ))
+        }
+    </div>
+</div>
+
+<script>
+    import { mount } from 'html-primitives';
+    import { Checkbox } from 'html-primitives/checkbox';
+    import { ToggleGroup } from 'html-primitives/toggle-group';
+    import { subscribe } from 'valtio/vanilla';
+    import { state, tickAll } from './store';
+
+    mount('checkbox', 'todos-all', ({ props, signal }) => {
+        const all = new Checkbox({
+            ...props,
+            onCheckedChange: ({ checked }) => tickAll(checked === true),
+        }).init();
+        const render = () => {
+            const done = state.todos.filter(todo => todo.done).length;
+            all.updateProps({ checked: done > 0 && (done === state.todos.length || 'indeterminate') });
+        };
+        signal.addEventListener('abort', subscribe(state, render));
+        return all;
+    });
+
+    mount('toggleGroup', 'todos-filter', ({ props, signal }) => {
+        const filter = new ToggleGroup({
+            ...props,
+            onValueChange: ({ value }) => (state.filter = value[0]!),
+        }).init();
+        const render = () => filter.updateProps({ value: [state.filter] });
+        signal.addEventListener('abort', subscribe(state, render));
+        return filter;
+    });
+</script>

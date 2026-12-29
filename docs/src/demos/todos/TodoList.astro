@@ -1,0 +1,110 @@
+---
+import { GridList } from 'html-primitives/gridlist';
+import type { Todo } from './store';
+import TodoItem from './TodoItem.astro';
+
+interface Props {
+    todos: Todo[];
+    /** The id of the element with the name of the list. */
+    labelId: string;
+}
+
+const { todos, labelId } = Astro.props;
+const list = GridList.ssr(
+    Astro.locals.collector,
+    {
+        id: 'todos-list',
+        ids: { label: labelId },
+        collection: { items: todos },
+        selectionMode: 'multiple',
+        value: todos.filter(todo => todo.done).map(todo => todo.value),
+    },
+    { autoMount: false }
+);
+---
+
+<div {...list.root()}>
+    <div {...list.content()} class="divide-y divide-black/5 outline-blue-600 -outline-offset-2 focus-visible:outline-2">
+        {todos.map(todo => <TodoItem list={list} todo={todo} />)}
+        <template {...list.template('item')}><TodoItem list={list} /></template>
+        <div {...list.empty()} class="px-3 py-6 text-center text-neutral-500"><span {...list.cell()}>Nothing here</span></div>
+    </div>
+</div>
+
+<script>
+    import { mount, mountAll } from 'html-primitives';
+    import { Editable } from 'html-primitives/editable';
+    import { GridList } from 'html-primitives/gridlist';
+    import { subscribe } from 'valtio/vanilla';
+    import { remove, rename, state, tick, visible } from './store';
+
+    mount('gridlist', 'todos-list', ({ props, part, signal }) => {
+        const list = new GridList({
+            ...props,
+            escapeKeyBehavior: 'none',
+            // a row is called like its task, and not like the buttons in it
+            parts: { item: ({ next, args }) => ({ ...next(), 'aria-label': args.item.label }) },
+            onValueChange: ({ value }) => tick(value),
+        }).init();
+
+        function render() {
+            const items = visible();
+            const focused = document.activeElement?.closest<HTMLElement>(list.selector('item'));
+            const row = focused?.dataset.value;
+            const { collection } = list.api;
+            const neighbour = row && (collection.getNextValue(row) ?? collection.getPreviousValue(row));
+
+            list.updateProps({
+                collection: { items },
+                value: items.filter(todo => todo.done).map(todo => todo.value),
+            });
+
+            // a row that left takes the focus with it, so the one next to it gets it
+            if (row && !items.some(todo => todo.value === row)) {
+                if (neighbour) list.api.setFocusedValue(neighbour);
+                else part('content')!.focus();
+            }
+        }
+        signal.addEventListener('abort', subscribe(state, render));
+        return list;
+    });
+
+    // the title and the Delete button of each row, also of those that come later
+    mountAll('editable', ({ props, part, signal }) => {
+        const value = part('row')!.dataset.value!;
+        const label = () => state.todos.find(todo => todo.value === value)?.label;
+
+        const title = new Editable({
+            ...props,
+            defaultValue: label(),
+            onValueCommit: details => {
+                const next = details.value.trim();
+                if (next) {
+                    rename(value, next);
+                    // without the spaces around it
+                    render();
+                } else {
+                    // the input is about to go, and the list looks where the focus is
+                    part('row')!.focus();
+                    remove(value);
+                }
+            },
+            // read as the task, while the button next to it says "Rename"
+            parts: { preview: ({ next }) => ({ ...next(), 'aria-label': undefined }) },
+        }).init();
+
+        const render = () => {
+            const next = label();
+            if (next && next !== title.api.value) title.api.setValue(next);
+        };
+        signal.addEventListener('abort', subscribe(state, render));
+        part('delete')!.addEventListener('click', () => remove(value), { signal });
+
+        // the row listens to keys and clicks too: an arrow key moves the cursor here, not the row
+        const stop = (event: Event) => event.stopPropagation();
+        part('input')!.addEventListener('keydown', stop, { signal });
+        part('editTrigger')!.addEventListener('click', stop, { signal });
+        part('delete')!.addEventListener('click', stop, { signal });
+        return title;
+    });
+</script>

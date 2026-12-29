@@ -1,0 +1,37 @@
+---
+// No component of the package in here, so it names its own parts.
+import type { Todo } from './store';
+
+interface Props {
+    todos: Todo[];
+}
+
+const { todos } = Astro.props;
+const open = todos.filter(todo => !todo.done).length;
+Astro.locals.collector.add('todoFooter', { props: { id: 'todos-footer' } });
+const part = (name: string) => ({ [`data-todo-footer-${name}`]: 'todos-footer' });
+---
+
+<div class="flex items-center gap-3 border-t border-black/5 px-3 py-2 text-neutral-500">
+    <span {...part('count')} role="status" class="flex-1 tabular-nums">{open} {open === 1 ? 'task' : 'tasks'} left</span>
+    <button {...part('undo')} type="button" aria-disabled="true" class="cursor-pointer hover:text-neutral-900 aria-disabled:cursor-default aria-disabled:text-neutral-300">Undo</button>
+    <button {...part('clear')} type="button" aria-disabled={String(open === todos.length)} class="cursor-pointer hover:text-neutral-900 aria-disabled:cursor-default aria-disabled:text-neutral-300">Clear done</button>
+</div>
+
+<script>
+    import { mountAll } from 'html-primitives';
+    import { subscribe } from 'valtio/vanilla';
+    import { canUndo, clearDone, state, undo } from './store';
+
+    mountAll('todoFooter', ({ part, signal }) => {
+        const render = () => {
+            const open = state.todos.filter(todo => !todo.done).length;
+            part('count')!.textContent = `${open} ${open === 1 ? 'task' : 'tasks'} left`;
+            part('undo')!.ariaDisabled = String(!canUndo());
+            part('clear')!.ariaDisabled = String(open === state.todos.length);
+        };
+        signal.addEventListener('abort', subscribe(state, render));
+        part('undo')!.addEventListener('click', undo, { signal });
+        part('clear')!.addEventListener('click', clearDone, { signal });
+    });
+</script>

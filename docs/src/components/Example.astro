@@ -56,7 +56,7 @@ const { markdown } = Astro.locals;
             >
                 <div {...tabs.root()} class="rounded-b-xl border border-t-0 border-line bg-(--box)">
                     <div class="flex items-center justify-between gap-3 pr-2 pl-4">
-                        <div {...tabs.list()} class="relative flex min-w-0 gap-4 overflow-x-auto [scrollbar-width:none]">
+                        <div {...tabs.list()} class="scroll-fade-x relative flex min-w-0 gap-4 overflow-x-auto [scrollbar-width:none]">
                             {files.map(file => (
                                 <button
                                     {...tabs.trigger({ value: file.value })}
@@ -128,14 +128,23 @@ const { markdown } = Astro.locals;
               )
             : undefined;
 
-        mount('tabs', `${id}-tabs`, ({ props }) =>
-            new Tabs({
+        mount('tabs', `${id}-tabs`, ({ props, part, parts }) => {
+            // more files than fit: the edge fades, see `scroll-fade-x`
+            const list = part('list')!;
+            new ResizeObserver(() =>
+                list.toggleAttribute('data-overflow-x', list.scrollWidth > list.clientWidth)
+            ).observe(list);
+
+            return new Tabs({
                 ...props,
                 onValueChange: ({ value }) => {
                     if (collapsible && !collapsible.api.open) collapsible.api.setOpen(true);
                     for (const el of copyButtons) el.hidden = el.dataset.value !== value;
+                    // one at the edge can be half outside
+                    const tab = parts('trigger').find(el => el.dataset.value === value);
+                    tab?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
                 },
-            }).init()
-        );
+            }).init();
+        });
     });
 </script>

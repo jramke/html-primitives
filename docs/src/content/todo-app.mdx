@@ -6,18 +6,35 @@ description: An interface with a lot of state, in plain TypeScript.
 import Example from '../components/Example.astro';
 import Todos from '../demos/todos.astro';
 import source from '../demos/todos.astro?raw';
-import script from '../demos/todos/todos.ts?raw';
+import store from '../demos/todos/store.ts?raw';
+import form from '../demos/todos/TodoForm.astro?raw';
+import header from '../demos/todos/TodoHeader.astro?raw';
+import list from '../demos/todos/TodoList.astro?raw';
+import item from '../demos/todos/TodoItem.astro?raw';
+import footer from '../demos/todos/TodoFooter.astro?raw';
 
 In an app, one click changes several things. Tick a task, and the counter, the filter and the checkbox at the top all have
 to know about it. Many people would take React for that. This one does without:
 
-<Example id="todos-demo" name="todos" astro={source} files={{ 'todos/todos.ts': script }}>
+<Example
+    id="todos-demo"
+    name="todos"
+    astro={source}
+    files={{
+        'store.ts': store,
+        'TodoForm.astro': form,
+        'TodoHeader.astro': header,
+        'TodoList.astro': list,
+        'TodoItem.astro': item,
+        'TodoFooter.astro': footer,
+    }}
+>
     <Todos />
 </Example>
 
 Rename a task with a double click, delete a few, and take it all back with Undo. The arrow keys go from row to row, and from
-a row to the buttons in it. The first file is what the server renders, the second one is everything that happens in the
-browser.
+a row to the buttons in it. The first file puts the app together, `store.ts` has the state, and each of the others is one part
+of the page.
 
 ## See what does what
 
@@ -29,54 +46,86 @@ Six components from the package do the parts that are hard to get right:
 - [ToggleGroup](/components/toggle-group) - the filter.
 - [Form](/components/form) and [Field](/components/field) - the input for a new task, and what it says when something is wrong.
 
-The rest is a few buttons and one file of TypeScript. The server renders the list, as everywhere else on this site,
+The rest is a few buttons and a small store. The server renders the list, as everywhere else on this site,
 so the tasks are there before the script is.
 
 ## Keep the state in one place
 
-The state is two variables, and one more that remembers how the list was before:
+The state is an object in `store.ts`, and all the scripts import it. [Valtio](https://valtio.dev) makes it one you can
+listen to, and it works without a framework:
 
 ```ts
-let todos: Todo[] = props.todos;
-let filter = 'all';
-const history: Todo[][] = [];
+const { props } = getHydrationData('todos', 'todos')!;
 
-function change(next: Todo[]) {
-    history.push(todos);
-    todos = next;
-    render();
+export const state = proxy({ todos: props.todos as Todo[], filter: 'all' });
+```
+
+The todos are the ones the server has rendered. It wrote them into the page as well, and
+[`getHydrationData()`](/api/browser#helpers) reads them from there.
+
+The store has a function for each thing you can do in the app. They change the object, and that's it:
+
+```ts
+export function rename(value: string, label: string) {
+    change(() => (state.todos.find(todo => todo.value === value)!.label = label));
 }
 ```
 
-Everything that changes a task makes a new list and gives it to `change()`. So undo is two lines, because the old lists are
-all still there:
+`change()` keeps the list as it was before, which is all that undo needs. It is also where you tell your server about it. The
+demo doesn't, and your tasks are gone when you reload.
 
-```ts
-todos = history.pop() ?? todos;
-render();
+If you install Valtio, ask for version 2. Without the number you currently get an alpha of version 3:
+
+```sh
+npm install valtio@2
 ```
 
-`change()` is also where you tell your server about it. The demo doesn't, and your tasks are gone when you reload.
+## Give each part its own file
+
+A file has the markup of its part and the script for it. This is the one of `TodoFooter.astro`, shortened to the counter and
+the Undo button:
+
+```ts
+mountAll('todoFooter', ({ part, signal }) => {
+    const render = () => {
+        const open = state.todos.filter(todo => !todo.done).length;
+        part('count')!.textContent = `${open} ${open === 1 ? 'task' : 'tasks'} left`;
+        part('undo')!.ariaDisabled = String(!canUndo());
+    };
+    signal.addEventListener('abort', subscribe(state, render));
+    part('undo')!.addEventListener('click', undo, { signal });
+});
+```
+
+`subscribe()` calls `render()` after each change and returns the function that ends it. The
+[`signal`](/api/browser#start-components) calls that one when the footer has left the page.
+
+The footer doesn't know about the list or the form, only about the store. The same goes for the others. Add a task while the
+filter is on "Done", and the store sets it back to "All". The header shows that, and the form has nothing to do with it.
+
+One file has no script: `TodoItem.astro`, the row. It is also in the [`<template>`](/templates) of the list, and Astro would
+write the script into that one too. So `TodoList.astro` starts the rows.
 
 ## Show it
 
-`render()` doesn't ask what has changed. It gives each component what it should show now:
+`render()` doesn't ask what has changed. It gives each component what it should show now. This is the list:
 
 ```ts
-list.updateProps({ collection: { items }, value: done.map(todo => todo.value) });
-all.updateProps({ checked: done.length > 0 && (open === 0 || 'indeterminate') });
-part('count')!.textContent = `${open} ${open === 1 ? 'task' : 'tasks'} left`;
+list.updateProps({
+    collection: { items },
+    value: items.filter(todo => todo.done).map(todo => todo.value),
+});
 ```
 
-The components work out the difference. A new task gets a row from the [`<template>`](/templates) in the list, one that is
-gone takes its row with it, and the other rows stay the elements they were.
+GridList works out the difference. A new task gets a row from the template, one that is gone takes its row with it, and the
+other rows stay the elements they were.
 
-The other direction is a callback. The list says which rows are selected, and the script makes tasks out of that:
+The other direction is a callback. The list says which rows are selected, and the store ticks those tasks:
 
 ```ts
 new GridList({
     ...props,
-    onValueChange: ({ value }) => change(/* the tasks in `value` are done */),
+    onValueChange: ({ value }) => tick(value),
 });
 ```
 
@@ -85,18 +134,18 @@ Because the list gets its `value` from you, it never ticks a row by itself. It a
 ## Check what people type
 
 A new task needs a name, and one that is not on the list yet. The field gets a function for that, and it can look at the
-state like everything else in the script:
+state like everything else:
 
 ```ts
 validate: ({ value }) => {
     const label = String(value).trim().toLowerCase();
     if (!label) return 'Write down what to do first.';
-    const known = todos.some(todo => todo.label.toLowerCase() === label);
+    const known = state.todos.some(todo => todo.label.toLowerCase() === label);
     return known ? 'This is on the list already.' : null;
 },
 ```
 
-The form calls `onSubmit` only when the field is valid. There the task goes to `change()`, and `api.reset()` empties the
+The form calls `onSubmit` only when the field is valid. There the task goes to `add()`, and `api.reset()` empties the
 input for the next one. [Forms](/forms) has more about when errors show, and about the ones that come from your server.
 
 ## Look after what is in between
@@ -112,14 +161,14 @@ two things:
 You would have to do both in React as well. Put the mouse away for a minute and use what you built, and you will find
 them.
 
-## When the state grows
+## Start smaller, or go further
 
-For one list, a variable and a function are enough. If several scripts on a page share the state, take a small store such as
-[Nano Stores](https://github.com/nanostores/nanostores) or [Valtio](https://valtio.dev). Both work without a framework. The
-store then replaces `change()`, and calls your `render()`.
+If everything fits in one script, you don't need a store. A variable for the state and a `render()` that you call after each
+change do the same, and the components don't care where their props come from. That also means that you can take another
+store. [Nano Stores](https://github.com/nanostores/nanostores) works without a framework as well.
 
-`render()` goes through the whole list on each change. With 500 tasks, a tick took less than 30 milliseconds on a laptop,
-so you can wait with anything smarter until you notice it.
+Each change goes through the whole list. With 500 tasks, a tick took about 50 milliseconds on a laptop, so you can wait with
+anything smarter until you notice it.
 
 There is a point where a framework is less work, for example an app with many screens that all live in the browser. For
 that, see [when to take something else](/why#when-to-take-something-else).
