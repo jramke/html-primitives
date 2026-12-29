@@ -13,6 +13,8 @@
 - A callback that returns no instance follows its markup too: the `signal` aborts when all its parts have left the page,
   and the callback runs again when they come back. Before, it ran once. Return the component if you create one, or it
   starts a second time.
+- `selector(name)` returns the CSS selector of a part, on an instance and in the callback of `mountAll()` and `mount()`.
+  It is for what `part()` can't find, such as the row around an element: `el.closest(list.selector('item'))`.
 
 ### Select, Combobox, Listbox and GridList
 

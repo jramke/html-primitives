@@ -6,7 +6,7 @@ import { hasMarker, markerPrefix, toKebabCase } from './kebab';
  * The markers of one instance: every part carries `data-<component>-<part>="<id>"`. `part()` and
  * `parts()` find elements by it, anywhere in the document by default, which also finds content that
  * sits away from the root. What Zag writes as `scope.query(scope.selector(parts.root))`. Public are
- * the `part()` and `parts()` of a component and of a `mountAll()` callback.
+ * the `part()`, `parts()` and `selector()` of a component and of a `mountAll()` callback.
  */
 export class Markers {
     readonly #doc: Document | undefined;

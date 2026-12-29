@@ -26,6 +26,8 @@ describe('the names of the parts', () => {
             // @ts-expect-error a part of another component
             select.parts('trigger-item');
             // @ts-expect-error a typo
+            tabs.selector('triger');
+            // @ts-expect-error a typo
             upload.part('emptyStat');
             const html = Tabs.ssr(createCollector(), {});
             // @ts-expect-error a typo

@@ -135,6 +135,19 @@ export abstract class Component<
     }
 
     /**
+     * The CSS selector of a part of this instance, for `closest()` and `matches()`. The same part of
+     * another instance doesn't match.
+     *
+     * @example
+     * ```ts
+     * const row = document.activeElement?.closest<HTMLElement>(list.selector('item'));
+     * ```
+     */
+    selector(name: Part): string {
+        return this.markers.selector(name);
+    }
+
+    /**
      * What `transformProps()` made of the props, the ones `updateProps()` changed included. Created
      * by `init()`: reading it earlier throws.
      */
