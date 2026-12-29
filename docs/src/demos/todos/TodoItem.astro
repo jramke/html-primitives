@@ -1,0 +1,100 @@
+---
+// A row of the list. Without a todo it is the one in the template, for the tasks that come later.
+import { Editable } from 'html-primitives/editable';
+import type { GridList } from 'html-primitives/gridlist';
+import type { Todo } from './store';
+
+interface Props {
+    list: ReturnType<typeof GridList.ssr>;
+    todo?: Todo;
+}
+
+const { list, todo } = Astro.props;
+const item = todo && { item: todo };
+const title = Editable.ssr(
+    Astro.locals.collector,
+    {
+        id: `todo-${todo?.value ?? 'new'}`,
+        defaultValue: todo?.label,
+        activationMode: 'dblclick',
+        translations: { edit: 'Rename', input: 'Task' },
+    },
+    {
+        stencil: !todo,
+        extraParts: ['row', 'delete'],
+        parts: { preview: ({ next }) => ({ ...next(), 'aria-label': undefined }) },
+    }
+);
+const button = 'grid size-7 cursor-pointer place-items-center rounded-md text-neutral-400 hover:bg-black/5 hover:text-neutral-900';
+const icon = { viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.5', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' } as const;
+---
+
+<div {...(item ? list.item(item) : list.part('item'))} {...title.part('row')} aria-label={todo?.label} class="group/row flex h-10 items-center gap-0.5 rounded-lg px-2 outline-blue-600 -outline-offset-2 focus-visible:outline-2">
+    <div {...list.cell({ index: 0 })} class="mr-2.5">
+        <button {...(item ? list.itemCheckbox(item) : list.part('itemCheckbox'))} class="grid size-4.5 shrink-0 cursor-pointer place-items-center rounded border border-black/25 bg-white text-transparent data-[state=checked]:border-blue-600 data-[state=checked]:bg-blue-600 data-[state=checked]:text-white">
+            <svg {...icon} class="size-3"><path d="m3.5 8.5 3 3 6-7" /></svg>
+        </button>
+    </div>
+    <div {...list.cell({ index: 1 })} class="min-w-0 flex-1">
+        <div {...title.root()} class="flex items-center gap-1">
+            <div {...title.area()} class="min-w-0 flex-1">
+                <input {...title.input()} class="w-[calc(100%-8px)] rounded bg-transparent outline-blue-600 focus:outline-2 focus:outline-offset-4" />
+                <span {...title.preview()} class="block truncate group-data-selected/row:text-neutral-400 group-data-selected/row:line-through">{title.text('preview')}</span>
+            </div>
+            <button {...title.editTrigger()} class={button}>
+                <svg {...icon} class="size-4"><path d="m10.5 3 2.5 2.5L6 12.5l-3 .5.5-3z" /></svg>
+            </button>
+        </div>
+    </div>
+    <div {...list.cell({ index: 2 })}>
+        <button {...title.part('delete')} type="button" class={button} aria-label="Delete">
+            <svg {...icon} class="size-4"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.5 8.5h6l.5-8.5" /></svg>
+        </button>
+    </div>
+</div>
+
+<script>
+    import { mountAll } from 'html-primitives';
+    import { Editable } from 'html-primitives/editable';
+    import { subscribe } from 'valtio/vanilla';
+    import { remove, rename, state } from './store';
+
+    // runs for each row, also for those that come later
+    mountAll('editable', ({ props, part, signal }) => {
+        const value = part('row')!.dataset.value!;
+        const label = () => state.todos.find(todo => todo.value === value)?.label;
+
+        const title = new Editable({
+            ...props,
+            defaultValue: label(),
+            onValueCommit: details => {
+                const next = details.value.trim();
+                if (next) {
+                    rename(value, next);
+                    // without the spaces around it
+                    render();
+                } else {
+                    // the input is about to go, and the list looks where the focus is
+                    part('row')!.focus();
+                    remove(value);
+                }
+            },
+            // read as the task, while the button next to it says "Rename"
+            parts: { preview: ({ next }) => ({ ...next(), 'aria-label': undefined }) },
+        }).init();
+
+        const render = () => {
+            const next = label();
+            if (next && next !== title.api.value) title.api.setValue(next);
+        };
+        signal.addEventListener('abort', subscribe(state, render));
+        part('delete')!.addEventListener('click', () => remove(value), { signal });
+
+        // the row listens to keys and clicks too: an arrow key moves the cursor here, not the row
+        const stop = (event: Event) => event.stopPropagation();
+        part('input')!.addEventListener('keydown', stop, { signal });
+        part('editTrigger')!.addEventListener('click', stop, { signal });
+        part('delete')!.addEventListener('click', stop, { signal });
+        return title;
+    });
+</script>

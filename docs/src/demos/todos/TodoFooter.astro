@@ -1,0 +1,78 @@
+---
+import { Dialog } from 'html-primitives/dialog';
+import Portal from '../../components/ui/Portal.astro';
+import type { Todo } from './store';
+
+interface Props {
+    todos: Todo[];
+}
+
+const { todos } = Astro.props;
+const open = todos.filter(todo => !todo.done).length;
+const collector = Astro.locals.collector;
+const confirm = Dialog.ssr(
+    collector,
+    { id: 'todos-clear', role: 'alertdialog' },
+    { autoMount: false, extraParts: ['confirm'] }
+);
+// the footer itself has no machine, so it names its own parts
+collector.add('todoFooter', { props: { id: 'todos-footer' } });
+const part = (name: string) => ({ [`data-todo-footer-${name}`]: 'todos-footer' });
+---
+
+<div class="mt-2 flex items-center gap-4 text-neutral-500">
+    <span {...part('count')} role="status" class="flex-1 tabular-nums">{open} {open === 1 ? 'task' : 'tasks'} left</span>
+    <button {...part('undo')} type="button" aria-keyshortcuts="Control+Z Meta+Z" aria-disabled="true" class="flex cursor-pointer items-center gap-1.5 hover:text-neutral-900 aria-disabled:cursor-default aria-disabled:text-neutral-300">
+        Undo
+        <kbd aria-hidden="true" class="rounded border border-current/25 px-1 font-sans text-[11px]/4">⌘ Z</kbd>
+    </button>
+    <button {...confirm.trigger()} {...part('clear')} aria-disabled={String(open === todos.length)} class="cursor-pointer hover:text-neutral-900 aria-disabled:cursor-default aria-disabled:text-neutral-300">Clear done</button>
+</div>
+
+<Portal>
+    <div {...confirm.backdrop()} class="fixed inset-0 bg-black/30 transition-[opacity,display] duration-150 ease-out transition-discrete data-[state=closed]:opacity-0 starting:data-[state=open]:opacity-0"></div>
+    <div {...confirm.positioner()} class="fixed inset-0 grid place-items-center p-6">
+        <div {...confirm.content()} class="grid w-full max-w-80 gap-4 rounded-2xl border border-black/10 bg-white p-5 text-sm text-neutral-900 shadow-2xl outline-none transition-[opacity,scale,display] duration-150 ease-out transition-discrete data-[state=closed]:scale-95 data-[state=closed]:opacity-0 starting:data-[state=open]:scale-95 starting:data-[state=open]:opacity-0">
+            <h2 {...confirm.title()} class="text-base font-semibold">Clear all done tasks?</h2>
+            <p {...confirm.description()} class="-mt-2 text-neutral-500">They leave the list. Undo brings them back.</p>
+            <div class="flex justify-end gap-2">
+                <button {...confirm.closeTrigger()} class="h-9 cursor-pointer rounded-lg border border-black/10 bg-white px-3 font-medium shadow-xs hover:bg-neutral-50">Cancel</button>
+                <button {...confirm.part('confirm')} type="button" class="h-9 cursor-pointer rounded-lg bg-red-600 px-3 font-medium text-white shadow-xs hover:bg-red-700">Clear</button>
+            </div>
+        </div>
+    </div>
+</Portal>
+
+<script>
+    import { mount, mountAll } from 'html-primitives';
+    import { Dialog } from 'html-primitives/dialog';
+    import { subscribe } from 'valtio/vanilla';
+    import { canUndo, clearDone, state, undo } from './store';
+
+    mount('dialog', 'todos-clear', ({ props, part, signal }) => {
+        const dialog = new Dialog({
+            ...props,
+            open: false,
+            // stays closed when there is nothing to clear
+            onOpenChange: ({ open }) =>
+                dialog.updateProps({ open: open && state.todos.some(todo => todo.done) }),
+        }).init();
+        const clear = () => {
+            clearDone();
+            dialog.api.setOpen(false);
+        };
+        part('confirm')!.addEventListener('click', clear, { signal });
+        return dialog;
+    });
+
+    mountAll('todoFooter', ({ part, signal }) => {
+        const render = () => {
+            const open = state.todos.filter(todo => !todo.done).length;
+            part('count')!.textContent = `${open} ${open === 1 ? 'task' : 'tasks'} left`;
+            part('undo')!.ariaDisabled = String(!canUndo());
+            part('clear')!.ariaDisabled = String(open === state.todos.length);
+        };
+        signal.addEventListener('abort', subscribe(state, render));
+        part('undo')!.addEventListener('click', undo, { signal });
+    });
+</script>

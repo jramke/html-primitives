@@ -43,6 +43,19 @@ describe('Template', () => {
         expect(template.content.firstElementChild!.getAttribute('data-tabs-root')).toBe('row');
     });
 
+    it('runs a script next to the root once, and has it in no clone', () => {
+        document.body.innerHTML = '<template><p></p></template><div></div>';
+        const template = document.querySelector('template')!;
+        const script = document.createElement('script');
+        script.textContent = 'document.body.append("ran")';
+        template.content.append(script);
+
+        const list = document.querySelector('div')!;
+        list.append(new Template(template), new Template(template));
+        expect(list.innerHTML).toBe('<p></p><p></p>');
+        expect(document.body.textContent).toBe('ran');
+    });
+
     it('gives the parts of an outside owner their value, and indexes the names inside', async () => {
         const collector = createCollector();
         const group = ToggleGroup.ssr(collector, { id: 'tg' });

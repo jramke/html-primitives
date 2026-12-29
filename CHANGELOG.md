@@ -13,6 +13,10 @@
 - A callback that returns no instance follows its markup too: the `signal` aborts when all its parts have left the page,
   and the callback runs again when they come back. Before, it ran once. Return the component if you create one, or it
   starts a second time.
+- `selector(name)` returns the CSS selector of a part, on an instance and in the callback of `mountAll()` and `mount()`.
+  It is for what `part()` can't find, such as the row around an element: `el.closest(list.selector('item'))`.
+- A `<template>` can have a `<script>` next to its root element, which is what Astro writes for a component with a script.
+  It runs once, with the first clone. Before, `Template` threw.
 
 ### Select, Combobox, Listbox and GridList
 

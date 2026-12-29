@@ -231,6 +231,9 @@ importers:
       '@zag-js/core':
         specifier: 2.0.0-next.4
         version: 2.0.0-next.4
+      '@zag-js/hotkeys':
+        specifier: 2.0.0-next.4
+        version: 2.0.0-next.4
       '@zag-js/types':
         specifier: 2.0.0-next.4
         version: 2.0.0-next.4
@@ -246,6 +249,9 @@ importers:
       turndown:
         specifier: ^7.2.5
         version: 7.2.5
+      valtio:
+        specifier: ^2.3.2
+        version: 2.3.2
     devDependencies:
       '@tailwindcss/vite':
         specifier: ^4.3.5
@@ -1544,6 +1550,9 @@ packages:
   '@zag-js/gridlist@2.0.0-next.4':
     resolution: {integrity: sha512-K7elQLenPVf0thFdPbkiI87yN9TmrLnxMQ8ppHaDKOLE+nuiHoCD/rhznoUzCjbt3lKEDgW8Q/xjfY6YRurLxw==}
 
+  '@zag-js/hotkeys@2.0.0-next.4':
+    resolution: {integrity: sha512-fAtv9oBPSaWv3jtHzB9GeDe5XRa69r6Xh3wwWABTpTIP19Hbt3HimayugA98+mHwi4d2M4vTQPrWBdYSiWC40w==}
+
   '@zag-js/hover-card@2.0.0-next.4':
     resolution: {integrity: sha512-a2IcPTTJPVOolZBnkGBVoCZbeLyBFqdUa21oYRvsqy360ObmZlF34cbG9hzoowNmyrbB3JGYZGbB4qnaxn9aHQ==}
 
@@ -2576,6 +2585,18 @@ packages:
       typescript: '>=5'
     peerDependenciesMeta:
       typescript:
+        optional: true
+
+  valtio@2.3.2:
+    resolution: {integrity: sha512-YXhWQei9IN/ZDce9rhL3trCq9+vVq8M1gWmKVdP3YSZ2gxsmmNWVbxXwf9yG6ffu/dAvAD91nevg8xirGr4Dhg==}
+    engines: {node: '>=12.20.0'}
+    peerDependencies:
+      '@types/react': '>=18.0.0'
+      react: '>=18.0.0'
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+      react:
         optional: true
 
   verkit@0.5.0:
@@ -3798,6 +3819,10 @@ snapshots:
       '@zag-js/focus-visible': 2.0.0-next.4
       '@zag-js/types': 2.0.0-next.4
       '@zag-js/utils': 2.0.0-next.4
+
+  '@zag-js/hotkeys@2.0.0-next.4':
+    dependencies:
+      '@zag-js/dom-query': 2.0.0-next.4
 
   '@zag-js/hover-card@2.0.0-next.4':
     dependencies:
@@ -5078,6 +5103,10 @@ snapshots:
   valibot@1.6.0(typescript@7.0.2):
     optionalDependencies:
       typescript: 7.0.2
+
+  valtio@2.3.2:
+    dependencies:
+      proxy-compare: 3.0.1
 
   verkit@0.5.0: {}
 
