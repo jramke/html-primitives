@@ -1,0 +1,20 @@
+---
+title: Vite plugin
+description: Write the contract file for a server that doesn't run JavaScript.
+---
+
+```ts
+import { defineConfig } from 'vite';
+import { htmlPrimitives } from 'html-primitives/vite';
+
+export default defineConfig({
+    plugins: [htmlPrimitives({ contract: 'public/build/contract.json' })],
+});
+```
+
+`htmlPrimitives(options)` writes `contract.json` for your server, see [The contract](/contract#get-the-file-onto-your-server).
+
+| Option       | What it does                                                                        |
+| ------------ | ----------------------------------------------------------------------------------- |
+| `contract`   | The path of the file, from the `root` of your Vite config                           |
+| `components` | Where your own components are, as a glob pattern or a list of them, to add them too |

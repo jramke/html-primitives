@@ -81,7 +81,7 @@ const ease = 'ease-[cubic-bezier(.17,.42,0,1)]';
 
         <div class="lg:grid lg:grid-cols-[1fr_16.5rem_var(--spacing-column)_16.5rem_1fr]">
             <aside class="sticky top-0 col-start-2 hidden h-screen flex-col pr-16 lg:flex">
-                <a href="/" class="mt-15 mb-6 flex items-center gap-2 self-start text-[15px] font-semibold tracking-[-0.3px] text-strong hover:no-underline">
+                <a href="/" aria-current={path === '/' ? 'page' : undefined} class="mt-15 mb-6 flex items-center gap-2 self-start text-[15px] font-semibold tracking-[-0.3px] text-strong hover:no-underline">
                     <img src="/logo.svg" alt="" width="17" height="17" />
                     html-primitives
                 </a>

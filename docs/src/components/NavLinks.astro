@@ -5,8 +5,8 @@ import { components } from '../data/components';
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const groups = [
     {
+        label: 'Overview',
         links: [
-            { href: '/', label: 'Overview' },
             { href: '/why', label: 'Why' },
             { href: '/install', label: 'Install' },
             { href: '/lifecycle', label: 'How it works' },
@@ -26,7 +26,12 @@ const groups = [
     },
     {
         label: 'Reference',
-        links: [{ href: '/api', label: 'API' }],
+        links: [
+            { href: '/api/browser', label: 'In the browser' },
+            { href: '/api/server', label: 'On the server' },
+            { href: '/api/define-component', label: 'Define a component' },
+            { href: '/api/vite', label: 'Vite plugin' },
+        ],
     },
     {
         label: 'Components',
@@ -39,7 +44,7 @@ const groups = [
     {
         groups.map(group => (
             <>
-                {group.label && <div class="mt-5 mb-1 text-xs text-faint">{group.label}</div>}
+                <div class="mt-5 mb-1 text-xs text-faint first:mt-0">{group.label}</div>
                 <ul>
                     {group.links.map(link => (
                         <li>

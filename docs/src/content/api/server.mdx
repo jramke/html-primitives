@@ -1,0 +1,51 @@
+---
+title: On the server
+description: Render the first state of a component, if your server runs JavaScript.
+---
+
+```ts
+import { createCollector } from 'html-primitives/ssr';
+import { Tabs } from 'html-primitives/tabs';
+
+const collector = createCollector();
+const tabs = Tabs.ssr(collector, { id: 'product', defaultValue: 'shipping' });
+```
+
+`tabs.trigger({ value: 'shipping' })` returns the attributes of that trigger. [Install](/install) has the setup for
+Astro and JSX. For PHP, Ruby and the others, see [Any server language](/connectors).
+
+## Render a component
+
+| Name                                  | What it does                                                     |
+| ------------------------------------- | ---------------------------------------------------------------- |
+| `createCollector()`                   | Collects the props of one page, or of one fragment               |
+| `collector.toScript()`                | Returns the block of props. Call it after everything is rendered |
+| `collector.add(name, { props })`      | Adds an instance without `ssr()`, such as the Toaster            |
+| `Tabs.ssr(collector, props, options)` | Renders an instance of a component                               |
+
+The props have to be JSON. Pass functions in the browser, in the callback of `mountAll()`.
+
+## Options
+
+The third argument of `ssr()`:
+
+| Option                 | What it does                                                                                   |
+| ---------------------- | ---------------------------------------------------------------------------------------------- |
+| `extraParts: ['step']` | Names elements of your own, which `part('step')` then marks                                    |
+| `parts: { … }`         | [Changes what a part gets](/composition#change-what-a-part-gets), pass the same in the browser |
+| `autoMount: false`     | Leaves the instance to `mount()`                                                               |
+| `stencil: true`        | Renders it as part of a [`<template>`](/templates#put-components-inside)                       |
+| `inside: field`        | Gives it the state of the [Field or group around it](/forms#put-any-component-in-a-field)      |
+
+## What `ssr()` returns
+
+A function for each part, which returns its attributes, and:
+
+| Member                          | What it returns                                                  |
+| ------------------------------- | ---------------------------------------------------------------- |
+| `text(part, placeholder, args)` | The text of a part that shows one, such as the value of a Select |
+| `part(name, keys)`              | Only the marker of a part, such as one inside a `<template>`     |
+| `template(part, when)`          | The marker of a `<template>`                                     |
+| `id`, `api`                     | The id, and the `api` of Zag.js in the first state               |
+
+`part()` and `template()` throw for a name that is neither a part of the component nor in `extraParts`.
