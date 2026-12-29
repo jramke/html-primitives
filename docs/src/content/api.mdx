@@ -22,7 +22,9 @@ description: What you can import. The props and the api of a component are on it
 | `provide(el, key, value)`, `inject(el, key, listener)` | Hands a value to the components inside an element, in whatever order they start                                        |
 | `debug()`                                              | Warns when a component looked different before it started, see [Install](/install#check-your-markup-while-you-develop) |
 
-The callback of `mountAll()` and `mount()` gets `{ id, props, autoMount, part, parts }` and returns the instance.
+The callback of `mountAll()` and `mount()` gets `{ id, props, autoMount, part, parts, signal }` and returns the instance,
+or nothing if it is [code without a machine](/custom-components#build-one-without-a-machine). `signal` is an `AbortSignal`.
+It aborts when the instance is destroyed, or once the markup has left the page if there is no instance.
 
 Besides its props, a component takes [`parts`](/composition#change-what-a-part-gets), which changes what its parts get.
 
