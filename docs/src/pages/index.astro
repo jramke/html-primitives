@@ -1,8 +1,5 @@
 ---
 import { Code } from 'astro:components';
-import Example from '../components/Example.astro';
-import AccordionDemo from '../demos/accordion.astro';
-import accordionSource from '../demos/accordion.astro?raw';
 import Docs from '../layouts/Docs.astro';
 
 const html = `<button data-tabs-trigger="product" data-value="shipping" aria-selected="true">
@@ -19,21 +16,15 @@ const html = `<button data-tabs-trigger="product" data-value="shipping" aria-sel
 const js = `mountAll('tabs', ({ props }) => new Tabs(props).init());`;
 ---
 
-<Docs title="html-primitives" description="UI components for HTML that a server renders.">
+<Docs title="html-primitives" description="An unstyled, accessible component library for plain HTML.">
     <p>
-        Your HTML comes from PHP, Rails, Astro or whatever else renders your pages, and now the design has a date picker
-        in it. Or a select you can search, or a dialog that has to work with the keyboard too.
+        Dialogs, selects, menus, date pickers: there are more than 50 <a href="/components">components</a> here, and none
+        of them cares what renders your HTML. PHP, Rails and Astro are all fine.
     </p>
     <p>
-        There are more than 50 <a href="/components">components</a> here for that. You write the elements and the styles.
-        The keyboard, the focus, what a screen reader says and the many small things around that are done by a state
-        machine from <a href="https://zagjs.com">Zag.js</a>. This accordion is one of them. Tab into it and try the arrow
-        keys:
+        You write the elements and the styles. The keyboard, the focus, what a screen reader says and the many small
+        things around that are done by a state machine from <a href="https://zagjs.com">Zag.js</a>.
     </p>
-
-    <Example id="overview" name="accordion" astro={accordionSource}>
-        <AccordionDemo />
-    </Example>
 
     <h2>What it looks like</h2>
     <p>
@@ -51,8 +42,8 @@ const js = `mountAll('tabs', ({ props }) => new Tabs(props).init());`;
         The callback is yours. Change a default in there, listen for a change, or start a class of your own.
     </p>
     <p>
-        Since a part is only attributes, it goes on whatever element you have. One button can open a popover and have a tooltip, and a
-        dialog can sit at the end of the <code>&lt;body&gt;</code>, far away from the button that opens it.{' '}
+        Since a part is only attributes, it goes on whatever element you have. One button can open a popover and have a
+        tooltip, and a dialog can sit at the end of the <code>&lt;body&gt;</code>, far away from the button that opens it.{' '}
         <a href="/composition">Composition</a> has more of that.
     </p>
     <p>
@@ -62,8 +53,8 @@ const js = `mountAll('tabs', ({ props }) => new Tabs(props).init());`;
 
     <h2>Is it for you?</h2>
     <p>
-        If a server renders your HTML and you have a design of your own, probably yes. It gets more useful with every
-        project you have on another stack, because you don't build the same select again for each of them.
+        If a server renders your HTML and you have a design of your own, probably yes. It helps most when your projects run
+        on different stacks, because the components are the same in all of them.
     </p>
     <p>
         If your app is written in React, Vue, Solid or Svelte, take <a href="https://ark-ui.com">Ark UI</a>, which runs
