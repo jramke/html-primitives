@@ -1,4 +1,6 @@
 // Every page as Markdown, at its URL with `.md`: the page itself, rendered with `locals.markdown`.
+// Sent as plain text, since some browsers download `text/markdown`. The static build keeps no headers:
+// there, the web server has to set the type.
 import type { APIRoute } from 'astro';
 import { components } from '../data/components';
 import { toMarkdown } from '../data/markdown';
@@ -21,6 +23,6 @@ export const GET: APIRoute = async ({ params, locals, rewrite }) => {
     const page = await rewrite(params.page === 'index' ? '/' : `/${params.page}`);
     if (!page.ok) return page;
     return new Response(toMarkdown(await page.text()), {
-        headers: { 'content-type': 'text/markdown; charset=utf-8' },
+        headers: { 'content-type': 'text/plain; charset=utf-8' },
     });
 };
