@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.0.6
+
+_2026-12-30_
 
 ### Core
 
