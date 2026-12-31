@@ -113,9 +113,9 @@ const { markdown } = Astro.locals;
 
     // The frame mounts its collapsible and its tabs itself: switching tabs opens the code and
     // shows the copy button of the visible file.
-    mountAll('example', ({ id, part, parts }) => {
+    mountAll('example', ({ id, optionalPart, parts }) => {
         const copyButtons = parts('copy');
-        const code = part('collapsible');
+        const code = optionalPart('collapsible');
         const collapsible = code
             ? mount('collapsible', `${id}-collapsible`, ({ props }) =>
                   new Collapsible({
@@ -130,7 +130,7 @@ const { markdown } = Astro.locals;
 
         mount('tabs', `${id}-tabs`, ({ props, part, parts }) => {
             // more files than fit: the edge fades, see `scroll-fade-x`
-            const list = part('list')!;
+            const list = part('list');
             new ResizeObserver(() =>
                 list.toggleAttribute('data-overflow-x', list.scrollWidth > list.clientWidth)
             ).observe(list);

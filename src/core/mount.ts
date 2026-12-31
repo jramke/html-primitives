@@ -10,7 +10,6 @@ import {
     trackRenderedElement,
     untrackRenderedElement,
 } from './observe';
-import { snapshotParts, warnAboutChangedParts, warnAboutTemplates } from './first-paint-check';
 import { clones } from './template';
 import { bucket, own, store, type Follower, type HydrationEntry, type MountRecord } from './store';
 
@@ -30,10 +29,13 @@ export interface MountData {
     /** `false` when the server rendered it with `autoMount: false`: only `mount()` mounts it. */
     autoMount: boolean;
     /**
-     * The first element of a part of the instance, anywhere in the document or inside `parent`. It
-     * takes any name: a callback knows its component only by its name.
+     * The first element of a part of the instance, anywhere in the document or inside `parent`.
+     * Throws when there is none, `optionalPart()` is for a part that can be missing. It takes any
+     * name: a callback knows its component only by its name.
      */
-    part<T extends Element = HTMLElement>(name: string, parent?: ParentNode): T | null;
+    part<T extends Element = HTMLElement>(name: string, parent?: ParentNode): T;
+    /** The first element of a part of the instance, or `null` when there is none, see `part()`. */
+    optionalPart<T extends Element = HTMLElement>(name: string, parent?: ParentNode): T | null;
     /** Every element of a part of the instance, see `part()`. */
     parts<T extends Element = HTMLElement>(name: string, parent?: ParentNode): T[];
     /** The CSS selector of a part of the instance, for `closest()` and `matches()`. */
@@ -124,7 +126,8 @@ export function getInstance<C extends Component<any, any> = Component<any, any>>
  * `fetch()` swapped in). An instance is destroyed once every element it rendered onto has left the
  * page, and mounts again when its markup comes back. The same goes for a callback that returns no
  * instance: its `signal` aborts, and it runs again. Calling `mountAll()` again replaces the callback
- * and skips what is mounted.
+ * and skips what is mounted. A callback that throws is reported like any uncaught error, and the other
+ * instances still mount.
  *
  * @param name - The camelCase name of the component, e.g. `toggleGroup`.
  * @param callback - Creates the instance of one hydration entry and returns it.
@@ -232,12 +235,7 @@ export function mountArrived(elements: Iterable<Element>): void {
     if (parts.size === 0) return;
 
     for (const [name, callback] of Object.entries(store().mounters)) {
-        // one component that throws leaves the others to mount
-        try {
-            mountEntries(name, callback, parts);
-        } catch (error) {
-            console.error(`[html-primitives] Mounting ${name} failed.`, error);
-        }
+        mountEntries(name, callback, parts);
     }
 }
 
@@ -247,44 +245,62 @@ export function mountArrived(elements: Iterable<Element>): void {
  * in it, since the data of markup that left the page stays.
  */
 function mountEntries(name: string, callback: MountCallback, parts?: PartAttributes) {
-    const { entries, states, renderers } = store();
-    const named = own(entries, name);
+    const named = own(store().entries, name);
     if (!named) return;
 
-    const prefix = markerPrefix(name);
     const ids = parts
         ? [...parts.keys()].filter(id => Object.hasOwn(named, id))
         : Object.keys(named);
 
     for (const id of ids) {
-        const entry = named[id];
-        if (entry.autoMount === false || entry.stencil) continue;
-        const existing = running(name, id);
-
-        if (parts) {
-            // ponytail: a prefix match, so a part of `toggle-group` counts for a `toggle` of the
-            // same id too; match the anatomy's part names if ids ever repeat across components
-            const arrived = parts.get(id)!;
-            if (!arrived.names.some(attr => attr.startsWith(prefix))) continue;
-            if (existing) {
-                if (!destroyIfLeft(existing)) {
-                    // more parts of a mounted instance, such as markup the parser reaches after
-                    // the instance mounted: they render now, not with its next state change. Not
-                    // the parts its own render added, which would render again and again.
-                    if (arrived.elements.some(el => !renderers.get(el)?.has(existing))) {
-                        existing.refresh(arrived.elements);
-                    }
-                    continue;
-                }
-            } else if (states.get(entry) === 'mounted') {
-                continue;
-            }
-        } else if (existing || states.has(entry)) {
-            continue;
+        // one instance that throws leaves the others to mount
+        try {
+            mountOrRefresh(name, id, named[id], callback, parts?.get(id));
+        } catch (error) {
+            store().failed.set(named[id], new WeakSet(document.querySelectorAll('*')));
+            reportError(error);
         }
-
-        mountEntry(name, id, entry, callback);
     }
+}
+
+function mountOrRefresh(
+    name: string,
+    id: string,
+    entry: HydrationEntry,
+    callback: MountCallback,
+    arrived?: { names: string[]; elements: Element[] }
+) {
+    if (entry.autoMount === false || entry.stencil) return;
+    const { states, renderers, failed } = store();
+    const existing = running(name, id);
+
+    if (arrived) {
+        // ponytail: a prefix match, so a part of `toggle-group` counts for a `toggle` of the
+        // same id too; match the anatomy's part names if ids ever repeat across components
+        const prefix = markerPrefix(name);
+        if (!arrived.names.some(attr => attr.startsWith(prefix))) return;
+        if (existing) {
+            if (!destroyIfLeft(existing)) {
+                // more parts of a mounted instance, such as markup the parser reaches after
+                // the instance mounted: they render now, not with its next state change. Not
+                // the parts its own render added, which would render again and again.
+                if (arrived.elements.some(el => !renderers.get(el)?.has(existing))) {
+                    existing.refresh(arrived.elements);
+                }
+                return;
+            }
+        } else if (states.get(entry) === 'mounted') {
+            return;
+        } else if (arrived.elements.every(el => failed.get(entry)?.has(el))) {
+            // the callback threw with these in the page. Some it can have added itself, so
+            // another run would add more of them, again and again.
+            return;
+        }
+    } else if (existing || states.has(entry)) {
+        return;
+    }
+
+    mountEntry(name, id, entry, callback);
 }
 
 /**
@@ -301,8 +317,8 @@ function destroyIfLeft(instance: Follower): boolean {
 function mountEntry(name: string, id: string, entry: HydrationEntry, callback: MountCallback) {
     const { instances, plain, states, records, debug } = store();
     // a clone of a template mounts before a frame shows it, with the stencil's ids until then
-    const before = debug && !clones.has(entry) ? snapshotParts(name, id) : undefined;
-    if (debug) warnAboutTemplates(name, id);
+    const before = debug && !clones.has(entry) ? debug.snapshotParts(name, id) : undefined;
+    if (debug) debug.warnAboutTemplates(name, id);
     const outer = store().mounting;
     store().mounting = name;
     let instance;
@@ -314,6 +330,7 @@ function mountEntry(name: string, id: string, entry: HydrationEntry, callback: M
             props: entry.props as MountData['props'],
             autoMount: entry.autoMount !== false,
             part: (part, parent) => markers.part(part, parent),
+            optionalPart: (part, parent) => markers.optionalPart(part, parent),
             parts: (part, parent) => markers.parts(part, parent),
             selector: part => markers.selector(part),
             signal: controller.signal,
@@ -327,8 +344,8 @@ function mountEntry(name: string, id: string, entry: HydrationEntry, callback: M
     }
     states.set(entry, 'mounted');
     // what the next frame shows: after Zag's deferred first updates, such as a measured indicator
-    if (before) {
-        requestAnimationFrame(() => warnAboutChangedParts(name, id, before));
+    if (debug && before) {
+        requestAnimationFrame(() => debug.warnAboutChangedParts(name, id, before));
     }
     const follower = instance ?? new PlainMount(name, id);
     records.set(follower, { name, id, entry, instance: follower, controller });

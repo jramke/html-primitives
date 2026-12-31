@@ -59,7 +59,7 @@ const pre = 'px-4 py-3 font-mono text-[13.5px]/[22px]';
                 ...props,
                 onOpenChange: ({ open }) => {
                     // closed from far below its start: the reader stays at the code
-                    const root = part('root')!;
+                    const root = part('root');
                     if (!open && root.getBoundingClientRect().top < 0) root.scrollIntoView();
                 },
             }).init()

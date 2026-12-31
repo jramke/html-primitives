@@ -4,7 +4,14 @@
 
 ### Core
 
-- `part()`, `parts()`, `selector()` and `id` of a component work before `init()`.
+- **Breaking:** `part()` throws when the element is missing, and the error names the part and the attribute. The new
+  `optionalPart()` returns `null`, as `part()` did before: replace `part('close')?.` with `optionalPart('close')?.`, and
+  `part('close')!` with `part('close')`. `parts()` is the same as before.
+- An error in the callback of `mountAll()` no longer keeps the other instances, and the `mountAll()` calls after it, from
+  starting. It is reported like any uncaught error, so `window.onerror` gets it too.
+- A production build no longer contains the checks of `debug()`, unless you call it yourself. That is about 0.7 kB less
+  (gzip), a quarter of what a page with only components without a machine loads.
+- `part()`, `optionalPart()`, `parts()`, `selector()` and `id` of a component work before `init()`.
 - **Breaking:** `transformProps()` can't set or change the `id`, `init()` throws then. Pass the `id` to the constructor.
 
 ## 0.0.6

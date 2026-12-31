@@ -51,7 +51,7 @@ export class Menu extends ZagComponent<MenuProps, zag.Api, PartsOf<typeof zag>> 
     init(): this {
         super.init();
         this.#linkToParent();
-        const input = this.part<HTMLInputElement>('input');
+        const input = this.optionalPart<HTMLInputElement>('input');
         if (input) {
             input.addEventListener('input', this.#filterOnInput);
             // shows the empty part of a menu without items before the first keystroke
@@ -128,7 +128,7 @@ export class Menu extends ZagComponent<MenuProps, zag.Api, PartsOf<typeof zag>> 
             // Before the child's setParent() resolved, Zag computes the props of a trigger, not of
             // a trigger item, and would mark the element with the child's trigger attribute.
             if (!child.machine.context.get('isSubmenu')) return;
-            const el = child.part('triggerItem');
+            const el = child.optionalPart('triggerItem');
             if (!el) return;
             this.renderPart('triggerItem', { submenu: child.api }, el);
         });
@@ -193,13 +193,13 @@ export class Menu extends ZagComponent<MenuProps, zag.Api, PartsOf<typeof zag>> 
             separator.hidden = text !== '';
         }
         for (const part of ['content', 'list', 'empty'] as const) {
-            this.part(part)?.toggleAttribute('data-empty', visible === 0);
+            this.optionalPart(part)?.toggleAttribute('data-empty', visible === 0);
         }
         this.refresh();
     }
 
     #resetFilter() {
-        const input = this.part<HTMLInputElement>('input');
+        const input = this.optionalPart<HTMLInputElement>('input');
         if (!input) return;
         input.value = '';
         this.filterItems('');
@@ -211,7 +211,7 @@ export class Menu extends ZagComponent<MenuProps, zag.Api, PartsOf<typeof zag>> 
         if (parent) parent.#submenus.delete(this);
         // a later mount on the same markup finds it unfiltered
         this.#resetFilter();
-        this.part('input')?.removeEventListener('input', this.#filterOnInput);
+        this.optionalPart('input')?.removeEventListener('input', this.#filterOnInput);
         super.destroy();
     }
 }

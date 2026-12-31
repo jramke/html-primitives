@@ -61,18 +61,18 @@ const part = (name: string) => ({ [`data-todo-footer-${name}`]: 'todos-footer' }
             clearDone();
             dialog.api.setOpen(false);
         };
-        part('confirm')!.addEventListener('click', clear, { signal });
+        part('confirm').addEventListener('click', clear, { signal });
         return dialog;
     });
 
     mountAll('todoFooter', ({ part, signal }) => {
         const render = () => {
             const open = state.todos.filter(todo => !todo.done).length;
-            part('count')!.textContent = `${open} ${open === 1 ? 'task' : 'tasks'} left`;
-            part('undo')!.ariaDisabled = String(!canUndo());
-            part('clear')!.ariaDisabled = String(open === state.todos.length);
+            part('count').textContent = `${open} ${open === 1 ? 'task' : 'tasks'} left`;
+            part('undo').ariaDisabled = String(!canUndo());
+            part('clear').ariaDisabled = String(open === state.todos.length);
         };
         signal.addEventListener('abort', subscribe(state, render));
-        part('undo')!.addEventListener('click', undo, { signal });
+        part('undo').addEventListener('click', undo, { signal });
     });
 </script>

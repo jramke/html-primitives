@@ -35,7 +35,7 @@ export class Form extends ZagComponent<FormProps, FormApi, AnatomyPartName<typeo
         const created = new Machine(machine, machineProps);
         // in the browser: its fields find it there
         if (typeof document !== 'undefined') {
-            registerFormMachine(this.part<HTMLFormElement>('root'), created);
+            registerFormMachine(this.optionalPart<HTMLFormElement>('root'), created);
         }
         return created;
     }
@@ -46,7 +46,7 @@ export class Form extends ZagComponent<FormProps, FormApi, AnatomyPartName<typeo
     }
 
     render(): void {
-        const formEl = this.part<HTMLFormElement>('root');
+        const formEl = this.optionalPart<HTMLFormElement>('root');
         if (formEl) this.#subscribeToFields(formEl);
         super.render();
         this.api._userRenderFn?.(this);

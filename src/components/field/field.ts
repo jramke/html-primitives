@@ -76,7 +76,7 @@ export class Field extends ZagComponent<
         });
         // in the browser: its form and the components inside find it there
         if (typeof document !== 'undefined') {
-            const rootEl = this.part('root');
+            const rootEl = this.optionalPart('root');
             registerFieldMachine(rootEl, created);
             registerFieldMachineForForm(rootEl, created);
         }
@@ -127,7 +127,7 @@ export class Field extends ZagComponent<
         // the label points at the control of the component inside, once it mounted
         if (part === 'label' && props && this.#control) {
             const control = (this.#control.constructor as typeof ZagComponent).control!;
-            const id = this.#control.part(control)?.id;
+            const id = this.#control.optionalPart(control)?.id;
             if (id) return { ...props, for: id };
         }
         return props;

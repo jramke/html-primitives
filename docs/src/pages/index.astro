@@ -7,8 +7,8 @@ const ownHtml = `<div data-announcement-root="summer-sale">
     <button data-announcement-close="summer-sale">Close</button>
 </div>`;
 const ownJs = `mountAll('announcement', ({ part }) => {
-    part('close')?.addEventListener('click', () => {
-        part('root')!.hidden = true;
+    part('close').addEventListener('click', () => {
+        part('root').hidden = true;
     });
 });`;
 const tabsHtml = `<button data-tabs-trigger="product" data-value="shipping" aria-selected="true">

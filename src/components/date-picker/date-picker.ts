@@ -72,7 +72,7 @@ export class DatePicker extends ZagComponent<DatePickerProps, zag.Api, PartsOf<t
             // Zag writes a date picked in the calendar into the input without an event, which a
             // Field and a form learn of a change from
             onValueChange: details => {
-                dispatchChange(this.part('input'));
+                dispatchChange(this.optionalPart('input'));
                 props.onValueChange?.(details);
             },
         };
@@ -116,7 +116,10 @@ export class DatePicker extends ZagComponent<DatePickerProps, zag.Api, PartsOf<t
         this.renderPart('table', tableArgs, table, { props: { 'aria-label': label } });
         const row = (el: HTMLElement) => this.renderPart('tableRow', { view }, el);
 
-        const headRow = this.part('tableRow', this.part('tableHead', table) ?? table);
+        const headRow = this.optionalPart(
+            'tableRow',
+            this.optionalPart('tableHead', table) ?? table
+        );
         if (view === 'day' && headRow?.closest('thead')) {
             row(headRow);
             this.renderList(
@@ -136,12 +139,12 @@ export class DatePicker extends ZagComponent<DatePickerProps, zag.Api, PartsOf<t
             );
         }
 
-        const body = this.part('tableBody', table);
+        const body = this.optionalPart('tableBody', table);
         if (!body) return;
         // Zag has a getter per view: `dayTableCell` and `dayTableCellTrigger`
         const cell = (el: HTMLElement, args: Record<string, unknown>, text: string) => {
             this.renderPart(`${view}TableCell`, args, el);
-            const trigger = this.part('tableCellTrigger', el) ?? el;
+            const trigger = this.optionalPart('tableCellTrigger', el) ?? el;
             this.renderPart(`${view}TableCellTrigger`, args, trigger, { text });
         };
         if (view === 'day') {

@@ -35,20 +35,20 @@ const toggle = Switch.ssr(collector, { id: 'rule-switch', name: 'notify[]' }, { 
 
     mountAll('switch', ({ props }) => new Switch(props).init());
 
-    mountAll('ruleList', ({ id, part }) => {
+    mountAll('ruleList', ({ id, part, optionalPart }) => {
         const rules: string[] = [];
-        part('add')!.addEventListener('click', () => {
+        part('add').addEventListener('click', () => {
             rules.push(`Rule ${rules.length + 1}`);
-            part('empty')?.remove();
+            optionalPart('empty')?.remove();
             // one row per rule, by index: the rows there stay, a new one is a clone of the
             // template, its switch named notify[<index>] and mounted once it is in the page
             repeat(
-                part('list')!,
+                part('list'),
                 rules.map((title, index) => ({ part: 'row', index, args: { title } })),
                 {
                     componentName: 'ruleList',
                     id,
-                    placed: (row, { args }) => (part('title', row)!.textContent = String(args!.title)),
+                    placed: (row, { args }) => (part('title', row).textContent = String(args!.title)),
                 }
             );
         });

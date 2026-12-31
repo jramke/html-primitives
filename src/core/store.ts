@@ -1,5 +1,6 @@
 import type { Component } from './component';
 import type { ContextStore } from './context';
+import type * as checks from './first-paint-check';
 import type { MountCallback } from './mount';
 
 /** What the server rendered for one instance: its props, and the getter arguments of its items. */
@@ -65,12 +66,19 @@ interface Store {
     plain: Record<string, Record<string, Follower>>;
     mounters: Record<string, MountCallback>;
     states: WeakMap<HydrationEntry, 'mounted' | 'left'>;
+    /** The elements of the page when the mount callback of an entry threw. */
+    failed: WeakMap<HydrationEntry, WeakSet<Element>>;
     records: WeakMap<Follower, MountRecord>;
     renderers: WeakMap<Element, Set<Follower>>;
     /** Set by `provide()` and `inject()`. */
     context?: ContextStore;
-    /** Set by `debug()`. */
-    debug?: boolean;
+    /**
+     * Set by `debug()`, with what it checks on every mount: not imported by `mount.ts`, so a
+     * production build without `debug()` leaves the checks out.
+     */
+    debug?:
+        | false
+        | Pick<typeof checks, 'snapshotParts' | 'warnAboutChangedParts' | 'warnAboutTemplates'>;
     /** The name of the entry whose mount callback runs: an instance built in it is that entry's. */
     mounting?: string;
 }
@@ -87,6 +95,7 @@ export function store(): Store {
         plain: Object.create(null),
         mounters: Object.create(null),
         states: new WeakMap(),
+        failed: new WeakMap(),
         records: new WeakMap(),
         renderers: new WeakMap(),
     });

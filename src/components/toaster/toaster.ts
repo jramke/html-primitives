@@ -52,7 +52,7 @@ export class Toaster extends Component<ToasterProps, zag.GroupApi, 'root' | 'tem
     }
 
     render(): void {
-        const root = this.part('root');
+        const root = this.optionalPart('root');
         if (!root) return;
         this.spreadProps(
             root,

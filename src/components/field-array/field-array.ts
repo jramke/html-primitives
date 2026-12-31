@@ -56,7 +56,7 @@ export class FieldArray extends ZagComponent<
      * @returns The element, or `null` without a template.
      */
     createRow(index: number): HTMLElement | null {
-        const template = this.part<HTMLTemplateElement>('itemTemplate');
+        const template = this.optionalPart<HTMLTemplateElement>('itemTemplate');
         return template && new Template(template, { value: String(index) }).root;
     }
 
@@ -67,7 +67,7 @@ export class FieldArray extends ZagComponent<
 
     render(): void {
         super.render();
-        const emptyStateEl = this.part('emptyState');
+        const emptyStateEl = this.optionalPart('emptyState');
         if (emptyStateEl) emptyStateEl.hidden = this.parts('item').length > 0;
     }
 }

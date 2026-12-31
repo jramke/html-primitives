@@ -91,7 +91,7 @@ function canRemove(component: FieldArray): boolean {
 function append(component: FieldArray): void {
     if (!canAppend(component)) return;
 
-    const itemGroupEl = component.part('itemGroup');
+    const itemGroupEl = component.optionalPart('itemGroup');
     if (!itemGroupEl) return;
 
     const index = nextIndex(component);
@@ -156,8 +156,8 @@ function findFocusTargetAfterRemoval(
     const siblingRowEl = rows[removedPosition + 1] ?? rows[removedPosition - 1];
 
     return (
-        (siblingRowEl && component.part<HTMLElement>('removeTrigger', siblingRowEl)) ||
-        component.part<HTMLElement>('addTrigger')
+        (siblingRowEl && component.optionalPart<HTMLElement>('removeTrigger', siblingRowEl)) ||
+        component.optionalPart<HTMLElement>('addTrigger')
     );
 }
 

@@ -37,7 +37,7 @@ export interface ComponentOptions {
  *     }
  *
  *     render() {
- *         const rootEl = this.part('root');
+ *         const rootEl = this.optionalPart('root');
  *         if (rootEl) this.spreadProps(rootEl, this.api.getRootProps());
  *     }
  * }
@@ -124,15 +124,24 @@ export abstract class Component<
     }
 
     /**
-     * The first element of a part of this instance, anywhere in the document. Works before `init()`
-     * too, and so do `parts()` and `selector()`.
+     * The first element of a part of this instance, anywhere in the document. Throws when there is
+     * none: `optionalPart()` is for a part that can be missing. Works before `init()` too, and so do
+     * `optionalPart()`, `parts()` and `selector()`.
      *
      * @param name - The camelCase name of the part, e.g. `itemTrigger`. A component that knows its
      * parts takes only those, see `PartsOf`.
      * @param parent - Where to search, the whole document by default.
      */
-    part<T extends Element = HTMLElement>(name: Part, parent?: ParentNode): T | null {
+    part<T extends Element = HTMLElement>(name: Part, parent?: ParentNode): T {
         return this.markers.part<T>(name, parent);
+    }
+
+    /**
+     * The first element of a part of this instance, or `null` when there is none, see `part()`. Also
+     * for a `render()` of your own, which can run once more after the elements left the page.
+     */
+    optionalPart<T extends Element = HTMLElement>(name: Part, parent?: ParentNode): T | null {
+        return this.markers.optionalPart<T>(name, parent);
     }
 
     /** Every element of a part of this instance, see `part()`. */

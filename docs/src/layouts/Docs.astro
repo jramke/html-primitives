@@ -90,7 +90,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 
             // where the sidebar was, for the next page
             addEventListener('pagehide', () => {
-                const viewport = getInstance('scrollArea', 'sidebar')?.part('viewport');
+                const viewport = getInstance('scrollArea', 'sidebar')?.optionalPart('viewport');
                 if (viewport) sessionStorage.setItem('sidebar-scroll', String(viewport.scrollTop));
             });
         </script>
