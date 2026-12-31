@@ -214,6 +214,38 @@ describe('Markers', () => {
     });
 });
 
+describe('a component before init()', () => {
+    it('finds its parts, which need no machine', () => {
+        document.body.innerHTML = tabsMarkup('t1') + tabsMarkup('t2');
+        const tabs = new Tabs({ id: 't2' });
+
+        const root = tabs.part('root')!;
+        expect(root.getAttribute('data-tabs-root')).toBe('t2');
+        expect(tabs.parts('trigger').map(el => el.textContent)).toEqual(['A', 'B']);
+        expect(root.matches(tabs.selector('root'))).toBe(true);
+        expect(tabs.id).toBe('t2');
+        expect(() => tabs.api).toThrow('tabs: `api` was accessed before init()');
+
+        tabs.init();
+        expect(tabs.part('root')).toBe(root);
+        tabs.destroy();
+    });
+
+    it('needs the `id` you pass, which `transformProps()` cannot change', () => {
+        class Renamed extends Tabs {
+            transformProps(props: any) {
+                return { ...props, id: 'other' };
+            }
+        }
+
+        expect(() => new Renamed({ id: 't1' }).init()).toThrow(
+            'tabs: transformProps() changed the `id` from "t1" to "other"'
+        );
+        expect(() => new Tabs({}).part('root')).toThrow('tabs: the `id` prop is required');
+        expect(() => new Tabs({}).init()).toThrow('tabs: the `id` prop is required');
+    });
+});
+
 describe('debug()', () => {
     it('puts the hydration data and the instances on window, live', async () => {
         document.body.innerHTML = tabsMarkup('t');

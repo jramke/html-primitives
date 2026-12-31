@@ -73,7 +73,7 @@ export abstract class Component<
      * them in the hydration data of this instance.
      */
     get items(): NonNullable<HydrationEntry['items']> {
-        return own(own(store().entries, this.#entryName), this.id)?.items ?? {};
+        return own(own(store().entries, this.#entryName), this.userProps.id)?.items ?? {};
     }
 
     /**
@@ -82,7 +82,7 @@ export abstract class Component<
      * The props the server took from the Field around it, see `HydrationEntry.inherited`.
      */
     get inherited(): string[] {
-        return own(own(store().entries, this.#entryName), this.id)?.inherited ?? [];
+        return own(own(store().entries, this.#entryName), this.userProps.id)?.inherited ?? [];
     }
 
     #entryName = '';
@@ -113,13 +113,19 @@ export abstract class Component<
         return this.#requireInit(this.#api, 'api');
     }
 
-    /** @internal Finds and marks the parts, by any name. Created by `init()`. */
+    /** @internal Finds and marks the parts, by any name. */
+    // not from `init()`: it only takes the name and the id, so the parts are there before the machine is
     get markers(): Markers {
-        return this.#requireInit(this.#markers, 'markers');
+        const { id } = this.#props;
+        if (!this.#markers && !id) {
+            throw new Error(`${this.getName()}: the \`id\` prop is required.`);
+        }
+        return (this.#markers ??= new Markers(this.getName(), id!, this.#options.document));
     }
 
     /**
-     * The first element of a part of this instance, anywhere in the document.
+     * The first element of a part of this instance, anywhere in the document. Works before `init()`
+     * too, and so do `parts()` and `selector()`.
      *
      * @param name - The camelCase name of the part, e.g. `itemTrigger`. A component that knows its
      * parts takes only those, see `PartsOf`.
@@ -157,7 +163,7 @@ export abstract class Component<
 
     /** The `id` of the instance. */
     get id(): string {
-        return this.userProps.id;
+        return this.markers.id;
     }
 
     #requireInit<T>(value: T | undefined, member: string): T {
@@ -191,11 +197,15 @@ export abstract class Component<
      * the server.
      */
     build(): this {
+        const { id } = this;
         const props = this.transformProps(this.#props);
-        if (!props.id) throw new Error(`${this.getName()}: the \`id\` prop is required.`);
+        if (props.id !== id) {
+            throw new Error(
+                `${this.getName()}: transformProps() changed the \`id\` from "${id}" to "${props.id}". Pass the \`id\` to the constructor.`
+            );
+        }
         this.#userProps = props as Props & { id: string };
         this.#entryName = store().mounting ?? this.getName();
-        this.#markers = new Markers(this.getName(), props.id, this.#options.document);
         this.#machine = this.initMachine(this.#userProps);
         this.#api = this.initApi();
         return this;
