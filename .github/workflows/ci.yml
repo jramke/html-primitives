@@ -8,8 +8,13 @@ on:
 permissions:
     contents: read
 
+# a new push to a pull request stops the run of the one before, on main every run finishes
+concurrency:
+    group: ci-${{ github.event.pull_request.number || github.run_id }}
+    cancel-in-progress: true
+
 jobs:
-    check:
+    test:
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -27,6 +32,22 @@ jobs:
             - run: pnpm format:check
             - run: pnpm types
             - run: pnpm test
+
+    # everything that needs dist/
+    build:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+              with:
+                  persist-credentials: false
+
+            - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+              with:
+                  node-version: '24'
+
+            # the pnpm of `packageManager`, no third-party action
+            - run: corepack enable
+            - run: pnpm install --frozen-lockfile
             - run: pnpm build
             - run: php examples/php/check.php
             # the rules against random props
