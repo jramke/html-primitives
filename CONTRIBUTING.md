@@ -6,6 +6,7 @@ pnpm install
 pnpm build         # tsdown into dist/
 pnpm test          # vitest + jsdom, and every entry imported without a DOM
 pnpm types         # tsc
+pnpm sizes         # after a build: how much JavaScript each component is
 pnpm lint          # oxlint
 pnpm format        # oxfmt
 pnpm --filter "./examples/*" build

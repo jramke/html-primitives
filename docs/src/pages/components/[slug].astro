@@ -6,6 +6,7 @@ import Inline from '../../components/Inline.astro';
 import Styling from '../../components/Styling.astro';
 import ZagTables from '../../components/ZagTables.astro';
 import { components, type ComponentPage } from '../../data/components';
+import { sharedSize, sizeOf } from '../../data/sizes';
 import Docs from '../../layouts/Docs.astro';
 
 export function getStaticPaths() {
@@ -45,6 +46,11 @@ const hasContract = Object.values(contract.components).some(component => compone
             </p>
         )
     }
+
+    <p>
+        On its own it is {sizeOf(importPath)} of JavaScript (gzip). {sharedSize} of that is what{' '}
+        <a href="/components#size">all components share</a>.
+    </p>
 
     {
         hasContract && (

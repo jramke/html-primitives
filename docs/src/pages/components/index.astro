@@ -1,5 +1,6 @@
 ---
 import { components } from '../../data/components';
+import { mountAllSize, sharedSize, sizeOf } from '../../data/sizes';
 import Docs from '../../layouts/Docs.astro';
 ---
 
@@ -11,11 +12,24 @@ import Docs from '../../layouts/Docs.astro';
                     <a href={`/components/${page.slug}`} class="w-40 flex-none font-medium">
                         {page.title}
                     </a>{' '}
-                    <span class="text-muted">{page.summary}</span>
+                    <span class="text-muted">{page.summary}</span>{' '}
+                    <span class="ml-auto flex-none text-muted tabular-nums">
+                        {sizeOf(page.imports?.module ?? `html-primitives/${page.slug}`)}
+                    </span>
                 </li>
             ))
         }
     </ul>
+    <h2 id="size">Size</h2>
+    <p>
+        The number is the JavaScript of a page that has only this component, minified and with gzip. {sharedSize} of it is
+        there once, however many components you use, so don't add the numbers up. Popups such as Select and Menu also share
+        the code that places them.
+    </p>
+    <p>
+        A page that only has <a href="/custom-components#build-one-without-a-machine">components without a machine</a> loads{' '}
+        {mountAllSize}.
+    </p>
     <p>
         The demos are styled with Tailwind. <a href="/styling">Styling</a> explains the attributes and the animations they
         use.
