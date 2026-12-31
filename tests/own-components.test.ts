@@ -35,7 +35,7 @@ const config = () => ({ root, resolve: { alias: [{ find: '@lib', replacement: co
 
 describe('ownComponents()', () => {
     it('builds the contract of the components a project exports, from their TypeScript', async () => {
-        const { components, files } = await ownComponents('components/**/*.ts', {
+        const { components } = await ownComponents('components/**/*.ts', {
             root: example,
             // the source: the tests run before the build
             resolve: { alias: [{ find: 'html-primitives', replacement: core }] },
@@ -45,22 +45,19 @@ describe('ownComponents()', () => {
         expect(components.like.parts.thanks.firstState.hidden.when).toEqual({
             any: [{ prop: 'liked', not: true }],
         });
-        // what the dev server watches
-        expect(
-            [...files]
-                .filter(file => file.startsWith(example))
-                .map(file => file.slice(example.length + 1))
-                .toSorted()
-        ).toEqual(['components/like/like.machine.ts', 'components/like/like.ts']);
     });
 
     it('takes the aliases of the project, and the types of props it cannot guess', async () => {
         write('machine.ts', machine);
         write('own.ts', component('own', `{ propTypes: { size: '"small" | "large"' } }`));
-        const { components } = await ownComponents('*.ts', config());
+        const { components, files } = await ownComponents('*.ts', config());
         expect(components.own.parts.root.firstState['data-disabled'].when).toEqual({
             any: [{ prop: 'size', is: 'large' }],
         });
+        // what the dev server watches
+        expect([...files]).toEqual(
+            expect.arrayContaining([join(root, 'own.ts'), join(root, 'machine.ts')])
+        );
     });
 
     it('leaves scripts, tests and types alone', () => {

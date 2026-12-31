@@ -225,16 +225,7 @@ importers:
       '@fontsource-variable/inter':
         specifier: ^5.2.8
         version: 5.3.1
-      '@zag-js/anatomy':
-        specifier: 2.0.0-next.4
-        version: 2.0.0-next.4
-      '@zag-js/core':
-        specifier: 2.0.0-next.4
-        version: 2.0.0-next.4
       '@zag-js/hotkeys':
-        specifier: 2.0.0-next.4
-        version: 2.0.0-next.4
-      '@zag-js/types':
         specifier: 2.0.0-next.4
         version: 2.0.0-next.4
       astro:
@@ -277,15 +268,6 @@ importers:
 
   examples/php:
     dependencies:
-      '@zag-js/anatomy':
-        specifier: 2.0.0-next.4
-        version: 2.0.0-next.4
-      '@zag-js/core':
-        specifier: 2.0.0-next.4
-        version: 2.0.0-next.4
-      '@zag-js/types':
-        specifier: 2.0.0-next.4
-        version: 2.0.0-next.4
       html-primitives:
         specifier: workspace:*
         version: link:../..

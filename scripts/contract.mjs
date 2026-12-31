@@ -3,7 +3,7 @@
 // renders for them, from the build: `pnpm build` runs it.
 // What it holds is documented in docs/src/content/contract.mdx.
 
-import { states } from './contract-states.mjs';
+import { states, types as ownTypes } from './contract-states.mjs';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Session } from 'node:inspector/promises';
 
@@ -43,13 +43,15 @@ const read = file => {
 const [attributes, api] = [read('data-attr.json'), read('api.json')];
 const docs = component => ({
     attribute: (part, attr) => attributes[kebab(component)]?.[pascal(part)]?.[attr] || undefined,
-    props: () =>
-        Object.fromEntries(
+    props: () => ({
+        ...Object.fromEntries(
             Object.entries(api[kebab(component)]?.context ?? {}).map(([name, { type }]) => [
                 name,
                 type,
             ])
         ),
+        ...ownTypes[component],
+    }),
     states: () => states[component],
 });
 

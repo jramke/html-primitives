@@ -239,11 +239,14 @@ To find the rules, the plugin tries texts, lists, numbers and `true` for each of
 it can't guess are names, such as a `size` that is `small` or `large`. If the first state depends on one, tell it the type:
 
 ```ts
-defineComponent(
-    'poll',
-    { anatomy, machine, connect, props },
-    { propTypes: { size: '"small" | "large"' } }
-);
+defineComponent('poll', { machine, connect }, { propTypes: { size: '"small" | "large"' } });
+```
+
+It also finds out which props there are, by watching what the machine and `connect` read. A prop that is only read when
+several others are set can stay hidden. List the names then, and the contract has them as its `props` too:
+
+```ts
+defineComponent('poll', { machine, connect, props: ['id', 'votes', 'defaultValue'] });
 ```
 
 A component without a machine has no first state to look up. Your template is all there is, so it isn't in the file.

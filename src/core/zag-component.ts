@@ -1,4 +1,4 @@
-import type { Machine as MachineDefinition } from '@zag-js/core';
+import type { Machine as MachineDefinition, Service } from '@zag-js/core';
 import { mergeProps, normalizeProps, type Attrs } from '@zag-js/vanilla';
 import type { Collector } from './collector';
 import { Component, type BaseProps, type ComponentOptions } from './component';
@@ -14,7 +14,7 @@ import { createSsr, type SsrOptions, type SsrResult } from './ssr';
 export interface ZagModule {
     /** The machine definition. */
     machine: MachineDefinition<any>;
-    /** Turns the running machine into its api. */
+    /** Turns the running machine into its api, with a `get<Part>Props` getter per part. */
     connect: (service: any, normalize: any) => any;
     /** Splits the machine props off the others. */
     splitProps?: (props: any) => any[];
@@ -31,6 +31,11 @@ export type ZagProps<Z extends ZagModule> =
 
 /** The api of a Zag package. */
 export type ZagApi<Z extends ZagModule> = ReturnType<Z['connect']>;
+
+type ServiceOf<M> = M extends MachineDefinition<infer S> ? Service<S> : never;
+
+type PropNameOf<M> =
+    M extends MachineDefinition<infer S> ? Extract<keyof NonNullable<S['props']>, string> : never;
 
 type ArgsOf<F> = F extends (args: infer A, ...rest: any[]) => any ? NonNullable<A> : never;
 
@@ -673,11 +678,13 @@ export class ZagComponent<
 }
 
 /**
- * Turns a Zag package into a component class. The class spreads the props of every part of the
- * api, and its `ssr()` writes the same attributes on the server.
+ * Turns a Zag package, or a machine of your own, into a component class. The class spreads the props
+ * of every part of the api, and its `ssr()` writes the same attributes on the server.
  *
- * @param name - The name of the Zag anatomy in camelCase, e.g. `tabs` or `toggleGroup`.
- * @param zag - The Zag package.
+ * @param name - The name of the component in camelCase, e.g. `tabs` or `toggleGroup`. For a Zag package
+ * it is the name of its anatomy.
+ * @param zag - The Zag package, or an object with a `machine` and a `connect()`, which gets its types
+ * from the machine.
  * @param options - The keys of parts told apart by more than `value` and `index`, and the texts
  * of parts that show one.
  *
@@ -687,16 +694,35 @@ export class ZagComponent<
  *
  * export class Tabs extends defineComponent('tabs', tabs) {}
  * ```
+ *
+ * @example
+ * ```ts
+ * export class Like extends defineComponent('like', {
+ *     machine: createMachine<LikeSchema>({ … }),
+ *     connect: ({ state, send }) => ({
+ *         getTriggerProps: () => ({
+ *             'aria-pressed': state.matches('liked'),
+ *             onClick: () => send({ type: 'TOGGLE' }),
+ *         }),
+ *     }),
+ * }) {}
+ * ```
  */
-export function defineComponent<Z extends ZagModule>(
+// `machine` and `connect` on their own, so TypeScript knows the machine when it gets to `connect`
+export function defineComponent<
+    M extends MachineDefinition<any>,
+    C extends (service: ServiceOf<M>, normalize: typeof normalizeProps) => any,
+    Rest extends Omit<ZagModule, 'machine' | 'connect'>,
+    Z extends ZagModule = { machine: M; connect: C } & Rest,
+>(
     name: string,
-    zag: Z,
+    zag: { machine: M; connect: C; props?: ReadonlyArray<PropNameOf<M>> } & Rest,
     options: DefineComponentOptions<ZagApi<Z>> = {}
 ): typeof ZagComponent<Partial<ZagProps<Z>> & BaseProps, ZagApi<Z>, PartsOf<Z>> {
     assertComponentName(name);
     return class extends ZagComponent<Partial<ZagProps<Z>> & BaseProps, ZagApi<Z>, PartsOf<Z>> {
         static componentName = name;
-        static zag = zag;
+        static zag = zag as unknown as Z;
         static keys = (options.keys ?? {}) as Record<string, string[] | undefined>;
         static texts = (options.texts ?? {}) as Record<
             string,

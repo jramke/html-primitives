@@ -257,12 +257,41 @@ describe('the contract of a component', { timeout: 30_000 }, () => {
         expect(option.firstState.disabled.when).toEqual({ any: [{ prop: 'locked' }] });
     });
 
+    it('finds the props of a component that does not list them', () => {
+        class Vote extends defineComponent('vote', {
+            machine: createMachine<{
+                props: { id: string; defaultVoted?: boolean; secret?: boolean };
+                state: 'open' | 'voted';
+            }>({
+                initialState: ({ prop }) => (prop('defaultVoted') ? 'voted' : 'open'),
+                states: { open: {}, voted: {} },
+            }),
+            connect: ({ state, prop }) => ({
+                getResultProps: () => ({ hidden: !state.matches('voted') }),
+                // `secret` is read only once `defaultVoted` is set
+                getNoteProps: () => ({ hidden: state.matches('voted') && !!prop('secret') }),
+            }),
+        }) {}
+        const { result, note } = contractOf(Vote).parts;
+        expect(result.firstState.hidden.when).toEqual({ any: [{ prop: 'voted', not: true }] });
+        expect(note.firstState.hidden.when).toEqual({
+            all: [{ prop: 'voted' }, { prop: 'secret' }],
+        });
+    });
+
     it('drops a condition that a state found by reading the machine disproves', () => {
+        class Vote extends defineComponent('vote', {
+            machine: createMachine<any>({ initialState: () => 'open', states: { open: {} } }),
+            connect: ({ prop }) => ({
+                // nothing says that `phase` has a value `over`
+                getOptionProps: () => ({ disabled: prop('disabled') || prop('phase') === 'over' }),
+            }),
+        }) {}
         const when = (states?: () => ContractState[]) =>
-            contractOf(Button, { states }).parts.root.firstState['data-disabled'].when;
+            contractOf(Vote, { states }).parts.option.firstState.disabled.when;
         expect(when()).toEqual({ any: [{ prop: 'disabled' }] });
-        expect(when(() => [{ props: { loading: true } }])).toEqual({
-            any: [{ prop: 'disabled' }, { prop: 'loading' }],
+        expect(when(() => [{ props: { phase: 'over' } }])).toEqual({
+            any: [{ prop: 'disabled' }, { prop: 'phase', is: 'over' }],
         });
     });
 

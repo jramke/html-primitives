@@ -1,4 +1,35 @@
-import { defineComponent } from 'html-primitives';
-import { anatomy, connect, machine, props } from './like.machine';
+import { createMachine, defineComponent } from 'html-primitives';
 
-export class Like extends defineComponent('like', { anatomy, machine, connect, props }) {}
+interface LikeSchema {
+    props: {
+        id: string;
+        /** Whether the visitor liked it before. */
+        defaultLiked?: boolean;
+    };
+    state: 'idle' | 'liked';
+    event: { type: 'TOGGLE' };
+}
+
+const machine = createMachine<LikeSchema>({
+    initialState: ({ prop }) => (prop('defaultLiked') ? 'liked' : 'idle'),
+    states: {
+        idle: { on: { TOGGLE: { target: 'liked' } } },
+        liked: { on: { TOGGLE: { target: 'idle' } } },
+    },
+});
+
+export class Like extends defineComponent('like', {
+    machine,
+    connect({ state, send }) {
+        const liked = state.matches('liked');
+        return {
+            liked,
+            getTriggerProps: () => ({
+                type: 'button',
+                'aria-pressed': liked,
+                onClick: () => send({ type: 'TOGGLE' }),
+            }),
+            getThanksProps: () => ({ hidden: !liked }),
+        };
+    },
+}) {}

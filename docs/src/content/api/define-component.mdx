@@ -12,6 +12,28 @@ export class ScrollArea extends defineComponent('scrollArea', scrollArea, {
 }) {}
 ```
 
+The second argument is a Zag.js package, or a machine of your own. [Custom components](/custom-components) shows how to write
+one:
+
+```ts
+import { createMachine, defineComponent } from 'html-primitives';
+
+export class Like extends defineComponent('like', {
+    machine: createMachine<LikeSchema>({ … }),
+    connect: ({ state, send }) => ({ … }),
+}) {}
+```
+
+| Property  | What it is                                                                                                                                                    |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `machine` | The machine from `createMachine()`                                                                                                                            |
+| `connect` | Gets the running machine and returns the api, with a `get<Part>Props` function for each part. Outside of the call, type its argument as `Service<LikeSchema>` |
+| `anatomy` | Optional. The names of the parts from `createAnatomy()`: `part()` and `ssr()` then take no others                                                             |
+| `props`   | Optional. The names of the props, for the [contract](/contract#get-the-contract-of-your-own-component)                                                        |
+
+`createMachine()`, `createAnatomy()` and the type `Service` are those of Zag.js. Import them from `html-primitives`, so you
+always have the version that fits.
+
 ## Options
 
 | Option      | What it describes                                                                                                                      |

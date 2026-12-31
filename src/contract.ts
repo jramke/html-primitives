@@ -18,7 +18,7 @@ import {
 import { OFF, SHOWN } from './core/first-paint-check';
 import { markerPrefix, toKebabCase } from './core/kebab';
 import type { Entry } from './core/repeat';
-import type { ZagComponent } from './core/zag-component';
+import { partsOf, type ZagComponent } from './core/zag-component';
 
 export type { Condition, When };
 
@@ -315,6 +315,34 @@ function traced(Ctor: ComponentClass): { Ctor: ComponentClass; read: Set<string>
     return { Ctor: Traced as unknown as ComponentClass, read };
 }
 
+/**
+ * The props a component reads for its first state, for one that does not list them: also those it only
+ * reads once another prop has a value.
+ */
+function readProps(Original: ComponentClass): string[] {
+    const { Ctor, read } = traced(Original);
+    const render = (props: Record<string, unknown>) => {
+        const html = ssr(Ctor, props);
+        if (!html) return;
+        const instance = new Ctor({ ...props, id: 'contract' }).build() as ZagComponent;
+        for (const part of partsOf(html.api)) {
+            for (const args of argVariants(argsOf(instance, part))) {
+                try {
+                    html[part](args);
+                } catch {
+                    // it read what it needed before it failed
+                }
+            }
+        }
+    };
+    render({});
+    // a prop that is found on the way is tried in its turn
+    for (const prop of read) {
+        for (const value of [true, ...GUESSES.flat()]) render({ [prop]: value });
+    }
+    return [...read];
+}
+
 /** An attribute with the values it was seen with, `''` for a bare one. */
 function attributeOf(seen: Iterable<string>, description?: string): FirstStateAttribute {
     const values = [...new Set(seen)].filter(Boolean).toSorted();
@@ -436,7 +464,8 @@ function casesOf(
     Original: ComponentClass,
     base: Record<string, unknown>,
     getters: Getter[],
-    props: string[] | undefined,
+    props: string[],
+    isListed: boolean,
     types: Record<string, string>,
     defaults: Record<string, unknown>,
     known: ContractState[] = []
@@ -483,7 +512,7 @@ function casesOf(
         return !!result && JSON.stringify(result.parts) !== JSON.stringify(first.parts);
     };
 
-    const settings = (props ?? [...FLAGS, 'defaultValue'])
+    const settings = props
         .filter(prop => !SPECIAL.has(prop) && !(prop in base))
         .map(prop => {
             const type = types[prop];
@@ -528,7 +557,7 @@ function casesOf(
 
     // after the cases, which had the machine read what it reads. Without a list of its props a component
     // of our own may read them elsewhere, and keeps all
-    const isRead = (prop: string) => !props || read.has(prop);
+    const isRead = (prop: string) => !isListed || read.has(prop);
     const groups = settings.filter(
         group => relevant.includes(group) || group.some(state => Object.keys(state).some(isRead))
     );
@@ -578,7 +607,7 @@ function casesOf(
     return {
         cases,
         random: [...together, ...random.flatMap(state => render(state) ?? [])],
-        untried: (props ?? []).filter(prop => isRead(prop) && !tried.has(prop) && !(prop in base)),
+        untried: props.filter(prop => isRead(prop) && !tried.has(prop) && !(prop in base)),
     };
 }
 
@@ -821,14 +850,25 @@ function inspect(
     docs: ZagDocs = {}
 ): { contract: ComponentContract; cases: ContractCase[]; untried: string[] } {
     const listed = (Ctor.zag as unknown as { props?: unknown }).props;
-    const props = Array.isArray(listed) ? (listed as string[]) : undefined;
-    const has = (prop: string) => !props || props.includes(prop);
+    const isListed = Array.isArray(listed);
+    const props = isListed
+        ? (listed as string[])
+        : [
+              ...new Set([
+                  // a component can read them where it does not show, such as its `splitProps()`
+                  ...FLAGS,
+                  'defaultValue',
+                  ...readProps(Ctor),
+                  ...Object.keys(Ctor.propTypes ?? {}),
+              ]),
+          ];
+    const has = (prop: string) => props.includes(prop);
     // the props a machine requires, where it has them
     const base: Record<string, unknown> = {};
-    if (props?.includes('collection')) base.collection = { items: ITEMS };
+    if (props.includes('collection')) base.collection = { items: ITEMS };
     // enough pages for an ellipsis, a few slides or inputs otherwise
-    if (props?.includes('count')) base.count = props.includes('pageSize') ? 100 : 3;
-    if (props?.includes('panels')) base.panels = [{ id: 'a' }, { id: 'b' }];
+    if (props.includes('count')) base.count = props.includes('pageSize') ? 100 : 3;
+    if (props.includes('panels')) base.panels = [{ id: 'a' }, { id: 'b' }];
     const first = ssr(Ctor, base);
     if (!first) throw new Error(`${Ctor.componentName}: ssr() fails without props.`);
 
@@ -848,7 +888,7 @@ function inspect(
               ]
             : []),
         // every state a machine starts in: `defaultValue`, `defaultPage`, `defaultStep`, …
-        ...(props ?? ['defaultValue'])
+        ...props
             .filter(prop => /^default[A-Z]/.test(prop) && !FLAGS.includes(prop))
             .flatMap(prop => VALUES.map(value => ({ ...base, [prop]: value }))),
     ];
@@ -994,6 +1034,7 @@ function inspect(
         base,
         getters,
         props,
+        isListed,
         types,
         taken,
         docs.states?.()
@@ -1011,7 +1052,7 @@ function inspect(
     });
 
     const data = props
-        ?.filter(prop => prop !== 'id' && !isFunction(prop, types[prop]))
+        .filter(prop => prop !== 'id' && !isFunction(prop, types[prop]))
         .map(prop => [prop, types[prop] ?? ''] as const);
     // only the ones a rule reads
     const rules = JSON.stringify(parts);
@@ -1020,7 +1061,8 @@ function inspect(
     );
     return {
         contract: {
-            ...(data && { props: Object.fromEntries(data) }),
+            // read ones only are not all: an action can read more
+            ...(isListed && { props: Object.fromEntries(data) }),
             ...(used.length > 0 && { defaults: Object.fromEntries(used) }),
             ...(Ctor.control && { control: Ctor.control }),
             ...(templates.length > 0 && { templates }),
