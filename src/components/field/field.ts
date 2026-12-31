@@ -22,7 +22,6 @@ import {
 } from './field.handle';
 import { machine } from './field.machine';
 import { isPointerPressed, whenPointerReleased } from './field.pointer';
-import { splitProps } from './field.props';
 import { registerFieldMachine, unregisterFieldMachine, type FieldMachine } from './field.registry';
 import type { FieldConstraint, FieldProps, ValidateDetails, ValidateResult } from './field.types';
 import { toErrorArray } from './field.utils';
@@ -47,7 +46,7 @@ export class Field extends ZagComponent<
     AnatomyPartName<typeof anatomy>
 > {
     static componentName = 'field';
-    static zag = { anatomy, machine, connect, splitProps };
+    static zag = { anatomy, machine, connect };
     static keys = { errorText: ['match'], indicator: ['type'] };
     static texts = {
         // the messages, in the error text without a `match`; a narrowed one keeps its own text
@@ -68,10 +67,9 @@ export class Field extends ZagComponent<
     }
 
     initMachine(props: FieldProps & { id: string }): Machine<any> {
-        const [machineProps] = splitProps(props);
-        this.#ownValidate = machineProps.validate;
+        this.#ownValidate = props.validate;
         const created = new Machine(machine, {
-            ...machineProps,
+            ...props,
             validate: details => this.#validate(details),
         });
         // in the browser: its form and the components inside find it there

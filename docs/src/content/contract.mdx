@@ -235,16 +235,23 @@ markers and starts in the browser, it only has no first state.
 The files are loaded without a browser, so keep `mountAll()` in your entry script and not next to the class. With the
 `anatomy` in place, your server also knows all the parts and can reject a name with a typo.
 
-To find the rules, the plugin tries texts, lists, numbers and `true` for each of your props and looks at what changes. What
-it can't guess are names, such as a `size` that is `small` or `large`. If the first state depends on one, tell it the type:
+The plugin finds the rules by running your component. It renders it with many different props and looks at what changes. Which
+values to try, it reads from the types you wrote for the machine anyway:
 
 ```ts
-defineComponent(
-    'poll',
-    { anatomy, machine, connect, props },
-    { propTypes: { size: '"small" | "large"' } }
-);
+interface CardSchema {
+    props: { id: string; size?: 'small' | 'large' };
+    state: 'open' | 'closed';
+}
 ```
+
+The types can come from other files of your project too. They are read as they are written, so a type that has to be computed
+first, such as a conditional type, stays unknown, and so does one from a package. The plugin then tries texts, lists, numbers,
+`true` and the names your code compares the prop with, such as the `large` of `prop('size') === 'large'`. It does the same for
+JavaScript, and with Vite 7, which can't read TypeScript types.
+
+If the plugin knows all of the types, the contract has your props too. An attribute it finds no rule for has no `when`, or is
+missing in the contract. Your template writes it then.
 
 A component without a machine has no first state to look up. Your template is all there is, so it isn't in the file.
 

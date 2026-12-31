@@ -1,3 +1,6 @@
+export { createAnatomy } from '@zag-js/anatomy';
+export { createMachine } from '@zag-js/core';
+export type { Service } from '@zag-js/core';
 export { mergeProps, normalizeProps } from '@zag-js/vanilla';
 export { Component } from './core/component';
 export { inject, provide } from './core/context';

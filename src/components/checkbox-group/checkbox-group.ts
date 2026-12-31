@@ -4,7 +4,6 @@ import { ZagComponent, type FieldContext } from '../../core/zag-component';
 import { anatomy } from './checkbox-group.anatomy';
 import { connect } from './checkbox-group.connect';
 import { machine } from './checkbox-group.machine';
-import { splitProps } from './checkbox-group.props';
 import type { CheckboxGroupApi, CheckboxGroupProps } from './checkbox-group.types';
 
 export type { CheckboxGroupApi, CheckboxGroupProps } from './checkbox-group.types';
@@ -20,7 +19,7 @@ export class CheckboxGroup extends ZagComponent<
     AnatomyPartName<typeof anatomy>
 > {
     static componentName = 'checkboxGroup';
-    static zag = { anatomy, machine, connect, splitProps };
+    static zag = { anatomy, machine, connect };
     static control = 'root';
 
     initApi(): CheckboxGroupApi {

@@ -4,7 +4,6 @@ import { ZagComponent, type PartDefaults } from '../../core/zag-component';
 import { anatomy } from './form.anatomy';
 import { connect } from './form.connect';
 import { machine } from './form.machine';
-import { splitProps } from './form.props';
 import { getFieldMachinesFor, registerFormMachine, type FieldMachine } from './form.registry';
 import type { FormApi, FormProps, FormState } from './form.types';
 
@@ -26,13 +25,12 @@ export type {
  */
 export class Form extends ZagComponent<FormProps, FormApi, AnatomyPartName<typeof anatomy>> {
     static componentName = 'form';
-    static zag = { anatomy, machine, connect, splitProps };
+    static zag = { anatomy, machine, connect };
 
     #fieldSubscriptions = new Map<FieldMachine, () => void>();
 
     initMachine(props: FormProps & { id: string }): Machine<any> {
-        const [machineProps] = splitProps(props);
-        const created = new Machine(machine, machineProps);
+        const created = new Machine(machine, props);
         // in the browser: its fields find it there
         if (typeof document !== 'undefined') {
             registerFormMachine(this.optionalPart<HTMLFormElement>('root'), created);

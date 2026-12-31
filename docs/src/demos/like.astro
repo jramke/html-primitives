@@ -1,0 +1,17 @@
+---
+import { Like } from './like/like';
+
+const like = Like.ssr(Astro.locals.collector, {});
+---
+
+<div class="flex items-center gap-3 text-sm">
+    <button {...like.trigger()} class="cursor-pointer rounded-lg border border-black/10 bg-white px-3 py-1.5 font-medium text-neutral-900 shadow-xs transition-colors hover:bg-neutral-50 aria-pressed:border-blue-600/40 aria-pressed:bg-blue-50 aria-pressed:text-blue-700">Like</button>
+    <span {...like.thanks()} class="text-neutral-500">Thank you!</span>
+</div>
+
+<script>
+    import { mountAll } from 'html-primitives';
+    import { Like } from './like/like';
+
+    mountAll('like', ({ props }) => new Like(props).init());
+</script>

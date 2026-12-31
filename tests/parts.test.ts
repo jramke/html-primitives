@@ -14,6 +14,38 @@ const module = {
     connect: () => ({ getRootProps: () => ({}) }),
 };
 
+// `pnpm types` fails when one of these is no error
+it('a component of your own is typed by its machine', () => {
+    interface LikeSchema {
+        props: { id: string; defaultLiked?: boolean };
+        state: 'idle' | 'liked';
+        event: { type: 'TOGGLE' };
+    }
+    const machine = createMachine<LikeSchema>({
+        initialState: () => 'idle',
+        states: { idle: { on: { TOGGLE: { target: 'liked' } } }, liked: {} },
+    });
+    class Like extends defineComponent('like', {
+        machine,
+        connect: ({ state, send, prop }) => ({
+            liked: state.matches('liked'),
+            // @ts-expect-error a typo
+            typo: state.matches('lked'),
+            // @ts-expect-error no such prop
+            missing: prop('defaultLikd'),
+            // @ts-expect-error a typo
+            getTriggerProps: () => ({ onClick: () => send({ type: 'TOGLE' }) }),
+        }),
+    }) {}
+    const typed = () => {
+        const liked: boolean = new Like({ id: 'l', defaultLiked: true }).api.liked;
+        // @ts-expect-error not a boolean
+        new Like({ defaultLiked: 'yes' });
+        return liked;
+    };
+    expect(typed).toBeTypeOf('function');
+});
+
 describe('the names of the parts', () => {
     // `pnpm types` fails when one of these is no error
     it('are typed on an instance and on the server', () => {

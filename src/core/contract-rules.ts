@@ -226,6 +226,9 @@ export function firstStateOf(html: Record<string, string>): Record<string, strin
 export function valuesOfType(type: string): unknown[] {
     if (type.startsWith('string[]')) return [[], ['a'], ['a', 'b'], ['2026-12-24']];
     if (type.startsWith('number[]')) return [[], [50], [20, 80]];
+    // `("small" | "large")[]`
+    const entries = /^\((.*)\)\[\](?: \| null)?$/.exec(type);
+    if (entries) return [[], ...valuesOfType(entries[1]).map(value => [value])];
     return type.split(' | ').flatMap((one): unknown[] =>
         // `"listbox" | "dialog"`
         /^"[^"]*"$/.test(one)

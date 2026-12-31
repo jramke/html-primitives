@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createAnatomy } from '@zag-js/anatomy';
-import { createMachine } from '@zag-js/core';
+import { createMachine, type Service } from '@zag-js/core';
 import { contractOf, createContract, type ContractState } from '../src/contract';
 import { defineComponent } from '../src/index';
 import { describeWhen, findWhen, isOnIn, type Condition } from '../src/core/contract-rules';
@@ -240,7 +240,6 @@ describe('the contract of a component', { timeout: 30_000 }, () => {
         const parts = createAnatomy('vote', ['option']).build();
         class Vote extends defineComponent('vote', {
             machine: createMachine<any>({ initialState: () => 'open', states: { open: {} } }),
-            props: ['id', 'choice', 'locked', 'onVote'],
             connect: ({ prop, scope }: any, normalize: any) => ({
                 getOptionProps: ({ value }: { value: string }) =>
                     normalize.button({
@@ -257,12 +256,98 @@ describe('the contract of a component', { timeout: 30_000 }, () => {
         expect(option.firstState.disabled.when).toEqual({ any: [{ prop: 'locked' }] });
     });
 
+    it('finds the props of a component that does not list them', () => {
+        class Vote extends defineComponent('vote', {
+            machine: createMachine<{
+                props: { id: string; defaultVoted?: boolean; secret?: boolean };
+                state: 'open' | 'voted';
+            }>({
+                initialState: ({ prop }) => (prop('defaultVoted') ? 'voted' : 'open'),
+                states: { open: {}, voted: {} },
+            }),
+            connect: ({ state, prop }) => ({
+                getResultProps: () => ({ hidden: !state.matches('voted') }),
+                // `secret` is read only once `defaultVoted` is set
+                getNoteProps: () => ({ hidden: state.matches('voted') && !!prop('secret') }),
+            }),
+        }) {}
+        const { result, note } = contractOf(Vote).parts;
+        expect(result.firstState.hidden.when).toEqual({ any: [{ prop: 'voted', not: true }] });
+        expect(note.firstState.hidden.when).toEqual({
+            all: [{ prop: 'voted' }, { prop: 'secret' }],
+        });
+
+        // `c` is read only once two others are set
+        const machine = createMachine<any>({ initialState: () => 'open', states: { open: {} } });
+        const connect = ({ prop }: any) => ({
+            getNoteProps: () => ({ hidden: !!prop('a') && !!prop('b') && !!prop('c') }),
+        });
+        class Deep extends defineComponent('deep', { machine, connect }) {}
+        expect(contractOf(Deep).parts.note.firstState.hidden.when).toEqual({
+            all: expect.arrayContaining([{ prop: 'a' }, { prop: 'b' }, { prop: 'c' }]),
+        });
+    });
+
+    it('tries the names a component compares its props with, and has no rule for one it cannot see', () => {
+        const machine = createMachine<{
+            props: { id: string; size?: 'small' | 'large' | 'huge'; tone?: 'light' | 'dark' };
+            state: 'open';
+        }>({ initialState: () => 'open', states: { open: {} } });
+        class Card extends defineComponent('card', {
+            machine,
+            connect: ({ prop }) => {
+                const isDark = prop('tone') === 'dark';
+                return {
+                    getLargeProps: () => ({ hidden: prop('size') !== 'large' }),
+                    getBigProps: () => ({ hidden: ['large', 'huge'].includes(prop('size')!) }),
+                    getBothProps: () => ({ hidden: prop('size') === 'huge' && isDark }),
+                };
+            },
+        }) {}
+        const { large, big, both } = contractOf(Card).parts;
+        expect(large.firstState.hidden.when).toEqual({
+            any: [{ prop: 'size', is: 'large', not: true }],
+        });
+        expect(big.firstState.hidden.when).toEqual({
+            any: [
+                { prop: 'size', is: 'large' },
+                { prop: 'size', is: 'huge' },
+            ],
+        });
+        expect(both.firstState.hidden.when).toEqual({
+            all: expect.arrayContaining([
+                { prop: 'size', is: 'huge' },
+                { prop: 'tone', is: 'dark' },
+            ]),
+        });
+
+        const isShown = { small: false, large: true, huge: false };
+        const module = {
+            machine,
+            connect: ({ prop }: Service<any>) => ({
+                getRootProps: () => ({ hidden: isShown[prop('size') as 'small'] }),
+            }),
+        };
+        const whenOf = (Ctor: any) => contractOf(Ctor).parts.root.firstState.hidden?.when;
+        class Table extends defineComponent('table', module) {}
+        expect(whenOf(Table)).toBeUndefined();
+    });
+
     it('drops a condition that a state found by reading the machine disproves', () => {
+        class Vote extends defineComponent('vote', {
+            machine: createMachine<any>({ initialState: () => 'open', states: { open: {} } }),
+            connect: ({ prop }) => ({
+                // nothing compares `phase` with `over`
+                getOptionProps: () => ({
+                    disabled: prop('disabled') || !!{ over: true }[prop('phase') as string],
+                }),
+            }),
+        }) {}
         const when = (states?: () => ContractState[]) =>
-            contractOf(Button, { states }).parts.root.firstState['data-disabled'].when;
+            contractOf(Vote, { states }).parts.option.firstState.disabled.when;
         expect(when()).toEqual({ any: [{ prop: 'disabled' }] });
-        expect(when(() => [{ props: { loading: true } }])).toEqual({
-            any: [{ prop: 'disabled' }, { prop: 'loading' }],
+        expect(when(() => [{ props: { phase: 'over' } }])).toEqual({
+            any: [{ prop: 'disabled' }, { prop: 'phase', is: 'over' }],
         });
     });
 

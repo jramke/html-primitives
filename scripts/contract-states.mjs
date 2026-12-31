@@ -203,3 +203,6 @@ export const states = {
     ],
     tooltip: opened(contents),
 };
+
+/** The types of the props of our own machines that a guess gets wrong, Zag's docs do not have them. */
+export const types = { checkboxGroup: { maxSelectedValues: 'number' } };

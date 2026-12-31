@@ -7,7 +7,6 @@ import { ZagComponent } from '../../core/zag-component';
 import { anatomy } from './field-array.anatomy';
 import { connect } from './field-array.connect';
 import { machine } from './field-array.machine';
-import { splitProps } from './field-array.props';
 import type { FieldArrayApi, FieldArrayProps } from './field-array.types';
 
 export type {
@@ -28,11 +27,10 @@ export class FieldArray extends ZagComponent<
 > {
     static componentName = 'fieldArray';
     static keys = { item: ['value'] };
-    static zag = { anatomy, machine, connect: () => undefined, splitProps };
+    static zag = { anatomy, machine, connect: () => undefined };
 
     initMachine(props: FieldArrayProps & { id: string }): Machine<any> {
-        const [machineProps] = splitProps(props);
-        return new Machine(machine, machineProps);
+        return new Machine(machine, props);
     }
 
     initApi(): FieldArrayApi {

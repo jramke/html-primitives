@@ -18,7 +18,7 @@ import {
 import { OFF, SHOWN } from './core/first-paint-check';
 import { markerPrefix, toKebabCase } from './core/kebab';
 import type { Entry } from './core/repeat';
-import type { ZagComponent } from './core/zag-component';
+import { partsOf, type ZagComponent } from './core/zag-component';
 
 export type { Condition, When };
 
@@ -104,7 +104,7 @@ export interface ComponentContract {
 export type ComponentClass = (new (props: any) => ZagComponent<any, any>) &
     Pick<
         typeof ZagComponent,
-        'componentName' | 'zag' | 'keys' | 'texts' | 'lists' | 'control' | 'templates' | 'propTypes'
+        'componentName' | 'zag' | 'keys' | 'texts' | 'lists' | 'control' | 'templates'
     > & { ssr: (collector: Collector, props: never) => unknown };
 
 /** A state to render besides the ones found by the types of the props, from reading the machine. */
@@ -120,6 +120,8 @@ export interface ZagDocs {
     attribute?(part: string, attr: string): string | undefined;
     /** The types of the props, by name. */
     props?(): Record<string, string> | undefined;
+    /** Whether `props()` has every prop, for a machine that does not list them. */
+    hasAllProps?: boolean;
     /** The states its types do not lead to, see `scripts/contract-states.mjs`. */
     states?(): ContractState[] | undefined;
 }
@@ -315,6 +317,59 @@ function traced(Ctor: ComponentClass): { Ctor: ComponentClass; read: Set<string>
     return { Ctor: Traced as unknown as ComponentClass, read };
 }
 
+/**
+ * The names the code of a component compares something with, such as the `large` of
+ * `prop('size') === 'large'`: values to try for a prop nobody knows the type of.
+ */
+function comparedNames({ zag }: ComponentClass): string[] {
+    const code: string[] = [];
+    const collect = (value: unknown) => {
+        if (typeof value === 'function') code.push(Function.prototype.toString.call(value));
+        else if (value && typeof value === 'object') Object.values(value).forEach(collect);
+    };
+    collect([zag.machine, zag.connect]);
+    const text = code.join('\n');
+    const name = /(['"`])([\w-]+)\1/.source;
+    const compared = [
+        ...text.matchAll(new RegExp(`(?:[=!]==?|\\bcase)\\s*${name}`, 'g')),
+        ...text.matchAll(new RegExp(`${name}\\s*[=!]==?`, 'g')),
+        ...[...text.matchAll(/\[([^[\]]*)\]\s*\.includes\(/g)].flatMap(([, list]) => [
+            ...list.matchAll(new RegExp(name, 'g')),
+        ]),
+    ];
+    return [...new Set(compared.map(match => match[2]))];
+}
+
+/**
+ * The props a component reads for its first state, for one that does not list them: also those it only
+ * reads once another prop has a value.
+ */
+function readProps(Original: ComponentClass, names: string[]): string[] {
+    const { Ctor, read } = traced(Original);
+    const render = (props: Record<string, unknown>) => {
+        const html = ssr(Ctor, props);
+        if (!html) return;
+        const instance = new Ctor({ ...props, id: 'contract' }).build() as ZagComponent;
+        for (const part of partsOf(html.api)) {
+            for (const args of argVariants(argsOf(instance, part))) {
+                try {
+                    html[part](args);
+                } catch {
+                    // it read what it needed before it failed
+                }
+            }
+        }
+    };
+    render({});
+    // a prop that is found on the way is tried in its turn
+    for (const prop of read) {
+        for (const value of [true, ...GUESSES.flat(), ...names]) render({ [prop]: value });
+        // one can wait for several others
+        render(Object.fromEntries([...read].map(name => [name, true])));
+    }
+    return [...read];
+}
+
 /** An attribute with the values it was seen with, `''` for a bare one. */
 function attributeOf(seen: Iterable<string>, description?: string): FirstStateAttribute {
     const values = [...new Set(seen)].filter(Boolean).toSorted();
@@ -436,7 +491,9 @@ function casesOf(
     Original: ComponentClass,
     base: Record<string, unknown>,
     getters: Getter[],
-    props: string[] | undefined,
+    props: string[],
+    isListed: boolean,
+    names: string[],
     types: Record<string, string>,
     defaults: Record<string, unknown>,
     known: ContractState[] = []
@@ -483,13 +540,18 @@ function casesOf(
         return !!result && JSON.stringify(result.parts) !== JSON.stringify(first.parts);
     };
 
-    const settings = (props ?? [...FLAGS, 'defaultValue'])
+    const settings = props
         .filter(prop => !SPECIAL.has(prop) && !(prop in base))
         .map(prop => {
             const type = types[prop];
-            if (type) return valuesOfType(type).map(value => ({ [prop]: value }));
+            const isText = !isListed && /\bstring\b(?!\[)/.test(type ?? '');
+            const typed = [...valuesOfType(type ?? ''), ...(isText ? names : [])].map(value => ({
+                [prop]: value,
+            }));
+            // an object of a component of our own, such as the votes of a poll, gets the guesses
+            if (type && (isListed || typed.length > 0)) return typed;
             if (FLAGS.includes(prop)) return [true, false].map(value => ({ [prop]: value }));
-            if (isFunction(prop)) return [];
+            if (isFunction(prop, type)) return [];
             // the default of the machine says what it is
             const own = typeof defaults[prop];
             if (own === 'number' || own === 'boolean') {
@@ -500,7 +562,7 @@ function casesOf(
             const [a, b] = list.map(state => JSON.stringify(render(state)?.parts));
             const taken =
                 a && b && a !== b ? list : others.find(all => all.every(one => render(one)));
-            return [...(taken ?? []), { [prop]: true }];
+            return [...(taken ?? []), { [prop]: true }, ...names.map(value => ({ [prop]: value }))];
         });
     if (base.collection) settings.push([DISABLED_ITEM, { collection: { items: [] } }]);
 
@@ -528,7 +590,7 @@ function casesOf(
 
     // after the cases, which had the machine read what it reads. Without a list of its props a component
     // of our own may read them elsewhere, and keeps all
-    const isRead = (prop: string) => !props || read.has(prop);
+    const isRead = (prop: string) => !isListed || read.has(prop);
     const groups = settings.filter(
         group => relevant.includes(group) || group.some(state => Object.keys(state).some(isRead))
     );
@@ -547,18 +609,25 @@ function casesOf(
     // a prop that does nothing alone, `min` without a value: with each other one, and where the two do
     // something together, with every third, for the `invalid: false` that wins over a `value` below `min`
     const together: ContractCase[] = [];
-    for (const one of mixed.filter(group => !relevant.includes(group)).flat()) {
-        for (const other of mixed.flat()) {
-            if (nameOf(one) === nameOf(other)) continue;
-            const both = { ...one, ...other };
-            const result = render(both);
-            const shown = shows(result);
-            if (!result || shown === alone.get(one) || shown === alone.get(other)) continue;
-            together.push(result);
-            for (const third of thirds) {
-                if (![one, other].some(state => nameOf(state) === nameOf(third))) {
-                    const all = render({ ...both, ...third });
-                    if (all) together.push(all);
+    for (const group of mixed.filter(one => !relevant.includes(one))) {
+        for (const others of mixed.filter(other => other !== group)) {
+            const pairs = group.flatMap(one =>
+                others
+                    .filter(other => nameOf(one) !== nameOf(other))
+                    .map(other => ({ one, other, result: render({ ...one, ...other }) }))
+            );
+            const does = pairs.filter(({ one, other, result }) => {
+                const shown = shows(result);
+                return !!result && shown !== alone.get(one) && shown !== alone.get(other);
+            });
+            // also the values that do nothing together: they say which ones it takes
+            if (does.length > 0) together.push(...pairs.flatMap(({ result }) => result ?? []));
+            for (const { one, other } of does) {
+                for (const third of thirds) {
+                    if (![one, other].some(state => nameOf(state) === nameOf(third))) {
+                        const all = render({ ...one, ...other, ...third });
+                        if (all) together.push(all);
+                    }
                 }
             }
         }
@@ -578,7 +647,7 @@ function casesOf(
     return {
         cases,
         random: [...together, ...random.flatMap(state => render(state) ?? [])],
-        untried: (props ?? []).filter(prop => isRead(prop) && !tried.has(prop) && !(prop in base)),
+        untried: props.filter(prop => isRead(prop) && !tried.has(prop) && !(prop in base)),
     };
 }
 
@@ -821,14 +890,31 @@ function inspect(
     docs: ZagDocs = {}
 ): { contract: ComponentContract; cases: ContractCase[]; untried: string[] } {
     const listed = (Ctor.zag as unknown as { props?: unknown }).props;
-    const props = Array.isArray(listed) ? (listed as string[]) : undefined;
-    const has = (prop: string) => !props || props.includes(prop);
+    const isListed = Array.isArray(listed);
+    // the props of a Zag package have types
+    const names = isListed ? [] : comparedNames(Ctor);
+    const documented = docs.props?.() ?? {};
+    const hasAllProps = isListed || !!docs.hasAllProps;
+    const props = isListed
+        ? (listed as string[])
+        : hasAllProps
+          ? Object.keys(documented)
+          : [
+                ...new Set([
+                    // a component can read them where it does not show, such as its `fieldContext()`
+                    ...FLAGS,
+                    'defaultValue',
+                    ...readProps(Ctor, names),
+                    ...Object.keys(documented),
+                ]),
+            ];
+    const has = (prop: string) => props.includes(prop);
     // the props a machine requires, where it has them
     const base: Record<string, unknown> = {};
-    if (props?.includes('collection')) base.collection = { items: ITEMS };
+    if (props.includes('collection')) base.collection = { items: ITEMS };
     // enough pages for an ellipsis, a few slides or inputs otherwise
-    if (props?.includes('count')) base.count = props.includes('pageSize') ? 100 : 3;
-    if (props?.includes('panels')) base.panels = [{ id: 'a' }, { id: 'b' }];
+    if (props.includes('count')) base.count = props.includes('pageSize') ? 100 : 3;
+    if (props.includes('panels')) base.panels = [{ id: 'a' }, { id: 'b' }];
     const first = ssr(Ctor, base);
     if (!first) throw new Error(`${Ctor.componentName}: ssr() fails without props.`);
 
@@ -848,7 +934,7 @@ function inspect(
               ]
             : []),
         // every state a machine starts in: `defaultValue`, `defaultPage`, `defaultStep`, …
-        ...(props ?? ['defaultValue'])
+        ...props
             .filter(prop => /^default[A-Z]/.test(prop) && !FLAGS.includes(prop))
             .flatMap(prop => VALUES.map(value => ({ ...base, [prop]: value }))),
     ];
@@ -856,7 +942,7 @@ function inspect(
     const rendered = states.flatMap(state => ssr(Ctor, state) ?? []);
     // `boolean | undefined` is a `boolean`
     const types = Object.fromEntries(
-        Object.entries({ ...docs.props?.(), ...Ctor.propTypes }).map(([prop, type]) => [
+        Object.entries(documented).map(([prop, type]) => [
             prop,
             wire(type.replace(/ \| undefined$/, '')),
         ])
@@ -994,6 +1080,8 @@ function inspect(
         base,
         getters,
         props,
+        isListed,
+        names,
         types,
         taken,
         docs.states?.()
@@ -1011,7 +1099,7 @@ function inspect(
     });
 
     const data = props
-        ?.filter(prop => prop !== 'id' && !isFunction(prop, types[prop]))
+        .filter(prop => prop !== 'id' && !isFunction(prop, types[prop]))
         .map(prop => [prop, types[prop] ?? ''] as const);
     // only the ones a rule reads
     const rules = JSON.stringify(parts);
@@ -1020,7 +1108,8 @@ function inspect(
     );
     return {
         contract: {
-            ...(data && { props: Object.fromEntries(data) }),
+            // read ones only are not all: an action can read more
+            ...(hasAllProps && { props: Object.fromEntries(data) }),
             ...(used.length > 0 && { defaults: Object.fromEntries(used) }),
             ...(Ctor.control && { control: Ctor.control }),
             ...(templates.length > 0 && { templates }),

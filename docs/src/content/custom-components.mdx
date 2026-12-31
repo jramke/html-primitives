@@ -5,14 +5,17 @@ description: Build a component of your own that works like the ones in the packa
 
 import CodeBlock from '../components/CodeBlock.astro';
 import Example from '../components/Example.astro';
+import LikeDemo from '../demos/like.astro';
+import likeSource from '../demos/like.astro?raw';
+import likeClass from '../demos/like/like.ts?raw';
 import PollDemo from '../demos/poll.astro';
 import pollSource from '../demos/poll.astro?raw';
-import machineSource from '../demos/poll/poll.machine.ts?raw';
+import pollClass from '../demos/poll/poll.ts?raw';
 
-Sooner or later you need something that is not in the package, such as the poll next to a news article:
+Sooner or later you need something that is not in the package. That can be as small as a Like button that says thank you:
 
-<Example id="poll" name="poll" astro={pollSource}>
-    <PollDemo />
+<Example id="like" name="like" astro={likeSource}>
+    <LikeDemo />
 </Example>
 
 It is written with the same tools as the components of the package, so it renders on the server, starts with
@@ -22,44 +25,50 @@ Look through the [components](/components) before you start, because a lot of UI
 "Read more" is a Collapsible, and a list of plans to pick from is a RadioGroup. And if yours has no states to keep
 track of, you may get by [without a state machine](#build-one-without-a-machine).
 
-## Write the machine
+## Write a component
 
-The poll is one file with three pieces. The anatomy names the parts. The machine says which states there are and what
-leads from one to the next. `connect` turns the current state into the attributes and listeners of each part.
+This is all of it, in one file:
 
-<CodeBlock code={machineSource} lang="ts" />
+<CodeBlock code={likeClass} lang="ts" />
+
+It has three pieces:
+
+- The schema is the type of the machine: its props, states and events. TypeScript checks everything else against it, so
+  a typo in the name of a state or an event is an error.
+- The machine says which states there are and what leads from one to the next.
+- `connect` turns the current state into the attributes and listeners of each part. `getTriggerProps` makes a part
+  called `trigger`. The names are those of HTML, so it is `class` and not `className`, and `onInput` listens to `input`.
+
+The name of the component comes first, and all markers start with it: `data-like-trigger`. You don't have to write the markers
+in `connect`, they are in your HTML already.
+
+If you know the machines of Zag.js, you may expect a file each for the types, the machine and `connect`. That is how
+Zag.js sorts its own packages, and nothing here needs it. Split a component when it gets too long for you.
+
+If Zag.js has a machine that is missing here, one line is all you need: `class Tabs extends defineComponent('tabs', tabs) {}`.
+
+## Add more to it
+
+The poll next to a news article has a bit more to do. It counts, tells your code about the vote and moves the focus:
+
+<Example id="poll" name="poll" astro={pollSource}>
+    <PollDemo />
+</Example>
+
+<CodeBlock code={pollClass} lang="ts" />
 
 The states do most of the work. `VOTE` only exists while the poll is `open`, so a second click changes nothing, and you
 don't have to check for it anywhere. Somebody who voted last week comes back with a `defaultValue`, and the poll starts as
 `voted`. Your server renders it that way too, so the results are there from the first moment.
 
+Three things are new compared to the Like button:
+
+- `context` holds a value next to the state, here the option somebody picked. The `actions` change it.
+- The `anatomy` names the parts. With it, `part()` and `ssr()` only take the parts of the poll, so a typo doesn't go unnoticed.
+- What can't be read from the machine goes into the third argument, here the texts of two parts. The other options are in
+  the [reference](/api/define-component).
+
 Machines are a topic of their own, and Zag.js has [a guide](https://zagjs.com/overview/custom-machine) for them.
-
-## Turn it into a component
-
-```ts
-import { defineComponent } from 'html-primitives';
-import { anatomy, connect, machine, props } from './poll.machine';
-
-export class Poll extends defineComponent(
-    'poll',
-    { anatomy, machine, connect, props },
-    {
-        texts: {
-            result: (api, { value }) => `${api.percentOf(value as string)} %`,
-            total: api => `${api.total} votes`,
-        },
-    }
-) {}
-```
-
-The name comes first, and all markers start with it: `data-poll-root`. `props` lists the names of the props, which the
-[contract](/contract#get-the-contract-of-your-own-component) needs. With the `anatomy`, `part()` only takes the parts of the
-poll, so a typo doesn't go unnoticed. What can't be read from the machine goes into the third
-argument, here the texts of two parts. The other options are in the [reference](/api/define-component).
-
-If Zag.js has a machine that is missing here, the same line is all you need:
-`class Tabs extends defineComponent('tabs', tabs) {}`.
 
 ## Render and start it
 
