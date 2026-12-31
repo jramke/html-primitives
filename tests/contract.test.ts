@@ -288,7 +288,7 @@ describe('the contract of a component', { timeout: 30_000 }, () => {
         });
     });
 
-    it('tries the names a component compares its props with, and the values you give it', () => {
+    it('tries the names a component compares its props with, and has no rule for one it cannot see', () => {
         const machine = createMachine<{
             props: { id: string; size?: 'small' | 'large' | 'huge'; tone?: 'light' | 'dark' };
             state: 'open';
@@ -331,12 +331,6 @@ describe('the contract of a component', { timeout: 30_000 }, () => {
         const whenOf = (Ctor: any) => contractOf(Ctor).parts.root.firstState.hidden?.when;
         class Table extends defineComponent('table', module) {}
         expect(whenOf(Table)).toBeUndefined();
-        class Given extends defineComponent('given', module, {
-            contractPropValues: { size: ['small', 'large'] },
-        }) {}
-        expect(whenOf(Given)).toEqual({ any: [{ prop: 'size', is: 'large' }] });
-        // @ts-expect-error not a value of the prop
-        defineComponent('given', module, { contractPropValues: { size: ['tiny'] } });
     });
 
     it('drops a condition that a state found by reading the machine disproves', () => {

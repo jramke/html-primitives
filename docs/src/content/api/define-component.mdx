@@ -35,13 +35,12 @@ always have the version that fits.
 
 ## Options
 
-| Option               | What it describes                                                                                                                                                     |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `keys`               | The arguments that tell the elements of a part apart, read from `data-<key>`. `value` and `index` are built in                                                        |
-| `texts`              | The text of a part: `valueText: api => api.valueAsString`                                                                                                             |
-| `lists`              | The elements it creates from data: `pages: api => pageEntries(api.pages)`, or `{ in: 'list', entries }`                                                               |
-| `control`            | The part that a Field around it labels and describes                                                                                                                  |
-| `contractPropValues` | Only for the [contract](/contract#get-the-contract-of-your-own-component): values to try for a prop, if it doesn't find a rule itself: `{ size: ['small', 'large'] }` |
+| Option    | What it describes                                                                                              |
+| --------- | -------------------------------------------------------------------------------------------------------------- |
+| `keys`    | The arguments that tell the elements of a part apart, read from `data-<key>`. `value` and `index` are built in |
+| `texts`   | The text of a part: `valueText: api => api.valueAsString`                                                      |
+| `lists`   | The elements it creates from data: `pages: api => pageEntries(api.pages)`, or `{ in: 'list', entries }`        |
+| `control` | The part that a Field around it labels and describes                                                           |
 
 ## Add a part
 

@@ -80,7 +80,7 @@ export type ListOf<Api> =
     | { in: PartName<Api> | (string & {}); entries: (api: Api) => Entry[] };
 
 /** What `defineComponent()` takes besides the Zag package. */
-export interface DefineComponentOptions<Api, Props = Record<string, unknown>> {
+export interface DefineComponentOptions<Api> {
     /**
      * The keys of the parts that are told apart by more than `value` and `index`, see
      * `PartKeys`. Each is read from its `data-<key>` attribute, which Zag writes itself for most.
@@ -104,12 +104,6 @@ export interface DefineComponentOptions<Api, Props = Record<string, unknown>> {
      * see `FieldContext`.
      */
     control?: PartName<Api>;
-    /**
-     * Values to try for a prop, where the contract does not find the ones that matter itself:
-     * `{ size: ['small', 'large'] }`. Only for the contract, which a server in another language reads:
-     * it does not limit or check what the prop takes.
-     */
-    contractPropValues?: { [K in keyof Props]?: ReadonlyArray<Props[K]> };
 }
 
 /**
@@ -250,8 +244,6 @@ export class ZagComponent<
     static lists: Record<string, ListOf<any>> = {};
     /** The part a surrounding Field labels and describes, see `DefineComponentOptions.control`. */
     static control?: string;
-    /** Values of its props for the contract, see `DefineComponentOptions.contractPropValues`. */
-    static contractPropValues?: Record<string, readonly unknown[] | undefined>;
     /**
      * The parts its own `render()` clones from a `<template>`, beyond those of `lists`: what a template
      * renders inside a `<template>` for it, see `contract.json`.
@@ -715,7 +707,7 @@ export function defineComponent<
 >(
     name: string,
     zag: { machine: M; connect: C } & Rest,
-    options: DefineComponentOptions<ZagApi<Z>, ZagProps<Z>> = {}
+    options: DefineComponentOptions<ZagApi<Z>> = {}
 ): typeof ZagComponent<Partial<ZagProps<Z>> & BaseProps, ZagApi<Z>, PartsOf<Z>> {
     assertComponentName(name);
     return class extends ZagComponent<Partial<ZagProps<Z>> & BaseProps, ZagApi<Z>, PartsOf<Z>> {
@@ -728,9 +720,5 @@ export function defineComponent<
         >;
         static lists = (options.lists ?? {}) as Record<string, ListOf<any>>;
         static control = options.control as string | undefined;
-        static contractPropValues = options.contractPropValues as Record<
-            string,
-            readonly unknown[] | undefined
-        >;
     };
 }

@@ -104,14 +104,7 @@ export interface ComponentContract {
 export type ComponentClass = (new (props: any) => ZagComponent<any, any>) &
     Pick<
         typeof ZagComponent,
-        | 'componentName'
-        | 'zag'
-        | 'keys'
-        | 'texts'
-        | 'lists'
-        | 'control'
-        | 'templates'
-        | 'contractPropValues'
+        'componentName' | 'zag' | 'keys' | 'texts' | 'lists' | 'control' | 'templates'
     > & { ssr: (collector: Collector, props: never) => unknown };
 
 /** A state to render besides the ones found by the types of the props, from reading the machine. */
@@ -127,6 +120,8 @@ export interface ZagDocs {
     attribute?(part: string, attr: string): string | undefined;
     /** The types of the props, by name. */
     props?(): Record<string, string> | undefined;
+    /** Whether `props()` has every prop, for a machine that does not list them. */
+    hasAllProps?: boolean;
     /** The states its types do not lead to, see `scripts/contract-states.mjs`. */
     states?(): ContractState[] | undefined;
 }
@@ -506,7 +501,6 @@ function casesOf(
     const { Ctor, read } = traced(Original);
     // pages, steps of a slider: the values of the parts are numbers where the prop's is
     const values = /number/.test(types.value ?? types.page ?? '') ? [1, 2, 50] : ['a', 'b'];
-    const given = Original.contractPropValues ?? {};
     // the props with a value the machine took: `'a'` is no `min` of a DatePicker
     const tried = new Set<string>();
     // the values a part takes where the states name them, `loading` for an indicator: `a` is none
@@ -549,11 +543,15 @@ function casesOf(
     const settings = props
         .filter(prop => !SPECIAL.has(prop) && !(prop in base))
         .map(prop => {
-            if (given[prop]) return given[prop].map(value => ({ [prop]: value }));
             const type = types[prop];
-            if (type) return valuesOfType(type).map(value => ({ [prop]: value }));
+            const isText = !isListed && /\bstring\b(?!\[)/.test(type ?? '');
+            const typed = [...valuesOfType(type ?? ''), ...(isText ? names : [])].map(value => ({
+                [prop]: value,
+            }));
+            // an object of a component of our own, such as the votes of a poll, gets the guesses
+            if (type && (isListed || typed.length > 0)) return typed;
             if (FLAGS.includes(prop)) return [true, false].map(value => ({ [prop]: value }));
-            if (isFunction(prop)) return [];
+            if (isFunction(prop, type)) return [];
             // the default of the machine says what it is
             const own = typeof defaults[prop];
             if (own === 'number' || own === 'boolean') {
@@ -895,17 +893,21 @@ function inspect(
     const isListed = Array.isArray(listed);
     // the props of a Zag package have types
     const names = isListed ? [] : comparedNames(Ctor);
+    const documented = docs.props?.() ?? {};
+    const hasAllProps = isListed || !!docs.hasAllProps;
     const props = isListed
         ? (listed as string[])
-        : [
-              ...new Set([
-                  // a component can read them where it does not show, such as its `fieldContext()`
-                  ...FLAGS,
-                  'defaultValue',
-                  ...readProps(Ctor, names),
-                  ...Object.keys(Ctor.contractPropValues ?? {}),
-              ]),
-          ];
+        : hasAllProps
+          ? Object.keys(documented)
+          : [
+                ...new Set([
+                    // a component can read them where it does not show, such as its `fieldContext()`
+                    ...FLAGS,
+                    'defaultValue',
+                    ...readProps(Ctor, names),
+                    ...Object.keys(documented),
+                ]),
+            ];
     const has = (prop: string) => props.includes(prop);
     // the props a machine requires, where it has them
     const base: Record<string, unknown> = {};
@@ -940,7 +942,7 @@ function inspect(
     const rendered = states.flatMap(state => ssr(Ctor, state) ?? []);
     // `boolean | undefined` is a `boolean`
     const types = Object.fromEntries(
-        Object.entries(docs.props?.() ?? {}).map(([prop, type]) => [
+        Object.entries(documented).map(([prop, type]) => [
             prop,
             wire(type.replace(/ \| undefined$/, '')),
         ])
@@ -1107,7 +1109,7 @@ function inspect(
     return {
         contract: {
             // read ones only are not all: an action can read more
-            ...(isListed && { props: Object.fromEntries(data) }),
+            ...(hasAllProps && { props: Object.fromEntries(data) }),
             ...(used.length > 0 && { defaults: Object.fromEntries(used) }),
             ...(Ctor.control && { control: Ctor.control }),
             ...(templates.length > 0 && { templates }),

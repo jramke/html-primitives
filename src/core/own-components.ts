@@ -4,6 +4,7 @@ import { globSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { ResolvedConfig } from 'vite';
 import type { ComponentClass, Contract } from '../contract';
+import { PropTypeReader, type Parse, type PropTypes } from './prop-types';
 
 /** What `ownComponents()` needs of the Vite config of the project. */
 export type ProjectConfig = Pick<ResolvedConfig, 'root'> & {
@@ -37,21 +38,21 @@ export async function ownComponents(
     patterns: string | string[],
     { root, resolve: { alias } = { alias: [] } }: ProjectConfig
 ): Promise<{ components: Contract['components']; files: Set<string> }> {
-    const [{ runnerImport }, { createContract }] = await Promise.all([
-        import('vite'),
-        import('../contract'),
-    ]);
+    const [vite, { createContract }] = await Promise.all([import('vite'), import('../contract')]);
     const files = new Set<string>();
     const classes = new Map<string, { module: string; Ctor: ComponentClass }>();
     const load = async (file: string) => {
         files.add(file);
         try {
-            const { module, dependencies } = await runnerImport<Record<string, unknown>>(file, {
-                root,
-                configFile: false,
-                logLevel: 'silent',
-                resolve: { alias },
-            });
+            const { module, dependencies } = await vite.runnerImport<Record<string, unknown>>(
+                file,
+                {
+                    root,
+                    configFile: false,
+                    logLevel: 'silent',
+                    resolve: { alias },
+                }
+            );
             for (const dependency of dependencies) files.add(resolve(root, dependency));
             return Object.values(module);
         } catch (cause) {
@@ -63,6 +64,10 @@ export async function ownComponents(
     };
     const paths = componentFiles(patterns, root);
     const modules = await Promise.all(paths.map(load));
+    // Vite 7 has no parser for TypeScript: the contract tries values for the props then
+    const parse = (vite as { parseSync?: Parse }).parseSync;
+    const reader = parse && new PropTypeReader(parse, alias);
+    const types = new Map<string, PropTypes | undefined>();
     modules.forEach((exported, i) => {
         for (const value of exported) {
             const Ctor = value as ComponentClass;
@@ -75,7 +80,14 @@ export async function ownComponents(
                 );
             }
             classes.set(Ctor.componentName, { module, Ctor });
+            types.set(Ctor.componentName, reader?.read(paths[i], Ctor.componentName));
         }
     });
-    return { components: createContract([...classes.values()], '').contract.components, files };
+    // also the ones with types only, which nothing loads
+    for (const file of reader?.files ?? []) files.add(file);
+    const { contract } = createContract([...classes.values()], '', component => ({
+        props: () => types.get(component)?.types,
+        hasAllProps: types.get(component)?.isComplete,
+    }));
+    return { components: contract.components, files };
 }

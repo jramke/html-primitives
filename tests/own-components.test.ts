@@ -41,6 +41,7 @@ describe('ownComponents()', () => {
         });
         expect(Object.keys(components)).toEqual(['like']);
         expect(components.like.module).toBe('components/like/like.ts');
+        expect(components.like.props).toEqual({ defaultLiked: 'boolean' });
         expect(components.like.parts.thanks.firstState.hidden.when).toEqual({
             any: [{ prop: 'liked', not: true }],
         });
@@ -53,10 +54,84 @@ describe('ownComponents()', () => {
         expect(components.own.parts.root.firstState['data-disabled'].when).toEqual({
             any: [{ prop: 'size', is: 'large' }],
         });
+        // no type says what the props are
+        expect(components.own).not.toHaveProperty('props');
         // what the dev server watches
         expect([...files]).toEqual(
             expect.arrayContaining([join(root, 'own.ts'), join(root, 'machine.ts')])
         );
+    });
+
+    it('reads the types of the props, also from other files', async () => {
+        write(
+            'types/index.ts',
+            `export type { Tone } from './tone.js';
+             export interface Shared { tone?: Tone; hint?: string; secret?: boolean }
+             import type { Tone } from './tone.js';`
+        );
+        write('types/tone.ts', `export type Tone = 'light' | ('dark' | undefined);`);
+        write(
+            'card.machine.ts',
+            `import { createMachine } from '@lib';
+             import type { Shared } from '@types';
+             const SIZES = { small: false, 'extra-large': true } as const;
+             type Props = Omit<Shared, 'secret'> & Partial<{ id: string; count: number }> & {
+                 size?: keyof typeof SIZES;
+                 tones?: Tones['all'];
+                 votes: Record<string, number>;
+                 onPick?(value: string): void;
+             };
+             interface Tones { all: Array<NonNullable<Shared['tone']>> | null }
+             export interface CardSchema { props: Props; state: 'open' }
+             export const machine = createMachine<CardSchema>({ initialState: () => 'open', states: { open: {} } });
+             export const connect = ({ prop }: any) => ({
+                 getRootProps: () => ({ hidden: SIZES[prop('size') as 'small'], disabled: prop('tone') === 'dark' && prop('count') > prop('votes') }),
+             });`
+        );
+        write(
+            'card.ts',
+            `import { defineComponent } from '@lib';
+             import * as card from './card.machine';
+             export class Card extends defineComponent('card', { ...card }) {}`
+        );
+        const alias = [
+            { find: '@lib', replacement: core },
+            { find: '@types', replacement: join(root, 'types') },
+        ];
+        const { components, files } = await ownComponents('card.ts', { root, resolve: { alias } });
+        expect(components.card.props).toEqual({
+            hint: 'string',
+            tone: '"light" | "dark"',
+            count: 'number',
+            size: '"small" | "extra-large"',
+            tones: '("light" | "dark")[] | null',
+            votes: 'Record<string, number>',
+        });
+        // the names of a table, which are in no comparison
+        expect(components.card.parts.root.firstState.hidden.when).toEqual({
+            any: [{ prop: 'size', is: 'extra-large' }],
+        });
+        // a file with types only is not loaded, and watched
+        expect([...files]).toContain(join(root, 'types/tone.ts'));
+    });
+
+    it('does not say which props there are when a type comes from a package', async () => {
+        write(
+            'own.ts',
+            `import type { ButtonProps } from 'some-package';
+             import { createMachine, defineComponent } from '@lib';
+             interface Schema { props: ButtonProps & { size?: 'small' | 'large' }; state: 'open' }
+             const SIZES: Record<string, boolean> = { large: true };
+             export class Own extends defineComponent('own', {
+                 machine: createMachine<Schema>({ initialState: () => 'open', states: { open: {} } }),
+                 connect: ({ prop }) => ({ getRootProps: () => ({ hidden: SIZES[prop('size')!] }) }),
+             }) {}`
+        );
+        const { own } = (await ownComponents('own.ts', config())).components;
+        expect(own).not.toHaveProperty('props');
+        expect(own.parts.root.firstState.hidden.when).toEqual({
+            any: [{ prop: 'size', is: 'large' }],
+        });
     });
 
     it('leaves scripts, tests and types alone', () => {

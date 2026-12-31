@@ -10,11 +10,10 @@
 - A component with a machine of your own needs a lot less code. `defineComponent()` types `connect` by the machine, so it can
   stand in the same call, and `createMachine()`, `createAnatomy()` and the type `Service` come from `html-primitives`: you
   no longer install `@zag-js` packages for it. See [Custom components](https://ui.joostramke.com/custom-components).
-- **Breaking:** `propTypes` of `defineComponent()` is gone. The contract finds names such as `large` in the code of your component.
-  Where it can't, the new `contractPropValues` takes them, typed by the prop: `{ size: '"small" | "large"' }` becomes
-  `{ size: ['small', 'large'] }`.
-- **Breaking:** A component of your own no longer lists its `props`: remove them from `defineComponent()`. The contract finds the ones its
-  rules need. Its `props` field is gone for your own components, those of the package still have it.
+- **Breaking:** A component of your own no longer lists its `props` and `propTypes`: remove them from `defineComponent()`. For the
+  contract, the Vite plugin reads the props and their types from the TypeScript of your machine. That needs Vite 8. With Vite 7
+  and in JavaScript it finds out which props the component reads and tries values for them, and the contract of the
+  component has no `props` field.
 - An error in the callback of `mountAll()` no longer keeps the other instances, and the `mountAll()` calls after it, from
   starting. It is reported like any uncaught error, so `window.onerror` gets it too.
 - A production build no longer contains the checks of `debug()`, unless you call it yourself. That is about 0.7 kB less
