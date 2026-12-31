@@ -35,12 +35,34 @@ always have the version that fits.
 
 ## Options
 
-| Option    | What it describes                                                                                              |
-| --------- | -------------------------------------------------------------------------------------------------------------- |
-| `keys`    | The arguments that tell the elements of a part apart, read from `data-<key>`. `value` and `index` are built in |
-| `texts`   | The text of a part: `valueText: api => api.valueAsString`                                                      |
-| `lists`   | The elements it creates from data: `pages: api => pageEntries(api.pages)`, or `{ in: 'list', entries }`        |
-| `control` | The part that a Field around it labels and describes                                                           |
+| Option         | What it describes                                                                                              |
+| -------------- | -------------------------------------------------------------------------------------------------------------- |
+| `keys`         | The arguments that tell the elements of a part apart, read from `data-<key>`. `value` and `index` are built in |
+| `texts`        | The text of a part: `valueText: api => api.valueAsString`                                                      |
+| `lists`        | The elements it creates from data: `pages: api => pageEntries(api.pages)`, or `{ in: 'list', entries }`        |
+| `translations` | The texts the machine wants as functions, see [below](#take-translations-as-texts)                             |
+| `control`      | The part that a Field around it labels and describes                                                           |
+
+## Take translations as texts
+
+A machine often takes a function for a text, which no server can send. With `translation()` the prop takes a text with
+[placeholders](/translations#placeholders) too:
+
+```ts
+defineComponent('playlist', playlist, {
+    translations: {
+        total: translation(
+            (count: number) => ({ count }),
+            count => count
+        ),
+        toggle: translation(null, (playing: boolean) => (playing ? 'playing' : 'paused')),
+    },
+});
+```
+
+The first function returns the values of the placeholders, `null` if there are none. The second one picks the case, and is
+optional. A number stands for its plural form. Your server can now send
+`{ "total": { "one": "%count% song", "other": "%count% songs" } }`, and TypeScript knows the cases.
 
 ## Add a part
 
@@ -65,6 +87,22 @@ To change more, override a method in your class:
 If your class renders a part itself, call `renderPart(part, args, el, { props, text })` for it, so
 [`parts`](/composition#change-what-a-part-gets) works on that part too. To change a part of a single instance you don't need a
 class, pass `parts`.
+
+## Convert the props
+
+If the machine wants something else that JSON can't carry, convert it in `transformProps()`. It runs for every way the props
+can come in: from the server, in `ssr()`, in `new DeliveryDate()` and in `updateProps()`.
+
+```ts
+class DeliveryDate extends defineComponent('deliveryDate', { machine, connect }) {
+    transformProps({ earliest, ...props }: DeliveryDateProps) {
+        return super.transformProps({ ...props, earliest: earliest && new Date(earliest) });
+    }
+}
+```
+
+`DeliveryDateProps` are the props in the schema of the machine. Type the prop as both there, `earliest?: string | Date`. The same works for a component of the package:
+extend it, and pass your class to `mountAll()`.
 
 ## Build one without `defineComponent()`
 

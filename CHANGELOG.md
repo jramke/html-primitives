@@ -12,6 +12,12 @@
   types of the class, without the functions, and TypeScript reports a missing `return`. Names work as before.
 - The new interface `HydrationProps` types the props of code without a class, in the callback of `mountAll()` and in
   `collector.add()`. See [Custom components](https://ui.joostramke.com/custom-components#type-the-props).
+- `translations` can come from any server: a text the machine wants as a function takes `%placeholders%`, as in
+  `{ "itemLabel": "Page %page%" }`, or one text per case, as in `{ "triggerLabel": { "idle": "Copy", "copied": "Copied" } }`.
+  Before, a Pagination with such a text did not start. It works for 16 components, see
+  [Translations](https://ui.joostramke.com/translations), and with `translation()` for your own.
+- **Breaking:** If you override `transformProps()` in a component with `translations`, call `super.transformProps()` in it, or the
+  texts stay texts.
 - A component with a machine of your own needs a lot less code. `defineComponent()` types `connect` by the machine, so it can
   stand in the same call, and `createMachine()`, `createAnatomy()` and the type `Service` come from `html-primitives`: you
   no longer install `@zag-js` packages for it. See [Custom components](https://ui.joostramke.com/custom-components).

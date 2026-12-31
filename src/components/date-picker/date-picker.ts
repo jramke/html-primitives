@@ -1,10 +1,65 @@
 import * as zag from '@zag-js/date-picker';
 import type { Attrs } from '@zag-js/vanilla';
 import type { BaseProps } from '../../core/component';
+import {
+    fillPlaceholders,
+    translation,
+    type TranslationRule,
+    type WithTexts,
+} from '../../core/translations';
 import { ZagComponent, type PartsOf } from '../../core/zag-component';
 import { dispatchChange } from '../../core/dispatch-change';
 
 type DateLike = string | zag.DateValue;
+
+// Zag gives a preset as `Date.toDateString()`, which is English
+function formatDay(date: string, locale: string | undefined): string {
+    const day = new Date(date);
+    return Number.isNaN(day.getTime())
+        ? date
+        : new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(day);
+}
+
+const presetTrigger: TranslationRule<string, [value: string[]]> =
+    (text, locale) =>
+    ([start = '', end = '']) =>
+        fillPlaceholders(text, { start: formatDay(start, locale), end: formatDay(end, locale) });
+
+const placeholder: TranslationRule<
+    Record<'day' | 'month' | 'year', string>,
+    [locale: string],
+    Record<'day' | 'month' | 'year', string>
+> = texts => () => texts;
+
+const translations = {
+    dayCell: translation(
+        ({ valueText }: zag.DayTableCellState) => ({ date: valueText }),
+        state =>
+            state.unavailable
+                ? 'unavailable'
+                : state.firstInRange
+                  ? 'rangeStart'
+                  : state.lastInRange
+                    ? 'rangeEnd'
+                    : state.inRange
+                      ? 'inRange'
+                      : state.selected
+                        ? 'selected'
+                        : 'other'
+    ),
+    trigger: translation(null, (open: boolean) => (open ? 'open' : 'closed')),
+    previousTrigger: translation(null, (view: zag.DateView) => view),
+    nextTrigger: translation(null, (view: zag.DateView) => view),
+    // named by the view it switches to
+    viewTrigger: translation(
+        null,
+        (_view: zag.DateView, next: zag.DateView | undefined) =>
+            (next as 'month' | 'year' | undefined) ?? 'last'
+    ),
+    presetTrigger,
+    placeholder,
+    weekNumberCell: translation((number: number) => ({ number })),
+};
 
 /**
  * The props of a DatePicker: Zag's, with its dates also as ISO strings (`2026-12-24`), the way they
@@ -12,7 +67,7 @@ type DateLike = string | zag.DateValue;
  */
 export type DatePickerProps = Partial<
     Omit<
-        zag.Props,
+        WithTexts<zag.Props, typeof translations>,
         'value' | 'defaultValue' | 'min' | 'max' | 'focusedValue' | 'defaultFocusedValue'
     >
 > &
@@ -45,6 +100,7 @@ const GRID_PARTS = new Set(['table', 'tableRow', 'tableHeader', 'rangeText']);
 export class DatePicker extends ZagComponent<DatePickerProps, zag.Api, PartsOf<typeof zag>> {
     static componentName = 'datePicker';
     static zag = zag;
+    static translations = translations;
     static control = 'input';
     static templates = ['tableHeader', 'tableRow', 'tableCell', 'tableCellTrigger'];
     static keys = {
@@ -60,7 +116,7 @@ export class DatePicker extends ZagComponent<DatePickerProps, zag.Api, PartsOf<t
 
     transformProps(props: DatePickerProps): DatePickerProps {
         return {
-            ...props,
+            ...super.transformProps(props),
             value: parse(props.value),
             defaultValue: parse(props.defaultValue),
             min: parse(props.min),

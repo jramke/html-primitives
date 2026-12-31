@@ -1,14 +1,5 @@
+import { fillPlaceholders, type TranslationText } from '../../core/translations';
 import type { FieldConstraintViolation } from '../field/field.types';
-
-/** A text, or a function that builds it from the details: `%name%` in a text is replaced by the detail `name`. */
-export type TranslationText<TDetails> = string | ((details: TDetails) => string);
-
-// `%name%` is the detail `name`; a placeholder without a value stays, so a typo shows
-export function fillPlaceholders(text: string, values: Record<string, unknown>): string {
-    return text.replace(/%(\w+)%/g, (placeholder, name: string) =>
-        name in values ? String(values[name] ?? '') : placeholder
-    );
-}
 
 /**
  * What happens when the value is longer than `maxLength`:

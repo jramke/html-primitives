@@ -33,6 +33,15 @@ export { repeat } from './core/list';
 export { templateFor } from './core/repeat';
 export type { Entry, RepeatHost } from './core/repeat';
 export type { TemplateOptions } from './core/template';
+export { translation } from './core/translations';
+export type {
+    CaseTexts,
+    PlaceholderValues,
+    TranslationRule,
+    TranslationRules,
+    TranslationText,
+    WithTexts,
+} from './core/translations';
 export { defineComponent, ZagComponent } from './core/zag-component';
 export type {
     DefineComponentOptions,

@@ -1,11 +1,19 @@
 import * as zag from '@zag-js/pagination';
 import type { Attrs } from '@zag-js/vanilla';
 import type { BaseProps } from '../../core/component';
+import { translation, type WithTexts } from '../../core/translations';
 import { ZagComponent, type PartsOf } from '../../core/zag-component';
 import type { Entry } from '../../core/repeat';
 
+const translations = {
+    itemLabel: translation(
+        ({ page, totalPages }: zag.ItemLabelDetails) => ({ page, totalPages }),
+        ({ page, totalPages }) => (totalPages > 1 && page === totalPages ? 'last' : 'other')
+    ),
+};
+
 /** The props of a Pagination: Zag's, and the URLs of its pages as data. */
-export type PaginationProps = Partial<zag.Props> &
+export type PaginationProps = WithTexts<Partial<zag.Props>, typeof translations> &
     BaseProps & {
         /**
          * The URL of every page, by page number: the `getPageUrl` of the links, as data, so the
@@ -36,9 +44,11 @@ const pageEntries = (pages: zag.Api['pages']): Entry[] =>
 export class Pagination extends ZagComponent<PaginationProps, zag.Api, PartsOf<typeof zag>> {
     static componentName = 'pagination';
     static zag = zag;
+    static translations = translations;
     static lists = { pages: (api: zag.Api) => pageEntries(api.pages) };
 
-    transformProps({ pageUrls, ...props }: PaginationProps): PaginationProps {
+    transformProps({ pageUrls, ...given }: PaginationProps): PaginationProps {
+        const props = super.transformProps(given);
         if (props.getPageUrl || !pageUrls) return props;
         return { ...props, getPageUrl: ({ page }) => pageUrls[page] };
     }

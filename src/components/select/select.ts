@@ -6,11 +6,19 @@ import {
     itemsIn,
     type CollectionProps,
 } from '../../core/collection-component';
+import { translation, type WithTexts } from '../../core/translations';
 import type { PartsOf } from '../../core/zag-component';
+
+const translations = {
+    itemAnnouncement: translation(
+        ({ label, value }: zag.ItemAnnouncementDetails) => ({ label, value }),
+        ({ selected }) => (selected ? 'selected' : 'other')
+    ),
+};
 
 /** The props of a Select: Zag's, with a `collection` that can also be its wire shape. */
 export type SelectProps<T extends CollectionItem = CollectionItem> = CollectionProps<
-    zag.Props<T>,
+    WithTexts<zag.Props<T>, typeof translations>,
     T
 >;
 
@@ -21,6 +29,7 @@ export type SelectProps<T extends CollectionItem = CollectionItem> = CollectionP
 export class Select extends CollectionComponent<SelectProps, zag.Api, PartsOf<typeof zag>> {
     static componentName = 'select';
     static zag = zag;
+    static translations = translations;
     static control = 'trigger';
     static lists = itemsIn('list');
     static texts = { valueText: (api: zag.Api) => api.valueAsString };

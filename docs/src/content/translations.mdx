@@ -1,0 +1,85 @@
+---
+title: Translations
+description: Give the components their texts in your language, from any server.
+---
+
+Some texts of a component are nowhere in your HTML, such as what a screen reader says for a page of a
+[Pagination](/components/pagination). They are English until you pass your own as `translations`:
+
+```json
+{ "translations": { "rootLabel": "Seiten", "itemLabel": "Seite %page% von %totalPages%" } }
+```
+
+That is a prop like any other, so it comes from your server with the rest. In Astro and JSX it goes into `ssr()`. A text you
+leave out stays English.
+
+## Placeholders
+
+Zag.js takes a function for a text that isn't always the same. JSON can't carry one, so write the text with `%placeholders%`
+instead. If you misspell one, it stays in the text as you wrote it.
+
+In the browser a function works too:
+
+```ts
+new Pagination({ ...props, translations: { itemLabel: ({ page }) => `Seite ${page}` } });
+```
+
+## One text per case
+
+Some texts depend on a state. Pass one for each:
+
+```json
+{ "translations": { "triggerLabel": { "idle": "Link kopieren", "copied": "Kopiert" } } }
+```
+
+`other` stands for all the cases you don't name. A single text is fine as well, it is used for all of them.
+
+For a number the cases are its plural forms: `one` and `other` in English and German, more in languages such as Polish.
+
+```json
+{ "translations": { "resultsCount": { "one": "%count% result", "other": "%count% results" } } }
+```
+
+Which form a number has depends on the language. It is the `locale` of the component, if it has one, or else the `lang` of
+your `<html>`. On a JavaScript server without a `locale` it is the language of the server, until the component starts.
+
+## All of them
+
+These are the texts with a placeholder or with cases. The others are plain texts, listed on the page of the component.
+
+| Component     | Text                                                                                        | Placeholders                                    | Cases                                                                   |
+| ------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------- | ----------------------------------------------------------------------- |
+| Carousel      | `indicator`                                                                                 | `number`                                        |                                                                         |
+|               | `item`                                                                                      | `number`, `count`                               |                                                                         |
+|               | `progressText`                                                                              | `page`, `totalPages`                            |                                                                         |
+| Clipboard     | `triggerLabel`                                                                              |                                                 | `idle`, `copied`                                                        |
+| Combobox      | `resultsCount`                                                                              | `count`                                         | plural forms                                                            |
+| DatePicker    | `trigger`                                                                                   |                                                 | `open`, `closed`                                                        |
+|               | `previousTrigger`, `nextTrigger`                                                            |                                                 | `day`, `month`, `year`: the view it is in                               |
+|               | `viewTrigger`                                                                               |                                                 | `month`, `year`: the view it switches to, `last` if there is none       |
+|               | `dayCell`                                                                                   | `date`                                          | `selected`, `inRange`, `rangeStart`, `rangeEnd`, `unavailable`, `other` |
+|               | `presetTrigger`                                                                             | `start`, `end`                                  |                                                                         |
+|               | `weekNumberCell`                                                                            | `number`                                        |                                                                         |
+|               | `placeholder`                                                                               |                                                 | `day`, `month`, `year`: all three, for the empty input                  |
+| FileUpload    | `itemPreview`, `deleteFile`, `fileDeleted`                                                  | `fileName`                                      |                                                                         |
+|               | `filesAdded`                                                                                | `fileNames`, `count`                            | plural forms                                                            |
+| ImageCropper  | `previewDescription`                                                                        | `zoom`, `rotation`, `x`, `y`, `width`, `height` |                                                                         |
+|               | `selectionLabel`                                                                            |                                                 | `rectangle`, `circle`                                                   |
+|               | `selectionValueText`                                                                        | `x`, `y`, `width`, `height`                     | `rectangle`, `circle`                                                   |
+| Meter         | `value`                                                                                     | `value`, `min`, `max`, `percent`, `formatted`   |                                                                         |
+| Pagination    | `itemLabel`                                                                                 | `page`, `totalPages`                            | `last`, `other`                                                         |
+| PasswordInput | `visibilityTrigger`                                                                         |                                                 | `hidden`, `visible`                                                     |
+| PinInput      | `inputLabel`                                                                                | `number`, `count`                               |                                                                         |
+| Progress      | `value`                                                                                     | `value`, `min`, `max`, `percent`, `formatted`   | `indeterminate`, `other`                                                |
+| RatingGroup   | `ratingValueText`                                                                           | `value`                                         | plural forms                                                            |
+| Select        | `itemAnnouncement`                                                                          | `label`, `value`                                | `selected`, `other`                                                     |
+| Steps         | `progressText`                                                                              | `number`, `count`, `percent`, `title`           | `complete`, `other`                                                     |
+| TagsInput     | `tagAdded`, `tagEdited`, `tagUpdated`, `tagDeleted`, `tagSelected`, `deleteTagTriggerLabel` | `value`                                         |                                                                         |
+|               | `tagsPasted`                                                                                | `count`, `values`                               | plural forms                                                            |
+|               | `inputLabel`                                                                                | `count`                                         | plural forms                                                            |
+| Timer         | `areaLabel`                                                                                 | `days`, `hours`, `minutes`, `seconds`           |                                                                         |
+
+`formatted` is the value as the component shows it otherwise, a percentage unless you changed the `formatOptions`. The texts of
+Input and Textarea take `count`, `max` and `over`, those of a [FieldArray](/components/field-array) `number`.
+
+A component of your own can do the same, see [Define a component](/api/define-component#take-translations-as-texts).

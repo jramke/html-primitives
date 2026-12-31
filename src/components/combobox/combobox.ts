@@ -6,12 +6,20 @@ import {
     itemsIn,
     type CollectionProps,
 } from '../../core/collection-component';
+import { translation, type WithTexts } from '../../core/translations';
 import type { PartsOf } from '../../core/zag-component';
 import { dispatchChange } from '../../core/dispatch-change';
 
+const translations = {
+    resultsCount: translation(
+        (count: number) => ({ count }),
+        count => count
+    ),
+};
+
 /** The props of a Combobox: Zag's, with a `collection` that can also be its wire shape. */
 export type ComboboxProps<T extends CollectionItem = CollectionItem> = CollectionProps<
-    zag.Props<T>,
+    WithTexts<zag.Props<T>, typeof translations>,
     T
 >;
 
@@ -22,6 +30,7 @@ export type ComboboxProps<T extends CollectionItem = CollectionItem> = Collectio
 export class Combobox extends CollectionComponent<ComboboxProps, zag.Api, PartsOf<typeof zag>> {
     static componentName = 'combobox';
     static zag = zag;
+    static translations = translations;
     static control = 'input';
     static lists = itemsIn('list');
     // the trigger keeps the `data-focusable` Zag resolved for it on the server

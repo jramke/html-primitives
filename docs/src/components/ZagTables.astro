@@ -35,6 +35,10 @@ const short = (type: string) => type.replace(/ \| undefined$/, '');
                 </tbody>
             </table>
 
+            {machine.context.translations && (
+                <p>How to write the <code>translations</code> is in <a href="/translations">Translations</a>.</p>
+            )}
+
             <h2 id="api">Api</h2>
             <p>On the instance as <code>api</code>, after <code>init()</code>.</p>
             <table class="reference">
