@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Core
+
+- `part()`, `parts()` and `selector()` before `init()` name themselves in the error. It said that `markers` was accessed,
+  which is internal.
+
 ## 0.0.6
 
 _2026-12-30_

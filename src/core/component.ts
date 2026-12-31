@@ -126,12 +126,12 @@ export abstract class Component<
      * @param parent - Where to search, the whole document by default.
      */
     part<T extends Element = HTMLElement>(name: Part, parent?: ParentNode): T | null {
-        return this.markers.part<T>(name, parent);
+        return this.#requireInit(this.#markers, 'part()').part<T>(name, parent);
     }
 
     /** Every element of a part of this instance, see `part()`. */
     parts<T extends Element = HTMLElement>(name: Part, parent?: ParentNode): T[] {
-        return this.markers.parts<T>(name, parent);
+        return this.#requireInit(this.#markers, 'parts()').parts<T>(name, parent);
     }
 
     /**
@@ -144,7 +144,7 @@ export abstract class Component<
      * ```
      */
     selector(name: Part): string {
-        return this.markers.selector(name);
+        return this.#requireInit(this.#markers, 'selector()').selector(name);
     }
 
     /**

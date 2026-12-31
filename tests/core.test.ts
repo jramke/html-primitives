@@ -214,6 +214,20 @@ describe('Markers', () => {
     });
 });
 
+describe('a component before init()', () => {
+    it.each([
+        ['machine', (tabs: Tabs) => tabs.machine],
+        ['api', (tabs: Tabs) => tabs.api],
+        ['part()', (tabs: Tabs) => tabs.part('root')],
+        ['parts()', (tabs: Tabs) => tabs.parts('trigger')],
+        ['selector()', (tabs: Tabs) => tabs.selector('trigger')],
+    ])('names `%s` in the error when you use it', (member, use) => {
+        expect(() => use(new Tabs({ id: 't1' }))).toThrow(
+            `tabs: \`${member}\` was accessed before init(). Call init() first.`
+        );
+    });
+});
+
 describe('debug()', () => {
     it('puts the hydration data and the instances on window, live', async () => {
         document.body.innerHTML = tabsMarkup('t');
