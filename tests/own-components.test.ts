@@ -18,7 +18,7 @@ const write = (file: string, content: string) => {
     mkdirSync(dirname(join(root, file)), { recursive: true });
     writeFileSync(join(root, file), content);
 };
-const component = (name: string, options = '{}') => `
+const component = (name: string) => `
     import { defineComponent } from '@lib';
     import { machine } from './machine';
     export class Own extends defineComponent('${name}', {
@@ -26,7 +26,7 @@ const component = (name: string, options = '{}') => `
         connect: ({ prop, scope }: any) => ({
             getRootProps: () => ({ 'data-${name}-root': scope.id, 'data-disabled': prop('size') === 'large' ? '' : undefined }),
         }),
-    } as any, ${options}) {}`;
+    } as any) {}`;
 const machine = `
     import { createMachine } from '@zag-js/core';
     export const machine = createMachine<any>({ initialState: () => 'idle', states: { idle: {} } });`;
@@ -46,9 +46,9 @@ describe('ownComponents()', () => {
         });
     });
 
-    it('takes the aliases of the project, and the types of props it cannot guess', async () => {
+    it('takes the aliases of the project, and watches what a component imports', async () => {
         write('machine.ts', machine);
-        write('own.ts', component('own', `{ propTypes: { size: '"small" | "large"' } }`));
+        write('own.ts', component('own'));
         const { components, files } = await ownComponents('*.ts', config());
         expect(components.own.parts.root.firstState['data-disabled'].when).toEqual({
             any: [{ prop: 'size', is: 'large' }],

@@ -235,15 +235,18 @@ markers and starts in the browser, it only has no first state.
 The files are loaded without a browser, so keep `mountAll()` in your entry script and not next to the class. With the
 `anatomy` in place, your server also knows all the parts and can reject a name with a typo.
 
-To find the rules, the plugin tries texts, lists, numbers and `true` for each of your props and looks at what changes. What
-it can't guess are names, such as a `size` that is `small` or `large`. If the first state depends on one, tell it the type:
+You don't have to list your props or their types for it. The plugin watches which props the machine and `connect` read, tries
+texts, lists, numbers and `true` for each, and looks at what changes. It also tries the names your code compares something
+with, such as the `large` of `prop('size') === 'large'`.
+
+It doesn't see a name that is somewhere else, for example in a table that your code looks the `size` up in. The attribute has no
+`when` in the contract then. Say which values there are:
 
 ```ts
-defineComponent('poll', { machine, connect }, { propTypes: { size: '"small" | "large"' } });
+defineComponent('poll', { machine, connect }, { propValues: { size: ['small', 'large'] } });
 ```
 
-You don't have to list your props anywhere: the plugin watches which ones the machine and `connect` read. The contract of
-your own component has no `props` field for that reason, only the rules.
+The contract of your own component has no `props` field, only the rules.
 
 A component without a machine has no first state to look up. Your template is all there is, so it isn't in the file.
 

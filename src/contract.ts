@@ -104,7 +104,14 @@ export interface ComponentContract {
 export type ComponentClass = (new (props: any) => ZagComponent<any, any>) &
     Pick<
         typeof ZagComponent,
-        'componentName' | 'zag' | 'keys' | 'texts' | 'lists' | 'control' | 'templates' | 'propTypes'
+        | 'componentName'
+        | 'zag'
+        | 'keys'
+        | 'texts'
+        | 'lists'
+        | 'control'
+        | 'templates'
+        | 'propValues'
     > & { ssr: (collector: Collector, props: never) => unknown };
 
 /** A state to render besides the ones found by the types of the props, from reading the machine. */
@@ -316,10 +323,33 @@ function traced(Ctor: ComponentClass): { Ctor: ComponentClass; read: Set<string>
 }
 
 /**
+ * The names the code of a component compares something with, such as the `large` of
+ * `prop('size') === 'large'`: values to try for a prop nobody knows the type of.
+ */
+function comparedNames({ zag }: ComponentClass): string[] {
+    const code: string[] = [];
+    const collect = (value: unknown) => {
+        if (typeof value === 'function') code.push(Function.prototype.toString.call(value));
+        else if (value && typeof value === 'object') Object.values(value).forEach(collect);
+    };
+    collect([zag.machine, zag.connect]);
+    const text = code.join('\n');
+    const name = /(['"`])([\w-]+)\1/.source;
+    const compared = [
+        ...text.matchAll(new RegExp(`(?:[=!]==?|\\bcase)\\s*${name}`, 'g')),
+        ...text.matchAll(new RegExp(`${name}\\s*[=!]==?`, 'g')),
+        ...[...text.matchAll(/\[([^[\]]*)\]\s*\.includes\(/g)].flatMap(([, list]) => [
+            ...list.matchAll(new RegExp(name, 'g')),
+        ]),
+    ];
+    return [...new Set(compared.map(match => match[2]))];
+}
+
+/**
  * The props a component reads for its first state, for one that does not list them: also those it only
  * reads once another prop has a value.
  */
-function readProps(Original: ComponentClass): string[] {
+function readProps(Original: ComponentClass, names: string[]): string[] {
     const { Ctor, read } = traced(Original);
     const render = (props: Record<string, unknown>) => {
         const html = ssr(Ctor, props);
@@ -338,7 +368,7 @@ function readProps(Original: ComponentClass): string[] {
     render({});
     // a prop that is found on the way is tried in its turn
     for (const prop of read) {
-        for (const value of [true, ...GUESSES.flat()]) render({ [prop]: value });
+        for (const value of [true, ...GUESSES.flat(), ...names]) render({ [prop]: value });
         // one can wait for several others
         render(Object.fromEntries([...read].map(name => [name, true])));
     }
@@ -468,6 +498,7 @@ function casesOf(
     getters: Getter[],
     props: string[],
     isListed: boolean,
+    names: string[],
     types: Record<string, string>,
     defaults: Record<string, unknown>,
     known: ContractState[] = []
@@ -475,6 +506,7 @@ function casesOf(
     const { Ctor, read } = traced(Original);
     // pages, steps of a slider: the values of the parts are numbers where the prop's is
     const values = /number/.test(types.value ?? types.page ?? '') ? [1, 2, 50] : ['a', 'b'];
+    const given = Original.propValues ?? {};
     // the props with a value the machine took: `'a'` is no `min` of a DatePicker
     const tried = new Set<string>();
     // the values a part takes where the states name them, `loading` for an indicator: `a` is none
@@ -517,6 +549,7 @@ function casesOf(
     const settings = props
         .filter(prop => !SPECIAL.has(prop) && !(prop in base))
         .map(prop => {
+            if (given[prop]) return given[prop].map(value => ({ [prop]: value }));
             const type = types[prop];
             if (type) return valuesOfType(type).map(value => ({ [prop]: value }));
             if (FLAGS.includes(prop)) return [true, false].map(value => ({ [prop]: value }));
@@ -531,7 +564,7 @@ function casesOf(
             const [a, b] = list.map(state => JSON.stringify(render(state)?.parts));
             const taken =
                 a && b && a !== b ? list : others.find(all => all.every(one => render(one)));
-            return [...(taken ?? []), { [prop]: true }];
+            return [...(taken ?? []), { [prop]: true }, ...names.map(value => ({ [prop]: value }))];
         });
     if (base.collection) settings.push([DISABLED_ITEM, { collection: { items: [] } }]);
 
@@ -578,18 +611,25 @@ function casesOf(
     // a prop that does nothing alone, `min` without a value: with each other one, and where the two do
     // something together, with every third, for the `invalid: false` that wins over a `value` below `min`
     const together: ContractCase[] = [];
-    for (const one of mixed.filter(group => !relevant.includes(group)).flat()) {
-        for (const other of mixed.flat()) {
-            if (nameOf(one) === nameOf(other)) continue;
-            const both = { ...one, ...other };
-            const result = render(both);
-            const shown = shows(result);
-            if (!result || shown === alone.get(one) || shown === alone.get(other)) continue;
-            together.push(result);
-            for (const third of thirds) {
-                if (![one, other].some(state => nameOf(state) === nameOf(third))) {
-                    const all = render({ ...both, ...third });
-                    if (all) together.push(all);
+    for (const group of mixed.filter(one => !relevant.includes(one))) {
+        for (const others of mixed.filter(other => other !== group)) {
+            const pairs = group.flatMap(one =>
+                others
+                    .filter(other => nameOf(one) !== nameOf(other))
+                    .map(other => ({ one, other, result: render({ ...one, ...other }) }))
+            );
+            const does = pairs.filter(({ one, other, result }) => {
+                const shown = shows(result);
+                return !!result && shown !== alone.get(one) && shown !== alone.get(other);
+            });
+            // also the values that do nothing together: they say which ones it takes
+            if (does.length > 0) together.push(...pairs.flatMap(({ result }) => result ?? []));
+            for (const { one, other } of does) {
+                for (const third of thirds) {
+                    if (![one, other].some(state => nameOf(state) === nameOf(third))) {
+                        const all = render({ ...one, ...other, ...third });
+                        if (all) together.push(all);
+                    }
                 }
             }
         }
@@ -853,6 +893,8 @@ function inspect(
 ): { contract: ComponentContract; cases: ContractCase[]; untried: string[] } {
     const listed = (Ctor.zag as unknown as { props?: unknown }).props;
     const isListed = Array.isArray(listed);
+    // the props of a Zag package have types
+    const names = isListed ? [] : comparedNames(Ctor);
     const props = isListed
         ? (listed as string[])
         : [
@@ -860,8 +902,8 @@ function inspect(
                   // a component can read them where it does not show, such as its `fieldContext()`
                   ...FLAGS,
                   'defaultValue',
-                  ...readProps(Ctor),
-                  ...Object.keys(Ctor.propTypes ?? {}),
+                  ...readProps(Ctor, names),
+                  ...Object.keys(Ctor.propValues ?? {}),
               ]),
           ];
     const has = (prop: string) => props.includes(prop);
@@ -898,7 +940,7 @@ function inspect(
     const rendered = states.flatMap(state => ssr(Ctor, state) ?? []);
     // `boolean | undefined` is a `boolean`
     const types = Object.fromEntries(
-        Object.entries({ ...docs.props?.(), ...Ctor.propTypes }).map(([prop, type]) => [
+        Object.entries(docs.props?.() ?? {}).map(([prop, type]) => [
             prop,
             wire(type.replace(/ \| undefined$/, '')),
         ])
@@ -1037,6 +1079,7 @@ function inspect(
         getters,
         props,
         isListed,
+        names,
         types,
         taken,
         docs.states?.()
