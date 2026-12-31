@@ -26,7 +26,7 @@ export class Select extends CollectionComponent<SelectProps, zag.Api, PartsOf<ty
     static texts = { valueText: (api: zag.Api) => api.valueAsString };
 
     render(): void {
-        const valueText = this.part('valueText');
+        const valueText = this.optionalPart('valueText');
         const before = valueText?.textContent;
         super.render();
         if (!valueText || valueText.textContent === before) return;

@@ -61,7 +61,7 @@ const icon = { viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', 'stro
 
     // runs for each row, also for those that come later
     mountAll('editable', ({ props, part, signal }) => {
-        const value = part('row')!.dataset.value!;
+        const value = part('row').dataset.value!;
         const label = () => state.todos.find(todo => todo.value === value)?.label;
 
         const title = new Editable({
@@ -75,7 +75,7 @@ const icon = { viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', 'stro
                     render();
                 } else {
                     // the input is about to go, and the list looks where the focus is
-                    part('row')!.focus();
+                    part('row').focus();
                     remove(value);
                 }
             },
@@ -88,13 +88,13 @@ const icon = { viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', 'stro
             if (next && next !== title.api.value) title.api.setValue(next);
         };
         signal.addEventListener('abort', subscribe(state, render));
-        part('delete')!.addEventListener('click', () => remove(value), { signal });
+        part('delete').addEventListener('click', () => remove(value), { signal });
 
         // the row listens to keys and clicks too: an arrow key moves the cursor here, not the row
         const stop = (event: Event) => event.stopPropagation();
-        part('input')!.addEventListener('keydown', stop, { signal });
-        part('editTrigger')!.addEventListener('click', stop, { signal });
-        part('delete')!.addEventListener('click', stop, { signal });
+        part('input').addEventListener('keydown', stop, { signal });
+        part('editTrigger').addEventListener('click', stop, { signal });
+        part('delete').addEventListener('click', stop, { signal });
         return title;
     });
 </script>

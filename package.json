@@ -56,6 +56,7 @@
         "format": "oxfmt",
         "format:check": "oxfmt --check",
         "version": "node scripts/version.js",
+        "sizes": "node scripts/sizes.mjs",
         "bump-zag": "node scripts/bump-zag.js"
     },
     "dependencies": {

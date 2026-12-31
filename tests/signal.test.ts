@@ -97,16 +97,80 @@ describe('the signal of a callback without an instance', () => {
         expect(getInstance('bar', 'one')).toBeUndefined();
     });
 
-    it('aborts when the callback throws', () => {
+    it.each(['on the first load', 'in markup that arrives later'])(
+        'aborts when the callback throws %s, and the other instances start',
+        async when => {
+            const collector = createCollector();
+            collector.add('bar', { props: { id: 'broken' } });
+            collector.add('bar', { props: { id: 'one' } });
+            collector.add('foo', { props: { id: 'one' } });
+            const render = () => {
+                document.body.innerHTML =
+                    `${collector.toScript()}<div data-bar-root="broken"></div>` +
+                    `${bar}<p data-foo-root="one"></p>`;
+            };
+            const errors: string[] = [];
+            const onError = (event: ErrorEvent) => {
+                errors.push(event.error.message);
+                event.preventDefault();
+            };
+            window.addEventListener('error', onError);
+
+            if (when === 'on the first load') render();
+            const started: Record<string, AbortSignal> = {};
+            mountAll('bar', ({ id, part, signal }) => {
+                started[`bar ${id}`] = signal;
+                part('close');
+            });
+            mountAll('foo', ({ id, signal }) => {
+                started[`foo ${id}`] = signal;
+            });
+            if (when !== 'on the first load') render();
+            await tick();
+            window.removeEventListener('error', onError);
+
+            const aborted = Object.entries(started).map(([name, { aborted: isAborted }]) => [
+                name,
+                isAborted,
+            ]);
+            expect(aborted).toEqual([
+                ['bar broken', true],
+                ['bar one', false],
+                ['foo one', false],
+            ]);
+            expect(errors).toEqual([expect.stringContaining('data-bar-close="broken"')]);
+        }
+    );
+
+    it('runs again after an error once more of its markup arrives, not for what it added itself', async () => {
+        const onError = (event: ErrorEvent) => event.preventDefault();
+        window.addEventListener('error', onError);
         renderBar();
-        let started!: AbortSignal;
+        let runs = 0;
+        let label: Element | undefined;
+        mountAll('bar', ({ part }) => {
+            // else this test never ends when it fails
+            if (++runs > 5) return;
+            part('root').insertAdjacentHTML('beforeend', '<i data-bar-row="one"></i>');
+            label = part('label');
+        });
+        await tick();
+        expect(runs).toBe(1);
+
+        document.body.insertAdjacentHTML('beforeend', '<p data-bar-label="one"></p>');
+        await tick();
+        window.removeEventListener('error', onError);
+        expect(runs).toBe(2);
+        expect(label?.tagName).toBe('P');
+    });
+
+    it('hands the error of mount() to its caller', () => {
+        renderBar();
         expect(() =>
-            mountAll('bar', ({ signal }) => {
-                started = signal;
+            mount('bar', 'one', () => {
                 throw new Error('no');
             })
         ).toThrow('no');
-        expect(started.aborted).toBe(true);
     });
 });
 

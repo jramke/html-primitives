@@ -46,7 +46,7 @@ export class TextControl<
         const props = super.getPartProps(part, args, el);
         if (part !== this.#control || !props || typeof document === 'undefined') return props;
         // described by the field's texts and by the word count
-        const count = this.markers.part('wordCount') && this.api.getWordCountProps().id;
+        const count = this.markers.optionalPart('wordCount') && this.api.getWordCountProps().id;
         const ids = [props['aria-describedby'], count].filter(Boolean).join(' ');
         return { ...props, 'aria-describedby': ids || undefined } as Attrs;
     }

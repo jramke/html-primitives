@@ -7,3 +7,9 @@ declare namespace App {
         markdown?: boolean;
     }
 }
+
+/** See `docs/astro.config.mjs`, in bytes after gzip. */
+declare module 'virtual:sizes' {
+    const sizes: Awaited<ReturnType<typeof import('../../scripts/sizes.mjs').measureSizes>>;
+    export default sizes;
+}

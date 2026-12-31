@@ -6,7 +6,7 @@ import { hasMarker, markerPrefix, toKebabCase } from './kebab';
  * The markers of one instance: every part carries `data-<component>-<part>="<id>"`. `part()` and
  * `parts()` find elements by it, anywhere in the document by default, which also finds content that
  * sits away from the root. What Zag writes as `scope.query(scope.selector(parts.root))`. Public are
- * the `part()`, `parts()` and `selector()` of a component and of a `mountAll()` callback.
+ * the `part()`, `optionalPart()`, `parts()` and `selector()` of a component and of a `mountAll()` callback.
  */
 export class Markers {
     readonly #doc: Document | undefined;
@@ -40,12 +40,24 @@ export class Markers {
     }
 
     /**
-     * The first element of `part`.
+     * The first element of `part`. Throws when there is none.
      *
      * @param name - The camelCase name of the part, e.g. `itemTrigger`.
      * @param parent - Where to search, the whole document by default.
      */
-    part<T extends Element = HTMLElement>(name: string, parent: ParentNode = this.doc): T | null {
+    part<T extends Element = HTMLElement>(name: string, parent?: ParentNode): T {
+        const el = this.optionalPart<T>(name, parent);
+        if (el) return el;
+        throw new Error(
+            `[html-primitives] ${this.componentName} "${this.id}" has no element for the part "${name}"${parent ? ' in the given parent' : ''}. Add ${this.attr(name)}="${this.id}" to one, or use optionalPart() if it can be missing.`
+        );
+    }
+
+    /** The first element of `part`, or `null`, see `part()`. */
+    optionalPart<T extends Element = HTMLElement>(
+        name: string,
+        parent: ParentNode = this.doc
+    ): T | null {
         return parent.querySelector<T>(this.selector(name));
     }
 

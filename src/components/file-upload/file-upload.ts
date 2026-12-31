@@ -89,7 +89,7 @@ export class FileUpload extends defineComponent(
                 })),
                 (item, entry) => this.#renderItem(item, entry.args as ItemArgs)
             );
-            const empty = this.part('emptyState', group);
+            const empty = this.optionalPart('emptyState', group);
             if (empty) empty.hidden = this.parts('item', group).length > 0;
         }
     }
@@ -124,14 +124,14 @@ export class FileUpload extends defineComponent(
         for (const el of previews) if (el !== match) el.remove();
 
         this.renderPart('itemPreview', args, match);
-        const fallback = this.part('itemPreviewFallback', match);
+        const fallback = this.optionalPart('itemPreviewFallback', match);
         if (fallback) {
             this.renderPart('itemPreviewFallback', args, fallback, {
                 text: fileExtension(args.file.name),
             });
         }
 
-        const image = this.part<HTMLImageElement>('itemPreviewImage', match);
+        const image = this.optionalPart<HTMLImageElement>('itemPreviewImage', match);
         if (!image || !args.file.type.startsWith('image/')) return;
         const cleanup = this.api.createFileUrl(args.file, url => {
             this.renderPart('itemPreviewImage', { ...args, url }, image);

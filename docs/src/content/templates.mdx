@@ -86,13 +86,13 @@ import { mountAll, repeat } from 'html-primitives';
 mountAll('cart', ({ id, part }) => {
     function showCart(products: { id: string; title: string }[]) {
         repeat(
-            part('lines')!,
+            part('lines'),
             products.map(({ id, title }) => ({ part: 'line', value: id, args: { title } })),
             {
                 componentName: 'cart',
                 id,
                 placed: (line, { args }) => {
-                    part('title', line)!.textContent = String(args!.title);
+                    part('title', line).textContent = String(args!.title);
                 },
             }
         );

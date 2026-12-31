@@ -33,7 +33,7 @@ export class Combobox extends CollectionComponent<ComboboxProps, zag.Api, PartsO
             // Zag writes the label of the selected item without an event, which a Field and a form
             // learn of a change from. Not `input`: that would open the list again.
             onSelect: details => {
-                dispatchChange(this.part('input'));
+                dispatchChange(this.optionalPart('input'));
                 props.onSelect?.(details);
             },
         };
@@ -54,7 +54,7 @@ export class Combobox extends CollectionComponent<ComboboxProps, zag.Api, PartsO
 
     // TODO(zag discussion #3333): Zag submits the label of the input, not the value
     #syncHiddenInputs() {
-        const root = this.part('root');
+        const root = this.optionalPart('root');
         if (!root) return;
         const name: string | undefined = this.machine.prop('name');
         const form: string | undefined = this.machine.prop('form');

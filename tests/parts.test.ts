@@ -20,7 +20,7 @@ describe('the names of the parts', () => {
         const typed = (tabs: Tabs, select: Select, upload: FileUpload) => {
             tabs.part('trigger');
             select.parts('hiddenSelect');
-            upload.part('emptyState');
+            upload.optionalPart('emptyState');
             // @ts-expect-error a typo
             tabs.part('triger');
             // @ts-expect-error a part of another component
@@ -28,7 +28,7 @@ describe('the names of the parts', () => {
             // @ts-expect-error a typo
             tabs.selector('triger');
             // @ts-expect-error a typo
-            upload.part('emptyStat');
+            upload.optionalPart('emptyStat');
             const html = Tabs.ssr(createCollector(), {});
             // @ts-expect-error a typo
             html.part('triger');

@@ -292,7 +292,7 @@ export class ZagComponent<
         const el =
             control &&
             typeof document !== 'undefined' &&
-            (this.markers.part('root') ?? this.markers.part(control));
+            (this.markers.optionalPart('root') ?? this.markers.optionalPart(control));
         if (el) {
             this.#stopField = inject<FieldContext>(el, 'field', (field, provider) =>
                 this.#takeField(field, provider)
@@ -321,7 +321,7 @@ export class ZagComponent<
         super.init();
         this.#started = true;
         this.#joinField(this.#field);
-        const rootEl = this.fieldContext && this.markers.part('root');
+        const rootEl = this.fieldContext && this.markers.optionalPart('root');
         if (rootEl) {
             const provision = provide(rootEl, 'field', this.fieldContext!());
             this.machine.subscribe(() => provision.update(this.fieldContext!()));
@@ -495,7 +495,9 @@ export class ZagComponent<
         for (const list of Object.values(lists)) {
             const entries = typeof list === 'function' ? list(this.api) : list.entries(this.api);
             const parent =
-                typeof list === 'function' ? this.#listParent(entries) : this.markers.part(list.in);
+                typeof list === 'function'
+                    ? this.#listParent(entries)
+                    : this.markers.optionalPart(list.in);
             if (!parent) continue;
             this.#repeat(parent, entries);
         }
@@ -541,7 +543,7 @@ export class ZagComponent<
             .find(t => parts.has(t.getAttribute('data-template-part') ?? ''));
         if (template) return template.parentElement;
         const [first] = entries;
-        return first ? (this.markers.part(first.part)?.parentElement ?? null) : null;
+        return first ? (this.markers.optionalPart(first.part)?.parentElement ?? null) : null;
     }
 
     /**

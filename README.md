@@ -37,8 +37,8 @@ an announcement that people can close:
 import { mountAll } from 'html-primitives';
 
 mountAll('announcement', ({ part }) => {
-    part('close')?.addEventListener('click', () => {
-        part('root')!.hidden = true;
+    part('close').addEventListener('click', () => {
+        part('root').hidden = true;
     });
 });
 ```
@@ -73,6 +73,9 @@ import { Tabs } from 'html-primitives/tabs';
 
 mountAll('tabs', ({ props }) => new Tabs(props).init());
 ```
+
+`mountAll()` alone is about 2 kB (gzip). The components start at 13 kB, and 12 kB of that is there once, however many you use.
+[The list](https://ui.joostramke.com/components) has the size of each.
 
 ## Make it your own
 

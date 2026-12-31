@@ -1,4 +1,5 @@
 import type { Component } from './component';
+import { snapshotParts, warnAboutChangedParts, warnAboutTemplates } from './first-paint-check';
 import { readHydrationDataBlocks } from './hydration';
 import { store, type HydrationEntry } from './store';
 
@@ -40,7 +41,7 @@ export function debug(enabled = true): void {
         return;
     }
     readHydrationDataBlocks();
-    store().debug = true;
+    store().debug = { snapshotParts, warnAboutChangedParts, warnAboutTemplates };
     window.htmlPrimitives = {
         get hydrationData() {
             return store().entries;
@@ -51,16 +52,15 @@ export function debug(enabled = true): void {
     };
 }
 
-// Bundlers replace `process.env.NODE_ENV` with a string; without one, `process` does not exist.
-function isDevelopment(): boolean {
-    try {
-        return process.env.NODE_ENV === 'development';
-    } catch {
-        return false;
-    }
-}
-
 /** @internal Turns `debug()` on in development, unless it was turned on or off already. */
 export function debugInDevelopment(): void {
-    if (store().debug === undefined && isDevelopment()) debug();
+    if (store().debug !== undefined) return;
+    // Bundlers replace `process.env.NODE_ENV` with a string; without one, `process` does not exist.
+    try {
+        void process.env.NODE_ENV;
+    } catch {
+        return;
+    }
+    // not in the `try`, and compared right here: a bundler then drops `debug()` in production
+    if (process.env.NODE_ENV === 'development') debug();
 }

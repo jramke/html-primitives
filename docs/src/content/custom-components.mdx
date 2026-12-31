@@ -97,12 +97,15 @@ has neither. Mark the elements, and let `mountAll()` run a few lines of your own
 
 ```ts
 mountAll('announcement', ({ id, part }) => {
-    part('close')?.addEventListener('click', () => {
-        part('root')!.hidden = true;
+    part('close').addEventListener('click', () => {
+        part('root').hidden = true;
         document.cookie = `announcement=${id}; path=/; max-age=31536000`;
     });
 });
 ```
+
+`part()` throws when the element isn't there, and the error says which attribute is missing. If a part can be missing, use
+[`optionalPart()`](/api/browser#find-parts), which returns `null` then.
 
 On the next visit your server finds the cookie and leaves the bar out, so it doesn't show up for a moment and vanish.
 
@@ -118,7 +121,7 @@ that moment. This line at the top of an article shows how far you have read:
 
 ```ts
 mountAll('readingProgress', ({ part, signal }) => {
-    const line = part('line')!;
+    const line = part('line');
     const update = () => {
         line.style.scale = `${scrollY / (document.body.scrollHeight - innerHeight)} 1`;
     };

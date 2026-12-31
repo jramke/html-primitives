@@ -182,6 +182,22 @@ describe('Markers', () => {
         expect(parts.isPart(document.querySelector('u')!)).toBe(false);
     });
 
+    it('name a missing part and its attribute, unless it is optional', () => {
+        document.body.innerHTML =
+            '<ul data-row-list-root="rows"></ul><b data-row-list-item="x"></b>';
+        const parts = new Markers('rowList', 'rows');
+        const root = parts.part('root');
+        expect(root.tagName).toBe('UL');
+        expect(parts.optionalPart('root')).toBe(root);
+
+        expect(parts.optionalPart('item')).toBeNull();
+        expect(() => parts.part('item')).toThrow(
+            'rowList "rows" has no element for the part "item". Add data-row-list-item="rows"'
+        );
+        // it is in the page, but not in there
+        expect(() => parts.part('root', root)).toThrow('in the given parent');
+    });
+
     it('is what a callback without a class finds its parts with, once per entry', () => {
         document.body.innerHTML =
             '<script type="application/json" data-html-primitives>' +
@@ -219,7 +235,7 @@ describe('a component before init()', () => {
         document.body.innerHTML = tabsMarkup('t1') + tabsMarkup('t2');
         const tabs = new Tabs({ id: 't2' });
 
-        const root = tabs.part('root')!;
+        const root = tabs.part('root');
         expect(root.getAttribute('data-tabs-root')).toBe('t2');
         expect(tabs.parts('trigger').map(el => el.textContent)).toEqual(['A', 'B']);
         expect(root.matches(tabs.selector('root'))).toBe(true);
@@ -320,7 +336,7 @@ it('mounts a namespaced name with levels, finding its parts by the markers of it
         '<div data-molecules-checkbox-group-root="g"></div><div data-molecules-checkbox-group-root="h"></div>';
     const found: string[] = [];
     mountAll('app:molecules.checkboxGroup', ({ id, part }) => {
-        found.push(`${id} ${part('root')?.getAttribute('data-molecules-checkbox-group-root')}`);
+        found.push(`${id} ${part('root').getAttribute('data-molecules-checkbox-group-root')}`);
     });
     // the other collection's entry is its own
     expect(found).toEqual(['g g']);
@@ -365,7 +381,7 @@ it('does not render again for a part its own render added, and does for one the 
             const input = document.createElement('input');
             this.markers.mark(input, 'hiddenInput');
             this.spreadProps(input, { type: 'hidden' });
-            this.part('root')!.append(input);
+            this.part('root').append(input);
         }
     }
     document.head.innerHTML =

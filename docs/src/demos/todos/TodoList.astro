@@ -63,7 +63,7 @@ const list = GridList.ssr(
                 // with another filter, that one can be gone too
                 const next = items.find(todo => todo.value === neighbour) ?? items[0];
                 if (next) list.api.setFocusedValue(next.value);
-                else part('content')!.focus();
+                else part('content').focus();
             }
         }
         signal.addEventListener('abort', subscribe(state, render));

@@ -44,16 +44,16 @@ export class Toast extends Component<zag.Props, zag.Api, PartsOf<typeof zag> | '
     }
 
     render(): void {
-        const root = this.part('root');
+        const root = this.optionalPart('root');
         if (!root) return;
 
         // the machine follows the height of the toast by observing its content
-        const content = this.part('content');
+        const content = this.optionalPart('content');
         if (content) this.spreadProps(content, this.api.getContentProps());
 
-        const title = this.part('title');
+        const title = this.optionalPart('title');
         const hasTitle = !!title && this.#fill(title, this.api.getTitleProps(), this.api.title);
-        const description = this.part('description');
+        const description = this.optionalPart('description');
         const hasDescription =
             !!description &&
             this.#fill(description, this.api.getDescriptionProps(), this.api.description);
@@ -79,14 +79,14 @@ export class Toast extends Component<zag.Props, zag.Api, PartsOf<typeof zag> | '
             indicator.hidden = indicator.dataset.type !== this.api.type;
         }
 
-        const action = this.part('actionTrigger');
+        const action = this.optionalPart('actionTrigger');
         if (action) {
             const { label } = this.machine.prop('action') ?? {};
             this.#fill(action, this.api.getActionTriggerProps(), label);
             action.hidden = !this.machine.prop('action');
         }
 
-        const close = this.part('closeTrigger');
+        const close = this.optionalPart('closeTrigger');
         if (close) {
             this.spreadProps(close, this.api.getCloseTriggerProps());
             close.hidden = !this.api.closable;
@@ -115,14 +115,14 @@ export class Toast extends Component<zag.Props, zag.Api, PartsOf<typeof zag> | '
      * @param templateRoot - The root of a clone of the other template.
      */
     replaceContent(templateRoot: HTMLElement): void {
-        const root = this.part('root');
+        const root = this.optionalPart('root');
         if (!root) return;
 
         const active = root.ownerDocument.activeElement;
         const hadFocus = active !== root && root.contains(active);
         const focusedPart = hadFocus
             ? (['actionTrigger', 'closeTrigger'] as const).find(part =>
-                  this.part(part)?.contains(active)
+                  this.optionalPart(part)?.contains(active)
               )
             : undefined;
 
@@ -137,7 +137,7 @@ export class Toast extends Component<zag.Props, zag.Api, PartsOf<typeof zag> | '
         this.render();
 
         if (hadFocus) {
-            const target = focusedPart && this.part(focusedPart);
+            const target = focusedPart && this.optionalPart(focusedPart);
             (target && !target.hidden ? target : root).focus();
         }
     }
