@@ -30,5 +30,5 @@ const dialog = Dialog.ssr(Astro.locals.collector, {});
     import { mountAll } from 'html-primitives';
     import { Dialog } from 'html-primitives/dialog';
 
-    mountAll('dialog', ({ props }) => new Dialog(props).init());
+    mountAll(Dialog);
 </script>

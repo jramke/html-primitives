@@ -33,5 +33,5 @@ const releases = Array.from({ length: 24 }, (_, index) => `0.${24 - index}.0`);
     import { mountAll } from 'html-primitives';
     import { ScrollArea } from 'html-primitives/scroll-area';
 
-    mountAll('scrollArea', ({ props }) => new ScrollArea(props).init());
+    mountAll(ScrollArea);
 </script>

@@ -4,7 +4,7 @@ import { TextMorph } from 'torph';
 
 // Every Clipboard of the site. The `data-copy-label` text in its trigger morphs into its
 // `data-copied` text and back with Torph. Not a part: Zag's Clipboard has a label part of its own.
-mountAll('clipboard', ({ props, optionalPart }) => {
+mountAll(Clipboard, ({ props, optionalPart }) => {
     const label = optionalPart('trigger')?.querySelector<HTMLElement>('[data-copy-label]');
     const idle = label?.textContent?.trim() ?? '';
     const morph = label ? new TextMorph({ element: label }) : undefined;

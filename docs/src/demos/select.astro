@@ -60,5 +60,5 @@ const select = Select.ssr(Astro.locals.collector, {
     import { mountAll } from 'html-primitives';
     import { Select } from 'html-primitives/select';
 
-    mountAll('select', ({ props }) => new Select(props).init());
+    mountAll(Select);
 </script>

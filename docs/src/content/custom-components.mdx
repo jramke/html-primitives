@@ -79,11 +79,14 @@ Machines are a topic of their own, and Zag.js has [a guide](https://zagjs.com/ov
 const poll = Poll.ssr(collector, { votes, defaultValue: voteOf(visitor) });
 
 // in the browser
-mountAll('poll', ({ props }) => {
+mountAll(Poll, ({ props }) => {
     const onVote = ({ value }) => fetch('/api/vote', { method: 'POST', body: value });
     return new Poll({ ...props, onVote }).init();
 });
 ```
+
+The types come from the class on both sides. If you rename `votes` in the machine, TypeScript shows you every place where
+the server or the browser still uses the old name.
 
 Everything in the props is part of the page, and anybody can read it there. That is fine for the number of votes, but not
 for something like the right answer of an exam. The same goes for what comes back: your server decides if a vote counts.
@@ -121,6 +124,26 @@ On the next visit your server finds the cookie and leaves the bar out, so it doe
 The callback runs once for each instance in the block of props, so the bar needs an entry there too. In Astro and JSX
 that is `collector.add('announcement', { props: { id: 'summer-sale' } })`, in other languages
 `"announcement": { "summer-sale": { "props": { "id": "summer-sale" } } }`.
+
+### Type the props
+
+A name says nothing about its props, so they are untyped at first. Describe them once, in any file of your project:
+
+```ts
+import 'html-primitives';
+
+declare module 'html-primitives' {
+    interface HydrationProps {
+        storeMap: { zoom: number };
+    }
+}
+```
+
+Now `collector.add('storeMap', { props: { id: 'berlin', zoom: '12' } })` is an error on the server, and in the browser
+`props.zoom` is a number in the callback of `mountAll('storeMap', …)`. The `id` is always there.
+
+If your server isn't written in JavaScript, nothing checks what it sends. Generate the interface from your code there, so
+that the types follow it.
 
 ### Clean up when the markup leaves
 

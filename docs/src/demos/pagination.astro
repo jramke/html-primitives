@@ -30,5 +30,5 @@ const pagination = Pagination.ssr(Astro.locals.collector, { count: 240, pageSize
     import { mountAll } from 'html-primitives';
     import { Pagination } from 'html-primitives/pagination';
 
-    mountAll('pagination', ({ props }) => new Pagination(props).init());
+    mountAll(Pagination);
 </script>

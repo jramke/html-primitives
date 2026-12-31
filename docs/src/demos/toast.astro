@@ -31,7 +31,7 @@ Astro.locals.collector.add('toaster', { props: { id: 'toaster', placement: 'bott
     import { mountAll } from 'html-primitives';
     import { Toaster } from 'html-primitives/toaster';
 
-    mountAll('toaster', ({ props, parts }) => {
+    mountAll(Toaster, ({ props, parts }) => {
         const toaster = new Toaster(props).init();
         let count = 0;
         // elements of your own: data-toaster-create="toaster"

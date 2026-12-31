@@ -18,20 +18,22 @@ import { mountAll } from 'html-primitives';
 import { Dialog } from 'html-primitives/dialog';
 import { Tabs } from 'html-primitives/tabs';
 
-mountAll('dialog', ({ props }) => new Dialog(props).init());
-mountAll('tabs', ({ props }) => new Tabs(props).init());
+mountAll(Dialog);
+mountAll(Tabs);
 ```
 
-`mountAll()` finds every instance on the page and hands you the props your server gave it. Callbacks can't travel in
-HTML, so add them here:
+`mountAll()` finds every instance on the page and starts it with the props your server gave it. Callbacks can't travel in
+HTML. If you need one, create the instance yourself and add it to the `props`:
 
 ```ts
-mountAll('tabs', ({ props }) =>
+mountAll(Tabs, ({ props }) =>
     new Tabs({ ...props, onValueChange: ({ value }) => console.log(value) }).init()
 );
 ```
 
-Keep it to one call per component. A second `mountAll('tabs', …)` replaces the callback of the first.
+TypeScript knows the props here: those of Tabs, without the callbacks, because your server can't send them.
+
+Keep it to one call per component. A second `mountAll(Tabs, …)` replaces the callback of the first.
 
 How you render the HTML depends on your server. For PHP, Ruby, Python or Go, go on with
 [Any server language](/connectors). A server like that reads the first state of each component from a file, and the

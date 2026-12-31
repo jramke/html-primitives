@@ -38,6 +38,6 @@ const popover = Popover.ssr(collector, { id: 'share-popover', ids });
     import { Popover } from 'html-primitives/popover';
     import { Tooltip } from 'html-primitives/tooltip';
 
-    mountAll('tooltip', ({ props }) => new Tooltip(props).init());
-    mountAll('popover', ({ props }) => new Popover(props).init());
+    mountAll(Tooltip);
+    mountAll(Popover);
 </script>

@@ -21,5 +21,5 @@ const editable = Editable.ssr(Astro.locals.collector, { defaultValue: 'html-prim
     import { mountAll } from 'html-primitives';
     import { Editable } from 'html-primitives/editable';
 
-    mountAll('editable', ({ props }) => new Editable(props).init());
+    mountAll(Editable);
 </script>

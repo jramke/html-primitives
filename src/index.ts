@@ -8,6 +8,12 @@ export type { Provision } from './core/context';
 export { debug } from './core/debug';
 export type { DebugView } from './core/debug';
 export type { BaseProps, ComponentOptions } from './core/component';
+export type {
+    ComponentClass,
+    HydrationEntryOf,
+    HydrationProps,
+    HydrationPropsOf,
+} from './core/hydration-props';
 export { toListCollection } from './core/list-collection';
 export type { CollectionWire } from './core/list-collection';
 export { Machine } from './core/machine';
@@ -19,7 +25,7 @@ export {
     mountAll,
     mountWithin,
 } from './core/mount';
-export type { ComponentClass, MountCallback, MountData } from './core/mount';
+export type { MountCallback, MountData } from './core/mount';
 export { spreadProps, spreadTextControlProps } from './core/spread-props';
 export type { HydrationData, HydrationEntry } from './core/store';
 export { Template } from './core/template';

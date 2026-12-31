@@ -114,9 +114,9 @@ import { mount } from 'html-primitives';
 import { Collapsible } from 'html-primitives/collapsible';
 import { Switch } from 'html-primitives/switch';
 
-const address = mount('collapsible', 'address', ({ props }) => new Collapsible(props).init());
+const address = mount(Collapsible, 'address');
 
-mount('switch', 'other-address', ({ props }) =>
+mount(Switch, 'other-address', ({ props }) =>
     new Switch({
         ...props,
         onCheckedChange: ({ checked }) => address?.api.setOpen(checked),
@@ -124,7 +124,7 @@ mount('switch', 'other-address', ({ props }) =>
 );
 ```
 
-`api` is the one from the Zag.js docs. From any other script, `getInstance('collapsible', 'address')` gives you the running
+`api` is the one from the Zag.js docs. From any other script, `getInstance(Collapsible, 'address')` gives you the running
 instance, and `updateProps()` on it changes its props.
 
 ## Change what a part gets
@@ -137,7 +137,7 @@ pointer is over them:
 import { mergeProps, mountAll } from 'html-primitives';
 import { Tabs } from 'html-primitives/tabs';
 
-mountAll('tabs', ({ props }) =>
+mountAll(Tabs, ({ props }) =>
     new Tabs({
         ...props,
         parts: {

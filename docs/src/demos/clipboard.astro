@@ -19,5 +19,5 @@ const clipboard = Clipboard.ssr(Astro.locals.collector, { value: 'https://exampl
     import { mountAll } from 'html-primitives';
     import { Clipboard } from 'html-primitives/clipboard';
 
-    mountAll('clipboard', ({ props }) => new Clipboard(props).init());
+    mountAll(Clipboard);
 </script>

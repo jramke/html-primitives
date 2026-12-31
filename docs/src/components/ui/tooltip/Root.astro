@@ -14,5 +14,5 @@ const parts = await context.provide(tooltip, () => Astro.slots.render('default')
     import { mountAll } from 'html-primitives';
     import { Tooltip } from 'html-primitives/tooltip';
 
-    mountAll('tooltip', ({ props }) => new Tooltip(props).init());
+    mountAll(Tooltip);
 </script>

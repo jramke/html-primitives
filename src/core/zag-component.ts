@@ -7,7 +7,7 @@ import { assertComponentName, toKebabCase } from './kebab';
 import { Machine } from './machine';
 import { repeatParts, type Entry } from './repeat';
 import { Template } from './template';
-import type { ComponentClass } from './mount';
+import type { ComponentClass } from './hydration-props';
 import { createSsr, type SsrOptions, type SsrResult } from './ssr';
 
 /** What `defineComponent()` needs from a Zag package: `import * as tabs from '@zag-js/tabs'`. */

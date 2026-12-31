@@ -22,5 +22,5 @@ const popover = Popover.ssr(Astro.locals.collector, { positioning: { placement: 
     import { mountAll } from 'html-primitives';
     import { Popover } from 'html-primitives/popover';
 
-    mountAll('popover', ({ props }) => new Popover(props).init());
+    mountAll(Popover);
 </script>

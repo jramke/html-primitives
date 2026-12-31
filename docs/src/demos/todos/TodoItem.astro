@@ -60,7 +60,7 @@ const icon = { viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', 'stro
     import { remove, rename, state } from './store';
 
     // runs for each row, also for those that come later
-    mountAll('editable', ({ props, part, signal }) => {
+    mountAll(Editable, ({ props, part, signal }) => {
         const value = part('row').dataset.value!;
         const label = () => state.todos.find(todo => todo.value === value)?.label;
 

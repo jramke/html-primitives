@@ -26,7 +26,7 @@ const copy = Clipboard.ssr(Astro.locals.collector, { id: 'markdown-url', value: 
     import { mount } from 'html-primitives';
     import { Clipboard } from 'html-primitives/clipboard';
 
-    mount('clipboard', 'markdown-url', ({ props }) =>
+    mount(Clipboard, 'markdown-url', ({ props }) =>
         new Clipboard({
             ...props,
             // with the host, which only the browser knows

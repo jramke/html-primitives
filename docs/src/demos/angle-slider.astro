@@ -19,5 +19,5 @@ const angle = AngleSlider.ssr(Astro.locals.collector, { name: 'rotation', defaul
     import { mountAll } from 'html-primitives';
     import { AngleSlider } from 'html-primitives/angle-slider';
 
-    mountAll('angleSlider', ({ props }) => new AngleSlider(props).init());
+    mountAll(AngleSlider);
 </script>

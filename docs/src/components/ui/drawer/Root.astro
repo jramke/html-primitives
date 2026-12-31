@@ -15,5 +15,5 @@ const parts = await context.provide(drawer, () => Astro.slots.render('default'))
     import { mountAll } from 'html-primitives';
     import { Dialog } from 'html-primitives/dialog';
 
-    mountAll('dialog', ({ props }) => new Dialog(props).init());
+    mountAll(Dialog);
 </script>

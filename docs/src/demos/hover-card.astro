@@ -22,5 +22,5 @@ const card = HoverCard.ssr(Astro.locals.collector, { openDelay: 300 });
     import { mountAll } from 'html-primitives';
     import { HoverCard } from 'html-primitives/hover-card';
 
-    mountAll('hoverCard', ({ props }) => new HoverCard(props).init());
+    mountAll(HoverCard);
 </script>

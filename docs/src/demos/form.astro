@@ -37,9 +37,9 @@ const fields = [
     import { Field } from 'html-primitives/field';
     import { Form } from 'html-primitives/form';
 
-    mountAll('field', ({ props }) => new Field(props).init());
+    mountAll(Field);
     // a server that knows one address already: its messages are keyed by path
-    mountAll('form', ({ props }) =>
+    mountAll(Form, ({ props }) =>
         new Form({
             ...props,
             onSubmit: async ({ values }) => {

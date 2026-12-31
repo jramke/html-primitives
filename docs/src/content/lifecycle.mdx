@@ -24,8 +24,8 @@ Take the tabs of a product page.
    props into the page, `{ "id": "product", "defaultValue": "shipping" }`. In Astro and JSX `ssr()` does this, in other
    languages [a small function of yours](/connectors).
 2. The browser shows the page. The tabs look right, a click does nothing yet.
-3. Your script calls `mountAll('tabs', …)`. It reads the props and runs your callback once for each tabs component.
-4. `init()` starts the state machine, which adds the remaining attributes and the event listeners to your elements. The
+3. Your script calls `mountAll(Tabs)`. It reads the props and creates an instance for each tabs component.
+4. Each one starts its state machine, which adds the remaining attributes and the event listeners to your elements. The
    tabs work.
 5. Somebody clicks "Returns". The machine changes its state, and the attributes of the parts change with it. Your
    elements stay in place, together with anything else you did to them.

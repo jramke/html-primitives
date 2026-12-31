@@ -31,5 +31,5 @@ const panel = FloatingPanel.ssr(Astro.locals.collector, { defaultSize: { width: 
     import { mountAll } from 'html-primitives';
     import { FloatingPanel } from 'html-primitives/floating-panel';
 
-    mountAll('floatingPanel', ({ props }) => new FloatingPanel(props).init());
+    mountAll(FloatingPanel);
 </script>

@@ -23,5 +23,5 @@ const group = ToggleGroup.ssr(Astro.locals.collector, { defaultValue: ['left'], 
     import { mountAll } from 'html-primitives';
     import { ToggleGroup } from 'html-primitives/toggle-group';
 
-    mountAll('toggleGroup', ({ props }) => new ToggleGroup(props).init());
+    mountAll(ToggleGroup);
 </script>

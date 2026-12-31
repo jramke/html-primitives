@@ -37,5 +37,5 @@ const picker = ColorPicker.ssr(Astro.locals.collector, { inline: true, name: 'co
     import { mountAll } from 'html-primitives';
     import { ColorPicker } from 'html-primitives/color-picker';
 
-    mountAll('colorPicker', ({ props }) => new ColorPicker(props).init());
+    mountAll(ColorPicker);
 </script>

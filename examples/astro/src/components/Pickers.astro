@@ -93,11 +93,11 @@ const combobox = Combobox.ssr(Astro.locals.collector, {
     import { Combobox } from 'html-primitives/combobox';
     import { Select } from 'html-primitives/select';
 
-    mountAll('select', ({ props }) => new Select(props).init());
+    mountAll(Select);
 
     // filtering is a new collection: the items it no longer holds are hidden
-    mountAll('combobox', ({ props }) => {
-        const { items } = props.collection;
+    mountAll(Combobox, ({ props }) => {
+        const items = props.collection?.items ?? [];
         const combobox: Combobox = new Combobox({
             ...props,
             onInputValueChange: ({ inputValue }) => {

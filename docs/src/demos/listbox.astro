@@ -29,5 +29,5 @@ const listbox = Listbox.ssr(Astro.locals.collector, { collection: { items: frame
     import { mountAll } from 'html-primitives';
     import { Listbox } from 'html-primitives/listbox';
 
-    mountAll('listbox', ({ props }) => new Listbox(props).init());
+    mountAll(Listbox);
 </script>

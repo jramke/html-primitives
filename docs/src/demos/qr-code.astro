@@ -16,5 +16,5 @@ const qr = QrCode.ssr(Astro.locals.collector, { value: 'https://zagjs.com' });
     import { mountAll } from 'html-primitives';
     import { QrCode } from 'html-primitives/qr-code';
 
-    mountAll('qrCode', ({ props }) => new QrCode(props).init());
+    mountAll(QrCode);
 </script>

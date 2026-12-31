@@ -18,5 +18,5 @@ const field = Field.ssr(Astro.locals.collector, { name: 'email', required: true 
     import { mountAll } from 'html-primitives';
     import { Field } from 'html-primitives/field';
 
-    mountAll('field', ({ props }) => new Field(props).init());
+    mountAll(Field);
 </script>

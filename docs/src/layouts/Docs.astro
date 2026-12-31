@@ -87,10 +87,11 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 
         <script>
             import { getInstance } from 'html-primitives';
+            import { ScrollArea } from 'html-primitives/scroll-area';
 
             // where the sidebar was, for the next page
             addEventListener('pagehide', () => {
-                const viewport = getInstance('scrollArea', 'sidebar')?.optionalPart('viewport');
+                const viewport = getInstance(ScrollArea, 'sidebar')?.optionalPart('viewport');
                 if (viewport) sessionStorage.setItem('sidebar-scroll', String(viewport.scrollTop));
             });
         </script>

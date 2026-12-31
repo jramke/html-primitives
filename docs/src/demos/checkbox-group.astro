@@ -37,7 +37,7 @@ const toppings = [
     import { CheckboxGroup } from 'html-primitives/checkbox-group';
     import { Field } from 'html-primitives/field';
 
-    mountAll('field', ({ props }) => new Field(props).init());
-    mountAll('checkboxGroup', ({ props }) => new CheckboxGroup(props).init());
-    mountAll('checkbox', ({ props }) => new Checkbox(props).init());
+    mountAll(Field);
+    mountAll(CheckboxGroup);
+    mountAll(Checkbox);
 </script>

@@ -7,7 +7,7 @@ description: Start components, work with a running instance, and find its parts.
 import { mountAll } from 'html-primitives';
 import { Tabs } from 'html-primitives/tabs';
 
-mountAll('tabs', ({ props }) => new Tabs(props).init());
+mountAll(Tabs);
 ```
 
 Everything on this page comes from `html-primitives`. The components have an import of their own, such as
@@ -15,14 +15,21 @@ Everything on this page comes from `html-primitives`. The components have an imp
 
 ## Start components
 
-| Name                        | What it does                                                               |
-| --------------------------- | -------------------------------------------------------------------------- |
-| `mountAll(name, callback)`  | Starts every instance of a component, including the ones that arrive later |
-| `mount(name, id, callback)` | Starts one instance, also one rendered with `{ autoMount: false }`         |
-| `mountWithin(el)`           | Starts everything inside an element right away                             |
-| `destroyWithin(el)`         | Stops everything inside an element right away                              |
+| Name                         | What it does                                                               |
+| ---------------------------- | -------------------------------------------------------------------------- |
+| `mountAll(Tabs, callback?)`  | Starts every instance of a component, including the ones that arrive later |
+| `mount(Tabs, id, callback?)` | Starts one instance, also one rendered with `{ autoMount: false }`         |
+| `mountWithin(el)`            | Starts everything inside an element right away                             |
+| `destroyWithin(el)`          | Stops everything inside an element right away                              |
 
-The callback of `mountAll()` and `mount()` gets one object:
+Without a callback the instance starts with the props of your server. Pass one for what a server can't send, such as a
+function: `mountAll(Tabs, ({ props }) => new Tabs({ ...props, onValueChange }).init())`.
+
+For [code without a class](/custom-components#build-one-without-a-machine), pass a name instead:
+`mountAll('announcement', callback)`. A name also works for a component, `mountAll('tabs', …)`, but then the callback is
+required and the props have no types.
+
+The callback gets one object:
 
 | Key                                         | What it is                                                                                                               |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
@@ -32,14 +39,14 @@ The callback of `mountAll()` and `mount()` gets one object:
 | `part`, `optionalPart`, `parts`, `selector` | [Find the parts](#find-parts) of the instance                                                                            |
 | `signal`                                    | An `AbortSignal`. It aborts when the instance is destroyed, or once the markup has left the page if there is no instance |
 
-Return the instance, or nothing if it is [code without a machine](/custom-components#build-one-without-a-machine).
+Return the instance, or nothing if you passed a name for [code without a machine](/custom-components#build-one-without-a-machine).
 
 If the callback throws in `mountAll()`, the error shows up in the console like any other, and everything else on the page still
 starts. With `mount()` it is yours to catch.
 
 ## Work with an instance
 
-`getInstance(name, id)` returns a running instance, and so does `mount()`. It has these members:
+`getInstance(Tabs, id)` returns a running instance, and so does `mount()`. It has these members:
 
 | Member                                                              | What it does                                                   |
 | ------------------------------------------------------------------- | -------------------------------------------------------------- |
@@ -76,8 +83,7 @@ const row = document.activeElement?.closest<HTMLElement>(list.selector('item'));
 
 It only matches the parts of this one instance, so a list inside a list is no problem.
 
-In the callback of `mountAll()` they take any name, because the callback only knows the component by its name. Use them
-for elements of your own, which the server names in the [`extraParts` option](/api/server#options).
+In the callback of `mountAll()` they take any name. Use them for elements of your own, which the server names in the [`extraParts` option](/api/server#options).
 
 ## Render lists and templates
 
@@ -93,7 +99,7 @@ for elements of your own, which the server names in the [`extraParts` option](/a
 
 | Name                                                   | What it does                                                                                                           |
 | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| `getHydrationData(name, id?)`                          | Returns the props the server wrote into the page                                                                       |
+| `getHydrationData(Tabs, id?)`                          | Returns the props the server wrote into the page                                                                       |
 | `mergeProps(props, more)`                              | Merges the props of a part, listeners included                                                                         |
 | `toListCollection(collection)`                         | Turns the collection of a Select from the props into the `ListCollection` of Zag.js                                    |
 | `provide(el, key, value)`, `inject(el, key, listener)` | Hands a value to the components inside an element, in whatever order they start                                        |

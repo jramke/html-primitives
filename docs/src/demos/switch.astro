@@ -14,5 +14,5 @@ const toggle = Switch.ssr(Astro.locals.collector, { name: 'releases', defaultChe
     import { mountAll } from 'html-primitives';
     import { Switch } from 'html-primitives/switch';
 
-    mountAll('switch', ({ props }) => new Switch(props).init());
+    mountAll(Switch);
 </script>

@@ -50,7 +50,7 @@ const icon = { viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', 'stro
     import { subscribe } from 'valtio/vanilla';
     import { state, tickAll } from './store';
 
-    mount('checkbox', 'todos-all', ({ props, signal }) => {
+    mount(Checkbox, 'todos-all', ({ props, signal }) => {
         const all = new Checkbox({
             ...props,
             onCheckedChange: ({ checked }) => tickAll(checked === true),
@@ -63,7 +63,7 @@ const icon = { viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', 'stro
         return all;
     });
 
-    mount('toggleGroup', 'todos-filter', ({ props, signal }) => {
+    mount(ToggleGroup, 'todos-filter', ({ props, signal }) => {
         const filter = new ToggleGroup({
             ...props,
             onValueChange: ({ value }) => (state.filter = value[0]!),

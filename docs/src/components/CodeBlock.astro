@@ -54,7 +54,7 @@ const pre = 'px-4 py-3 font-mono text-[13.5px]/[22px]';
     import { Collapsible } from 'html-primitives/collapsible';
 
     mountAll('codeBlock', ({ id, part }) =>
-        mount('collapsible', id, ({ props }) =>
+        mount(Collapsible, id, ({ props }) =>
             new Collapsible({
                 ...props,
                 onOpenChange: ({ open }) => {

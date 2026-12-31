@@ -33,7 +33,7 @@ const toggle = Switch.ssr(collector, { id: 'rule-switch', name: 'notify[]' }, { 
     import { mountAll, repeat } from 'html-primitives';
     import { Switch } from 'html-primitives/switch';
 
-    mountAll('switch', ({ props }) => new Switch(props).init());
+    mountAll(Switch);
 
     mountAll('ruleList', ({ id, part, optionalPart }) => {
         const rules: string[] = [];

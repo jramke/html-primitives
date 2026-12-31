@@ -19,5 +19,5 @@ const textarea = Textarea.ssr(Astro.locals.collector, {
     import { mountAll } from 'html-primitives';
     import { Textarea } from 'html-primitives/textarea';
 
-    mountAll('textarea', ({ props }) => new Textarea(props).init());
+    mountAll(Textarea);
 </script>

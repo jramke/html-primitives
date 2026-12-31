@@ -18,5 +18,5 @@ const meter = Meter.ssr(Astro.locals.collector, { defaultValue: 72, max: 100, lo
     import { mountAll } from 'html-primitives';
     import { Meter } from 'html-primitives/meter';
 
-    mountAll('meter', ({ props }) => new Meter(props).init());
+    mountAll(Meter);
 </script>

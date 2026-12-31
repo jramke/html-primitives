@@ -44,8 +44,8 @@ const stencil = field('guests[][name]', '', { stencil: true });
     import { Field } from 'html-primitives/field';
     import { FieldArray } from 'html-primitives/field-array';
 
-    mountAll('field', ({ props }) => new Field(props).init());
-    mountAll('fieldArray', ({ props }) =>
+    mountAll(Field);
+    mountAll(FieldArray, ({ props }) =>
         new FieldArray({
             ...props,
             translations: { rowAdded: 'Guest %number% added.', rowRemoved: 'Guest %number% removed.' },

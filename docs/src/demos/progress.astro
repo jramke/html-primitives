@@ -24,7 +24,7 @@ const progress = Progress.ssr(
     import { mountAll } from 'html-primitives';
     import { Progress } from 'html-primitives/progress';
 
-    mountAll('progress', ({ props, optionalPart }) => {
+    mountAll(Progress, ({ props, optionalPart }) => {
         const progress = new Progress(props).init();
         optionalPart('step')?.addEventListener('click', () => {
             const next = (progress.api.value ?? 0) + 0.1;

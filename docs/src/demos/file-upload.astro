@@ -39,5 +39,5 @@ const upload = FileUpload.ssr(Astro.locals.collector, { name: 'images', accept: 
     import { mountAll } from 'html-primitives';
     import { FileUpload } from 'html-primitives/file-upload';
 
-    mountAll('fileUpload', ({ props }) => new FileUpload(props).init());
+    mountAll(FileUpload);
 </script>

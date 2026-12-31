@@ -44,7 +44,11 @@ export function hasMarker(el: Element, prefix: string, id: string): boolean {
  * data, and levels, `molecules.checkboxGroup`; neither is in the markers, see `markerName()`.
  */
 export function assertComponentName(name: string): void {
-    if (!/^(?:[a-zA-Z][\w-]*:)?[a-z][a-zA-Z0-9]*(?:\.[a-z][a-zA-Z0-9]*)*$/.test(name)) {
+    // a class without a `componentName` has none
+    if (
+        typeof name !== 'string' ||
+        !/^(?:[a-zA-Z][\w-]*:)?[a-z][a-zA-Z0-9]*(?:\.[a-z][a-zA-Z0-9]*)*$/.test(name)
+    ) {
         throw new Error(
             `[html-primitives] "${name}" is no camelCase component name, write it like "toggleGroup", "app:card" or "molecules.checkboxGroup".`
         );

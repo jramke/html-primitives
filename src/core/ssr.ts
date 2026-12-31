@@ -3,7 +3,7 @@ import { toStyleString } from '@zag-js/vanilla';
 import type { Collector } from './collector';
 import { markerPrefix, toKebabCase } from './kebab';
 import { templateAttr } from './repeat';
-import type { ComponentClass } from './mount';
+import type { ComponentClass } from './hydration-props';
 import type { HydrationEntry } from './store';
 import { partsOf, type FieldContext, type PartFunctions, type ZagComponent } from './zag-component';
 

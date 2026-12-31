@@ -71,7 +71,7 @@ a state machine from [Zag.js](https://zagjs.com). These are the tabs of a produc
 ```ts
 import { Tabs } from 'html-primitives/tabs';
 
-mountAll('tabs', ({ props }) => new Tabs(props).init());
+mountAll(Tabs);
 ```
 
 `mountAll()` alone is about 2 kB (gzip). The components start at 13 kB, and 12 kB of that is there once, however many you use.

@@ -23,7 +23,8 @@ Astro and JSX. For PHP, Ruby and the others, see [Any server language](/connecto
 | `collector.add(name, { props })`      | Adds an instance without `ssr()`, such as the Toaster            |
 | `Tabs.ssr(collector, props, options)` | Renders an instance of a component                               |
 
-The props have to be JSON. Pass functions in the browser, in the callback of `mountAll()`.
+The props have to be JSON. Pass functions in the browser, in the callback of `mountAll()`. The types of `add()` come from
+[`HydrationProps`](/custom-components#type-the-props), if the name is in there.
 
 ## Options
 

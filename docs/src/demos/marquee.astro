@@ -30,5 +30,5 @@ const marquee = Marquee.ssr(Astro.locals.collector, { autoFill: true, pauseOnInt
     import { mountAll } from 'html-primitives';
     import { Marquee } from 'html-primitives/marquee';
 
-    mountAll('marquee', ({ props }) => new Marquee(props).init());
+    mountAll(Marquee);
 </script>

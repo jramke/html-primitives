@@ -37,7 +37,7 @@ const list = GridList.ssr(
     import { subscribe } from 'valtio/vanilla';
     import { state, tick, visible } from './store';
 
-    mount('gridlist', 'todos-list', ({ props, part, signal }) => {
+    mount(GridList, 'todos-list', ({ props, part, signal }) => {
         const list = new GridList({
             ...props,
             escapeKeyBehavior: 'none',
