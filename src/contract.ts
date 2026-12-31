@@ -111,7 +111,7 @@ export type ComponentClass = (new (props: any) => ZagComponent<any, any>) &
         | 'lists'
         | 'control'
         | 'templates'
-        | 'propValues'
+        | 'contractPropValues'
     > & { ssr: (collector: Collector, props: never) => unknown };
 
 /** A state to render besides the ones found by the types of the props, from reading the machine. */
@@ -506,7 +506,7 @@ function casesOf(
     const { Ctor, read } = traced(Original);
     // pages, steps of a slider: the values of the parts are numbers where the prop's is
     const values = /number/.test(types.value ?? types.page ?? '') ? [1, 2, 50] : ['a', 'b'];
-    const given = Original.propValues ?? {};
+    const given = Original.contractPropValues ?? {};
     // the props with a value the machine took: `'a'` is no `min` of a DatePicker
     const tried = new Set<string>();
     // the values a part takes where the states name them, `loading` for an indicator: `a` is none
@@ -903,7 +903,7 @@ function inspect(
                   ...FLAGS,
                   'defaultValue',
                   ...readProps(Ctor, names),
-                  ...Object.keys(Ctor.propValues ?? {}),
+                  ...Object.keys(Ctor.contractPropValues ?? {}),
               ]),
           ];
     const has = (prop: string) => props.includes(prop);

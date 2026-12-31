@@ -243,8 +243,10 @@ It doesn't see a name that is somewhere else, for example in a table that your c
 `when` in the contract then. Say which values there are:
 
 ```ts
-defineComponent('poll', { machine, connect }, { propValues: { size: ['small', 'large'] } });
+defineComponent('poll', { machine, connect }, { contractPropValues: { size: ['small', 'large'] } });
 ```
+
+This is only for the contract. It doesn't change what the prop takes, or anything in the browser.
 
 The contract of your own component has no `props` field, only the rules.
 

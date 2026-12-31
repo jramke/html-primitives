@@ -332,11 +332,11 @@ describe('the contract of a component', { timeout: 30_000 }, () => {
         class Table extends defineComponent('table', module) {}
         expect(whenOf(Table)).toBeUndefined();
         class Given extends defineComponent('given', module, {
-            propValues: { size: ['small', 'large'] },
+            contractPropValues: { size: ['small', 'large'] },
         }) {}
         expect(whenOf(Given)).toEqual({ any: [{ prop: 'size', is: 'large' }] });
         // @ts-expect-error not a value of the prop
-        defineComponent('given', module, { propValues: { size: ['tiny'] } });
+        defineComponent('given', module, { contractPropValues: { size: ['tiny'] } });
     });
 
     it('drops a condition that a state found by reading the machine disproves', () => {

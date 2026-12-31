@@ -106,9 +106,10 @@ export interface DefineComponentOptions<Api, Props = Record<string, unknown>> {
     control?: PartName<Api>;
     /**
      * Values to try for a prop, where the contract does not find the ones that matter itself:
-     * `{ size: ['small', 'large'] }`. Only for a server in another language.
+     * `{ size: ['small', 'large'] }`. Only for the contract, which a server in another language reads:
+     * it does not limit or check what the prop takes.
      */
-    propValues?: { [K in keyof Props]?: ReadonlyArray<Props[K]> };
+    contractPropValues?: { [K in keyof Props]?: ReadonlyArray<Props[K]> };
 }
 
 /**
@@ -249,8 +250,8 @@ export class ZagComponent<
     static lists: Record<string, ListOf<any>> = {};
     /** The part a surrounding Field labels and describes, see `DefineComponentOptions.control`. */
     static control?: string;
-    /** Values of its props for the contract, see `DefineComponentOptions.propValues`. */
-    static propValues?: Record<string, readonly unknown[] | undefined>;
+    /** Values of its props for the contract, see `DefineComponentOptions.contractPropValues`. */
+    static contractPropValues?: Record<string, readonly unknown[] | undefined>;
     /**
      * The parts its own `render()` clones from a `<template>`, beyond those of `lists`: what a template
      * renders inside a `<template>` for it, see `contract.json`.
@@ -727,6 +728,9 @@ export function defineComponent<
         >;
         static lists = (options.lists ?? {}) as Record<string, ListOf<any>>;
         static control = options.control as string | undefined;
-        static propValues = options.propValues as Record<string, readonly unknown[] | undefined>;
+        static contractPropValues = options.contractPropValues as Record<
+            string,
+            readonly unknown[] | undefined
+        >;
     };
 }
