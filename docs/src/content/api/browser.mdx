@@ -79,6 +79,29 @@ It only matches the parts of this one instance, so a list inside a list is no pr
 In the callback of `mountAll()` they take any name, because the callback only knows the component by its name. Use them
 for elements of your own, which the server names in the [`extraParts` option](/api/server#options).
 
+## Read the globals
+
+`getGlobals()` returns the [globals](/api/server#globals) the server gave to the page, or an empty object:
+
+```ts
+import { getGlobals } from 'html-primitives';
+
+const { locale, currency } = getGlobals();
+const price = new Intl.NumberFormat(locale, { style: 'currency', currency });
+```
+
+Tell TypeScript about your own ones, or they are `unknown`:
+
+```ts
+declare module 'html-primitives' {
+    interface Globals {
+        currency?: string;
+    }
+}
+```
+
+In a component of your own, use `this.globals`. That also works on the server, where several pages render at the same time.
+
 ## Render lists and templates
 
 [Templates](/templates) shows how these work together.

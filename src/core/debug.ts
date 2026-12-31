@@ -1,12 +1,14 @@
 import type { Component } from './component';
 import { snapshotParts, warnAboutChangedParts, warnAboutTemplates } from './first-paint-check';
 import { readHydrationDataBlocks } from './hydration';
-import { store, type HydrationEntry } from './store';
+import { store, type Globals, type HydrationEntry } from './store';
 
 /** What `debug()` puts on `window.htmlPrimitives`: live, so later data shows up too. */
 export interface DebugView {
     /** The hydration data read so far, by component name and id. */
     readonly hydrationData: Record<string, Record<string, HydrationEntry>>;
+    /** The globals of the page, see `getGlobals()`. */
+    readonly globals: Globals;
     /** The mounted instances, by component name and id. */
     readonly instances: Record<string, Record<string, Component<any, any>>>;
 }
@@ -45,6 +47,9 @@ export function debug(enabled = true): void {
     window.htmlPrimitives = {
         get hydrationData() {
             return store().entries;
+        },
+        get globals() {
+            return store().globals;
         },
         get instances() {
             return store().instances;

@@ -4,7 +4,8 @@ import { Markers } from './markers';
 import type { Machine } from './machine';
 import { forgetInstance, getInstance } from './mount';
 import { spreadProps, spreadTextControlProps } from './spread-props';
-import { own, store, type HydrationEntry } from './store';
+import { getGlobals } from './hydration';
+import { own, store, type Globals, type HydrationEntry } from './store';
 
 /** The props every component takes: an `id` that is unique within the page. */
 export interface BaseProps {
@@ -57,6 +58,7 @@ export abstract class Component<
 
     #machine?: Machine<any>;
     #markers?: Markers;
+    #globals?: Globals;
     #api?: Api;
     #userProps?: Props & { id: string };
     // as you passed them, before `transformProps()`
@@ -170,6 +172,30 @@ export abstract class Component<
         return this.#requireInit(this.#userProps, 'userProps');
     }
 
+    /** The globals of the page as they were when the component started, on the server too, see `Globals`. */
+    get globals(): Globals {
+        return (this.#globals ??= getGlobals());
+    }
+
+    /** @internal The globals of the collector, set before `build()` on the server. */
+    takeGlobals(globals: Globals): void {
+        this.#globals = globals;
+    }
+
+    // `props` is only read when there is a default for it: `contract.json` lists the props a component reads
+    #withGlobals(): Props {
+        const props: Record<string, unknown> = {};
+        for (const name of ['locale', 'dir']) {
+            const value = this.globals[name];
+            if (value != null && (this.#props as Record<string, unknown>)[name] === undefined) {
+                props[name] = value;
+            }
+        }
+        return Object.keys(props).length > 0
+            ? ({ ...this.#props, ...props } as Props)
+            : this.#props;
+    }
+
     /** The `id` of the instance. */
     get id(): string {
         return this.markers.id;
@@ -207,7 +233,7 @@ export abstract class Component<
      */
     build(): this {
         const { id } = this;
-        const props = this.transformProps(this.#props);
+        const props = this.transformProps(this.#withGlobals());
         if (props.id !== id) {
             throw new Error(
                 `${this.getName()}: transformProps() changed the \`id\` from "${id}" to "${props.id}". Pass the \`id\` to the constructor.`
@@ -249,7 +275,7 @@ export abstract class Component<
     updateProps(newProps: Partial<Props>): void {
         const previous = this.userProps as unknown as Record<string, unknown>;
         this.#props = { ...this.#props, ...newProps };
-        this.#userProps = this.transformProps(this.#props) as Props & { id: string };
+        this.#userProps = this.transformProps(this.#withGlobals()) as Props & { id: string };
         // what you passed and what `transformProps()` derives from it: the machine keeps the rest,
         // which its api may have changed since
         const changed = Object.entries(this.#userProps).filter(

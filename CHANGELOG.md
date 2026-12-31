@@ -18,6 +18,9 @@
   starting. It is reported like any uncaught error, so `window.onerror` gets it too.
 - A production build no longer contains the checks of `debug()`, unless you call it yourself. That is about 0.7 kB less
   (gzip), a quarter of what a page with only components without a machine loads.
+- A page can have globals: `createCollector({ globals: { locale: 'de-DE', dir: 'ltr', … } })` takes any JSON, and
+  `getGlobals()` returns it in the browser. `locale` and `dir` are the default of every component. Without a `locale`, a
+  NumberInput, DatePicker or ColorPicker still uses `en-US`. A connector writes them as `globals` next to `components`.
 - `part()`, `optionalPart()`, `parts()`, `selector()` and `id` of a component work before `init()`.
 - **Breaking:** `transformProps()` can't set or change the `id`, `init()` throws then. Pass the `id` to the constructor.
 
