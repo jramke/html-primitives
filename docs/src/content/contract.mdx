@@ -242,12 +242,8 @@ it can't guess are names, such as a `size` that is `small` or `large`. If the fi
 defineComponent('poll', { machine, connect }, { propTypes: { size: '"small" | "large"' } });
 ```
 
-It also finds out which props there are, by watching what the machine and `connect` read. A prop that is only read when
-several others are set can stay hidden. List the names then, and the contract has them as its `props` too:
-
-```ts
-defineComponent('poll', { machine, connect, props: ['id', 'votes', 'defaultValue'] });
-```
+You don't have to list your props anywhere: the plugin watches which ones the machine and `connect` read. The contract of
+your own component has no `props` field for that reason, only the rules.
 
 A component without a machine has no first state to look up. Your template is all there is, so it isn't in the file.
 

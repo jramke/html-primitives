@@ -240,7 +240,6 @@ describe('the contract of a component', { timeout: 30_000 }, () => {
         const parts = createAnatomy('vote', ['option']).build();
         class Vote extends defineComponent('vote', {
             machine: createMachine<any>({ initialState: () => 'open', states: { open: {} } }),
-            props: ['id', 'choice', 'locked', 'onVote'],
             connect: ({ prop, scope }: any, normalize: any) => ({
                 getOptionProps: ({ value }: { value: string }) =>
                     normalize.button({
@@ -276,6 +275,16 @@ describe('the contract of a component', { timeout: 30_000 }, () => {
         expect(result.firstState.hidden.when).toEqual({ any: [{ prop: 'voted', not: true }] });
         expect(note.firstState.hidden.when).toEqual({
             all: [{ prop: 'voted' }, { prop: 'secret' }],
+        });
+
+        // `c` is read only once two others are set
+        const machine = createMachine<any>({ initialState: () => 'open', states: { open: {} } });
+        const connect = ({ prop }: any) => ({
+            getNoteProps: () => ({ hidden: !!prop('a') && !!prop('b') && !!prop('c') }),
+        });
+        class Deep extends defineComponent('deep', { machine, connect }) {}
+        expect(contractOf(Deep).parts.note.firstState.hidden.when).toEqual({
+            all: expect.arrayContaining([{ prop: 'a' }, { prop: 'b' }, { prop: 'c' }]),
         });
     });
 

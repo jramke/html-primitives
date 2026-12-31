@@ -23,7 +23,6 @@ const component = (name: string, options = '{}') => `
     import { machine } from './machine';
     export class Own extends defineComponent('${name}', {
         machine,
-        props: ['id', 'size'],
         connect: ({ prop, scope }: any) => ({
             getRootProps: () => ({ 'data-${name}-root': scope.id, 'data-disabled': prop('size') === 'large' ? '' : undefined }),
         }),

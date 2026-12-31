@@ -5,7 +5,6 @@ import { ZagComponent } from '../../core/zag-component';
 import { anatomy } from './button.anatomy';
 import { connect } from './button.connect';
 import { machine } from './button.machine';
-import { splitProps } from './button.props';
 import type { ButtonApi, ButtonProps, ButtonSchema, ButtonState } from './button.types';
 
 export type { ButtonApi, ButtonProps, ButtonState } from './button.types';
@@ -16,7 +15,7 @@ export type { ButtonApi, ButtonProps, ButtonState } from './button.types';
  */
 export class Button extends ZagComponent<ButtonProps, ButtonApi, AnatomyPartName<typeof anatomy>> {
     static componentName = 'button';
-    static zag = { anatomy, machine, connect: () => undefined, splitProps };
+    static zag = { anatomy, machine, connect: () => undefined };
 
     initApi(): ButtonApi {
         return connect(this.machine as Machine<ButtonSchema>, normalizeProps);

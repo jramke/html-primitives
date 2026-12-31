@@ -339,6 +339,8 @@ function readProps(Original: ComponentClass): string[] {
     // a prop that is found on the way is tried in its turn
     for (const prop of read) {
         for (const value of [true, ...GUESSES.flat()]) render({ [prop]: value });
+        // one can wait for several others
+        render(Object.fromEntries([...read].map(name => [name, true])));
     }
     return [...read];
 }
@@ -855,7 +857,7 @@ function inspect(
         ? (listed as string[])
         : [
               ...new Set([
-                  // a component can read them where it does not show, such as its `splitProps()`
+                  // a component can read them where it does not show, such as its `fieldContext()`
                   ...FLAGS,
                   'defaultValue',
                   ...readProps(Ctor),

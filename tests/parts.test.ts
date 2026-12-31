@@ -41,8 +41,6 @@ it('a component of your own is typed by its machine', () => {
         const liked: boolean = new Like({ id: 'l', defaultLiked: true }).api.liked;
         // @ts-expect-error not a boolean
         new Like({ defaultLiked: 'yes' });
-        // @ts-expect-error no such prop
-        defineComponent('like', { machine, connect: () => ({}), props: ['defaultLikd'] });
         return liked;
     };
     expect(typed).toBeTypeOf('function');

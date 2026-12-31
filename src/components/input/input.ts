@@ -2,7 +2,6 @@ import type { AnatomyPartName } from '@zag-js/anatomy';
 import { anatomy } from './input.anatomy';
 import { connect } from './input.connect';
 import { machine } from './input.machine';
-import { splitProps } from './input.props';
 import type { InputApi, InputProps } from './input.types';
 import { TextControl } from './text-control';
 
@@ -14,6 +13,6 @@ export type { InputApi, InputProps } from './input.types';
  */
 export class Input extends TextControl<InputProps, InputApi, AnatomyPartName<typeof anatomy>> {
     static componentName = 'input';
-    static zag = { anatomy, machine, connect, splitProps };
+    static zag = { anatomy, machine, connect };
     static control = 'input';
 }

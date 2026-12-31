@@ -10,8 +10,8 @@
 - A component with a machine of your own needs a lot less code. `defineComponent()` types `connect` by the machine, so it can
   stand in the same call, and `createMachine()`, `createAnatomy()` and the type `Service` come from `html-primitives`: you
   no longer install `@zag-js` packages for it. See [Custom components](https://ui.joostramke.com/custom-components).
-- The contract of your own component has its rules without a list of the `props`. Before, it had some wrong ones then, such as
-  a `hidden` that is always on.
+- **Breaking:** A component of your own no longer lists its `props`: remove them from `defineComponent()`. The contract finds the ones its
+  rules need. Its `props` field is gone for your own components, those of the package still have it.
 - An error in the callback of `mountAll()` no longer keeps the other instances, and the `mountAll()` calls after it, from
   starting. It is reported like any uncaught error, so `window.onerror` gets it too.
 - A production build no longer contains the checks of `debug()`, unless you call it yourself. That is about 0.7 kB less

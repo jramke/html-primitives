@@ -34,9 +34,6 @@ export type ZagApi<Z extends ZagModule> = ReturnType<Z['connect']>;
 
 type ServiceOf<M> = M extends MachineDefinition<infer S> ? Service<S> : never;
 
-type PropNameOf<M> =
-    M extends MachineDefinition<infer S> ? Extract<keyof NonNullable<S['props']>, string> : never;
-
 type ArgsOf<F> = F extends (args: infer A, ...rest: any[]) => any ? NonNullable<A> : never;
 
 /** The names of the parts of an api, one per `get<Part>Props` getter. */
@@ -716,7 +713,7 @@ export function defineComponent<
     Z extends ZagModule = { machine: M; connect: C } & Rest,
 >(
     name: string,
-    zag: { machine: M; connect: C; props?: ReadonlyArray<PropNameOf<M>> } & Rest,
+    zag: { machine: M; connect: C } & Rest,
     options: DefineComponentOptions<ZagApi<Z>> = {}
 ): typeof ZagComponent<Partial<ZagProps<Z>> & BaseProps, ZagApi<Z>, PartsOf<Z>> {
     assertComponentName(name);
