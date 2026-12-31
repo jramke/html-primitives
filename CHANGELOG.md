@@ -4,8 +4,8 @@
 
 ### Core
 
-- `part()`, `parts()` and `selector()` before `init()` name themselves in the error. It said that `markers` was accessed,
-  which is internal.
+- `part()`, `parts()`, `selector()` and `id` of a component work before `init()`.
+- **Breaking:** `transformProps()` can't set or change the `id`, `init()` throws then. Pass the `id` to the constructor.
 
 ## 0.0.6
 

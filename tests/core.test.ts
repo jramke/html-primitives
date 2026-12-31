@@ -215,16 +215,34 @@ describe('Markers', () => {
 });
 
 describe('a component before init()', () => {
-    it.each([
-        ['machine', (tabs: Tabs) => tabs.machine],
-        ['api', (tabs: Tabs) => tabs.api],
-        ['part()', (tabs: Tabs) => tabs.part('root')],
-        ['parts()', (tabs: Tabs) => tabs.parts('trigger')],
-        ['selector()', (tabs: Tabs) => tabs.selector('trigger')],
-    ])('names `%s` in the error when you use it', (member, use) => {
-        expect(() => use(new Tabs({ id: 't1' }))).toThrow(
-            `tabs: \`${member}\` was accessed before init(). Call init() first.`
+    it('finds its parts, which need no machine', () => {
+        document.body.innerHTML = tabsMarkup('t1') + tabsMarkup('t2');
+        const tabs = new Tabs({ id: 't2' });
+
+        const root = tabs.part('root')!;
+        expect(root.getAttribute('data-tabs-root')).toBe('t2');
+        expect(tabs.parts('trigger').map(el => el.textContent)).toEqual(['A', 'B']);
+        expect(root.matches(tabs.selector('root'))).toBe(true);
+        expect(tabs.id).toBe('t2');
+        expect(() => tabs.api).toThrow('tabs: `api` was accessed before init()');
+
+        tabs.init();
+        expect(tabs.part('root')).toBe(root);
+        tabs.destroy();
+    });
+
+    it('needs the `id` you pass, which `transformProps()` cannot change', () => {
+        class Renamed extends Tabs {
+            transformProps(props: any) {
+                return { ...props, id: 'other' };
+            }
+        }
+
+        expect(() => new Renamed({ id: 't1' }).init()).toThrow(
+            'tabs: transformProps() changed the `id` from "t1" to "other"'
         );
+        expect(() => new Tabs({}).part('root')).toThrow('tabs: the `id` prop is required');
+        expect(() => new Tabs({}).init()).toThrow('tabs: the `id` prop is required');
     });
 });
 
