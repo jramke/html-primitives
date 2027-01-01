@@ -27,7 +27,8 @@ export {
 } from './core/mount';
 export type { MountCallback, MountData } from './core/mount';
 export { spreadProps, spreadTextControlProps } from './core/spread-props';
-export type { HydrationData, HydrationEntry } from './core/store';
+export type { Globals, HydrationData, HydrationEntry } from './core/store';
+export { getGlobals } from './core/hydration';
 export { Template } from './core/template';
 export { repeat } from './core/list';
 export { templateFor } from './core/repeat';

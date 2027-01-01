@@ -19,12 +19,46 @@ Astro and JSX. For PHP, Ruby and the others, see [Any server language](/connecto
 | Name                                  | What it does                                                     |
 | ------------------------------------- | ---------------------------------------------------------------- |
 | `createCollector()`                   | Collects the props of one page, or of one fragment               |
+| `createCollector({ globals })`        | The same, with [globals](#globals) for the whole page            |
 | `collector.toScript()`                | Returns the block of props. Call it after everything is rendered |
 | `collector.add(name, { props })`      | Adds an instance without `ssr()`, such as the Toaster            |
 | `Tabs.ssr(collector, props, options)` | Renders an instance of a component                               |
 
 The props have to be JSON. Pass functions in the browser, in the callback of `mountAll()`. The types of `add()` come from
 [`HydrationProps`](/custom-components#type-the-props), if the name is in there.
+
+## Globals
+
+Some values are the same for the whole page. Give them to the collector instead of to every component:
+
+```ts
+const collector = createCollector({
+    globals: { locale: 'de-DE', dir: 'ltr', currency: 'EUR' },
+});
+```
+
+`locale` and `dir` are the default of every component that has a prop with that name, on the server and in the browser. A
+NumberInput then shows `1234,5`. Without a `locale` it is `1234.5`, whatever the `lang` of your page says. A prop on the
+component wins.
+
+The rest is for your own scripts, which read it with [`getGlobals()`](/api/browser#read-the-globals). Any JSON is fine.
+
+All of it ends up in the page. What the browser must not see goes into `serverGlobals`:
+
+```ts
+const collector = createCollector({
+    globals: { locale: 'de-DE' },
+    serverGlobals: { user, db },
+});
+
+collector.globals.user;
+```
+
+`collector.globals` has both, for your templates. The values in `serverGlobals` can be anything, a function or a database
+connection too.
+
+If you load more HTML later, its globals replace the ones with the same name. Components that are already running keep the
+ones they started with.
 
 ## Options
 

@@ -1,11 +1,14 @@
 import type { Attrs } from '@zag-js/vanilla';
 import { toStyleString } from '@zag-js/vanilla';
 import type { Collector } from './collector';
+import { withGlobals } from './globals';
+import { assertJson } from './json';
 import { markerPrefix, toKebabCase } from './kebab';
 import { templateAttr } from './repeat';
 import type { ComponentClass } from './hydration-props';
 import type { HydrationEntry } from './store';
 import { partsOf, type FieldContext, type PartFunctions, type ZagComponent } from './zag-component';
+import { warn } from './warn';
 
 /** Attributes as HTML has them: every value a string. */
 export type HtmlAttrs = Record<string, string>;
@@ -120,26 +123,6 @@ export interface SsrOptions<Own extends string = string, Api = any> {
     inside?: { field?: FieldContext };
 }
 
-/**
- * Throws for a prop that would not arrive in the browser as it was passed: the hydration data is
- * JSON, so a function is dropped and a class instance (a `ListCollection`, a `Date`) is not itself.
- */
-function assertJson(value: unknown, path: string): void {
-    if (typeof value === 'function') {
-        throw new Error(
-            `[html-primitives] The prop \`${path}\` is a function, which the hydration data cannot carry. Pass it in the browser, in the mountAll() callback.`
-        );
-    }
-    if (value === null || typeof value !== 'object') return;
-    const proto = Object.getPrototypeOf(value);
-    if (proto !== Object.prototype && proto !== Array.prototype && proto !== null) {
-        throw new Error(
-            `[html-primitives] The prop \`${path}\` is a ${proto.constructor?.name ?? 'class instance'}, which the hydration data cannot carry. Pass plain data, e.g. the wire shape of a collection.`
-        );
-    }
-    for (const [key, item] of Object.entries(value)) assertJson(item, `${path}.${key}`);
-}
-
 /** @internal */
 export function createSsr<C extends ZagComponent<any, any>>(
     Ctor: ComponentClass<C>,
@@ -147,12 +130,14 @@ export function createSsr<C extends ZagComponent<any, any>>(
     props: Record<string, unknown>,
     { autoMount, stencil, inside, parts, extraParts = [] }: SsrOptions = {}
 ): SsrResult<any> {
-    for (const [key, value] of Object.entries(props)) assertJson(value, key);
+    for (const [key, value] of Object.entries(props)) assertJson(value, key, 'prop');
     const id = typeof props.id === 'string' ? props.id : collector.nextId(Ctor.componentName);
     const entry: HydrationEntry = { props: { ...props, id } };
     if (autoMount === false) entry.autoMount = false;
     if (stencil) entry.stencil = true;
-    const instance = new Ctor({ ...entry.props, parts });
+    // from the collector, as a server renders several pages at once; the browser adds them by itself
+    const withDefaults = withGlobals(entry.props, collector.data.globals ?? {});
+    const instance = new Ctor({ ...withDefaults, parts });
     if (inside?.field) instance.takeField(inside.field);
     instance.build();
     collector.add(Ctor.componentName, entry);
@@ -200,8 +185,8 @@ export function createSsr<C extends ZagComponent<any, any>>(
     for (const part of getters) {
         result[part] = (args: Record<string, unknown> = {}) => {
             if (recordItem(entry, args) && collector.written) {
-                console.warn(
-                    `[html-primitives] ${Ctor.componentName} "${id}": ${part}() recorded the item "${String(args.value)}" after toScript(), so the browser does not get it. Write the block after the page rendered.`
+                warn(
+                    `${Ctor.componentName} "${id}": ${part}() recorded the item "${String(args.value)}" after toScript(), so the browser does not get it. Write the block after the page rendered.`
                 );
             }
             const html = toHtmlAttrs(instance.resolvePart(part, args)?.props ?? {});

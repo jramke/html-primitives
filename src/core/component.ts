@@ -4,7 +4,9 @@ import { Markers } from './markers';
 import type { Machine } from './machine';
 import { forgetInstance, getInstance } from './mount';
 import { spreadProps, spreadTextControlProps } from './spread-props';
-import { own, store, type HydrationEntry } from './store';
+import { withGlobals } from './globals';
+import { getGlobals } from './hydration';
+import { own, store, type Globals, type HydrationEntry } from './store';
 
 /** The props every component takes: an `id` that is unique within the page. */
 export interface BaseProps {
@@ -57,6 +59,8 @@ export abstract class Component<
 
     #machine?: Machine<any>;
     #markers?: Markers;
+    // those it started with: later ones belong to markup that arrived later
+    #globals: Globals = {};
     #api?: Api;
     #userProps?: Props & { id: string };
     // as you passed them, before `transformProps()`
@@ -207,7 +211,8 @@ export abstract class Component<
      */
     build(): this {
         const { id } = this;
-        const props = this.transformProps(this.#props);
+        this.#globals = getGlobals();
+        const props = this.transformProps(withGlobals(this.#props, this.#globals));
         if (props.id !== id) {
             throw new Error(
                 `${this.getName()}: transformProps() changed the \`id\` from "${id}" to "${props.id}". Pass the \`id\` to the constructor.`
@@ -249,7 +254,9 @@ export abstract class Component<
     updateProps(newProps: Partial<Props>): void {
         const previous = this.userProps as unknown as Record<string, unknown>;
         this.#props = { ...this.#props, ...newProps };
-        this.#userProps = this.transformProps(this.#props) as Props & { id: string };
+        this.#userProps = this.transformProps(withGlobals(this.#props, this.#globals)) as Props & {
+            id: string;
+        };
         // what you passed and what `transformProps()` derives from it: the machine keeps the rest,
         // which its api may have changed since
         const changed = Object.entries(this.#userProps).filter(

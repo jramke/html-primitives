@@ -115,6 +115,8 @@ In development the console warns you when a component looked different before it
 attribute. In most cases your template forgot a `hidden`. You can also inspect the props and the running instances
 on `window.htmlPrimitives`.
 
-This is on when your bundler sets `process.env.NODE_ENV` to `development`, as Vite, Astro and webpack do in their dev
-servers. Without a bundler, call `debug()` yourself before the first `mountAll()`, and leave it out in production: it
-exposes the state of every component to any script on the page.
+The console of your server warns you too, when two instances have the same id, or when you render an item after
+`collector.toScript()`.
+
+All of this is on when `process.env.NODE_ENV` is `development`. Vite, Astro and webpack set that in their dev servers, for
+the browser and for the server. A production build leaves the checks out.
