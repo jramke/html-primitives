@@ -17,5 +17,5 @@ const splitter = Splitter.ssr(Astro.locals.collector, {
     import { mountAll } from 'html-primitives';
     import { Splitter } from 'html-primitives/splitter';
 
-    mountAll('splitter', ({ props }) => new Splitter(props).init());
+    mountAll(Splitter);
 </script>

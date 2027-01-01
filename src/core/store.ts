@@ -4,9 +4,9 @@ import type * as checks from './first-paint-check';
 import type { MountCallback } from './mount';
 
 /** What the server rendered for one instance: its props, and the getter arguments of its items. */
-export interface HydrationEntry {
+export interface HydrationEntry<Props = Record<string, unknown> & { id: string }> {
     /** The props of the machine. `id` is always set. */
-    props: Record<string, unknown> & { id: string };
+    props: Props;
     /**
      * The getter arguments of each item other than its value, by the value, e.g.
      * `{ "two": { "disabled": true } }`.

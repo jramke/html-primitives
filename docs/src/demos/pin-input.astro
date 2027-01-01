@@ -16,5 +16,5 @@ const pin = PinInput.ssr(Astro.locals.collector, { name: 'code', otp: true, coun
     import { mountAll } from 'html-primitives';
     import { PinInput } from 'html-primitives/pin-input';
 
-    mountAll('pinInput', ({ props }) => new PinInput(props).init());
+    mountAll(PinInput);
 </script>

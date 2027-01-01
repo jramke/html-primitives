@@ -22,5 +22,5 @@ const drawer = Drawer.ssr(Astro.locals.collector, {});
     import { mountAll } from 'html-primitives';
     import { Drawer } from 'html-primitives/drawer';
 
-    mountAll('drawer', ({ props }) => new Drawer(props).init());
+    mountAll(Drawer);
 </script>

@@ -15,5 +15,5 @@ const parts = await context.provide(area, () => Astro.slots.render('default'));
     import { mountAll } from 'html-primitives';
     import { ScrollArea } from 'html-primitives/scroll-area';
 
-    mountAll('scrollArea', ({ props }) => new ScrollArea(props).init());
+    mountAll(ScrollArea);
 </script>

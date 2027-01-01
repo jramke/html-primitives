@@ -17,5 +17,5 @@ const pad = SignaturePad.ssr(Astro.locals.collector, {});
     import { mountAll } from 'html-primitives';
     import { SignaturePad } from 'html-primitives/signature-pad';
 
-    mountAll('signaturePad', ({ props }) => new SignaturePad(props).init());
+    mountAll(SignaturePad);
 </script>

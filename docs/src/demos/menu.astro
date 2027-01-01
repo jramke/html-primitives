@@ -37,5 +37,5 @@ const minimap = { type: 'checkbox', value: 'minimap', checked: false } as const;
     import { mountAll } from 'html-primitives';
     import { Menu } from 'html-primitives/menu';
 
-    mountAll('menu', ({ props }) => new Menu(props).init());
+    mountAll(Menu);
 </script>

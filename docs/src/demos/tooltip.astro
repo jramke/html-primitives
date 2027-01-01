@@ -35,5 +35,5 @@ const tooltips = actions.map(() => Tooltip.ssr(Astro.locals.collector, { openDel
     import { mountAll } from 'html-primitives';
     import { Tooltip } from 'html-primitives/tooltip';
 
-    mountAll('tooltip', ({ props }) => new Tooltip(props).init());
+    mountAll(Tooltip);
 </script>

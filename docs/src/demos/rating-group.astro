@@ -29,5 +29,5 @@ const rating = RatingGroup.ssr(Astro.locals.collector, { name: 'rating', count: 
     import { mountAll } from 'html-primitives';
     import { RatingGroup } from 'html-primitives/rating-group';
 
-    mountAll('ratingGroup', ({ props }) => new RatingGroup(props).init());
+    mountAll(RatingGroup);
 </script>

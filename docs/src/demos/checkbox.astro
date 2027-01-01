@@ -51,7 +51,7 @@ const boxes = [
     };
     let parent: Checkbox | undefined;
 
-    mountAll('checkbox', ({ id, props }) => {
+    mountAll(Checkbox, ({ id, props }) => {
         done.set(id, props.defaultChecked === true);
         return new Checkbox({
             ...props,
@@ -63,7 +63,7 @@ const boxes = [
     });
 
     // the parent follows the tasks, and a click on it checks or clears all of them
-    parent = mount('checkbox', 'tasks-all', ({ props }) =>
+    parent = mount(Checkbox, 'tasks-all', ({ props }) =>
         new Checkbox({
             ...props,
             checked: all(),

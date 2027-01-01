@@ -22,7 +22,7 @@ const task = Field.ssr(collector, { id: 'todos-task', name: 'task' }, { autoMoun
     import { Form } from 'html-primitives/form';
     import { add, state } from './store';
 
-    mount('field', 'todos-task', ({ props }) =>
+    mount(Field, 'todos-task', ({ props }) =>
         new Field({
             ...props,
             validate: ({ value }) => {
@@ -34,7 +34,7 @@ const task = Field.ssr(collector, { id: 'todos-task', name: 'task' }, { autoMoun
         }).init()
     );
 
-    mount('form', 'todos-form', ({ props }) =>
+    mount(Form, 'todos-form', ({ props }) =>
         new Form({
             ...props,
             // runs when the field is valid

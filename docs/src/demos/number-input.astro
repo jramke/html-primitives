@@ -25,5 +25,5 @@ const input = NumberInput.ssr(Astro.locals.collector, {
     import { mountAll } from 'html-primitives';
     import { NumberInput } from 'html-primitives/number-input';
 
-    mountAll('numberInput', ({ props }) => new NumberInput(props).init());
+    mountAll(NumberInput);
 </script>

@@ -49,5 +49,5 @@ const picker = DatePicker.ssr(Astro.locals.collector, { name: 'delivery', defaul
     import { mountAll } from 'html-primitives';
     import { DatePicker } from 'html-primitives/date-picker';
 
-    mountAll('datePicker', ({ props }) => new DatePicker(props).init());
+    mountAll(DatePicker);
 </script>

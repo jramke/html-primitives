@@ -1,6 +1,7 @@
 import * as zag from '@zag-js/file-upload';
 import { isValidFileType } from '@zag-js/file-utils';
 import { mergeProps } from '@zag-js/vanilla';
+import { translation } from '../../core/translations';
 import { defineComponent } from '../../core/zag-component';
 
 type ItemArgs = { file: File; type: zag.ItemType; errors: string[] };
@@ -14,6 +15,8 @@ type ItemArgs = { file: File; type: zag.ItemType; errors: string[] };
 export function fileValue(file: File): string {
     return `${file.name}-${file.size}`;
 }
+
+const fileText = translation((file: File) => ({ fileName: file.name }));
 
 // the parts of a file: rendered from its `File` by #renderItems(), not from the markup
 const FILE_PARTS = new Set([
@@ -52,7 +55,22 @@ export class FileUpload extends defineComponent(
         ...zag,
         anatomy: zag.anatomy.extendWith('emptyState', 'itemError', 'itemPreviewFallback'),
     },
-    { control: 'hiddenInput', keys: { itemGroup: ['type'] } }
+    {
+        control: 'hiddenInput',
+        keys: { itemGroup: ['type'] },
+        translations: {
+            itemPreview: fileText,
+            deleteFile: fileText,
+            fileDeleted: fileText,
+            filesAdded: translation(
+                (files: File[]) => ({
+                    count: files.length,
+                    fileNames: files.map(file => file.name).join(', '),
+                }),
+                files => files.length
+            ),
+        },
+    }
 ) {
     static templates = ['item'];
 

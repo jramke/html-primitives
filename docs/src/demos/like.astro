@@ -13,5 +13,5 @@ const like = Like.ssr(Astro.locals.collector, {});
     import { mountAll } from 'html-primitives';
     import { Like } from './like/like';
 
-    mountAll('like', ({ props }) => new Like(props).init());
+    mountAll(Like);
 </script>

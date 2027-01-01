@@ -19,5 +19,5 @@ const input = Input.ssr(Astro.locals.collector, {
     import { mountAll } from 'html-primitives';
     import { Input } from 'html-primitives/input';
 
-    mountAll('input', ({ props }) => new Input(props).init());
+    mountAll(Input);
 </script>

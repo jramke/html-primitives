@@ -34,5 +34,5 @@ const poll = Poll.ssr(Astro.locals.collector, { votes });
     import { mountAll } from 'html-primitives';
     import { Poll } from './poll/poll';
 
-    mountAll('poll', ({ props }) => new Poll(props).init());
+    mountAll(Poll);
 </script>

@@ -49,7 +49,7 @@ const part = (name: string) => ({ [`data-todo-footer-${name}`]: 'todos-footer' }
     import { subscribe } from 'valtio/vanilla';
     import { canUndo, clearDone, state, undo } from './store';
 
-    mount('dialog', 'todos-clear', ({ props, part, signal }) => {
+    mount(Dialog, 'todos-clear', ({ props, part, signal }) => {
         const dialog = new Dialog({
             ...props,
             open: false,

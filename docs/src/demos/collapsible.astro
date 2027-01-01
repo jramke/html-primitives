@@ -26,5 +26,5 @@ const collapsible = Collapsible.ssr(Astro.locals.collector, { collapsedHeight: '
     import { mountAll } from 'html-primitives';
     import { Collapsible } from 'html-primitives/collapsible';
 
-    mountAll('collapsible', ({ props }) => new Collapsible(props).init());
+    mountAll(Collapsible);
 </script>

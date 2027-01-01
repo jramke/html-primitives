@@ -30,5 +30,5 @@ const grid = GridList.ssr(Astro.locals.collector, { collection: { items: files }
     import { mountAll } from 'html-primitives';
     import { GridList } from 'html-primitives/gridlist';
 
-    mountAll('gridlist', ({ props }) => new GridList(props).init());
+    mountAll(GridList);
 </script>

@@ -54,6 +54,6 @@ const toc = Toc.ssr(Astro.locals.collector, { id: 'toc', items: headings });
     import { Pagination } from 'html-primitives/pagination';
     import { Toc } from 'html-primitives/toc';
 
-    mountAll('pagination', ({ props }) => new Pagination(props).init());
-    mountAll('toc', ({ props }) => new Toc(props).init());
+    mountAll(Pagination);
+    mountAll(Toc);
 </script>

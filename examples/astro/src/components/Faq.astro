@@ -28,5 +28,5 @@ const accordion = Accordion.ssr(Astro.locals.collector, { id: 'faq', defaultValu
     import { mountAll } from 'html-primitives';
     import { Accordion } from 'html-primitives/accordion';
 
-    mountAll('accordion', ({ props }) => new Accordion(props).init());
+    mountAll(Accordion);
 </script>

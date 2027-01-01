@@ -29,5 +29,5 @@ const toc = Toc.ssr(Astro.locals.collector, { items: headings });
     import { mountAll } from 'html-primitives';
     import { Toc } from 'html-primitives/toc';
 
-    mountAll('toc', ({ props }) => new Toc(props).init());
+    mountAll(Toc);
 </script>

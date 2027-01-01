@@ -18,5 +18,5 @@ const toolbar = Toolbar.ssr(Astro.locals.collector, {});
     import { mountAll } from 'html-primitives';
     import { Toolbar } from 'html-primitives/toolbar';
 
-    mountAll('toolbar', ({ props }) => new Toolbar(props).init());
+    mountAll(Toolbar);
 </script>

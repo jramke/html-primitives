@@ -45,6 +45,7 @@ what your server is responsible for:
 - **The markers** - `data-<component>-<part>="<id>"`, in kebab-case. Where a part exists several times, `data-value` tells
   them apart. The id is yours to choose, unique within the page.
 - **The props** - one block of JSON for the whole page, sorted by component and id.
+- **The texts** - in the props too, as [`translations`](/translations), if your page isn't in English.
 - **The first state** - `hidden` on everything that is closed, and the attributes your CSS looks at on what is selected,
   open or disabled.
 
@@ -124,4 +125,40 @@ into `items` next to the `props`, by the value of the item:
 
 ```json
 { "props": { "id": "product" }, "items": { "returns": { "disabled": true } } }
+```
+
+## Let your server write the types
+
+TypeScript knows the props of every component in this package from its class. The props of
+[your own components](/custom-components#type-the-props) are declared on your server. Write a command that reads them there
+and writes one file:
+
+```ts
+// types/components.d.ts, written by your command
+import 'html-primitives';
+
+declare module 'html-primitives' {
+    interface HydrationProps {
+        storeMap: { center: { lat: number; lng: number }; zoom?: number };
+    }
+}
+```
+
+`props.center.lat` is a number in `mountAll('storeMap', ({ props }) => …)` now. If somebody renames `center` on the server,
+the script that still reads it no longer compiles. Your `tsconfig.json` has to include the file, nothing else is needed.
+
+What your command should do:
+
+- **Use the name you mount** - if your templates render `shop:storeMap`, the key is `'shop:storeMap'`.
+- **Leave out what has a class** - `mountAll(Tabs)` is typed without an entry. Only components with a callback of their own
+  need one.
+- **Write what the JSON has** - a date your server sends as text is a `string`, and an object has the fields your JSON
+  encoder writes. Write `zoom?: number` for a prop you leave out when it's empty, and `zoom: number | null` for one you send
+  as `null`.
+- **Leave out the `id`** - every component has it.
+
+Commit the file, and run the command in your CI to see whether somebody changed a prop without it:
+
+```sh
+your-command && git diff --exit-code types/components.d.ts
 ```

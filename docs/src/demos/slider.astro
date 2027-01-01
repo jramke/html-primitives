@@ -33,5 +33,5 @@ const slider = Slider.ssr(Astro.locals.collector, {
     import { mountAll } from 'html-primitives';
     import { Slider } from 'html-primitives/slider';
 
-    mountAll('slider', ({ props }) => new Slider(props).init());
+    mountAll(Slider);
 </script>

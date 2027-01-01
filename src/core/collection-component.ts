@@ -69,7 +69,10 @@ export class CollectionComponent<
     #labelled = new WeakSet<HTMLElement>();
 
     transformProps(props: Props): Props {
-        return { ...props, collection: toListCollection(props.collection ?? { items: [] }) };
+        return {
+            ...super.transformProps(props),
+            collection: toListCollection(props.collection ?? { items: [] }),
+        };
     }
 
     initMachine(props: Props & { id: string }): Machine<any> {

@@ -28,5 +28,5 @@ const group = RadioGroup.ssr(Astro.locals.collector, { name: 'plan', defaultValu
     import { mountAll } from 'html-primitives';
     import { RadioGroup } from 'html-primitives/radio-group';
 
-    mountAll('radioGroup', ({ props }) => new RadioGroup(props).init());
+    mountAll(RadioGroup);
 </script>

@@ -37,5 +37,5 @@ const tags = TagsInput.ssr(Astro.locals.collector, { name: 'stack[]', defaultVal
     import { mountAll } from 'html-primitives';
     import { TagsInput } from 'html-primitives/tags-input';
 
-    mountAll('tagsInput', ({ props }) => new TagsInput(props).init());
+    mountAll(TagsInput);
 </script>

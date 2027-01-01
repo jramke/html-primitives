@@ -23,5 +23,5 @@ const avatars = people.map(() => Avatar.ssr(Astro.locals.collector, {}));
     import { mountAll } from 'html-primitives';
     import { Avatar } from 'html-primitives/avatar';
 
-    mountAll('avatar', ({ props }) => new Avatar(props).init());
+    mountAll(Avatar);
 </script>

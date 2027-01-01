@@ -15,7 +15,7 @@ const button = Button.ssr(Astro.locals.collector, { focusableWhenDisabled: true 
     import { Button } from 'html-primitives/button';
 
     // loading for a moment, as while a request runs: disabled, and the spinner shows
-    mountAll('button', ({ props }) => {
+    mountAll(Button, ({ props }) => {
         const button = new Button(props).init();
         button.api.addEventListener('click', () => {
             button.updateProps({ loading: true });

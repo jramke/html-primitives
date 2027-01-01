@@ -14,5 +14,5 @@ const toggle = Toggle.ssr(Astro.locals.collector, { defaultPressed: true });
     import { mountAll } from 'html-primitives';
     import { Toggle } from 'html-primitives/toggle';
 
-    mountAll('toggle', ({ props }) => new Toggle(props).init());
+    mountAll(Toggle);
 </script>

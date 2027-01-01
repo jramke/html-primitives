@@ -34,5 +34,5 @@ const steps = Steps.ssr(Astro.locals.collector, { items: items.map(({ value }) =
     import { mountAll } from 'html-primitives';
     import { Steps } from 'html-primitives/steps';
 
-    mountAll('steps', ({ props }) => new Steps(props).init());
+    mountAll(Steps);
 </script>

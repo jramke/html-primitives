@@ -1,6 +1,12 @@
-import type { Component, ComponentOptions } from './component';
+import type { Component } from './component';
 import { debugInDevelopment } from './debug';
 import { readHydrationDataBlocks } from './hydration';
+import {
+    nameOf,
+    type ComponentClass,
+    type HydrationEntryOf,
+    type HydrationPropsOf,
+} from './hydration-props';
 import { Markers } from './markers';
 import { assertComponentName, hasMarker, markerPrefix } from './kebab';
 import {
@@ -14,19 +20,12 @@ import { clones } from './template';
 import { bucket, own, store, type Follower, type HydrationEntry, type MountRecord } from './store';
 import { warn } from './warn';
 
-/** A component class: what `ssr()` and `defineComponent()` work with. */
-export interface ComponentClass<C extends Component<any, any> = Component<any, any>> {
-    new (props: any, options?: ComponentOptions): C;
-    componentName: string;
-}
-
 /** What `mountAll()` and `mount()` hand their callback for one instance the server rendered. */
-export interface MountData {
+export interface MountData<Props = HydrationPropsOf<string>> {
     /** The `id` of the instance. */
     id: string;
     /** The props the server rendered, `id` included. Add the ones only the client has, such as callbacks. */
-    // `name`: a Field and a FieldArray require it, and the entry has what `ssr()` was given
-    props: Record<string, any> & { id: string; name: any };
+    props: Props;
     /** `false` when the server rendered it with `autoMount: false`: only `mount()` mounts it. */
     autoMount: boolean;
     /**
@@ -52,9 +51,21 @@ export interface MountData {
  * Creates the instance of one hydration entry and returns it. A callback of plain code returns
  * nothing, and cleans up with the `signal`.
  */
-export type MountCallback<C extends Component<any, any> = Component<any, any>> = (
-    data: MountData
-) => C | void;
+export type MountCallback<
+    C extends Component<any, any> = Component<any, any>,
+    Props = HydrationPropsOf<string>,
+> = (data: MountData<Props>) => C | void;
+
+/** As `MountCallback`, for a class: the props are its own, and it has to return an instance. */
+type ClassCallback<T extends ComponentClass> = (
+    data: MountData<HydrationPropsOf<T>>
+) => InstanceType<T>;
+
+/** The callback of a class nobody passed one for. */
+const callbackOf = (component: ComponentClass | string, callback?: unknown) =>
+    (callback ??
+        (({ props }: MountData) =>
+            new (component as ComponentClass)(props).init())) as MountCallback;
 
 /** The `data-*` attribute names found in a piece of the page, and their elements, by value: an id for a part. */
 type PartAttributes = Map<string, { names: string[]; elements: Element[] }>;
@@ -108,17 +119,23 @@ function running(name: string, id: string): Follower | undefined {
 }
 
 /**
- * Finds a mounted instance by its component name and id.
+ * Finds a mounted instance by its component and id.
  *
- * @param name - The camelCase name of the component, e.g. `toggleGroup`.
+ * @param component - The class, or the name it was mounted with, e.g. `toggleGroup`.
  * @param id - The `id` the instance was rendered with.
  */
-export function getInstance<C extends Component<any, any> = Component<any, any>>(
-    name: string,
+export function getInstance<T extends ComponentClass>(
+    component: T,
     id: string
-): C | undefined {
+): InstanceType<T> | undefined;
+export function getInstance<C extends Component<any, any> = Component<any, any>>(
+    component: string,
+    id: string
+): C | undefined;
+export function getInstance(component: ComponentClass | string, id: string) {
+    const name = nameOf(component);
     assertComponentName(name);
-    return own(own(store().instances, name), id) as C | undefined;
+    return own(own(store().instances, name), id);
 }
 
 /**
@@ -130,17 +147,27 @@ export function getInstance<C extends Component<any, any> = Component<any, any>>
  * and skips what is mounted. A callback that throws is reported like any uncaught error, and the other
  * instances still mount.
  *
- * @param name - The camelCase name of the component, e.g. `toggleGroup`.
- * @param callback - Creates the instance of one hydration entry and returns it.
+ * @param component - The class, which is mounted under its `componentName`. Or a camelCase name, for
+ * code without a class and for a component that is rendered under another name.
+ * @param callback - Creates the instance of one hydration entry and returns it. A class needs it only for
+ * what the server cannot pass, such as a function.
  *
  * @example
  * ```ts
- * mountAll('accordion', ({ props }) =>
+ * mountAll(Tabs);
+ * mountAll(Accordion, ({ props }) =>
  *     new Accordion({ ...props, onValueChange: ({ value }) => console.log(value) }).init()
  * );
  * ```
  */
-export function mountAll(name: string, callback: MountCallback): void {
+export function mountAll<T extends ComponentClass>(component: T, callback?: ClassCallback<T>): void;
+export function mountAll<K extends string>(
+    component: K,
+    callback: MountCallback<Component<any, any>, HydrationPropsOf<K>>
+): void;
+export function mountAll(component: ComponentClass | string, given?: unknown): void {
+    const name = nameOf(component);
+    const callback = callbackOf(component, given);
     assertComponentName(name);
     debugInDevelopment();
     readHydrationDataBlocks();
@@ -155,20 +182,28 @@ export function mountAll(name: string, callback: MountCallback): void {
  * instance is destroyed once every element it rendered onto has left the page. Call `mount()` again
  * when its markup comes back.
  *
- * @param name - The camelCase name of the component, e.g. `dialog`.
+ * @param component - The class or the name, as for `mountAll()`.
  * @param id - The `id` the instance was rendered with.
  * @param callback - As for `mountAll()`.
  * @returns The instance, or `undefined` if the callback returned none or the page has no hydration
  * data for `id`.
  */
-export function mount<C extends Component<any, any>>(
-    name: string,
+export function mount<T extends ComponentClass>(
+    component: T,
     id: string,
-    callback: MountCallback<C>
-): C | undefined {
+    callback?: ClassCallback<T>
+): InstanceType<T> | undefined;
+export function mount<C extends Component<any, any>, K extends string = string>(
+    component: K,
+    id: string,
+    callback: MountCallback<C, HydrationPropsOf<K>>
+): C | undefined;
+export function mount(component: ComponentClass | string, id: string, given?: unknown) {
+    const name = nameOf(component);
+    const callback = callbackOf(component, given);
     assertComponentName(name);
     const existing = running(name, id);
-    if (existing && !destroyIfLeft(existing)) return getInstance<C>(name, id);
+    if (existing && !destroyIfLeft(existing)) return getInstance(name, id);
 
     debugInDevelopment();
     readHydrationDataBlocks();
@@ -182,7 +217,7 @@ export function mount<C extends Component<any, any>>(
         warn(`mount(): ${name} "${id}" is a stencil, mount a Template clone of it.`);
         return undefined;
     }
-    return (mountEntry(name, id, entry, callback) as C | void) ?? undefined;
+    return mountEntry(name, id, entry, callback) ?? undefined;
 }
 
 /**
@@ -190,14 +225,19 @@ export function mount<C extends Component<any, any>>(
  * the page. The record is the live one, an entry you add to it mounts like one from the server,
  * as for the components inside markup you clone.
  *
- * @param name - The name of the component, e.g. `tabs` or `ui:tabs`.
+ * @param component - The class or the name of the component, e.g. `Tabs` or `ui:tabs`.
  * @param id - The id of one instance.
  */
-export function getHydrationData(name: string): Record<string, HydrationEntry>;
-export function getHydrationData(name: string, id: string): HydrationEntry | undefined;
-export function getHydrationData(name: string, id?: string) {
+export function getHydrationData<T extends ComponentClass | string>(
+    component: T
+): Record<string, HydrationEntryOf<T>>;
+export function getHydrationData<T extends ComponentClass | string>(
+    component: T,
+    id: string
+): HydrationEntryOf<T> | undefined;
+export function getHydrationData(component: ComponentClass | string, id?: string) {
     readHydrationDataBlocks();
-    const entries = bucket(store().entries, name);
+    const entries = bucket(store().entries, nameOf(component));
     return id === undefined ? entries : own(entries, id);
 }
 
@@ -326,7 +366,7 @@ function mountEntry(name: string, id: string, entry: HydrationEntry, callback: M
     try {
         instance = callback({
             id,
-            props: entry.props as MountData['props'],
+            props: entry.props as HydrationPropsOf<string>,
             autoMount: entry.autoMount !== false,
             part: (part, parent) => markers.part(part, parent),
             optionalPart: (part, parent) => markers.optionalPart(part, parent),

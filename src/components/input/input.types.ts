@@ -1,6 +1,6 @@
 import type { EventObject } from '@zag-js/core';
 import type { JSX, PropTypes } from '@zag-js/types';
-import type { TranslationText } from './input.count';
+import type { TranslationText } from '../../core/translations';
 import type { CountDetails, MaxLengthBehavior } from './input.count';
 
 export interface InputTranslations {

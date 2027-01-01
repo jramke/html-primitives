@@ -1,6 +1,7 @@
 import { assertJson } from './json';
 import { assertComponentName, markerName } from './kebab';
-import type { Globals, HydrationData, HydrationEntry } from './store';
+import type { HydrationEntryOf } from './hydration-props';
+import type { Globals, HydrationData } from './store';
 import { warn } from './warn';
 
 /**
@@ -33,8 +34,8 @@ export interface Collector {
     readonly written: boolean;
     /** An id for an instance rendered without one, unique within the page, e.g. `tabs-k3f91`. */
     nextId(name: string): string;
-    /** Registers an instance. */
-    add(name: string, entry: HydrationEntry): void;
+    /** Registers an instance. A name in `HydrationProps` takes the props it has there. */
+    add<K extends string>(name: K, entry: HydrationEntryOf<K>): void;
     /**
      * The hydration data block: a `<script type="application/json">` the client reads. Empty when
      * nothing was collected. Put it anywhere in the page, the head is the usual place.

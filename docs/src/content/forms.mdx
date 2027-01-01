@@ -64,9 +64,9 @@ import { mountAll } from 'html-primitives';
 import { Field } from 'html-primitives/field';
 import { Form } from 'html-primitives/form';
 
-mountAll('field', ({ props }) => new Field(props).init());
+mountAll(Field);
 
-mountAll('form', ({ props }) =>
+mountAll(Form, ({ props }) =>
     new Form({
         ...props,
         onSubmit: async ({ api }) => {
@@ -200,7 +200,7 @@ A VAT number is required when somebody orders as a company. With `listenTo: ['ty
 the field `type`:
 
 ```ts
-mountAll('field', ({ props }) => {
+mountAll(Field, ({ props }) => {
     const field = new Field(props).init();
     field.api.addDependencyChangeListener(({ values }) => {
         field.api.setRequired(values.get('type') === 'business');

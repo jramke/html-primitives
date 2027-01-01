@@ -28,5 +28,5 @@ const timer = Timer.ssr(Astro.locals.collector, { countdown: true, startMs: 5 * 
     import { mountAll } from 'html-primitives';
     import { Timer } from 'html-primitives/timer';
 
-    mountAll('timer', ({ props }) => new Timer(props).init());
+    mountAll(Timer);
 </script>

@@ -7,7 +7,8 @@ import { assertComponentName, toKebabCase } from './kebab';
 import { Machine } from './machine';
 import { repeatParts, type Entry } from './repeat';
 import { Template } from './template';
-import type { ComponentClass } from './mount';
+import type { ComponentClass } from './hydration-props';
+import { applyTranslationRules, type TranslationRules, type WithTexts } from './translations';
 import { createSsr, type SsrOptions, type SsrResult } from './ssr';
 
 /** What `defineComponent()` needs from a Zag package: `import * as tabs from '@zag-js/tabs'`. */
@@ -80,7 +81,7 @@ export type ListOf<Api> =
     | { in: PartName<Api> | (string & {}); entries: (api: Api) => Entry[] };
 
 /** What `defineComponent()` takes besides the Zag package. */
-export interface DefineComponentOptions<Api> {
+export interface DefineComponentOptions<Api, Rules extends TranslationRules = TranslationRules> {
     /**
      * The keys of the parts that are told apart by more than `value` and `index`, see
      * `PartKeys`. Each is read from its `data-<key>` attribute, which Zag writes itself for most.
@@ -104,6 +105,11 @@ export interface DefineComponentOptions<Api> {
      * see `FieldContext`.
      */
     control?: PartName<Api>;
+    /**
+     * The `translations` the machine wants as functions, by name, see `translation()`: the prop takes
+     * them as texts too, so any server can write them.
+     */
+    translations?: Rules;
 }
 
 /**
@@ -244,6 +250,8 @@ export class ZagComponent<
     static lists: Record<string, ListOf<any>> = {};
     /** The part a surrounding Field labels and describes, see `DefineComponentOptions.control`. */
     static control?: string;
+    /** The translations it takes as texts too, see `DefineComponentOptions.translations`. */
+    static translations: TranslationRules = {};
     /**
      * The parts its own `render()` clones from a `<template>`, beyond those of `lists`: what a template
      * renders inside a `<template>` for it, see `contract.json`.
@@ -275,6 +283,20 @@ export class ZagComponent<
     /** The Zag package of the class. */
     get zag(): ZagModule {
         return (this.constructor as typeof ZagComponent).zag;
+    }
+
+    /**
+     * Makes functions of the `translations` given as texts. Call it from an override of a component that
+     * has some.
+     */
+    transformProps(props: Props): Props {
+        const { translations, locale } = props as {
+            translations?: Record<string, unknown> | null;
+            locale?: string;
+        };
+        if (!translations) return props;
+        const rules = (this.constructor as typeof ZagComponent).translations;
+        return { ...props, translations: applyTranslationRules(translations, rules, locale) };
     }
 
     /** Builds the machine of the Zag package, with the props of a Field around it as a source. */
@@ -704,13 +726,18 @@ export function defineComponent<
     C extends (service: ServiceOf<M>, normalize: typeof normalizeProps) => any,
     Rest extends Omit<ZagModule, 'machine' | 'connect'>,
     Z extends ZagModule = { machine: M; connect: C } & Rest,
+    Rules extends TranslationRules = {},
 >(
     name: string,
     zag: { machine: M; connect: C } & Rest,
-    options: DefineComponentOptions<ZagApi<Z>> = {}
-): typeof ZagComponent<Partial<ZagProps<Z>> & BaseProps, ZagApi<Z>, PartsOf<Z>> {
+    options: DefineComponentOptions<ZagApi<Z>, Rules> = {}
+): typeof ZagComponent<WithTexts<Partial<ZagProps<Z>>, Rules> & BaseProps, ZagApi<Z>, PartsOf<Z>> {
     assertComponentName(name);
-    return class extends ZagComponent<Partial<ZagProps<Z>> & BaseProps, ZagApi<Z>, PartsOf<Z>> {
+    return class extends ZagComponent<
+        WithTexts<Partial<ZagProps<Z>>, Rules> & BaseProps,
+        ZagApi<Z>,
+        PartsOf<Z>
+    > {
         static componentName = name;
         static zag = zag as unknown as Z;
         static keys = (options.keys ?? {}) as Record<string, string[] | undefined>;
@@ -720,5 +747,6 @@ export function defineComponent<
         >;
         static lists = (options.lists ?? {}) as Record<string, ListOf<any>>;
         static control = options.control as string | undefined;
+        static translations = options.translations ?? {};
     };
 }

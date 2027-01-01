@@ -5,7 +5,7 @@ import { withGlobals } from './globals';
 import { assertJson } from './json';
 import { markerPrefix, toKebabCase } from './kebab';
 import { templateAttr } from './repeat';
-import type { ComponentClass } from './mount';
+import type { ComponentClass } from './hydration-props';
 import type { HydrationEntry } from './store';
 import { partsOf, type FieldContext, type PartFunctions, type ZagComponent } from './zag-component';
 import { warn } from './warn';
