@@ -33,6 +33,8 @@ export interface HydrationEntry {
  * Name yours for TypeScript:
  *
  * ```ts
+ * import type {} from 'html-primitives';
+ *
  * declare module 'html-primitives' {
  *     interface Globals {
  *         currency?: string;

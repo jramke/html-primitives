@@ -4,11 +4,30 @@ import type { Globals, HydrationData, HydrationEntry } from './store';
 import { warn } from './warn';
 
 /**
+ * Values for the server only, see `CollectorOptions.serverGlobals`. Name yours for TypeScript:
+ *
+ * ```ts
+ * import type {} from 'html-primitives/ssr';
+ *
+ * declare module 'html-primitives/ssr' {
+ *     interface ServerGlobals {
+ *         user?: User;
+ *     }
+ * }
+ * ```
+ */
+export interface ServerGlobals {
+    [name: string]: unknown;
+}
+
+/**
  * Collects the hydration data of one page, or one fragment, while it renders. Create one per
  * request or fragment.
  */
 export interface Collector {
-    /** What was collected so far. */
+    /** All globals of the page, those for the server only included, for your templates. */
+    readonly globals: Globals & ServerGlobals;
+    /** What was collected so far, all of which ends up in the page. */
     readonly data: HydrationData;
     /** @internal Whether `toScript()` ran: what is collected afterwards is not in its block. */
     readonly written: boolean;
@@ -30,11 +49,24 @@ export interface CollectorOptions {
      * `dir` are the default of every component rendered with this collector, see `Globals`.
      */
     globals?: Globals;
+    /**
+     * Values that stay on the server, such as the user or a database connection: `collector.globals` has
+     * them, the page does not. They can be anything, not only JSON.
+     */
+    serverGlobals?: ServerGlobals;
 }
 
 /** Creates a collector, see `Collector`. */
-export function createCollector({ globals }: CollectorOptions = {}): Collector {
+export function createCollector({ globals, serverGlobals }: CollectorOptions = {}): Collector {
     for (const [name, value] of Object.entries(globals ?? {})) assertJson(value, name, 'global');
+    for (const name of Object.keys(serverGlobals ?? {})) {
+        // the browser would start with another value than the server rendered
+        if (name === 'locale' || name === 'dir' || Object.hasOwn(globals ?? {}, name)) {
+            throw new Error(
+                `[html-primitives] The global \`${name}\` is in \`serverGlobals\`, but the browser needs it too. Put it in \`globals\` only.`
+            );
+        }
+    }
     let count = 0;
     let written = false;
     // its own segment in every id it makes, so the block of a fragment rendered by another collector
@@ -43,6 +75,7 @@ export function createCollector({ globals }: CollectorOptions = {}): Collector {
     const data: HydrationData = { components: {}, ...(globals && { globals }) };
 
     return {
+        globals: { ...serverGlobals, ...globals },
         data,
         get written() {
             return written;

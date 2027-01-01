@@ -42,6 +42,34 @@ describe('the globals of a page', () => {
     });
 });
 
+describe('the globals for the server only', () => {
+    it('are there for the templates and never reach the page', () => {
+        const db = { query: () => 'rows' };
+        const collector = createCollector({
+            globals: { locale: 'de-DE' },
+            serverGlobals: { db, token: 'secret' },
+        });
+        expect(collector.globals).toEqual({ locale: 'de-DE', db, token: 'secret' });
+
+        Tabs.ssr(collector, { id: 't' });
+        document.body.innerHTML = collector.toScript();
+        expect(document.body.innerHTML).not.toContain('secret');
+        expect(getGlobals()).toEqual({ locale: 'de-DE' });
+
+        // nothing to write on a page that only has these
+        expect(createCollector({ serverGlobals: { db } }).toScript()).toBe('');
+    });
+
+    it('have no name the browser needs', () => {
+        const create = (serverGlobals: Record<string, unknown>) =>
+            createCollector({ globals: { cart: 1 }, serverGlobals });
+
+        expect(() => create({ cart: 2 })).toThrow('The global `cart` is in `serverGlobals`');
+        expect(() => create({ locale: 'de-DE' })).toThrow('The global `locale`');
+        expect(create({ user: 2 }).globals.user).toBe(2);
+    });
+});
+
 describe('`locale` and `dir` of the globals', () => {
     const globals = { locale: 'de-DE', dir: 'rtl' } as const;
 

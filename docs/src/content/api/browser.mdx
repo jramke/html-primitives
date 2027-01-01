@@ -93,12 +93,17 @@ const price = new Intl.NumberFormat(locale, { style: 'currency', currency });
 Tell TypeScript about your own ones, or they are `unknown`:
 
 ```ts
+// the import makes this add to the types instead of replacing them
+import type {} from 'html-primitives';
+
 declare module 'html-primitives' {
     interface Globals {
         currency?: string;
     }
 }
 ```
+
+`ServerGlobals` in `html-primitives/ssr` is the same for the [server-only ones](/api/server#globals).
 
 This only works in the browser. On the server, [read them from the collector](/api/server#globals).
 
