@@ -1,6 +1,7 @@
 import { assertJson } from './json';
 import { assertComponentName, markerName } from './kebab';
 import type { Globals, HydrationData, HydrationEntry } from './store';
+import { warn } from './warn';
 
 /**
  * Collects the hydration data of one page, or one fragment, while it renders. Create one per
@@ -51,8 +52,8 @@ export function createCollector({ globals }: CollectorOptions = {}): Collector {
             assertComponentName(name);
             const instances = (data.components[name] ??= {});
             if (Object.hasOwn(instances, entry.props.id)) {
-                console.warn(
-                    `[html-primitives] Two ${name} instances have the id "${entry.props.id}". Ids must be unique within a page.`
+                warn(
+                    `Two ${name} instances have the id "${entry.props.id}". Ids must be unique within a page.`
                 );
             }
             instances[entry.props.id] = entry;

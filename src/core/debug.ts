@@ -28,9 +28,13 @@ declare global {
  * `data-state`, `aria-selected`, … - since the page showed it in another state until then: a template
  * that leaves out a state, or props in the browser that differ from the ones it was rendered with.
  *
+ * It works on the server too, where `ssr()` and the collector then warn, for example about two
+ * instances with the same id. It counts for the whole process there, not for one request.
+ *
  * It turns itself on in development: when your bundler sets `process.env.NODE_ENV` to
  * `'development'`, as Vite and webpack do in their dev servers, the first `mountAll()` or `mount()`
- * calls it. `debug(false)` before them keeps it off. Without a bundler, call it yourself.
+ * calls it. `debug(false)` before them keeps it off. Without a bundler, call it yourself. A server
+ * follows the `NODE_ENV` it runs with.
  *
  * It exposes the state of every instance to any script of the page: never call it in production.
  *
@@ -39,11 +43,12 @@ declare global {
 export function debug(enabled = true): void {
     if (!enabled) {
         store().debug = false;
-        delete window.htmlPrimitives;
+        if (typeof window !== 'undefined') delete window.htmlPrimitives;
         return;
     }
-    readHydrationDataBlocks();
     store().debug = { snapshotParts, warnAboutChangedParts, warnAboutTemplates };
+    if (typeof document === 'undefined') return;
+    readHydrationDataBlocks();
     window.htmlPrimitives = {
         get hydrationData() {
             return store().entries;

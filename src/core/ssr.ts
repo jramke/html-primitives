@@ -7,6 +7,7 @@ import { templateAttr } from './repeat';
 import type { ComponentClass } from './mount';
 import type { HydrationEntry } from './store';
 import { partsOf, type FieldContext, type PartFunctions, type ZagComponent } from './zag-component';
+import { warn } from './warn';
 
 /** Attributes as HTML has them: every value a string. */
 export type HtmlAttrs = Record<string, string>;
@@ -182,8 +183,8 @@ export function createSsr<C extends ZagComponent<any, any>>(
     for (const part of getters) {
         result[part] = (args: Record<string, unknown> = {}) => {
             if (recordItem(entry, args) && collector.written) {
-                console.warn(
-                    `[html-primitives] ${Ctor.componentName} "${id}": ${part}() recorded the item "${String(args.value)}" after toScript(), so the browser does not get it. Write the block after the page rendered.`
+                warn(
+                    `${Ctor.componentName} "${id}": ${part}() recorded the item "${String(args.value)}" after toScript(), so the browser does not get it. Write the block after the page rendered.`
                 );
             }
             const html = toHtmlAttrs(instance.resolvePart(part, args)?.props ?? {});

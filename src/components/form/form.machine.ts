@@ -1,6 +1,5 @@
 import { createMachine } from '@zag-js/core';
 import { nextTick } from '@zag-js/dom-query';
-import { store } from '../../core/store';
 import * as dom from './form.dom';
 import {
     focusField,
@@ -20,6 +19,7 @@ import {
     validateWithValidation,
 } from './form.validation';
 import { readFormValues } from './form.values';
+import { warn } from '../../core/warn';
 
 export const machine = createMachine<FormSchema>({
     initialState() {
@@ -107,10 +107,9 @@ export const machine = createMachine<FormSchema>({
 
                     const onSubmit = prop('onSubmit');
                     if (!onSubmit) {
-                        if (store().debug)
-                            console.warn(
-                                '[html-primitives] Form has no onSubmit: a valid submit is only prevented and shown as success. Pass onSubmit to send the values.'
-                            );
+                        warn(
+                            'Form has no onSubmit: a valid submit is only prevented and shown as success. Pass onSubmit to send the values.'
+                        );
                         send({ type: 'SUCCESS' });
                         return;
                     }

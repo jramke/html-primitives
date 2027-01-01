@@ -1,4 +1,5 @@
 import { hasMarker, markerPrefix, toKebabCase } from './kebab';
+import { warn } from './warn';
 
 /**
  * @internal
@@ -92,8 +93,8 @@ export function warnAboutChangedParts(name: string, id: string, before: Snapshot
         }
     }
     if (changes.length === 0) return;
-    console.warn(
-        `[html-primitives] ${name} "${id}" looked different before it mounted. Write this state in the template, or render it with ssr(), so the page shows the same from the start:\n  ${changes.join('\n  ')}`
+    warn(
+        `${name} "${id}" looked different before it mounted. Write this state in the template, or render it with ssr(), so the page shows the same from the start:\n  ${changes.join('\n  ')}`
     );
 }
 
@@ -131,5 +132,5 @@ export function warnAboutTemplates(name: string, id: string): void {
         seen.set(template.parentElement, list.add(label));
     }
     if (problems.length === 0) return;
-    console.warn(`[html-primitives] ${name} "${id}":\n  ${problems.join('\n  ')}`);
+    warn(`${name} "${id}":\n  ${problems.join('\n  ')}`);
 }

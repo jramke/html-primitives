@@ -12,6 +12,7 @@ import {
 } from './observe';
 import { clones } from './template';
 import { bucket, own, store, type Follower, type HydrationEntry, type MountRecord } from './store';
+import { warn } from './warn';
 
 /** A component class: what `ssr()` and `defineComponent()` work with. */
 export interface ComponentClass<C extends Component<any, any> = Component<any, any>> {
@@ -174,13 +175,11 @@ export function mount<C extends Component<any, any>>(
     observePage();
     const entry = own(own(store().entries, name), id);
     if (!entry) {
-        console.warn(`[html-primitives] mount(): no hydration data for ${name} "${id}".`);
+        warn(`mount(): no hydration data for ${name} "${id}".`);
         return undefined;
     }
     if (entry.stencil) {
-        console.warn(
-            `[html-primitives] mount(): ${name} "${id}" is a stencil, mount a Template clone of it.`
-        );
+        warn(`mount(): ${name} "${id}" is a stencil, mount a Template clone of it.`);
         return undefined;
     }
     return (mountEntry(name, id, entry, callback) as C | void) ?? undefined;
@@ -211,7 +210,7 @@ export function getHydrationData(name: string, id?: string) {
  */
 export function mountWithin(element: Element): void {
     if (!element.isConnected) {
-        console.warn('[html-primitives] mountWithin(): the element is not in the page.');
+        warn('mountWithin(): the element is not in the page.');
         return;
     }
     readHydrationDataBlocks();

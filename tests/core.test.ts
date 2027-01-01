@@ -63,6 +63,7 @@ describe('the hydration data block', () => {
 describe('a collector', () => {
     it('warns about an item recorded after toScript(), which its block does not carry', () => {
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        debug();
         const collector = createCollector();
         const accordion = Accordion.ssr(collector, { id: 'faq' });
         accordion.item({ value: 'one', disabled: true });
