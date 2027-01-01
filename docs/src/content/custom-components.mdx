@@ -142,8 +142,8 @@ declare module 'html-primitives' {
 Now `collector.add('storeMap', { props: { id: 'berlin', zoom: '12' } })` is an error on the server, and in the browser
 `props.zoom` is a number in the callback of `mountAll('storeMap', …)`. The `id` is always there.
 
-If your server isn't written in JavaScript, nothing checks what it sends. Generate the interface from your code there, so
-that the types follow it.
+If your server isn't written in JavaScript, nothing checks what it sends. Let it
+[write the interface itself](/connectors#let-your-server-write-the-types), so that the types follow your code there.
 
 ### Clean up when the markup leaves
 
