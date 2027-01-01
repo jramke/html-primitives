@@ -47,6 +47,10 @@ const MEASURED_PARTS: Record<string, true | string[]> = {
     // shown once they are placed or loaded
     'data-tabs-indicator': ['hidden'],
     'data-radio-group-indicator': ['hidden'],
+    // without a tabindex if something in the panel is focusable
+    'data-tabs-content': ['tabindex'],
+    // hidden with its content, once it knows that there is a viewport
+    'data-popover-arrow': ['hidden'],
     'data-avatar-root': true,
     'data-avatar-image': true,
     'data-avatar-fallback': true,

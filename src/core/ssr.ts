@@ -1,6 +1,7 @@
 import type { Attrs } from '@zag-js/vanilla';
 import { toStyleString } from '@zag-js/vanilla';
 import type { Collector } from './collector';
+import { withGlobals } from './globals';
 import { assertJson } from './json';
 import { markerPrefix, toKebabCase } from './kebab';
 import { templateAttr } from './repeat';
@@ -134,8 +135,9 @@ export function createSsr<C extends ZagComponent<any, any>>(
     const entry: HydrationEntry = { props: { ...props, id } };
     if (autoMount === false) entry.autoMount = false;
     if (stencil) entry.stencil = true;
-    const instance = new Ctor({ ...entry.props, parts });
-    instance.takeGlobals(collector.data.globals ?? {});
+    // from the collector, as a server renders several pages at once; the browser adds them by itself
+    const withDefaults = withGlobals(entry.props, collector.data.globals ?? {});
+    const instance = new Ctor({ ...withDefaults, parts });
     if (inside?.field) instance.takeField(inside.field);
     instance.build();
     collector.add(Ctor.componentName, entry);

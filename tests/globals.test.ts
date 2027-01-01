@@ -78,6 +78,17 @@ describe('`locale` and `dir` of the globals', () => {
         ]);
     });
 
+    it('stay those a component started with when later markup brings others', async () => {
+        document.body.innerHTML = createCollector({ globals }).toScript();
+        const input = new NumberInput({ id: 'n', defaultValue: 1.5 }).init();
+        document.body.innerHTML = createCollector({ globals: { locale: 'en-US' } }).toScript();
+        expect(getGlobals().locale).toBe('en-US');
+
+        input.updateProps({ disabled: true });
+        expect(input.userProps.locale).toBe('de-DE');
+        input.destroy();
+    });
+
     it('of one request do not reach another one on the same server', () => {
         const german = NumberInput.ssr(createCollector({ globals }), { defaultValue: 1.5 });
         const other = NumberInput.ssr(createCollector(), { defaultValue: 1.5 });

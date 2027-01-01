@@ -100,7 +100,7 @@ declare module 'html-primitives' {
 }
 ```
 
-In a component of your own, use `this.globals`. That also works on the server, where several pages render at the same time.
+This only works in the browser. On the server, [read them from the collector](/api/server#globals).
 
 ## Render lists and templates
 

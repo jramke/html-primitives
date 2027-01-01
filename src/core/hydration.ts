@@ -28,7 +28,7 @@ export function readHydrationDataBlocks(doc: Document = document): void {
 
 /**
  * The values the server gave to every script of the page, see `Globals`. An empty object when there are
- * none. It is for the browser: on the server, a component has them as `this.globals`.
+ * none. It is for the browser: on the server, they are in `collector.data.globals`.
  *
  * ```ts
  * const { locale, currency = 'EUR' } = getGlobals();
