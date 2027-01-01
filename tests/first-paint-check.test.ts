@@ -1,6 +1,8 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { debug, mountAll } from '../src';
+import { debug, mountAll, type Component, type ComponentClass } from '../src';
+import { Popover } from '../src/components/popover/popover';
 import { Tabs } from '../src/components/tabs/tabs';
+import { snapshotParts, warnAboutChangedParts } from '../src/core/first-paint-check';
 import { renderOnServer, resetPage } from './helpers';
 
 afterEach(() => {
@@ -32,6 +34,18 @@ const mount = async () => {
     return warn;
 };
 
+// A browser renders what Zag finds out in the first frame before the check runs, jsdom only after it:
+// compares once more when that is done.
+const warningsOnceSettled = async (name: string, id: string, Ctor: ComponentClass<Component>) => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    debug();
+    const before = snapshotParts(name, id);
+    mountAll(name, ({ props }) => new Ctor(props).init());
+    await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve)));
+    warnAboutChangedParts(name, id, before);
+    return warn;
+};
+
 it('warns in debug mode when mounting changes how a part looks', async () => {
     page('a');
     const warn = await mount();
@@ -60,6 +74,47 @@ it('stays quiet for an instance the server getters rendered', async () => {
     const values = [{ value: 'a' }, { value: 'b' }];
     renderOnServer(Tabs, { id: 't', defaultValue: 'a' }, { trigger: values, content: values });
     expect(await mount()).not.toHaveBeenCalled();
+});
+
+it('stays quiet about the tab stop of a panel with a link in it', async () => {
+    const [root, list, trigger, content] = renderOnServer(
+        Tabs,
+        { id: 't', defaultValue: 'a' },
+        {
+            root: [undefined],
+            list: [undefined],
+            trigger: [{ value: 'a' }],
+            content: [{ value: 'a' }],
+        }
+    );
+    root.el.append(list.el, content.el);
+    list.el.append(trigger.el);
+    content.el.innerHTML = '<a href="/">Terms</a>';
+    // jsdom has no layout, and Zag only counts what is visible
+    content.el.querySelector('a')!.getClientRects = () => [{}] as unknown as DOMRectList;
+    expect(content.el.getAttribute('tabindex')).toBe('0');
+
+    const warn = await warningsOnceSettled('tabs', 't', Tabs);
+    expect(content.el.hasAttribute('tabindex')).toBe(false);
+    expect(warn).not.toHaveBeenCalled();
+});
+
+it('stays quiet about the arrow of a closed popover with a viewport', async () => {
+    const [content, viewport, arrow] = renderOnServer(
+        Popover,
+        { id: 'p' },
+        {
+            content: [undefined],
+            viewport: [undefined],
+            arrow: [undefined],
+        }
+    );
+    content.el.append(viewport.el, arrow.el);
+    expect(arrow.el.hidden).toBe(false);
+
+    const warn = await warningsOnceSettled('popover', 'p', Popover);
+    expect(arrow.el.hidden).toBe(true);
+    expect(warn).not.toHaveBeenCalled();
 });
 
 it('warns in debug mode about a template no entry can use, and not about a usable one', () => {

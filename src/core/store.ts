@@ -26,10 +26,36 @@ export interface HydrationEntry {
     stencil?: boolean;
 }
 
+/**
+ * Values the server gives to every script of the page, once instead of per component. Any JSON goes in.
+ * `locale` and `dir` are also the default of the component props with these names.
+ *
+ * Name yours for TypeScript:
+ *
+ * ```ts
+ * import type {} from 'html-primitives';
+ *
+ * declare module 'html-primitives' {
+ *     interface Globals {
+ *         currency?: string;
+ *     }
+ * }
+ * ```
+ */
+export interface Globals {
+    /** The language of the page as a BCP 47 tag, e.g. `de-DE`. */
+    locale?: string;
+    /** The direction of the text. */
+    dir?: 'ltr' | 'rtl';
+    [name: string]: unknown;
+}
+
 /** The JSON of a hydration data block. */
 export interface HydrationData {
     /** The entries by component name and instance id. */
     components: Record<string, Record<string, HydrationEntry>>;
+    /** See `Globals`. */
+    globals?: Globals;
 }
 
 /** @internal The selector of a hydration data block. */
@@ -61,6 +87,8 @@ export interface MountRecord {
 
 interface Store {
     entries: Record<string, Record<string, HydrationEntry>>;
+    /** Replaced by every block with globals, never changed: a component keeps the ones it started with. */
+    globals: Globals;
     instances: Record<string, Record<string, Component<any, any>>>;
     /** The stand-ins for the callbacks that returned no instance, which `getInstance()` does not find. */
     plain: Record<string, Record<string, Follower>>;
@@ -91,6 +119,7 @@ export function store(): Store {
     const target = globalThis as unknown as Record<symbol, Store | undefined>;
     return (target[KEY] ??= {
         entries: Object.create(null),
+        globals: {},
         instances: Object.create(null),
         plain: Object.create(null),
         mounters: Object.create(null),

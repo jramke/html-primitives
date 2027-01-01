@@ -1,4 +1,4 @@
-import { BLOCK_SELECTOR, bucket, store, type HydrationData } from './store';
+import { BLOCK_SELECTOR, bucket, store, type Globals, type HydrationData } from './store';
 
 /**
  * @internal
@@ -22,5 +22,19 @@ export function readHydrationDataBlocks(doc: Document = document): void {
         for (const [name, instances] of Object.entries(data.components ?? {})) {
             Object.assign(bucket(entries, name), instances);
         }
+        if (data.globals) store().globals = { ...store().globals, ...data.globals };
     }
+}
+
+/**
+ * The values the server gave to every script of the page, see `Globals`. An empty object when there are
+ * none. It is for the browser: on the server, they are in `collector.globals`.
+ *
+ * ```ts
+ * const { locale, currency = 'EUR' } = getGlobals();
+ * ```
+ */
+export function getGlobals(): Globals {
+    if (typeof document !== 'undefined') readHydrationDataBlocks();
+    return store().globals;
 }

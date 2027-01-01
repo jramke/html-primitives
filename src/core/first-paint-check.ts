@@ -1,4 +1,5 @@
 import { hasMarker, markerPrefix, toKebabCase } from './kebab';
+import { warn } from './warn';
 
 /**
  * @internal
@@ -46,6 +47,10 @@ const MEASURED_PARTS: Record<string, true | string[]> = {
     // shown once they are placed or loaded
     'data-tabs-indicator': ['hidden'],
     'data-radio-group-indicator': ['hidden'],
+    // without a tabindex if something in the panel is focusable
+    'data-tabs-content': ['tabindex'],
+    // hidden with its content, once it knows that there is a viewport
+    'data-popover-arrow': ['hidden'],
     'data-avatar-root': true,
     'data-avatar-image': true,
     'data-avatar-fallback': true,
@@ -92,8 +97,8 @@ export function warnAboutChangedParts(name: string, id: string, before: Snapshot
         }
     }
     if (changes.length === 0) return;
-    console.warn(
-        `[html-primitives] ${name} "${id}" looked different before it mounted. Write this state in the template, or render it with ssr(), so the page shows the same from the start:\n  ${changes.join('\n  ')}`
+    warn(
+        `${name} "${id}" looked different before it mounted. Write this state in the template, or render it with ssr(), so the page shows the same from the start:\n  ${changes.join('\n  ')}`
     );
 }
 
@@ -131,5 +136,5 @@ export function warnAboutTemplates(name: string, id: string): void {
         seen.set(template.parentElement, list.add(label));
     }
     if (problems.length === 0) return;
-    console.warn(`[html-primitives] ${name} "${id}":\n  ${problems.join('\n  ')}`);
+    warn(`${name} "${id}":\n  ${problems.join('\n  ')}`);
 }

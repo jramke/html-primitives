@@ -8,7 +8,7 @@ import { ZagComponent, type PartsOf } from '../../core/zag-component';
 export interface MenuProps extends Partial<zag.Props>, BaseProps {
     /** The id of the menu this one is a submenu of. Its trigger item carries this menu's id. */
     parentId?: string;
-    /** The locale the filter of the input compares the items in. The `lang` of the page by default. */
+    /** The locale the filter of the input compares the items in. The one of the globals by default, else the `lang` of the page. */
     locale?: string;
     /** Called when a checkbox or radio item changes. The menu keeps the state, Zag does not. */
     onCheckedChange?: (details: { value: string; checked: boolean }) => void;
