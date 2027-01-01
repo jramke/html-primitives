@@ -114,10 +114,9 @@ In a component of your own, use `this.globals`. That also works on the server, w
 
 ## Helpers
 
-| Name                                                   | What it does                                                                                                                                |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `getHydrationData(name, id?)`                          | Returns the props the server wrote into the page                                                                                            |
-| `mergeProps(props, more)`                              | Merges the props of a part, listeners included                                                                                              |
-| `toListCollection(collection)`                         | Turns the collection of a Select from the props into the `ListCollection` of Zag.js                                                         |
-| `provide(el, key, value)`, `inject(el, key, listener)` | Hands a value to the components inside an element, in whatever order they start                                                             |
-| `debug()`                                              | Warns when a component looked different before it started, see [Install](/install#check-your-markup-while-you-develop). Also for the server |
+| Name                                                   | What it does                                                                        |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| `getHydrationData(name, id?)`                          | Returns the props the server wrote into the page                                    |
+| `mergeProps(props, more)`                              | Merges the props of a part, listeners included                                      |
+| `toListCollection(collection)`                         | Turns the collection of a Select from the props into the `ListCollection` of Zag.js |
+| `provide(el, key, value)`, `inject(el, key, listener)` | Hands a value to the components inside an element, in whatever order they start     |

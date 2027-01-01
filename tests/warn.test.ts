@@ -1,6 +1,5 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { debug } from '../src';
 import { Accordion } from '../src/components/accordion/accordion';
 import { createCollector } from '../src/ssr';
 
@@ -34,7 +33,7 @@ const both = [
 ];
 
 describe('the warnings of the server', () => {
-    it('follow NODE_ENV', () => {
+    it('show in development only', () => {
         vi.stubEnv('NODE_ENV', 'production');
         // a positive control: it did render
         expect(renderWithMistakes()).toContain('"faq"');
@@ -43,18 +42,5 @@ describe('the warnings of the server', () => {
         vi.stubEnv('NODE_ENV', 'development');
         renderWithMistakes();
         expect(messages()).toEqual(both);
-    });
-
-    it('follow debug() over NODE_ENV', () => {
-        vi.stubEnv('NODE_ENV', 'production');
-        debug();
-        renderWithMistakes();
-        expect(messages()).toEqual(both);
-
-        warn.mockClear();
-        vi.stubEnv('NODE_ENV', 'development');
-        debug(false);
-        expect(renderWithMistakes()).toContain('"faq"');
-        expect(messages()).toEqual([]);
     });
 });

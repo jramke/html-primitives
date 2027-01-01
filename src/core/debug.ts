@@ -21,33 +21,29 @@ declare global {
 }
 
 /**
- * Puts the hydration data and the mounted instances on `window.htmlPrimitives`, to look at them
- * in the console. The blocks are removed from the page once read, so this is where the data is.
+ * For a connector whose server knows better than the build whether the page is in development, such as
+ * one with built assets: call it with that before the first `mountAll()`. Nobody else needs it, as it
+ * turns itself on in development: when your bundler sets `process.env.NODE_ENV` to `'development'`, as
+ * Vite and webpack do in their dev servers. Calling it keeps the checks in a production build.
+ *
+ * It puts the hydration data and the mounted instances on `window.htmlPrimitives`, to look at them in
+ * the console. The blocks are removed from the page once read, so this is where the data is.
  *
  * It also warns when an instance mounting changes how one of its parts looks - `hidden`,
  * `data-state`, `aria-selected`, … - since the page showed it in another state until then: a template
  * that leaves out a state, or props in the browser that differ from the ones it was rendered with.
  *
- * It works on the server too, where `ssr()` and the collector then warn, for example about two
- * instances with the same id. It counts for the whole process there, not for one request.
+ * It exposes the state of every instance to any script of the page: never turn it on in production.
  *
- * It turns itself on in development: when your bundler sets `process.env.NODE_ENV` to
- * `'development'`, as Vite and webpack do in their dev servers, the first `mountAll()` or `mount()`
- * calls it. `debug(false)` before them keeps it off. Without a bundler, call it yourself. A server
- * follows the `NODE_ENV` it runs with.
- *
- * It exposes the state of every instance to any script of the page: never call it in production.
- *
- * @param enabled - `false` turns it off.
+ * @param enabled - `false` turns it off, also in a development build.
  */
 export function debug(enabled = true): void {
     if (!enabled) {
         store().debug = false;
-        if (typeof window !== 'undefined') delete window.htmlPrimitives;
+        delete window.htmlPrimitives;
         return;
     }
     store().debug = { snapshotParts, warnAboutChangedParts, warnAboutTemplates };
-    if (typeof document === 'undefined') return;
     readHydrationDataBlocks();
     window.htmlPrimitives = {
         get hydrationData() {

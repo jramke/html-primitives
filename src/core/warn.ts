@@ -3,8 +3,8 @@ import { store } from './store';
 /**
  * @internal
  *
- * Warns the developer, in the console of the browser or the server. Only while debugging: what
- * `debug()` was called with, else whether `process.env.NODE_ENV` is `'development'`.
+ * Warns the developer, in the console of the browser or the server, when `process.env.NODE_ENV` is
+ * `'development'`. In the browser, a connector can decide it with `debug()` instead.
  */
 export function warn(message: string, ...details: unknown[]): void {
     const enabled = store().debug ?? inDevelopment();

@@ -63,7 +63,7 @@ describe('the hydration data block', () => {
 describe('a collector', () => {
     it('warns about an item recorded after toScript(), which its block does not carry', () => {
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-        debug();
+        vi.stubEnv('NODE_ENV', 'development');
         const collector = createCollector();
         const accordion = Accordion.ssr(collector, { id: 'faq' });
         accordion.item({ value: 'one', disabled: true });
@@ -74,6 +74,7 @@ describe('a collector', () => {
         accordion.item({ value: 'two', disabled: true });
         expect(warn).toHaveBeenCalledWith(expect.stringContaining('after toScript()'));
         warn.mockRestore();
+        vi.unstubAllEnvs();
     });
 });
 

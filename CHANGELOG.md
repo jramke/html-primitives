@@ -21,8 +21,9 @@
 - A page can have globals: `createCollector({ globals: { locale: 'de-DE', dir: 'ltr', … } })` takes any JSON, and
   `getGlobals()` returns it in the browser. `locale` and `dir` are the default of every component. Without a `locale`, a
   NumberInput, DatePicker or ColorPicker still uses `en-US`. A connector writes them as `globals` next to `components`.
-- `debug()` works on the server too. The warnings of `ssr()` and the collector, and the ones of `mount()` and `mountWithin()`,
-  only show while debugging: after `debug()`, or when `NODE_ENV` is `development`. Before, they also showed in production.
+- The warnings of `ssr()`, the collector, `mount()` and `mountWithin()` only show when `NODE_ENV` is `development`, like the
+  others. Before, they also showed in production. You never need to call `debug()` yourself: it is for a connector whose
+  server decides, see [Any server language](https://ui.joostramke.com/connectors#let-the-server-decide-about-debugging).
 - `part()`, `optionalPart()`, `parts()`, `selector()` and `id` of a component work before `init()`.
 - **Breaking:** `transformProps()` can't set or change the `id`, `init()` throws then. Pass the `id` to the constructor.
 
