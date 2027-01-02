@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.0.8
+
+_2027-01-02_
 
 ### DatePicker
 
