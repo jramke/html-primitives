@@ -167,6 +167,12 @@ export class DatePicker extends ZagComponent<DatePickerProps, zag.Api, PartsOf<t
             const { name, ...rest } = props;
             return rest;
         }
+        if (part === 'table' && props && (args.view ?? 'day') === 'day') {
+            // Zag names every table after all visible months, and a range after the first and the last
+            // one, also when it is the same. The `id` of a further month is its offset.
+            const { start } = this.api.getOffset({ months: Number(args.id) || 0 }).visibleRangeText;
+            return { ...props, 'aria-label': start };
+        }
         // an inline calendar is never placed: the floating styles would push it off-screen
         if (part === 'positioner' && this.api.inline && props) {
             const { style: _style, ...rest } = props;
@@ -211,12 +217,7 @@ export class DatePicker extends ZagComponent<DatePickerProps, zag.Api, PartsOf<t
     #renderTable(table: HTMLElement) {
         const view = (table.dataset.view ?? 'day') as zag.DateView;
         const offset = Number(table.dataset.offset ?? 0);
-        const label =
-            view === 'day'
-                ? this.api.getOffset({ months: offset }).visibleRangeText.start
-                : undefined;
-        const tableArgs = { view, id: offset ? String(offset) : undefined };
-        this.renderPart('table', tableArgs, table, { props: { 'aria-label': label } });
+        this.renderPart('table', { view, id: offset ? String(offset) : undefined }, table);
         const row = (el: HTMLElement) => this.renderPart('tableRow', { view }, el);
 
         // the first cell of a row, when there are week numbers

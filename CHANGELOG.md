@@ -11,6 +11,8 @@
 - The `monthSelect` and `yearSelect` get their options: render an empty `<select>` for each.
 - `showWeekNumbers` shows the week numbers. They have a template of their own, `template('tableCell', { type: 'week-number' })`
   and the same for `tableHeader`, or take the one of a day.
+- In `range` mode `ssr()` names the table of a month after that month, as the browser does, and not
+  "December 2026 - December 2026".
 - The `change` event of a date picked in the calendar fires when the new date is in the form, and without an input too.
 
 ## 0.0.7

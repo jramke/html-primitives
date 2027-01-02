@@ -3,7 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mountAll } from '../src';
 import { DatePicker } from '../src/components/date-picker/date-picker';
 import { Field } from '../src/components/field/field';
-import { resetPage } from './helpers';
+import { createCollector } from '../src/ssr';
+import { resetPage, toAttributes } from './helpers';
 
 afterEach(resetPage);
 
@@ -256,4 +257,27 @@ describe('showWeekNumbers', () => {
         expect(firstCells()[1].innerHTML).toBe('49');
         picker.destroy();
     });
+});
+
+it('names the table of each month after it, on the server as in the browser', async () => {
+    const props = {
+        id: 'd',
+        locale: 'en-US',
+        selectionMode: 'range' as const,
+        numOfMonths: 2,
+        defaultValue: ['2026-12-24', '2026-12-26'],
+    };
+    const ssr = DatePicker.ssr(createCollector(), props);
+    document.body.innerHTML = `<div${toAttributes(ssr.root())}>
+        <table${toAttributes(ssr.table({ view: 'day' }))}></table>
+        <table${toAttributes(ssr.table({ view: 'day', id: '1' }))} data-offset="1"></table>
+    </div>`;
+    const labels = () =>
+        [...document.querySelectorAll('table')].map(table => table.getAttribute('aria-label'));
+    expect(labels()).toEqual(['December 2026', 'January 2027']);
+
+    const picker = new DatePicker(props).init();
+    await Promise.resolve();
+    expect(labels()).toEqual(['December 2026', 'January 2027']);
+    picker.destroy();
 });
