@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### DatePicker
+
+- **Breaking:** A form gets each date as `2026-12-24`, from a hidden input per date that the component adds to its root. Before, it got
+  the text of the visible input, such as `24.12.2026` or `12/24/2026` depending on the locale. The visible input has no
+  `name` any more, so remove it from a template in another language. Without a date the form gets nothing. An `inline`
+  calendar no longer needs an input to submit. For another format, override `formValues()`.
+- The `monthSelect` and `yearSelect` get their options: render an empty `<select>` for each.
+- `showWeekNumbers` shows the week numbers. They have a template of their own, `template('tableCell', { type: 'week-number' })`
+  and the same for `tableHeader`, or take the one of a day.
+- The `change` event of a date picked in the calendar fires when the new date is in the form, and without an input too.
+
 ## 0.0.7
 
 _2027-01-01_

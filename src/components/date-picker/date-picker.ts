@@ -7,8 +7,10 @@ import {
     type TranslationRule,
     type WithTexts,
 } from '../../core/translations';
+import type { Entry } from '../../core/repeat';
 import { ZagComponent, type PartsOf } from '../../core/zag-component';
 import { dispatchChange } from '../../core/dispatch-change';
+import { syncHiddenInputs } from '../../core/hidden-inputs';
 
 type DateLike = string | zag.DateValue;
 
@@ -90,12 +92,20 @@ const parse = <T extends DateLike | DateLike[] | undefined>(date: T) =>
 // rendered by render() below, not by the loop over the getters
 const GRID_PARTS = new Set(['table', 'tableRow', 'tableHeader', 'rangeText']);
 
+// what a template for the cells of `showWeekNumbers` asks for: `data-when-type="week-number"`
+const WEEK_NUMBER = 'week-number';
+
 /**
  * A DatePicker. Its grid is not in the server's markup: how many weeks a month has, its first day
  * and today depend on the locale and the browser. Its rows, cells and weekday headers are lists,
  * see `repeat()`: a `<template>` of the `tableRow` part in each table body, one of the `tableCell`
- * part in that row, and one of the `tableHeader` part in the head's row. With `inline` the calendar
- * shows in the page, without a trigger.
+ * part in that row, and one of the `tableHeader` part in the head's row. The week numbers of
+ * `showWeekNumbers` take a template of their own, for the `type` `week-number`, or the one of a day.
+ * The `monthSelect` and `yearSelect` get their options here too. With `inline` the calendar shows in
+ * the page, without a trigger.
+ *
+ * The input shows the date in the format of the locale, so the form gets it from hidden inputs the
+ * root receives, one per date, see `formValues()`.
  */
 export class DatePicker extends ZagComponent<DatePickerProps, zag.Api, PartsOf<typeof zag>> {
     static componentName = 'datePicker';
@@ -126,12 +136,23 @@ export class DatePicker extends ZagComponent<DatePickerProps, zag.Api, PartsOf<t
             // today for the person looking at it, not in UTC
             timeZone: props.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
             // Zag writes a date picked in the calendar into the input without an event, which a
-            // Field and a form learn of a change from
+            // Field and a form learn of a change from. It waits for the render, so a listener
+            // finds the new date in the form.
             onValueChange: details => {
-                dispatchChange(this.optionalPart('input'));
+                queueMicrotask(() =>
+                    dispatchChange(this.optionalPart('input') ?? this.optionalPart('root'))
+                );
                 props.onValueChange?.(details);
             },
         };
+    }
+
+    /**
+     * What the form submits, one entry per selected date: its ISO string, `2026-12-24`. Override it for a
+     * server that reads another format.
+     */
+    formValues(): string[] {
+        return this.api.value.map(String);
     }
 
     getPartArgs(part: string, el: HTMLElement): Record<string, unknown> | null {
@@ -141,6 +162,11 @@ export class DatePicker extends ZagComponent<DatePickerProps, zag.Api, PartsOf<t
 
     getPartProps(part: string, args: Record<string, unknown>, el?: HTMLElement): Attrs | undefined {
         const props = super.getPartProps(part, args, el);
+        if (part === 'input' && props) {
+            // it holds the text of the locale, the hidden inputs submit the date
+            const { name, ...rest } = props;
+            return rest;
+        }
         // an inline calendar is never placed: the floating styles would push it off-screen
         if (part === 'positioner' && this.api.inline && props) {
             const { style: _style, ...rest } = props;
@@ -157,6 +183,27 @@ export class DatePicker extends ZagComponent<DatePickerProps, zag.Api, PartsOf<t
             this.renderPart('rangeText', {}, el, { text: range });
         }
         for (const table of this.parts('table')) this.#renderTable(table);
+        const { month, year } = this.api.visibleRange.start;
+        this.#renderOptions('monthSelect', this.api.getMonths(), month);
+        this.#renderOptions('yearSelect', this.api.getYears(), year);
+        syncHiddenInputs(this, this.formValues());
+    }
+
+    // it only writes what changed, as a select may be open
+    #renderOptions(part: 'monthSelect' | 'yearSelect', options: zag.Cell[], selected: number) {
+        for (const select of this.parts<HTMLSelectElement>(part)) {
+            select.options.length = Math.min(select.options.length, options.length);
+            options.forEach(({ label, value, disabled = false }, index) => {
+                const option =
+                    select.options[index] ??
+                    select.appendChild(select.ownerDocument.createElement('option'));
+                if (option.value !== String(value)) option.value = String(value);
+                if (option.text !== label) option.text = label;
+                if (option.disabled !== disabled) option.disabled = disabled;
+            });
+            // Zag only writes it when the month changes, not when the options do
+            if (select.value !== String(selected)) select.value = String(selected);
+        }
     }
 
     // The rows and cells are lists, see `repeat()`: a row by its index, a cell by its date or its
@@ -172,6 +219,9 @@ export class DatePicker extends ZagComponent<DatePickerProps, zag.Api, PartsOf<t
         this.renderPart('table', tableArgs, table, { props: { 'aria-label': label } });
         const row = (el: HTMLElement) => this.renderPart('tableRow', { view }, el);
 
+        // the first cell of a row, when there are week numbers
+        const weekNumber = (part: string, value: string, args?: Record<string, unknown>) =>
+            this.api.showWeekNumbers ? [{ part, value, args: { type: WEEK_NUMBER, ...args } }] : [];
         const headRow = this.optionalPart(
             'tableRow',
             this.optionalPart('tableHead', table) ?? table
@@ -180,12 +230,16 @@ export class DatePicker extends ZagComponent<DatePickerProps, zag.Api, PartsOf<t
             row(headRow);
             this.renderList(
                 headRow,
-                this.api.weekDays.map((day, index) => ({
-                    part: 'tableHeader',
-                    index,
-                    args: { day },
-                })),
-                (el, { args }) => {
+                [
+                    ...weekNumber('tableHeader', WEEK_NUMBER),
+                    ...this.api.weekDays.map((day, index) => ({
+                        part: 'tableHeader',
+                        index,
+                        args: { day },
+                    })),
+                ],
+                (el, { args }: Entry) => {
+                    if (!args!.day) return this.renderPart('weekNumberHeaderCell', { view }, el);
                     const { long, narrow } = args!.day as { long: string; narrow: string };
                     this.renderPart('tableHeader', { view, ...args }, el, {
                         props: { 'aria-label': long },
@@ -210,14 +264,21 @@ export class DatePicker extends ZagComponent<DatePickerProps, zag.Api, PartsOf<t
                 weeks.map((week, index) => ({
                     part: 'tableRow',
                     index,
-                    children: week.map(date => ({
-                        part: 'tableCell',
-                        value: date.toString(),
-                        args: { date },
-                    })),
+                    children: [
+                        ...weekNumber('tableCell', `week-${index}`, { weekIndex: index, week }),
+                        ...week.map(date => ({
+                            part: 'tableCell',
+                            value: date.toString(),
+                            args: { date },
+                        })),
+                    ],
                 })),
-                (el, { part, args }) => {
+                (el, { part, args }: Entry) => {
                     if (part === 'tableRow') return row(el);
+                    if (!args!.date) {
+                        const text = String(this.api.getWeekNumber(args!.week as zag.DateValue[]));
+                        return this.renderPart('weekNumberCell', args!, el, { text });
+                    }
                     const value = args!.date as zag.DateValue;
                     cell(el, { value, visibleRange }, String(value.day));
                 }

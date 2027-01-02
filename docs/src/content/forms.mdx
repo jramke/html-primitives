@@ -177,6 +177,19 @@ const country = Field.ssr(collector, { name: 'country', required: true });
 const select = Select.ssr(collector, { collection }, { inside: country });
 ```
 
+Some components show something else than they submit. A Combobox shows the label and submits the value, and a DatePicker
+shows the date the way people write it and submits `2026-12-24`. They add a hidden input for each value themselves, so give
+them a `name` and the values are in the form once the script has loaded. If your server reads dates in another format,
+override `formValues()`:
+
+```ts
+class UnixDatePicker extends DatePicker {
+    formValues() {
+        return this.api.value.map(date => String(date.toDate('UTC').getTime() / 1000));
+    }
+}
+```
+
 Several checkboxes with one name go into a `CheckboxGroup`, and the group goes into the field:
 
 ```ts
@@ -214,11 +227,14 @@ The field also validates again. From outside the field you get the same function
 ## Use it in any language
 
 A form is marked like [any other component](/connectors), with `data-form-root="signup"` on the form and
-`data-field-control="email"` on an input. Two things are particular to a field:
+`data-field-control="email"` on an input. Three things are particular to forms:
 
 - Write `hidden` on the error texts yourself. The contract has no rule for them, since what shows depends on the value.
 - A component inside a field needs the `disabled`, `required` and `invalid` of the field when your server renders its first
   state.
+- Leave the `name` off the visible input of a DatePicker or Combobox. To have the value in the form before the script has
+  loaded, write the hidden input yourself and the component takes it over:
+  `<input type="hidden" data-date-picker-hidden-input="delivery" name="delivery" value="2026-12-24">`.
 
 The props a template passes to a field are `name`, `required`, `disabled`, `readOnly`, `invalid`, `validationMode` and
 `listenTo`. The parts are on the pages of [Field](/components/field) and [Form](/components/form).
