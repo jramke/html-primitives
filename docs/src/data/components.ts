@@ -127,14 +127,14 @@ export const components: ComponentPage[] = [
         title: 'Calendar',
         zag: 'date-picker',
         summary: 'A DatePicker with `inline: true`: the calendar in the page.',
-        detail: 'The days are a list cloned from the templates of a row and a cell. They depend on today and the first day of the week of the locale, so the browser builds them when the component mounts.',
+        detail: 'The days are a list cloned from the templates of a row and a cell. They depend on today and the first day of the week of the locale, so the browser builds them when the component mounts. With `showWeekNumbers` each row starts with its week.',
     },
     {
         slug: 'date-picker',
         title: 'Date picker',
         zag: 'date-picker',
         summary: 'A date, typed or picked from a calendar.',
-        detail: 'Type a date in the format of the locale or pick it; the arrow keys move by day and week, Page Up and Page Down by month. The weeks and days are cloned from the templates of a row and a cell, so they take your classes. `inline: true` shows the calendar in the page, see Calendar.',
+        detail: 'Type a date in the format of the locale or pick it; the arrow keys move by day and week, Page Up and Page Down by month. The weeks and days are cloned from the templates of a row and a cell, so they take your classes. The form gets `2026-12-24` in every locale. An empty `<select>` with `monthSelect()` or `yearSelect()` gets its options by itself. `inline: true` shows the calendar in the page, see Calendar.',
     },
     {
         slug: 'dialog',

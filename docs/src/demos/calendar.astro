@@ -7,7 +7,6 @@ const picker = DatePicker.ssr(Astro.locals.collector, { inline: true, name: 'day
 ---
 
 <div {...picker.root()} class="rounded-xl border border-black/10 bg-white p-3">
-    <input {...picker.input({ index: 0 })} hidden />
     <div {...picker.content()}>
         <div {...picker.view({ view: 'day' })}>
             <div {...picker.viewControl({ view: 'day' })} class="mb-2 flex items-center justify-between">

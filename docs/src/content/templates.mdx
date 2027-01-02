@@ -122,7 +122,7 @@ You write the template for one, and the component does the rest:
 | Toaster          | a toast                      | `store.create()`                          |
 | FileUpload       | a file                       | what somebody picked                      |
 | TagsInput        | a tag                        | what somebody typed                       |
-| DatePicker       | a week and a day             | the month and the locale                  |
+| DatePicker       | a week, a day, a weekday     | the month and the locale                  |
 | Pagination       | a page and an ellipsis       | `count`, `pageSize` and the current page  |
 | Select, Combobox | an item and a group of items | the collection, `groupByKey`, `groupSort` |
 | Marquee          | its content, to fill the row | `autoFill` and the width of the root      |
@@ -143,6 +143,30 @@ is marked with `data-pagination-template="<id>" data-template-part="item"`.
 
 A part can have several templates. `toaster.template('toast', { type: 'error' })` is for errors only, in plain HTML
 `data-when-type="error"`. If more than one fits, the one with the most conditions is used.
+
+The week numbers of a DatePicker with `showWeekNumbers` work the same way. Without these two templates they are cloned from
+those of a weekday and a day:
+
+```astro
+<thead {...picker.tableHead()}>
+    <tr {...picker.tableRow()}>
+        <template {...picker.template('tableHeader', { type: 'week-number' })}>
+            <th {...picker.part('tableHeader')} class="muted">Wk</th>
+        </template>
+        <template {...picker.template('tableHeader')}>…</template>
+    </tr>
+</thead>
+<tbody {...picker.tableBody()}>
+    <template {...picker.template('tableRow')}>
+        <tr {...picker.tableRow()}>
+            <template {...picker.template('tableCell', { type: 'week-number' })}>
+                <td {...picker.part('tableCell')} class="muted"></td>
+            </template>
+            <template {...picker.template('tableCell')}>…</template>
+        </tr>
+    </template>
+</tbody>
+```
 
 ## Show more in an item
 

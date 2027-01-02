@@ -9,6 +9,7 @@ import {
 import { translation, type WithTexts } from '../../core/translations';
 import type { PartsOf } from '../../core/zag-component';
 import { dispatchChange } from '../../core/dispatch-change';
+import { syncHiddenInputs } from '../../core/hidden-inputs';
 
 const translations = {
     resultsCount: translation(
@@ -56,41 +57,15 @@ export class Combobox extends CollectionComponent<ComboboxProps, zag.Api, PartsO
         return rest;
     }
 
+    // TODO(zag discussion #3333): Zag submits the label of the input, not the value
     render(): void {
         super.render();
-        this.#syncHiddenInputs();
-    }
-
-    // TODO(zag discussion #3333): Zag submits the label of the input, not the value
-    #syncHiddenInputs() {
-        const root = this.optionalPart('root');
-        if (!root) return;
-        const name: string | undefined = this.machine.prop('name');
-        const form: string | undefined = this.machine.prop('form');
-
         // with `allowCustomValue`, free text that matches no item is the value
         const { value, inputValue, valueAsString } = this.api;
         const custom =
             this.machine.prop('allowCustomValue') &&
             inputValue.trim() !== '' &&
             inputValue !== valueAsString;
-        const values = !name ? [] : value.length > 0 ? value : custom ? [inputValue] : [];
-
-        const inputs = this.markers.parts<HTMLInputElement>('hiddenInput', root);
-        while (inputs.length > values.length) inputs.pop()!.remove();
-        while (inputs.length < values.length) {
-            const input = root.ownerDocument.createElement('input');
-            input.type = 'hidden';
-            this.markers.mark(input, 'hiddenInput');
-            root.append(input);
-            inputs.push(input);
-        }
-        inputs.forEach((input, index) => {
-            input.name = name!;
-            input.value = values[index];
-            input.disabled = this.api.disabled;
-            if (form) input.setAttribute('form', form);
-            else input.removeAttribute('form');
-        });
+        syncHiddenInputs(this, value.length > 0 ? value : custom ? [inputValue] : []);
     }
 }
